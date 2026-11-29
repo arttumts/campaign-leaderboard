@@ -50,10 +50,16 @@
   .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
   .wrap { overflow-x: auto; }
   .times { color: var(--accent); font-size: 12px; font-weight: 600; }
-  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
-  .seg button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  .seg { position: relative; display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+  .seg-pill { position: absolute; top: 2px; bottom: 2px; left: 2px; width: 0; border-radius: 999px; background: rgba(62, 224, 143, .18);
+              box-shadow: inset 0 0 0 1px rgba(62, 224, 143, .35); transition: left .32s cubic-bezier(.3, .9, .3, 1), width .32s cubic-bezier(.3, .9, .3, 1); }
+  .seg.noanim .seg-pill { transition: none; }
+  .seg button { position: relative; z-index: 1; background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600;
+                padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: color .25s; }
   .seg button:hover { color: var(--text); }
-  .seg button.on { background: rgba(62, 224, 143, .16); color: var(--accent); font-weight: 600; }
+  .seg button.on { color: var(--accent); }
+  .comp .bar i { transition: width .5s cubic-bezier(.25, .8, .25, 1); }
+  @media (prefers-reduced-motion: reduce) { .seg-pill, .seg button, .comp .bar i { transition: none; } }
   .seg button.sorted::after { content: " ▾"; }
   .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   th.meter-th { padding-top: 6px; padding-bottom: 6px; }
@@ -188,8 +194,36 @@ const avgRank = r => { const a = r[R.best][2]; return a ? (a < 100 ? a.toFixed(1
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
-const meter = (n, title) => { const p = Math.round(n / M.maps.length * 100);
-  return `<span class="comp" title="${title}"><span class="bar"><i style="width:${p}%"></i></span>${p}%</span>`; };
+const pctOf = n => Math.round(n / M.maps.length * 100);
+// from = start value for the animation (null = no animation)
+const meter = (n, title, from = null) => { const p = pctOf(n), f = from ?? p;
+  return `<span class="comp" title="${title}"><span class="bar"><i style="width:${f}%" data-w="${p}"></i></span><span class="pct" data-from="${f}" data-to="${p}">${f}%</span></span>`; };
+const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+let meterAnim = "zero";          // "zero" = grow from 0 (first load), "swap" = from the other metric, null = none
+let prevMeterMode = null;
+function runMeterAnimation() {
+  const bars = $("rankTable").querySelectorAll(".comp .bar i"), nums = $("rankTable").querySelectorAll(".comp .pct");
+  if (reduceMotion()) { bars.forEach(i => i.style.width = i.dataset.w + "%"); nums.forEach(n => n.textContent = n.dataset.to + "%"); return; }
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    bars.forEach(i => i.style.width = i.dataset.w + "%");
+    const t0 = performance.now(), dur = 500, ease = t => 1 - Math.pow(1 - t, 3);
+    const step = now => { const k = ease(Math.min(1, (now - t0) / dur));
+      nums.forEach(n => { const a = +n.dataset.from, b = +n.dataset.to; n.textContent = Math.round(a + (b - a) * k) + "%"; });
+      if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }));
+}
+function placePill(animate) {
+  const seg = $("rankTable").querySelector(".seg"); if (!seg) return;
+  const pill = seg.querySelector(".seg-pill");
+  const at = m => { const b = seg.querySelector(`button[data-m="${m}"]`); pill.style.left = b.offsetLeft + "px"; pill.style.width = b.offsetWidth + "px"; };
+  const btns = seg.querySelectorAll("button");
+  if (!animate || reduceMotion()) { seg.classList.add("noanim"); at(meterMode); btns.forEach(b => b.classList.toggle("on", b.dataset.m === meterMode)); return; }
+  seg.classList.add("noanim"); at(prevMeterMode); btns.forEach(b => b.classList.toggle("on", b.dataset.m === prevMeterMode));
+  void pill.offsetWidth;                       // commit the start position before animating
+  seg.classList.remove("noanim");
+  requestAnimationFrame(() => { at(meterMode); btns.forEach(b => b.classList.toggle("on", b.dataset.m === meterMode)); });
+}
 const ago = d => d == null ? "–" : d < 1 ? `${Math.max(1, Math.round(d * 24))} h` : `${Math.round(d)} d`;
 
 Promise.all(["data/meta.json", "data/top.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); })))
@@ -232,6 +266,7 @@ function init() {
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
     document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
     ["ranking", "campaigns", "maps", "countries", "stats"].forEach(id => $(id).classList.toggle("hidden", id !== b.dataset.tab));
+    if (b.dataset.tab === "ranking") placePill(false);
   });
   $("country").oninput = loadCountry;
   $("q").oninput = () => { shown = 100; renderRanking(); };
@@ -334,7 +369,7 @@ function renderRanking() {
   if (si !== "") $("note").textContent += ` Points and WRs from the ${M.styles[si].maps} ${M.styles[si].name} maps only; other columns count all maps.`;
 
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
-      if (k === "meter") return `<th class="num meter-th"><span class="seg" role="group" aria-label="Show ATs or completion">${
+      if (k === "meter") return `<th class="num meter-th"><span class="seg noanim" role="group" aria-label="Show ATs or completion"><span class="seg-pill"></span>${
         [["ats", "ATs"], ["completion", "Completion"]].map(([m, t]) => `<button type="button" data-m="${m}" class="${meterMode === m ? "on" : ""}${sortKey === m ? " sorted" : ""}" aria-pressed="${meterMode === m}">${t}</button>`).join("")}</span></th>`;
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
@@ -348,8 +383,11 @@ function renderRanking() {
         <td class="num pts">${fmt(x.s)}</td>
         <td class="num">${x.w || ""}</td><td class="num">${r[R.t10] || ""}</td><td class="num">${r[R.t100] || ""}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
-        <td class="num">${meterMode === "ats" ? meter(r[R.ats], `${r[R.ats]}/${M.maps.length} author medals`)
-          : meter(r[R.maps], `${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}`)}</td></tr>`; }).join("")}</tbody>`;
+        <td class="num">${(() => {
+          const val = meterMode === "ats" ? r[R.ats] : r[R.maps], other = meterMode === "ats" ? r[R.maps] : r[R.ats];
+          const from = meterAnim === "zero" ? 0 : meterAnim === "swap" ? pctOf(other) : null;
+          return meterMode === "ats" ? meter(val, `${val}/${M.maps.length} author medals`, from)
+            : meter(val, `${val}/${M.maps.length} maps in the top ${fmt(M.depth)}`, from); })()}</td></tr>`; }).join("")}</tbody>`;
   $("count").textContent = `${fmt(list.length)} players · ${scope}`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
@@ -358,8 +396,12 @@ function renderRanking() {
   $("rankTable").querySelectorAll(".seg button").forEach(b => b.onclick = () => {
     const m = b.dataset.m;
     if (m === meterMode) sortKey = m;
-    else { if (sortKey === meterMode) sortKey = m; meterMode = m; try { localStorage.setItem("meterMode", m); } catch (e) {} }
+    else { if (sortKey === meterMode) sortKey = m; prevMeterMode = meterMode; meterMode = m; meterAnim = "swap";
+      try { localStorage.setItem("meterMode", m); } catch (e) {} }
     renderRanking(); });
+  placePill(meterAnim === "swap");
+  if (meterAnim) runMeterAnimation();
+  meterAnim = null;
   $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openPlayer(view[tr.dataset.i].r));
 }
 
