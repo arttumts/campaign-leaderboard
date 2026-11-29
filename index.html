@@ -21,6 +21,9 @@
   header { padding: 28px 24px 8px; max-width: 1320px; margin: 0 auto; }
   h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.3px; }
   h1 span { color: var(--accent); }
+  h1 .beta { display: inline-block; margin-left: 8px; padding: 3px 8px; vertical-align: 6px; border-radius: 6px; font-style: normal;
+             font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #f5c542; background: rgba(245, 197, 66, .12);
+             border: 1px solid rgba(245, 197, 66, .45); cursor: help; }
   .sub { color: var(--muted); font-size: 13px; }
   .banner { position: relative; overflow: hidden; margin: 18px 0; cursor: pointer; min-height: 132px; border-radius: 12px;
             background: var(--panel); border: 1px solid var(--line); }
@@ -183,7 +186,7 @@
 </head>
 <body>
 <header>
-  <h1>NADEO <span>CAMPAIGN POINTS</span></h1>
+  <h1>NADEO <span>CAMPAIGN POINTS</span> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
   <div class="infobar" id="infobar"></div>
 </header>
 <main>
