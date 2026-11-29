@@ -426,15 +426,19 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
   wrap._close = close;
   btn.onclick = () => { if (!pop.hidden) return close();
     document.querySelectorAll(".dd.open").forEach(d => d._close()); pop.hidden = false; wrap.classList.add("open");
-    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; active = 0; render(); (input || list).focus(); };
+    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; active = -1; render(); (input || list).focus(); };
   wrap.querySelectorAll(".ms-mode button").forEach(b => b.onclick = () => { if (state.mode !== b.dataset.mode) { state.mode = b.dataset.mode; changed(); } });
   wrap.querySelector(".ms-clear").onclick = () => { if (state.set.size) { state.set.clear(); changed(); } };
   list.onclick = e => { const el = e.target.closest(".ms-opt"); if (el) { active = +el.dataset.i; toggle(shownItems[active]); } };
-  if (input) input.oninput = () => { active = 0; render(); };
+  // hover highlight follows the mouse (keyboard arrows move the same highlight)
+  list.onmousemove = e => { const el = e.target.closest(".ms-opt"); if (el && +el.dataset.i !== active) {
+    active = +el.dataset.i; [...list.children].forEach((c, i) => c.classList.toggle("act", i === active)); } };
+  list.onmouseleave = () => { active = -1; [...list.children].forEach(c => c.classList.remove("act")); };
+  if (input) input.oninput = () => { active = input.value ? 0 : -1; render(); };
   pop.onkeydown = e => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { active = Math.max(0, Math.min(shownItems.length - 1, active + (e.key === "ArrowDown" ? 1 : -1))); render();
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { active = Math.max(0, Math.min(shownItems.length - 1, active < 0 ? 0 : active + (e.key === "ArrowDown" ? 1 : -1))); render();
       list.children[active]?.scrollIntoView({block: "nearest"}); e.preventDefault(); }
-    else if (e.key === "Enter" || (e.key === " " && e.target !== input)) { toggle(shownItems[active]); e.preventDefault(); }
+    else if (e.key === "Enter" || (e.key === " " && e.target !== input)) { toggle(shownItems[Math.max(active, 0)]); e.preventDefault(); }
     else if (e.key === "Escape") { close(); btn.focus(); }
   };
   // composedPath: the clicked option may already be re-rendered (detached) by the time this runs
