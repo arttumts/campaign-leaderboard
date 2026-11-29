@@ -11,8 +11,8 @@
   :root {
     /* neutral dark palette (after finnmarten.com): near-black ground, soft grey panels, no blue tint */
     --bg: #101010; --panel: #1b1b1b; --panel2: #262626; --hover: #2e2e2e; --line: rgba(255, 255, 255, .11); --field-line: rgba(255, 255, 255, .16);
-    --text: #e8e8e8; --strong: #ffffff; --muted: #949494; --idle: #868686; --accent: #46dfbb;
-    --gold: #f5c542; --silver: #c9d1d9; --bronze: #d08b52;
+    --text: #e8e8e8; --strong: #ffffff; --muted: #949494; --idle: #868686; --accent: #8fdcc6;
+    --gold: #e6cf8c; --silver: #c4c9cf; --bronze: #d6a582;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
@@ -24,8 +24,8 @@
   h1 { margin: 0 0 4px; font-size: 26px; font-weight: 600; }
   h1 span { color: var(--accent); }
   h1 .beta { display: inline-block; margin-left: 8px; padding: 3px 8px; vertical-align: 6px; border-radius: 6px; font-style: normal;
-             font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #f5c542; background: rgba(245, 197, 66, .12);
-             border: 1px solid rgba(245, 197, 66, .45); cursor: help; }
+             font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #e6cf8c; background: rgba(230, 207, 140, .1);
+             border: 1px solid rgba(230, 207, 140, .35); cursor: help; }
   .sub { color: var(--muted); font-size: 13px; }
   .banner { position: relative; overflow: hidden; margin: 18px 0; cursor: pointer; min-height: 132px; border-radius: 14px;
             background: var(--panel); }
@@ -41,7 +41,7 @@
   .fact .fs b { color: var(--text); font-weight: 600; }
   .fact-dots { display: flex; gap: 6px; }
   .fact-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #3a3a3a; cursor: pointer; transition: background .3s, width .3s; }
-  .fact-dots button.on { width: 22px; border-radius: 4px; background: linear-gradient(90deg, #45ecb8, #14cfe0); }
+  .fact-dots button.on { width: 22px; border-radius: 4px; background: linear-gradient(90deg, #9ee6cf, #8cc9e3); }
   @media (max-width: 600px) { .banner-body { align-items: flex-start; text-align: left; } .fact .fb { font-size: 26px; } }
   @media (prefers-reduced-motion: reduce) { .fact { transition: none; } }
   .infobar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 29px; }
@@ -88,8 +88,8 @@
   .bestrank { display: inline-flex; align-items: center; justify-content: flex-end; }
   .times { display: inline-block; width: 24px; margin-left: 4px; color: var(--accent); font-size: 10.5px; font-weight: 600; text-align: left; line-height: 1; }
   .seg { position: relative; display: inline-flex; background: var(--panel2); border: 0; border-radius: 999px; padding: 2px; }
-  .seg-pill { position: absolute; top: 2px; bottom: 2px; left: 2px; width: 0; border-radius: 999px; background: rgba(70, 223, 187, .18);
-              box-shadow: inset 0 0 0 1px rgba(70, 223, 187, .35); transition: left .32s cubic-bezier(.3, .9, .3, 1), width .32s cubic-bezier(.3, .9, .3, 1); }
+  .seg-pill { position: absolute; top: 2px; bottom: 2px; left: 2px; width: 0; border-radius: 999px; background: rgba(143, 220, 198, .18);
+              box-shadow: inset 0 0 0 1px rgba(143, 220, 198, .35); transition: left .32s cubic-bezier(.3, .9, .3, 1), width .32s cubic-bezier(.3, .9, .3, 1); }
   .seg.noanim .seg-pill { transition: none; }
   .seg button { position: relative; z-index: 1; background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600;
                 padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: color .25s; }
@@ -98,9 +98,9 @@
   .comp .bar i { transition: width .5s cubic-bezier(.25, .8, .25, 1), background-color .5s; }
   /* 100 %: animated "champion" gradient */
   /* 100 %: mint → aqua → cyan, colours taken from the reference image */
-  .comp .bar i.full { background: linear-gradient(90deg, #45ecb8, #2de2bd, #14cfe0, #45ecb8); background-size: 200% 100%;
-                      animation: shine 6s linear infinite; box-shadow: 0 0 8px rgba(20, 207, 224, .5); }
-  .comp .pct.full { background: linear-gradient(90deg, #45ecb8, #14cfe0); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+  .comp .bar i.full { background: linear-gradient(90deg, #9ee6cf, #8fdcd6, #8cc9e3, #9ee6cf); background-size: 200% 100%;
+                      animation: shine 6s linear infinite; box-shadow: 0 0 6px rgba(140, 201, 227, .35); }
+  .comp .pct.full { background: linear-gradient(90deg, #9ee6cf, #8cc9e3); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
   @keyframes shine { to { background-position: 200% 0; } }
   @media (prefers-reduced-motion: reduce) { .seg-pill, .seg button, .comp .bar i { transition: none; animation: none; } }
   .seg button.sorted::after { content: " ▾"; }
@@ -153,7 +153,7 @@
   .dd-search { width: 100%; margin-bottom: 6px; background: var(--panel2); }
   .dd-list { max-height: 340px; overflow-y: auto; outline: none; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
   .dd-opt { padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
-  .dd-opt.act { background: rgba(70, 223, 187, .12); }
+  .dd-opt.act { background: rgba(143, 220, 198, .12); }
   .dd-opt.sel { color: var(--accent); font-weight: 600; }
   .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; margin: 2px 6px 2px 0; border-radius: 999px;
           background: var(--panel2); border: 1px solid var(--line); font-size: 12px; color: var(--text); white-space: nowrap; }
@@ -171,19 +171,19 @@
                     border-radius: 999px; cursor: pointer; transition: background-color .2s, color .2s; }
   .ms-mode button:hover { color: var(--text); }
   .ms-mode button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .ms-mode button.on[data-mode="include"] { background: rgba(70, 223, 187, .18); color: var(--accent); }
-  .ms-mode button.on[data-mode="exclude"] { background: rgba(239, 68, 68, .18); color: #ff8a8a; }
+  .ms-mode button.on[data-mode="include"] { background: rgba(143, 220, 198, .18); color: var(--accent); }
+  .ms-mode button.on[data-mode="exclude"] { background: rgba(222, 134, 134, .16); color: #e6a3a3; }
   .ms-hint { flex: 1; color: var(--muted); font-size: 12px; white-space: nowrap; }
   .ms-clear { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 6px; }
   .ms-clear:hover { color: var(--text); }
   .ms-opt { display: flex; align-items: center; gap: 0; }
   .ms-box { flex: none; width: 16px; height: 16px; margin-right: 10px; border-radius: 4px; border: 1.5px solid #5a5a5a; display: grid; place-items: center; }
   .ms-opt.sel .ms-box { background: var(--accent); border-color: var(--accent); }
-  .ms-excl .ms-opt.sel .ms-box { background: #ef4444; border-color: #ef4444; }
+  .ms-excl .ms-opt.sel .ms-box { background: #de8686; border-color: #de8686; }
   .ms-opt.sel .ms-box::after { content: ""; width: 8px; height: 4px; border: solid #101010; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
   .ms-excl .ms-opt.sel .ms-box::after { width: 8px; height: 0; border-width: 0 0 2px 0; transform: none; }
   .ms-opt.sel { color: var(--text); font-weight: 500; }
-  .dd-btn .excl { color: #ff8a8a; }
+  .dd-btn .excl { color: #e6a3a3; }
   .globe { display: inline-block; width: 20px; margin-right: 10px; text-align: center; }
   .dd-empty { padding: 8px 10px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .dd-btn svg { transition: none; } }
@@ -202,7 +202,7 @@
       <defs>
         <linearGradient id="bnFade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></linearGradient>
         <mask id="bnMask"><rect width="900" height="160" fill="url(#bnFade)"/></mask>
-        <linearGradient id="bnRoad" x1="0" x2="1"><stop offset="0" stop-color="#45ecb8"/><stop offset="1" stop-color="#14cfe0"/></linearGradient>
+        <linearGradient id="bnRoad" x1="0" x2="1"><stop offset="0" stop-color="#9ee6cf"/><stop offset="1" stop-color="#8cc9e3"/></linearGradient>
         <pattern id="bnCheck" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e6edf3"/><rect x="8" y="8" width="8" height="8" fill="#e6edf3"/></pattern>
         <filter id="bnGlow"><feGaussianBlur stdDeviation="6"/></filter>
       </defs>
@@ -211,10 +211,10 @@
         <path d="M-40 150 C 120 150, 140 40, 300 40 S 480 140, 640 120 S 820 20, 960 30" fill="none" stroke="url(#bnRoad)" stroke-width="34" opacity=".18" filter="url(#bnGlow)"/>
         <path d="M-40 150 C 120 150, 140 40, 300 40 S 480 140, 640 120 S 820 20, 960 30" fill="none" stroke="#262626" stroke-width="30"/>
         <path d="M-40 150 C 120 150, 140 40, 300 40 S 480 140, 640 120 S 820 20, 960 30" fill="none" stroke="url(#bnRoad)" stroke-width="2.5" stroke-dasharray="18 14" opacity=".8"/>
-        <path d="M-40 168 C 120 168, 150 58, 300 58 S 470 158, 640 138 S 820 38, 960 48" fill="none" stroke="#45ecb8" stroke-width="2" opacity=".35"/>
-        <path d="M-40 132 C 120 132, 130 22, 300 22 S 490 122, 640 102 S 820 2, 960 12" fill="none" stroke="#14cfe0" stroke-width="2" opacity=".35"/>
+        <path d="M-40 168 C 120 168, 150 58, 300 58 S 470 158, 640 138 S 820 38, 960 48" fill="none" stroke="#9ee6cf" stroke-width="2" opacity=".3"/>
+        <path d="M-40 132 C 120 132, 130 22, 300 22 S 490 122, 640 102 S 820 2, 960 12" fill="none" stroke="#8cc9e3" stroke-width="2" opacity=".3"/>
         <rect x="232" y="18" width="16" height="48" fill="url(#bnCheck)" opacity=".55" transform="rotate(8 240 42)"/>
-        <g opacity=".22" stroke="#45ecb8" stroke-width="2"><path d="M60 30h70M40 46h90M75 62h55"/><path d="M380 92h80M400 108h60"/></g>
+        <g opacity=".2" stroke="#9ee6cf" stroke-width="2"><path d="M60 30h70M40 46h90M75 62h55"/><path d="M380 92h80M400 108h60"/></g>
       </g>
     </svg>
     <div class="banner-body">
@@ -291,7 +291,8 @@ const dash = `<span class="muted">-</span>`;   // shown instead of an empty cell
 const pctOf = n => Math.round(n / M.maps.length * 100);
 // bar colour bands (roughly): 0–25 % grey, 25–40 % red, 50–70 % orange, 70–90 % yellow, 90 %+ green, 100 % its own animated style.
 // Pairs of stops hold a colour across a band; the gaps between bands blend smoothly.
-const GREY = [107, 114, 128], RED = [239, 68, 68], ORANGE = [249, 140, 22], YELLOW = [234, 200, 8], GREEN = [46, 213, 115];
+// softened, near-pastel tones
+const GREY = [112, 112, 112], RED = [222, 134, 134], ORANGE = [230, 170, 120], YELLOW = [226, 208, 136], GREEN = [140, 212, 168];
 const METER_STOPS = [[0, GREY], [22, GREY], [28, RED], [40, RED], [50, ORANGE], [67, ORANGE], [73, YELLOW], [87, YELLOW], [93, GREEN], [99, GREEN]];
 function meterColor(p) {
   for (let i = 1; i < METER_STOPS.length; i++) {
