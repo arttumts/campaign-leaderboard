@@ -146,6 +146,22 @@
   .stats b { display: block; font-size: 18px; }
   .stats small { color: var(--muted); font-size: 12px; }
   .camps { max-height: 46vh; overflow-y: auto; }
+  .camprow.click { cursor: pointer; border-radius: 6px; }
+  .camprow.click:hover { background: var(--panel2); }
+  .stats .stat-link { position: relative; display: block; text-align: left; background: var(--panel2); border: 0; border-radius: 8px;
+                      padding: 8px 10px; color: inherit; font: inherit; cursor: pointer; transition: background .15s, box-shadow .15s; }
+  .stats .stat-link b { display: block; font-size: 18px; }
+  .stats .stat-link small { color: var(--muted); font-size: 12px; display: block; padding-right: 10px; }
+  .stats .stat-link .go { position: absolute; right: 8px; top: 9px; color: var(--muted); opacity: .6; transition: opacity .15s, transform .15s; }
+  .stats .stat-link:hover { background: var(--hover); box-shadow: inset 0 0 0 1px rgba(143, 220, 198, .3); }
+  .stats .stat-link:hover .go { opacity: 1; color: var(--accent); transform: translateX(2px); }
+  .stats .stat-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .back { display: inline-flex; align-items: center; gap: 4px; background: var(--panel2); border: 0; color: var(--text); font: inherit; font-size: 13px;
+          padding: 5px 11px 5px 8px; border-radius: 8px; cursor: pointer; margin-bottom: 12px; }
+  .back svg { transform: rotate(180deg); }
+  .back:hover { background: var(--hover); }
+  .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
+  .ptable td, .ptable th { padding: 7px 10px; }
   .camprow { display: grid; grid-template-columns: 140px 1fr 80px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
   .camprow .bar { height: 10px; }
   .hidden { display: none; }
@@ -265,7 +281,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -689,30 +705,100 @@ function renderRanking() {
   $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openPlayer(view[tr.dataset.i].r));
 }
 
-function openPlayer(r) {
-  const camp = r[R.camp], max = Math.max(...camp, 1);
-  const topCamp = camp.indexOf(Math.max(...camp));
-  $("playerBody").innerHTML = `
-    <h2>${who(r)}</h2>
-    <div class="muted">${r[R.code] ? esc(countryName(r[R.code])) + " · " : ""}world #${fmt(r[R.rank])}${r[R.crank] ? ` · country #${fmt(r[R.crank])}` : ""}</div>
+// points for one map position (same formula as fetch.py)
+const mapPts = p => { if (p <= 10) return 40000 / p; const t = Math.ceil(Math.log10(p)), b = 4000 / 2 ** (t - 1);
+  return b * (1 + (10 ** t - p) / (9 * 10 ** (t - 1))); };
+const mapLink = m => m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name);
+const campCache = {};
+const loadCamp = ci => campCache[ci] ??= fetch(`data/camp/${ci}.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); });
+const ARROW = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+let playerRow = null;
+
+function openPlayer(r) { playerRow = r; playerMain(); if (!$("player").open) $("player").showModal(); }
+
+function playerHead(r) {
+  return `<h2>${who(r)}</h2>
+    <div class="muted">${r[R.code] ? esc(countryName(r[R.code])) + " · " : ""}world #${fmt(r[R.rank])}${r[R.crank] ? ` · country #${fmt(r[R.crank])}` : ""}</div>`;
+}
+
+function playerMain() {
+  const r = playerRow, camp = r[R.camp], max = Math.max(...camp, 1);
+  const topCamp = camp.indexOf(Math.max(...camp)), bestCi = r[R.best][3];
+  // a stat box that opens a list or a campaign (plain box when there's nothing to open)
+  const box = (val, label, view, cls = "") => view
+    ? `<button type="button" class="stat-link" data-view="${view}"><b class="${cls}">${val}</b><small>${label}</small><span class="go">${ARROW}</span></button>`
+    : `<div><b class="${cls}">${val}</b><small>${label}</small></div>`;
+  const hasTop = Array.isArray(r[R.top]);
+  $("playerBody").innerHTML = `${playerHead(r)}
     <div class="stats">
-      <div><b class="pts">${fmt(r[R.total])}</b><small>points</small></div>
-      <div><b>${r[R.wr]}</b><small>world records</small></div>
-      <div><b>${r[R.t10]}</b><small>top 10 times</small></div>
-      <div><b>${r[R.t100]}</b><small>top 100 times</small></div>
-      <div><b>${pct(r)}%</b><small>completion (${r[R.maps]}/${M.maps.length} maps in top ${fmt(M.depth)})</small></div>
-      <div><b>${fmt(r[R.total] / Math.max(r[R.maps], 1))}</b><small>points / map</small></div>
-      <div><b>${bestCamp(r)}</b><small>best campaign rank</small></div>
-      <div><b>${avgRank(r)}</b><small>average campaign rank</small></div>
-      <div><b>${esc(M.campaigns[topCamp]?.name ?? "–")}</b><small>most points in</small></div>
+      ${box(fmt(r[R.total]), "points", null, "pts")}
+      ${box(r[R.wr], "world records", hasTop && r[R.wr] ? "list:1" : null)}
+      ${box(r[R.t10], "top 10 times", hasTop && r[R.t10] ? "list:10" : null)}
+      ${box(r[R.t100], "top 100 times", hasTop && r[R.t100] ? "list:100" : null)}
+      ${box(pct(r) + "%", `completion (${r[R.maps]}/${M.maps.length} maps in top ${fmt(M.depth)})`)}
+      ${box(fmt(r[R.total] / Math.max(r[R.maps], 1)), "points / map")}
+      ${box(bestCamp(r), "best campaign rank", bestCi >= 0 ? `camp:${bestCi}` : null)}
+      ${box(avgRank(r), "average campaign rank")}
+      ${box(esc(M.campaigns[topCamp]?.name ?? "–"), "most points in", camp[topCamp] > 0 ? `camp:${topCamp}` : null)}
     </div>
     ${M.styles.length ? `<div style="margin:-4px 0 12px"><div class="muted" style="font-size:12px;margin-bottom:4px">Strongest styles</div>${
       Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5)
         .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR` : ""}`)).join("")}</div>` : ""}
-    <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow"><span>${esc(c.name)}</span>
+    <div class="muted" style="font-size:12px;margin-bottom:4px">Campaigns <span style="opacity:.7">· click one to see its maps</span></div>
+    <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow${camp[i] ? " click" : ""}" ${camp[i] ? `data-view="camp:${i}"` : ""}><span>${esc(c.name)}</span>
       <div class="bar"><i style="width:${(camp[i] / max * 100).toFixed(1)}%"></i></div>
       <span class="num">${camp[i] ? fmt(camp[i]) : "–"}</span></div>`).reverse().join("")}</div>`;
-  $("player").showModal();
+  $("playerBody").querySelectorAll("[data-view]").forEach(el => el.onclick = () => {
+    const [kind, v] = el.dataset.view.split(":");
+    kind === "list" ? playerList(+v) : playerCampaign(+v); });
+}
+
+const backBtn = `<button type="button" class="back">${ARROW}Back</button>`;
+const wireBack = () => { $("playerBody").querySelector(".back").onclick = playerMain; $("player").scrollTop = 0; };
+
+// every map where the player has a time in the top `lim` (1 = world records)
+function playerList(lim) {
+  const r = playerRow, list = r[R.top].filter(([, p]) => p <= lim)
+    .sort((a, b) => a[1] - b[1] || M.maps[b[0]].c - M.maps[a[0]].c || a[0] - b[0]);
+  const title = lim === 1 ? "World records" : `Top ${lim} times`;
+  $("playerBody").innerHTML = `${backBtn}${playerHead(r)}
+    <h3 class="sub-h">${title} <span class="muted">· ${list.length}</span></h3>
+    <div class="wrap"><table class="ptable"><thead><tr><th>Map</th><th>Campaign</th><th class="num">Rank</th><th class="num">Time</th><th class="num">Points</th></tr></thead>
+    <tbody>${list.map(([mi, p, t]) => { const m = M.maps[mi];
+      return `<tr><td>${mapLink(m)}</td><td class="muted">${esc(M.campaigns[m.c].name)}</td>
+        <td class="num ${p <= 3 ? "r" + p : ""}">#${p}</td><td class="num">${fmtTime(t)}</td><td class="num">${fmt(mapPts(p))}</td></tr>`; }).join("")}</tbody></table></div>`;
+  wireBack();
+}
+
+// the player's results on every map of one campaign, and their rank in that campaign
+async function playerCampaign(ci) {
+  const r = playerRow, c = M.campaigns[ci];
+  $("playerBody").innerHTML = `${backBtn}${playerHead(r)}<h3 class="sub-h">${esc(c.name)}</h3><div class="muted">Loading …</div>`;
+  wireBack();
+  let d;
+  try { d = await loadCamp(ci); } catch (e) {
+    if (playerRow === r) $("playerBody").querySelector(".muted:last-child").textContent = "Could not load this campaign."; return; }
+  if (playerRow !== r) return;
+  const sums = new Map();
+  d.e.forEach(list => list.forEach(([p, , wr]) => sums.set(wr, (sums.get(wr) || 0) + mapPts(p))));
+  const mine = Math.round(sums.get(r[R.rank]) || 0);
+  let rank = 1; sums.forEach(v => { if (Math.round(v) > mine) rank++; });
+  const rows_ = d.maps.map((mi, k) => ({m: M.maps[mi], e: d.e[k].find(x => x[2] === r[R.rank])}));
+  const inTop = rows_.filter(x => x.e).length;
+  $("playerBody").innerHTML = `${backBtn}${playerHead(r)}
+    <h3 class="sub-h">${esc(c.name)}</h3>
+    <div class="stats">
+      <div><b class="pts">${fmt(mine)}</b><small>campaign points</small></div>
+      <div><b>${mine ? "#" + fmt(rank) : "–"}</b><small>campaign rank (of ${fmt(sums.size)})</small></div>
+      <div><b>${inTop}/${rows_.length}</b><small>maps in top ${fmt(M.depth)}</small></div>
+      <div><b>${rows_.filter(x => x.e && x.e[0] === 1).length}</b><small>world records</small></div>
+    </div>
+    <div class="wrap"><table class="ptable"><thead><tr><th>Map</th><th class="num">Rank</th><th class="num">Time</th><th class="num">WR</th><th class="num">Points</th></tr></thead>
+    <tbody>${rows_.map(({m, e}) => `<tr><td>${mapLink(m)}</td>
+      <td class="num ${e && e[0] <= 3 ? "r" + e[0] : ""}">${e ? "#" + fmt(e[0]) : dash}</td>
+      <td class="num">${e ? fmtTime(e[1]) : dash}</td><td class="num muted">${fmtTime(m.wrTime)}</td>
+      <td class="num">${e ? fmt(mapPts(e[0])) : dash}</td></tr>`).join("")}</tbody></table></div>`;
+  wireBack();
 }
 
 function renderCampaigns() {

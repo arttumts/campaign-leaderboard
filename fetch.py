@@ -480,6 +480,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     best = np.full(n_acc, 10 ** 6, np.int32)
 
     maps_out, fresh = [], {s: [] for s in SEGMENTS}
+    map_entries = []          # per site map: (account idx, position, time) arrays, for the player and campaign views
     for ci, c in enumerate(campaigns):
         for m in c["maps"]:
             st = map_states.get(m["uid"], {})
@@ -507,6 +508,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     np.add.at(stats["at"], idx[score <= at], 1)
                 np.minimum.at(best, idx, pos)
                 map_groups.append((g, idx, pos, pts))
+                map_entries.append((idx, pos, np.fromiter((e[2] for e in entries), np.int64, len(entries))))
+            else:
+                map_entries.append(None)
             a = st.get("A", {}).get("e", [])
             wr = min(a, key=lambda e: e[1]) if a else None
             tm = tmx["maps"].get(m["uid"], {})
@@ -523,6 +527,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     # best finish in a single campaign's ranking, and in how many campaigns it was reached
     camp_best = np.full(n_acc, 0, np.int32)
     camp_best_n = np.zeros(n_acc, np.int32)
+    camp_best_ci = np.full(n_acc, -1, np.int32)     # campaign of the best finish (the latest one on ties)
     camp_rank_sum = np.zeros(n_acc, np.float64)
     camp_count = np.zeros(n_acc, np.int32)
     for ci in range(n_camp):
@@ -540,6 +545,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         camp_best_n[o[same]] += 1
         camp_best[o[better]] = r[better]
         camp_best_n[o[better]] = 1
+        camp_best_ci[o[better | same]] = ci
 
     zone_info = [countries.get(z, ("", "")) if z else ("", "") for z in account_zones]
 
@@ -549,13 +555,10 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         r = [int(world_rank[i]), names.get(aid) or aid[:8], code, round(float(total[i])),
              int(stats["wr"][i]), int(stats["t10"][i]), int(stats["t100"][i]), int(stats["at"][i]),
              int(stats["maps"][i]), [int(camp_best[i]), int(camp_best_n[i]),
-              round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0], [int(round(x)) for x in camp[i]],
-             [[g, int(round(v[0])), int(v[1])] for g, v in sorted(gacc.get(i, {}).items())]]
-        tag = (tags or {}).get(aid)
-        if crank is not None or tag:
-            r.append(crank or 0)
-        if tag:
-            r.append(tag)
+              round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0, int(camp_best_ci[i])],
+             [int(round(x)) for x in camp[i]],
+             [[g, int(round(v[0])), int(v[1])] for g, v in sorted(gacc.get(i, {}).items())],
+             crank or 0, (tags or {}).get(aid, ""), top100.get(i, [])]
         return r
 
     by_country = {}
@@ -580,6 +583,29 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             else:
                 v[0] += p
                 v[1] += ps == 1
+
+    # every top-100 time of a player shown on the site: [map index, position, time] (for the WR / top 10 / top 100 lists)
+    top100 = {}
+    for mi, me in enumerate(map_entries):
+        if me is None:
+            continue
+        idx, pos, score = me
+        for i, p, t in zip(idx.tolist(), pos.tolist(), score.tolist()):
+            if p <= 100 and shown[i]:
+                top100.setdefault(i, []).append([mi, p, t])
+
+    # one file per campaign with every map's top times: [position, time, world rank] (loaded when a campaign is opened)
+    (OUT / "camp").mkdir(parents=True, exist_ok=True)
+    for old in (OUT / "camp").glob("*.json"):
+        old.unlink()
+    for ci in range(n_camp):
+        mis = [mi for mi, m in enumerate(maps_out) if m["c"] == ci]
+        e = []
+        for mi in mis:
+            me = map_entries[mi]
+            e.append([] if me is None else
+                     [[p, t, int(world_rank[i])] for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1])])
+        save_json(OUT / "camp" / f"{ci}.json", {"maps": mis, "e": e})
 
     top_rows = [row(i) for i in order[:TOP_ROWS]]
     (OUT / "c").mkdir(parents=True, exist_ok=True)
