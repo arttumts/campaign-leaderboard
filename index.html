@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trackmania – all-time campaign points</title>
+<style>
+  :root {
+    --bg: #0e1116; --panel: #161b22; --panel2: #1c232d; --line: #2a3340;
+    --text: #e6edf3; --muted: #8b98a8; --accent: #3ee08f; --accent2: #2bb3ff;
+    --gold: #f5c542; --silver: #c9d1d9; --bronze: #d08b52;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 28px 24px 8px; max-width: 1200px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.3px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 13px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 0 24px 48px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 18px 0; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .kpi small { color: var(--muted); }
+  nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; flex-wrap: wrap; }
+  nav button { background: none; border: 0; color: var(--muted); padding: 10px 14px; font: inherit; cursor: pointer;
+               border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  nav button.on { color: var(--text); border-color: var(--accent); }
+  .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  input, select { background: var(--panel); border: 1px solid var(--line); color: var(--text);
+                  padding: 8px 10px; border-radius: 8px; font: inherit; }
+  input[type=search] { min-width: 240px; }
+  .count { color: var(--muted); font-size: 13px; margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--bg); }
+  th.num, td.num { text-align: right; }
+  th.sorted::after { content: " ▾"; color: var(--accent); }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--panel); }
+  .r1 { color: var(--gold); font-weight: 700; } .r2 { color: var(--silver); font-weight: 700; } .r3 { color: var(--bronze); font-weight: 700; }
+  .pts { color: var(--accent); font-weight: 600; }
+  .bar { height: 6px; background: var(--panel2); border-radius: 3px; min-width: 80px; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .wrap { overflow-x: auto; }
+  .more { display: block; margin: 14px auto; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+          padding: 8px 18px; border-radius: 8px; cursor: pointer; font: inherit; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 10px; font-size: 15px; }
+  .card ol { margin: 0; padding-left: 22px; }
+  .card li { padding: 3px 0; display: flex; justify-content: space-between; gap: 10px; }
+  .card li > div > span:last-child { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .card ol li { display: list-item; } .card ol li > div { display: flex; justify-content: space-between; gap: 10px; }
+  .muted { color: var(--muted); }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+           width: min(760px, 94vw); padding: 20px 22px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h2 { margin: 0 0 2px; }
+  .close { float: right; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 14px 0; }
+  .stats div { background: var(--panel2); border-radius: 8px; padding: 8px 10px; }
+  .stats b { display: block; font-size: 18px; }
+  .stats small { color: var(--muted); font-size: 12px; }
+  .camps { max-height: 50vh; overflow-y: auto; }
+  .camprow { display: grid; grid-template-columns: 150px 1fr 70px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
+  .camprow .bar { height: 10px; }
+  .hidden { display: none; }
+  .err { background: #3a1c1c; border: 1px solid #6b2b2b; padding: 14px; border-radius: 10px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Trackmania <span>campaign points</span></h1>
+  <div class="sub" id="sub">Loading …</div>
+</header>
+<main>
+  <div class="kpis" id="kpis"></div>
+  <nav id="tabs">
+    <button data-tab="ranking" class="on">Overall ranking</button>
+    <button data-tab="campaigns">Campaigns</button>
+    <button data-tab="maps">Maps</button>
+    <button data-tab="stats">Stats</button>
+  </nav>
+
+  <section id="ranking">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search player …">
+      <select id="country"><option value="">All countries</option></select>
+      <select id="campFilter"><option value="">All campaigns combined</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="wrap"><table id="rankTable"></table></div>
+    <button class="more" id="more">Show more</button>
+  </section>
+
+  <section id="campaigns" class="hidden"><div class="grid" id="campGrid"></div></section>
+
+  <section id="maps" class="hidden">
+    <div class="tools">
+      <select id="mapCamp"></select>
+      <span class="count" id="mapCount"></span>
+    </div>
+    <div class="wrap"><table id="mapTable"></table></div>
+  </section>
+
+  <section id="stats" class="hidden"><div class="grid" id="statGrid"></div></section>
+</main>
+
+<dialog id="player">
+  <button class="close" onclick="this.closest('dialog').close()" aria-label="Close">×</button>
+  <div id="playerBody"></div>
+</dialog>
+
+<footer id="foot"></footer>
+
+<script>
+const fmt = n => Math.round(n).toLocaleString("en-GB");
+const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
+  return (m ? m + ":" + s.padStart(6, "0") : s); };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+
+let D, view = [], shown = 100, sortKey = "total", campIdx = "";
+
+fetch("data/data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(init)
+  .catch(e => { $("sub").innerHTML = ""; document.querySelector("main").innerHTML =
+    `<div class="err">Could not load data/data.json (${esc(e.message)}). Run <code>python fetch.py</code> first.</div>`; });
+
+function init(data) {
+  D = data;
+  const date = new Date(D.generated);
+  $("sub").textContent = `All official campaigns · open leaderboard · top ${fmt(D.topN)} per map · updated ${
+    isNaN(date) ? D.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"})}`;
+  $("foot").textContent = `Points: ranks 1–10 = 40,000 / rank, then tiered (top 100 = 2,000, top 1000 = 1,000). Only ranks within the top ${fmt(D.topN)} count.`;
+
+  const totalPts = D.players.reduce((a, p) => a + p.total, 0);
+  $("kpis").innerHTML = [
+    [D.campaigns.length, "campaigns"], [D.maps.length, "maps"],
+    [D.totalPlayers, "players in a top " + fmt(D.topN)],
+    [D.players[0]?.total ?? 0, "leader's points"],
+  ].map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><small>${l}</small></div>`).join("");
+
+  const countries = [...new Set(D.players.map(p => p.country).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en"));
+  $("country").innerHTML += countries.map(c => `<option>${esc(c)}</option>`).join("");
+  const campOpts = D.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
+  $("campFilter").innerHTML += campOpts;
+  $("mapCamp").innerHTML = campOpts;
+
+  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+    ["ranking", "campaigns", "maps", "stats"].forEach(id => $(id).classList.toggle("hidden", id !== b.dataset.tab));
+  });
+  ["q", "country", "campFilter"].forEach(id => $(id).oninput = () => { shown = 100; renderRanking(); });
+  $("more").onclick = () => { shown += 200; renderRanking(); };
+  $("mapCamp").oninput = renderMaps;
+
+  renderRanking(); renderCampaigns(); renderMaps(); renderStats();
+}
+
+const cols = [
+  ["rank", "#", true], ["name", "Player"], ["country", "Country"], ["total", "Points", true], ["bar", ""],
+  ["wr", "WRs", true], ["t10", "Top 10", true], ["t100", "Top 100", true], ["maps", "Maps ranked", true], ["best", "Best rank", true],
+];
+
+function renderRanking() {
+  campIdx = $("campFilter").value;
+  const q = $("q").value.trim().toLowerCase(), c = $("country").value;
+  const score = p => campIdx === "" ? p.total : p.camp[campIdx];
+  let list = D.players.map(p => ({...p, _s: score(p)}));
+  if (campIdx !== "") list = list.filter(p => p._s > 0);
+  list.sort((a, b) => b._s - a._s);
+  list.forEach((p, i) => p._rank = i + 1);   // rank by selected metric, before filtering
+  if (sortKey !== "total") {
+    const asc = sortKey === "best";
+    list.sort((a, b) => asc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]);
+  }
+  if (c) list = list.filter(p => p.country === c);
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q));
+  view = list;
+  const max = list.reduce((m, p) => Math.max(m, p._s), 1);
+  const head = `<thead><tr>${cols.map(([k, l, n]) =>
+    `<th data-k="${k}" class="${n ? "num" : ""} ${sortKey === k || (k === "total" && sortKey === "total") ? "sorted" : ""}">${l}</th>`).join("")}</tr></thead>`;
+  const rows = list.slice(0, shown).map((p, i) => `<tr data-i="${i}">
+    <td class="num ${p._rank <= 3 ? "r" + p._rank : ""}">${p._rank}</td>
+    <td>${esc(p.name)}</td><td class="muted">${esc(p.country)}</td>
+    <td class="num pts">${fmt(p._s)}</td>
+    <td><div class="bar"><i style="width:${(p._s / max * 100).toFixed(1)}%"></i></div></td>
+    <td class="num">${p.wr || ""}</td><td class="num">${p.t10 || ""}</td><td class="num">${p.t100 || ""}</td>
+    <td class="num">${p.maps}</td><td class="num">${p.best}</td></tr>`).join("");
+  $("rankTable").innerHTML = head + `<tbody>${rows}</tbody>`;
+  $("count").textContent = `${fmt(list.length)} players`;
+  $("more").classList.toggle("hidden", shown >= list.length);
+  $("rankTable").querySelectorAll("th").forEach(th => th.onclick = () => {
+    const k = th.dataset.k; if (k === "name" || k === "country" || k === "bar") return;
+    sortKey = (k === "rank") ? "total" : k; renderRanking(); });
+  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openPlayer(view[tr.dataset.i]));
+}
+
+function openPlayer(p) {
+  const max = Math.max(...p.camp, 1);
+  const played = p.camp.filter(x => x > 0).length;
+  const bestCamp = p.camp.indexOf(Math.max(...p.camp));
+  $("playerBody").innerHTML = `
+    <h2>${esc(p.name)}</h2><div class="muted">${esc(p.country)} · overall rank #${p.r}</div>
+    <div class="stats">
+      <div><b class="pts">${fmt(p.total)}</b><small>points</small></div>
+      <div><b>${p.wr}</b><small>world records</small></div>
+      <div><b>${p.t10}</b><small>top 10 times</small></div>
+      <div><b>${p.t100}</b><small>top 100 times</small></div>
+      <div><b>${p.maps}/${D.maps.length}</b><small>maps in top ${fmt(D.topN)}</small></div>
+      <div><b>${fmt(p.total / Math.max(p.maps, 1))}</b><small>points / map</small></div>
+      <div><b>${played}</b><small>campaigns with points</small></div>
+      <div><b>${esc(D.campaigns[bestCamp]?.name ?? "–")}</b><small>best campaign</small></div>
+    </div>
+    <div class="camps">${D.campaigns.map((c, i) => `<div class="camprow"><span>${esc(c.name)}</span>
+      <div class="bar"><i style="width:${(p.camp[i] / max * 100).toFixed(1)}%"></i></div>
+      <span class="num">${p.camp[i] ? fmt(p.camp[i]) : "–"}</span></div>`).reverse().join("")}</div>`;
+  $("player").showModal();
+}
+
+function renderCampaigns() {
+  $("campGrid").innerHTML = D.campaigns.map((c, i) => {
+    const top = D.players.filter(p => p.camp[i] > 0).sort((a, b) => b.camp[i] - a.camp[i]);
+    const maps = D.maps.filter(m => m.c === i);
+    const wrs = {}; maps.forEach(m => m.wrName && (wrs[m.wrName] = (wrs[m.wrName] || 0) + 1));
+    const wrLeader = Object.entries(wrs).sort((a, b) => b[1] - a[1])[0];
+    return `<div class="card"><h3>${esc(c.name)}</h3>
+      <div class="muted" style="font-size:13px;margin-bottom:8px">${fmt(top.length)} players with points${wrLeader ? ` · most WRs: ${esc(wrLeader[0])} (${wrLeader[1]})` : ""}</div>
+      <ol>${top.slice(0, 5).map(p => `<li><div><span>${esc(p.name)}</span><span>${fmt(p.camp[i])}</span></div></li>`).join("")}</ol></div>`;
+  }).reverse().join("");
+}
+
+function renderMaps() {
+  const ci = +$("mapCamp").value;
+  const maps = D.maps.filter(m => m.c === ci);
+  $("mapCount").textContent = `${maps.length} maps`;
+  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>WR holder</th><th class="num">WR time</th><th class="num">Times ranked</th></tr></thead>
+    <tbody>${maps.map(m => `<tr style="cursor:default"><td>${esc(m.name)}</td><td>${esc(m.wrName ?? "–")}</td>
+      <td class="num">${fmtTime(m.wrTime)}</td><td class="num">${fmt(m.n)}</td></tr>`).join("")}</tbody>`;
+}
+
+function renderStats() {
+  const P = D.players;
+  const topBy = (key, n = 10, f = p => p[key]) => [...P].filter(p => f(p) > 0).sort((a, b) => f(b) - f(a)).slice(0, n);
+  const card = (title, list, f, unit = "") =>
+    `<div class="card"><h3>${title}</h3><ol>${list.map(p => `<li><div><span>${esc(p.name)}</span><span>${f(p)}${unit}</span></div></li>`).join("")}</ol></div>`;
+
+  const bestSingle = P.flatMap(p => p.camp.map((v, i) => ({name: p.name, v, i}))).sort((a, b) => b.v - a.v).slice(0, 10);
+  const byCountry = {};
+  P.forEach(p => { if (!p.country) return; const c = byCountry[p.country] ||= {n: 0, pts: 0, wr: 0}; c.n++; c.pts += p.total; c.wr += p.wr; });
+  const countries = Object.entries(byCountry).sort((a, b) => b[1].pts - a[1].pts).slice(0, 10);
+  const allround = topBy("camps", 10, p => p.camp.filter(x => x > 0).length);
+
+  $("statGrid").innerHTML = [
+    card("Most world records", topBy("wr"), p => p.wr),
+    card("Most top 10 times", topBy("t10"), p => p.t10),
+    card("Most maps ranked", topBy("maps"), p => p.maps, ` / ${D.maps.length}`),
+    card("Best average per map (min. 50 maps)", [...P].filter(p => p.maps >= 50)
+      .sort((a, b) => b.total / b.maps - a.total / a.maps).slice(0, 10), p => fmt(p.total / p.maps)),
+    card("Most all-round (points in most campaigns)", allround, p => p.camp.filter(x => x > 0).length, ` / ${D.campaigns.length}`),
+    `<div class="card"><h3>Best single campaigns</h3><ol>${bestSingle.map(x =>
+      `<li><div><span>${esc(x.name)} <span class="muted">· ${esc(D.campaigns[x.i].name)}</span></span><span>${fmt(x.v)}</span></div></li>`).join("")}</ol></div>`,
+    `<div class="card"><h3>Countries by total points (listed players)</h3><ol>${countries.map(([c, v]) =>
+      `<li><div><span>${esc(c)} <span class="muted">· ${fmt(v.n)} players, ${v.wr} WRs</span></span><span>${fmt(v.pts)}</span></div></li>`).join("")}</ol></div>`,
+  ].join("");
+}
+</script>
+</body>
+</html>
