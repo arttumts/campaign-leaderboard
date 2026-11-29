@@ -22,6 +22,23 @@
   h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.3px; }
   h1 span { color: var(--accent); }
   .sub { color: var(--muted); font-size: 13px; }
+  .banner { position: relative; overflow: hidden; margin: 0 0 18px; min-height: 132px; border-radius: 12px;
+            background: var(--panel); border: 1px solid var(--line); }
+  .banner-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .banner-body { position: relative; display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+                 gap: 12px; min-height: 132px; padding: 18px 26px; text-align: right; }
+  .fact { transition: opacity .45s ease, transform .45s ease; max-width: 560px; }
+  .fact.out { opacity: 0; transform: translateY(6px); }
+  .fact .fk { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .8px; }
+  .fact .fb { font-family: "Barlow Semi Condensed", "Barlow", sans-serif; font-size: 34px; font-weight: 700; line-height: 1.1; margin: 2px 0; }
+  .fact .fb .flag { width: 26px; height: 19px; vertical-align: 1px; }
+  .fact .fs { color: var(--muted); font-size: 14px; }
+  .fact .fs b { color: var(--text); font-weight: 600; }
+  .fact-dots { display: flex; gap: 6px; }
+  .fact-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #3a4656; cursor: pointer; transition: background .3s, width .3s; }
+  .fact-dots button.on { width: 22px; border-radius: 4px; background: linear-gradient(90deg, #45ecb8, #14cfe0); }
+  @media (max-width: 600px) { .banner-body { align-items: flex-start; text-align: left; } .fact .fb { font-size: 26px; } }
+  @media (prefers-reduced-motion: reduce) { .fact { transition: none; } }
   .infobar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 29px; }
   .infobox { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 12.5px;
              background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
@@ -171,6 +188,31 @@
 </header>
 <main>
   <div class="kpis" id="kpis"></div>
+  <section class="banner" id="banner" aria-label="Facts">
+    <svg class="banner-art" viewBox="0 0 900 160" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="bnFade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#fff" stop-opacity=".35"/><stop offset=".85" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <mask id="bnMask"><rect width="900" height="160" fill="url(#bnFade)"/></mask>
+        <linearGradient id="bnRoad" x1="0" x2="1"><stop offset="0" stop-color="#45ecb8"/><stop offset="1" stop-color="#14cfe0"/></linearGradient>
+        <pattern id="bnCheck" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e6edf3"/><rect x="8" y="8" width="8" height="8" fill="#e6edf3"/></pattern>
+        <filter id="bnGlow"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <g mask="url(#bnMask)">
+        <rect width="900" height="160" fill="#121923"/>
+        <path d="M-40 150 C 120 150, 140 40, 300 40 S 480 140, 640 120 S 820 20, 960 30" fill="none" stroke="url(#bnRoad)" stroke-width="34" opacity=".18" filter="url(#bnGlow)"/>
+        <path d="M-40 150 C 120 150, 140 40, 300 40 S 480 140, 640 120 S 820 20, 960 30" fill="none" stroke="#1d2733" stroke-width="30"/>
+        <path d="M-40 150 C 120 150, 140 40, 300 40 S 480 140, 640 120 S 820 20, 960 30" fill="none" stroke="url(#bnRoad)" stroke-width="2.5" stroke-dasharray="18 14" opacity=".8"/>
+        <path d="M-40 168 C 120 168, 150 58, 300 58 S 470 158, 640 138 S 820 38, 960 48" fill="none" stroke="#45ecb8" stroke-width="2" opacity=".35"/>
+        <path d="M-40 132 C 120 132, 130 22, 300 22 S 490 122, 640 102 S 820 2, 960 12" fill="none" stroke="#14cfe0" stroke-width="2" opacity=".35"/>
+        <rect x="232" y="18" width="16" height="48" fill="url(#bnCheck)" opacity=".55" transform="rotate(8 240 42)"/>
+        <g opacity=".22" stroke="#45ecb8" stroke-width="2"><path d="M60 30h70M40 46h90M75 62h55"/><path d="M380 92h80M400 108h60"/></g>
+      </g>
+    </svg>
+    <div class="banner-body">
+      <div class="fact" id="fact" aria-live="polite"></div>
+      <div class="fact-dots" id="factDots" role="tablist" aria-label="Choose a fact"></div>
+    </div>
+  </section>
   <nav id="tabs">
     <button data-tab="ranking" class="on">Ranking</button>
     <button data-tab="campaigns">Campaigns</button>
@@ -308,11 +350,8 @@ function init() {
   $("kpis").innerHTML = [
     [M.campaigns.length, "campaigns"], [M.maps.length, "maps"], [M.players, "players with points"],
     [new Set(M.maps.map(m => m.wrName).filter(Boolean)).size, "different WR holders"],
-  ].map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><small>${l}</small></div>`).join("")
-    + (() => {   // most current world records
-      const n = {}; M.maps.forEach(m => { if (m.wrName) (n[m.wrName] ??= {c: 0, code: m.wrCode}).c++; });
-      const [name, v] = Object.entries(n).sort((a, b) => b[1].c - a[1].c)[0] ?? [];
-      return name ? `<div class="kpi"><b>${v.c}</b><small>WRs held by ${flag(v.code)}${esc(name)}</small></div>` : ""; })();
+  ].map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><small>${l}</small></div>`).join("");
+  startBanner();
 
   const campOpts = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
   $("mapCamp").innerHTML += campOpts;
@@ -473,6 +512,77 @@ const groupSel = st => {        // which tag groups count under the style filter
   if (!st.set.size) return null;
   return M.groups.map(g => { const hit = g.tags.some(t => st.set.has(t)); return st.mode === "include" ? hit : !hit; });
 };
+
+// ---------- rotating facts banner
+function buildFacts() {
+  const F = [], who = r => `${flag(r[R.code])}${esc(r[R.name])}`, secs = ms => (ms / 1000).toFixed(3) + " s";
+  const cur = M.campaigns.length - 1;
+  const add = (k, b, s) => F.push({k, b, s});
+  // current campaign leader
+  const lead = [...TOP].sort((a, b) => b[R.camp][cur] - a[R.camp][cur])[0];
+  if (lead?.[R.camp][cur]) add(`${esc(M.campaigns[cur].name)} leader`, who(lead), `<b>${fmt(lead[R.camp][cur])}</b> points this season`);
+  // most WRs held right now
+  const wrs = {}; M.maps.forEach(m => { if (m.wrName) (wrs[m.wrName] ??= {c: 0, code: m.wrCode}).c++; });
+  const topWr = Object.entries(wrs).sort((a, b) => b[1].c - a[1].c)[0];
+  if (topWr) add("Most world records", `${topWr[1].c} WRs`, `held by ${flag(topWr[1].code)}<b>${esc(topWr[0])}</b>`);
+  // lead for #1
+  if (TOP[1]) add("Lead at the top", `+${fmt(TOP[0][R.total] - TOP[1][R.total])}`, `${who(TOP[0])} ahead of ${who(TOP[1])}`);
+  // most campaign wins
+  const wins = [...TOP].filter(r => r[R.best][0] === 1).sort((a, b) => b[R.best][1] - a[R.best][1])[0];
+  if (wins) add("Most campaign wins", who(wins), `<b>${wins[R.best][1]}</b> campaign${wins[R.best][1] > 1 ? "s" : ""} won`);
+  // top country
+  const tc = M.countries[0];
+  if (tc) add("Top country", `${flag(tc.code)}${esc(tc.name)}`, `<b>${fmt(tc.points)}</b> points from ${fmt(tc.players)} players`);
+  // country with most WRs
+  const cw = {}; M.maps.forEach(m => { if (m.wrCode) cw[m.wrCode] = (cw[m.wrCode] || 0) + 1; });
+  const tcw = Object.entries(cw).sort((a, b) => b[1] - a[1])[0];
+  if (tcw) add("Most WRs by country", `${flag(tcw[0])}${esc(countryName(tcw[0]))}`, `holds <b>${tcw[1]}</b> of ${M.maps.length} world records`);
+  // best single campaign ever
+  let bc = null; TOP.forEach(r => r[R.camp].forEach((v, i) => { if (!bc || v > bc.v) bc = {r, v, i}; }));
+  if (bc) add("Best single campaign", fmt(bc.v), `${who(bc.r)} in <b>${esc(M.campaigns[bc.i].name)}</b>`);
+  // WR vs author time
+  const gaps = M.maps.filter(m => m.at && m.wrTime).map(m => ({m, g: m.at - m.wrTime})).sort((a, b) => a.g - b.g);
+  if (gaps.length) {
+    const lo = gaps[0], hi = gaps.at(-1);
+    add("Closest WR to author time", secs(lo.g), `under AT on <b>${esc(lo.m.name)}</b> by ${flag(lo.m.wrCode)}${esc(lo.m.wrName ?? "")}`);
+    add("Biggest WR to author gap", secs(hi.g), `under AT on <b>${esc(hi.m.name)}</b> by ${flag(hi.m.wrCode)}${esc(hi.m.wrName ?? "")}`);
+  }
+  // longest WR
+  const lw = [...M.maps].filter(m => m.wrTime).sort((a, b) => b.wrTime - a.wrTime)[0];
+  if (lw) add("Longest world record", fmtTime(lw.wrTime), `<b>${esc(lw.name)}</b> by ${flag(lw.wrCode)}${esc(lw.wrName ?? "")}`);
+  // most contested campaign (most different WR holders)
+  const mc = M.campaigns.map((c, i) => ({c, n: new Set(M.maps.filter(m => m.c === i && m.wrName).map(m => m.wrName)).size})).sort((a, b) => b.n - a.n)[0];
+  if (mc?.n) add("Most contested campaign", esc(mc.c.name), `<b>${mc.n}</b> different WR holders`);
+  // points in every campaign
+  const all = TOP.filter(r => r[R.camp].every(v => v > 0)).length;
+  add("Played them all", fmt(all), `players with points in all <b>${M.campaigns.length}</b> campaigns`);
+  // top 10 club
+  add("Top 10 club", fmt(TOP.filter(r => r[R.t10] > 0).length), "players with at least one top 10 time");
+  // most common style
+  const st = M.styles[0];
+  if (st) add("Most common style", `${chip(st.id)}`, `<b>${st.maps}</b> of ${M.maps.length} official maps`);
+  return F;
+}
+let factTimer = null, factIdx = 0, FACTS = [];
+function showFact(i, animate = true) {
+  factIdx = (i + FACTS.length) % FACTS.length;
+  const f = FACTS[factIdx], el = $("fact");
+  const paint = () => { el.innerHTML = `<div class="fk">${f.k}</div><div class="fb">${f.b}</div><div class="fs">${f.s}</div>`; el.classList.remove("out"); };
+  [...$("factDots").children].forEach((d, k) => { d.classList.toggle("on", k === factIdx); d.setAttribute("aria-selected", k === factIdx); });
+  if (!animate || reduceMotion()) return paint();
+  el.classList.add("out"); setTimeout(paint, 450);
+}
+function startBanner() {
+  FACTS = buildFacts();
+  if (!FACTS.length) { $("banner").hidden = true; return; }
+  $("factDots").innerHTML = FACTS.map((f, i) => `<button type="button" role="tab" aria-label="Fact ${i + 1}"></button>`).join("");
+  [...$("factDots").children].forEach((d, i) => d.onclick = () => { showFact(i); restart(); });
+  const restart = () => { clearInterval(factTimer); factTimer = setInterval(() => showFact(factIdx + 1), 10000); };
+  $("banner").onmouseenter = () => clearInterval(factTimer);     // pause while the mouse is over it
+  $("banner").onmouseleave = restart;
+  showFact(Math.floor(Math.random() * FACTS.length), false);
+  restart();
+}
 
 const cols = [
   ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"],
