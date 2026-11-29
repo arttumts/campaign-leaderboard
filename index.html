@@ -129,6 +129,24 @@
   a.maplink { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--muted); }
   a.maplink:hover { color: var(--accent); border-color: var(--accent); }
   .wide { grid-column: 1 / -1; }
+  .push-right { margin-left: auto; }
+  .dd-pop.right { left: auto; right: 0; }
+  .ms-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 8px; }
+  .ms-mode { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+  .ms-mode button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; padding: 4px 11px;
+                    border-radius: 999px; cursor: pointer; transition: background-color .2s, color .2s; }
+  .ms-mode button.on[data-mode="include"] { background: rgba(62, 224, 143, .18); color: var(--accent); }
+  .ms-mode button.on[data-mode="exclude"] { background: rgba(239, 68, 68, .18); color: #ff8a8a; }
+  .ms-clear { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 6px; }
+  .ms-clear:hover { color: var(--text); }
+  .ms-opt { display: flex; align-items: center; gap: 0; }
+  .ms-box { flex: none; width: 16px; height: 16px; margin-right: 10px; border-radius: 4px; border: 1.5px solid #4a5666; display: grid; place-items: center; }
+  .ms-opt.sel .ms-box { background: var(--accent); border-color: var(--accent); }
+  .ms-excl .ms-opt.sel .ms-box { background: #ef4444; border-color: #ef4444; }
+  .ms-opt.sel .ms-box::after { content: ""; width: 8px; height: 4px; border: solid #0e1116; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+  .ms-excl .ms-opt.sel .ms-box::after { width: 8px; height: 0; border-width: 0 0 2px 0; transform: none; }
+  .ms-opt.sel { color: var(--text); font-weight: 500; }
+  .dd-btn .excl { color: #ff8a8a; }
   .globe { display: inline-block; width: 20px; margin-right: 10px; text-align: center; }
   .dd-empty { padding: 8px 10px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .dd-btn svg { transition: none; } }
@@ -154,10 +172,9 @@
   <section id="ranking">
     <div class="tools">
       <input type="search" id="q" placeholder="Search player …">
-      <select id="country"><option value="">World</option></select>
-      <select id="campFilter"><option value="">All campaigns combined</option></select>
-      <select id="styleFilter"><option value="">All styles</option></select>
-      <span class="count" id="count"></span>
+      <div id="campMS"></div>
+      <div id="styleMS"></div>
+      <div id="countryMS" class="push-right"></div>
     </div>
     <div class="note" id="note"></div>
     <div class="wrap"><table id="rankTable"></table></div>
@@ -188,8 +205,8 @@
 
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
-//              campaignPoints[], stylePoints[], styleWRs[], countryRank?]   (styles in the order of meta.styles)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, spts: 11, swr: 12, crank: 13};
+//              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -278,19 +295,23 @@ function init() {
     [M.countries.length, "countries"], [TOP[0]?.[R.total] ?? 0, "leader's points"],
   ].map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><small>${l}</small></div>`).join("");
 
-  $("country").innerHTML += [...M.countries].sort((a, b) => a.name.localeCompare(b.name, "en"))
-    .map(c => `<option value="${c.code}">${esc(c.name)} (${fmt(c.players)})</option>`).join("");
   const campOpts = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
-  $("campFilter").innerHTML += campOpts;
   $("mapCamp").innerHTML += campOpts;
   $("mapCamp").value = String(M.campaigns.length - 1);
   const styleOpts = M.styles.map((st, i) => `<option value="${i}">${esc(st.name)} (${st.maps} maps)</option>`).join("");
-  $("styleFilter").innerHTML += styleOpts;
   $("mapStyle").innerHTML += styleOpts;
   const styleDeco = v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles[v])}"></span>`;
-  fancySelect($("country"), {search: true, deco: v => v ? flag(v) : `<span class="globe">🌍</span>`});
-  fancySelect($("campFilter"));
-  fancySelect($("styleFilter"), {deco: styleDeco});
+  // a campaign filter and a style filter can't be combined (the data has style points per tag group, not per campaign):
+  // choosing one clears the other
+  MS.camp = multiSelect($("campMS"), {allLabel: "All campaigns", noun: "campaigns",
+    items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
+    onChange: st => { if (st.set.size) MS.style.clear(); shown = 100; renderRanking(); }});
+  MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles",
+    items: M.styles.map(st => ({value: st.id, label: st.name, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
+    onChange: st => { if (st.set.size) MS.camp.clear(); shown = 100; renderRanking(); }});
+  MS.country = multiSelect($("countryMS"), {allLabel: "All countries", noun: "countries", search: true, right: true,
+    items: [...M.countries].sort((a, b) => a.name.localeCompare(b.name, "en")).map(c => ({value: c.code, label: c.name, deco: flag(c.code)})),
+    onChange: () => loadCountry()});
   fancySelect($("mapCamp"));
   fancySelect($("mapStyle"), {deco: styleDeco});
 
@@ -299,30 +320,25 @@ function init() {
     ["ranking", "campaigns", "maps", "countries", "stats"].forEach(id => $(id).classList.toggle("hidden", id !== b.dataset.tab));
     if (b.dataset.tab === "ranking") placePill(false);
   });
-  $("country").oninput = loadCountry;
   $("q").oninput = () => { shown = 100; renderRanking(); };
-  // a campaign and a style can't be combined: picking one resets the other
-  $("campFilter").oninput = () => { $("styleFilter").value = ""; $("styleFilter")._sync(); shown = 100; renderRanking(); };
-  $("styleFilter").oninput = () => { $("campFilter").value = ""; $("campFilter")._sync(); shown = 100; renderRanking(); };
   $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
   $("mapCamp").oninput = renderMaps;
 
   const params = new URLSearchParams(location.hash.slice(1));
-  if (params.get("country")) $("country").value = params.get("country");
+  if (params.get("country")) MS.country.set(params.get("country").split(",").filter(c => M.countries.some(x => x.code === c)));
   loadCountry();
   renderMaps(); renderCountries();
 }
 
 async function loadCountry() {
-  const code = $("country").value;
-  $("country")._sync?.();
-  history.replaceState(null, "", code ? `#country=${code}` : location.pathname);
-  if (!code) rows = TOP;
+  const st = MS.country.state, codes = [...st.set];
+  try { history.replaceState(null, "", codes.length && st.mode === "include" ? `#country=${codes.join(",")}` : location.pathname); } catch (e) {}
+  if (!codes.length) rows = TOP;
+  else if (st.mode === "exclude") rows = TOP.filter(r => !st.set.has(r[R.code]));
   else {
-    $("count").textContent = "Loading …";
-    countryCache[code] ??= await fetch(`data/c/${code}.json`).then(r => r.json());
-    rows = countryCache[code];
+    await Promise.all(codes.map(async c => { countryCache[c] ??= await fetch(`data/c/${c}.json`).then(r => r.json()); }));
+    rows = codes.length === 1 ? countryCache[codes[0]] : codes.flatMap(c => countryCache[c]).sort((a, b) => a[R.rank] - b[R.rank]);
   }
   shown = 100;
   renderRanking(); renderCampaigns(); renderStats();
@@ -369,6 +385,68 @@ function fancySelect(sel, {search = false, deco = () => ""} = {}) {
   sel._sync = label; label();
 }
 
+// Multi-select with include / exclude: state = {mode: "include" | "exclude", set: Set of values}
+function multiSelect(host, {items, allLabel, noun, search = false, right = false, onChange}) {
+  const state = {mode: "include", set: new Set()};
+  const wrap = document.createElement("div"); wrap.className = "dd";
+  wrap.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"></button>
+    <div class="dd-pop${right ? " right" : ""}" hidden>
+      <div class="ms-head"><span class="ms-mode" role="group" aria-label="Include or exclude">
+        <button type="button" data-mode="include">Include</button><button type="button" data-mode="exclude">Exclude</button></span>
+        <button type="button" class="ms-clear">Clear</button></div>
+      ${search ? `<input type="search" class="dd-search" placeholder="Filter …">` : ""}
+      <div class="dd-list" role="listbox" aria-multiselectable="true" tabindex="-1"></div></div>`;
+  host.append(wrap);
+  const btn = wrap.querySelector(".dd-btn"), pop = wrap.querySelector(".dd-pop"), list = wrap.querySelector(".dd-list"), input = wrap.querySelector(".dd-search");
+  let shownItems = [], active = 0;
+  const label = () => {
+    const n = state.set.size, one = n === 1 ? items.find(it => state.set.has(it.value)) : null;
+    const text = !n ? esc(allLabel) : one ? (one.deco ?? "") + esc(one.label) : `${n} ${noun}`;
+    btn.innerHTML = `<span>${n && state.mode === "exclude" ? `<span class="excl">Not:</span> ` : ""}${text}</span>${CHEVRON}`;
+    wrap.querySelectorAll(".ms-mode button").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
+    pop.classList.toggle("ms-excl", state.mode === "exclude");
+  };
+  const render = () => {
+    const q = (input?.value || "").toLowerCase();
+    shownItems = items.filter(it => it.label.toLowerCase().includes(q));
+    list.innerHTML = shownItems.length ? shownItems.map((it, i) => `<div role="option" aria-selected="${state.set.has(it.value)}"
+        class="dd-opt ms-opt${state.set.has(it.value) ? " sel" : ""}${i === active ? " act" : ""}" data-i="${i}"><span class="ms-box"></span>${it.deco ?? ""}${esc(it.label)}</div>`).join("")
+      : `<div class="dd-empty">No matches</div>`;
+  };
+  const changed = () => { label(); render(); onChange(state); };
+  const toggle = it => { if (!it) return; state.set.has(it.value) ? state.set.delete(it.value) : state.set.add(it.value); changed(); };
+  const close = () => { pop.hidden = true; wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  wrap._close = close;
+  btn.onclick = () => { if (!pop.hidden) return close();
+    document.querySelectorAll(".dd.open").forEach(d => d._close()); pop.hidden = false; wrap.classList.add("open");
+    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; active = 0; render(); (input || list).focus(); };
+  wrap.querySelectorAll(".ms-mode button").forEach(b => b.onclick = () => { if (state.mode !== b.dataset.mode) { state.mode = b.dataset.mode; changed(); } });
+  wrap.querySelector(".ms-clear").onclick = () => { if (state.set.size) { state.set.clear(); changed(); } };
+  list.onclick = e => { const el = e.target.closest(".ms-opt"); if (el) { active = +el.dataset.i; toggle(shownItems[active]); } };
+  if (input) input.oninput = () => { active = 0; render(); };
+  pop.onkeydown = e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { active = Math.max(0, Math.min(shownItems.length - 1, active + (e.key === "ArrowDown" ? 1 : -1))); render();
+      list.children[active]?.scrollIntoView({block: "nearest"}); e.preventDefault(); }
+    else if (e.key === "Enter" || (e.key === " " && e.target !== input)) { toggle(shownItems[active]); e.preventDefault(); }
+    else if (e.key === "Escape") { close(); btn.focus(); }
+  };
+  // composedPath: the clicked option may already be re-rendered (detached) by the time this runs
+  document.addEventListener("click", e => { if (!e.composedPath().includes(wrap)) close(); });
+  label();
+  return {state, set(values, mode = "include") { state.set = new Set(values); state.mode = mode; label(); }, clear() { state.set.clear(); label(); }};
+}
+// current filter states (filled in init)
+let MS = {};
+const styleTotals = r => {      // style id -> [points, WRs]; a map with several tags counts for each of its styles
+  const out = {};
+  for (const [g, p, w] of r[R.grp]) for (const t of M.groups[g].tags) { const v = out[t] ??= [0, 0]; v[0] += p; v[1] += w; }
+  return out;
+};
+const groupSel = st => {        // which tag groups count under the style filter
+  if (!st.set.size) return null;
+  return M.groups.map(g => { const hit = g.tags.some(t => st.set.has(t)); return st.mode === "include" ? hit : !hit; });
+};
+
 const cols = [
   ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"],
   ["wr", "WRs", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"],
@@ -376,11 +454,14 @@ const cols = [
 ];
 
 function renderRanking() {
-  const code = $("country").value, ci = $("campFilter").value, si = $("styleFilter").value, q = $("q").value.trim().toLowerCase();
-  const score = r => si !== "" ? r[R.spts][si] : ci === "" ? r[R.total] : r[R.camp][ci];
-  const wrs = r => si !== "" ? r[R.swr][si] : r[R.wr];
-  let list = rows.map(r => ({r, s: score(r), w: wrs(r)}));
-  if (ci !== "" || si !== "") list = list.filter(x => x.s > 0);
+  const q = $("q").value.trim().toLowerCase();
+  const cs = MS.camp.state, ctry = MS.country.state, gsel = groupSel(MS.style.state);
+  const campOn = cs.set.size > 0, styleOn = !!gsel, inCountries = ctry.set.size > 0 && ctry.mode === "include";
+  const campSum = r => { let t = 0; cs.set.forEach(i => t += r[R.camp][i]); return cs.mode === "include" ? t : r[R.total] - t; };
+  const styleSum = r => { let p = 0, w = 0; for (const [g, pts, wr] of r[R.grp]) if (gsel[g]) { p += pts; w += wr; } return [p, w]; };
+  let list = rows.map(r => { if (styleOn) { const [p, w] = styleSum(r); return {r, s: p, w}; }
+    return {r, s: campOn ? campSum(r) : r[R.total], w: r[R.wr]}; });
+  if (campOn || styleOn) list = list.filter(x => x.s > 0);
   list.sort((a, b) => b.s - a.s);
   list.forEach((x, i) => x.pos = i + 1);
   if (sortKey !== "total") {
@@ -392,22 +473,23 @@ function renderRanking() {
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q));
   view = list;
 
-  const scope = code ? countryName(code) : "World";
-  $("note").textContent = !code
-    ? `World list shows the top ${fmt(TOP.length)} players overall. Pick a country to see all of its players.`
-    : rows.length >= M.countryRows ? `Showing the top ${fmt(M.countryRows)} players from ${scope}.` : "";
-  if ((ci !== "" || si !== "") && !code) $("note").textContent += ` ${si !== "" ? "Style" : "Single-campaign"} view is limited to these players.`;
-  if (si !== "") $("note").textContent += ` Points and WRs from the ${M.styles[si].maps} ${M.styles[si].name} maps only; other columns count all maps.`;
+  const notes = [];
+  if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
+  if (!inCountries && (campOn || styleOn || ctry.set.size)) notes.push(`Based on the world top ${fmt(TOP.length)}.`);
+  if (styleOn) { const nm = M.groups.reduce((t, g, i) => t + (gsel[i] ? g.maps : 0), 0);
+    notes.push(`Points and WRs from ${nm} maps matching the style filter; other columns count all maps.`); }
+  else if (campOn) notes.push("Points from the selected campaigns; other columns count all campaigns.");
+  $("note").textContent = notes.join(" ");
 
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
       if (k === "meter") return `<th class="num meter-th"><span class="seg noanim" role="group" aria-label="Show ATs or completion"><span class="seg-pill"></span>${
         [["ats", "ATs"], ["completion", "Completion"]].map(([m, t]) => `<button type="button" data-m="${m}" class="${meterMode === m ? "on" : ""}${sortKey === m ? " sorted" : ""}" aria-pressed="${meterMode === m}">${t}</button>`).join("")}</span></th>`;
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
-      const lab = si !== "" && (k === "total" || k === "wr") ? `${l} <span class="muted">· ${esc(M.styles[si].name)}</span>` : l;
+      const lab = (styleOn && (k === "total" || k === "wr")) || (campOn && k === "total") ? `${l} <span class="muted">· filtered</span>` : l;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
-      const sub = code && ci === "" && si === "" ? `<div class="sub-rank">world #${fmt(r[R.rank])}</div>` : "";
+      const sub = inCountries && !campOn && !styleOn ? `<div class="sub-rank">world #${fmt(r[R.rank])}</div>` : "";
       return `<tr class="click" data-i="${i}">
         <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}">${x.pos}${sub}</td>
         <td>${flag(r[R.code])}${esc(r[R.name])}</td>
@@ -419,7 +501,6 @@ function renderRanking() {
           const from = meterAnim === "zero" ? 0 : meterAnim === "swap" ? pctOf(other) : null;
           return meterMode === "ats" ? meter(val, `${val}/${M.maps.length} author medals`, from)
             : meter(val, `${val}/${M.maps.length} maps in the top ${fmt(M.depth)}`, from); })()}</td></tr>`; }).join("")}</tbody>`;
-  $("count").textContent = `${fmt(list.length)} players · ${scope}`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
@@ -455,8 +536,8 @@ function openPlayer(r) {
       <div><b>${esc(M.campaigns[topCamp]?.name ?? "–")}</b><small>most points in</small></div>
     </div>
     ${M.styles.length ? `<div style="margin:-4px 0 12px"><div class="muted" style="font-size:12px;margin-bottom:4px">Strongest styles</div>${
-      r[R.spts].map((p, i) => ({p, i})).filter(x => x.p > 0).sort((a, b) => b.p - a.p).slice(0, 5)
-        .map(x => chip(M.styles[x.i].id, ` <b>${fmt(x.p)}</b>${r[R.swr][x.i] ? ` · ${r[R.swr][x.i]} WR` : ""}`)).join("")}</div>` : ""}
+      Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5)
+        .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR` : ""}`)).join("")}</div>` : ""}
     <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow"><span>${esc(c.name)}</span>
       <div class="bar"><i style="width:${(camp[i] / max * 100).toFixed(1)}%"></i></div>
       <span class="num">${camp[i] ? fmt(camp[i]) : "–"}</span></div>`).reverse().join("")}</div>`;
@@ -494,23 +575,25 @@ function renderCountries() {
       <td class="num pts">${fmt(c.points)}</td><td class="num">${fmt(c.players)}</td>
       <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td></tr>`).join("")}</tbody>`;
   $("countryTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => {
-    $("country").value = tr.dataset.c; document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
+    MS.country.set([tr.dataset.c]); document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
 }
 
 function renderStats() {
-  const code = $("country").value;
-  $("statsNote").textContent = code ? `Stats for ${countryName(code)}.` : `Stats for the world top ${fmt(TOP.length)}.`;
+  const ctry = MS.country.state, codes = [...ctry.set];
+  $("statsNote").textContent = !codes.length ? `Stats for the world top ${fmt(TOP.length)}.`
+    : ctry.mode === "include" ? `Stats for ${codes.map(countryName).join(", ")}.` : `Stats for the world top ${fmt(TOP.length)}, excluding ${codes.map(countryName).join(", ")}.`;
   const top = (k, f = r => r[R[k]], n = 10) => rows.filter(r => f(r) > 0).sort((a, b) => f(b) - f(a)).slice(0, n);
   const li = (r, v) => `<li><div><span>${flag(r[R.code])}${esc(r[R.name])}</span><span>${v}</span></div></li>`;
   const card = (title, list, f) => `<div class="card"><h3>${title}</h3><ol>${list.map(r => li(r, f(r))).join("")}</ol></div>`;
   const nCamp = r => r[R.camp].filter(x => x > 0).length;
   const single = rows.flatMap(r => r[R.camp].map((v, i) => ({r, v, i}))).sort((a, b) => b.v - a.v).slice(0, 10);
-  const styleRows = M.styles.map((st, i) => {
-    const lead = rows.reduce((b, r) => r[R.spts][i] > (b?.[R.spts][i] ?? 0) ? r : b, null);
-    const wl = rows.reduce((b, r) => r[R.swr][i] > (b?.[R.swr][i] ?? 0) ? r : b, null);
+  const tot = rows.map(styleTotals);
+  const styleRows = M.styles.map(st => {
+    let lead = null, lp = 0, wl = null, lw = 0;
+    rows.forEach((r, k) => { const v = tot[k][st.id]; if (!v) return; if (v[0] > lp) { lp = v[0]; lead = r; } if (v[1] > lw) { lw = v[1]; wl = r; } });
     return `<tr><td>${chip(st.id)}</td><td class="num">${st.maps}</td>
-      <td>${lead ? flag(lead[R.code]) + esc(lead[R.name]) : "–"}</td><td class="num pts">${lead ? fmt(lead[R.spts][i]) : ""}</td>
-      <td>${wl ? flag(wl[R.code]) + esc(wl[R.name]) + ` <span class="muted">(${wl[R.swr][i]})</span>` : "–"}</td></tr>`; }).join("");
+      <td>${lead ? flag(lead[R.code]) + esc(lead[R.name]) : "–"}</td><td class="num pts">${lead ? fmt(lp) : ""}</td>
+      <td>${wl ? flag(wl[R.code]) + esc(wl[R.name]) + ` <span class="muted">(${lw})</span>` : "–"}</td></tr>`; }).join("");
   $("statGrid").innerHTML = (M.styles.length ? `<div class="card wide"><h3>Style leaders</h3><div class="wrap"><table>
       <thead><tr><th>Style</th><th class="num">Maps</th><th>Most points</th><th class="num">Points</th><th>Most WRs</th></tr></thead>
       <tbody>${styleRows}</tbody></table></div></div>` : "") + [

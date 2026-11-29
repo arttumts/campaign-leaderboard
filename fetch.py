@@ -396,15 +396,14 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             for t in tmx["maps"].get(m["uid"], {}).get("tags", []):
                 tag_count[t] = tag_count.get(t, 0) + 1
     style_ids = sorted(tag_count, key=lambda t: -tag_count[t])
-    style_ix = {t: i for i, t in enumerate(style_ids)}
+    # Maps are grouped by their exact set of tags. Per-player points are stored per group, so the site can add up
+    # any combination of included/excluded styles without counting a map with several tags twice.
+    group_ix, groups, map_groups = {}, [], []
     n_acc, n_camp = len(account_ids), len(campaigns)
     total = np.zeros(n_acc, np.float64)
     camp = np.zeros((n_acc, n_camp), np.float32)
     stats = {k: np.zeros(n_acc, np.int32) for k in ("wr", "t10", "t100", "at", "maps")}
     best = np.full(n_acc, 10 ** 6, np.int32)
-    n_style = max(len(style_ids), 1)
-    style_pts = np.zeros((n_acc, n_style), np.float32)
-    style_wr = np.zeros((n_acc, n_style), np.int16)
 
     maps_out, fresh = [], {s: [] for s in SEGMENTS}
     for ci, c in enumerate(campaigns):
@@ -413,6 +412,12 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             for s in SEGMENTS:
                 fresh[s].append((now - st[s]["t"]) / 86400 if s in st else None)
             entries = merged_entries(st)
+            key = tuple(sorted(tmx["maps"].get(m["uid"], {}).get("tags", [])))
+            if key not in group_ix:
+                group_ix[key] = len(groups)
+                groups.append({"tags": list(key), "maps": 0})
+            g = group_ix[key]
+            groups[g]["maps"] += 1
             if entries:
                 idx = np.fromiter((e[0] for e in entries), np.int64, len(entries))
                 pos = np.fromiter((e[1] for e in entries), np.int64, len(entries))
@@ -427,10 +432,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     score = np.fromiter((e[2] for e in entries), np.int64, len(entries))
                     np.add.at(stats["at"], idx[score <= at], 1)
                 np.minimum.at(best, idx, pos)
-                for t in tmx["maps"].get(m["uid"], {}).get("tags", []):
-                    si = style_ix[t]
-                    np.add.at(style_pts[:, si], idx, pts.astype(np.float32))
-                    np.add.at(style_wr[:, si], idx[pos == 1], 1)
+                map_groups.append((g, idx, pos, pts))
             a = st.get("A", {}).get("e", [])
             wr = min(a, key=lambda e: e[1]) if a else None
             tm = tmx["maps"].get(m["uid"], {})
@@ -474,12 +476,10 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
              int(stats["wr"][i]), int(stats["t10"][i]), int(stats["t100"][i]), int(stats["at"][i]),
              int(stats["maps"][i]), [int(camp_best[i]), int(camp_best_n[i]),
               round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0], [int(round(x)) for x in camp[i]],
-             [int(round(x)) for x in style_pts[i, :len(style_ids)]], [int(x) for x in style_wr[i, :len(style_ids)]]]
+             [[g, int(round(v[0])), int(v[1])] for g, v in sorted(gacc.get(i, {}).items())]]
         if crank is not None:
             r.append(crank)
         return r
-
-    top_rows = [row(i) for i in order[:TOP_ROWS]]
 
     by_country = {}
     for i in order:
@@ -489,12 +489,27 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     country_meta = []
     shown = np.zeros(n_acc, bool)
     shown[order[:TOP_ROWS]] = True
+    for v in by_country.values():
+        shown[v["ids"][:COUNTRY_ROWS]] = True
+
+    # per-player points and WRs per tag group, only for players that appear on the site
+    gacc = {}
+    for g, idx, pos, pts in map_groups:
+        mask = shown[idx]
+        for i, p, ps in zip(idx[mask].tolist(), pts[mask].tolist(), pos[mask].tolist()):
+            v = gacc.setdefault(i, {}).get(g)
+            if v is None:
+                gacc[i][g] = [p, 1 if ps == 1 else 0]
+            else:
+                v[0] += p
+                v[1] += ps == 1
+
+    top_rows = [row(i) for i in order[:TOP_ROWS]]
     (OUT / "c").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "c").glob("*.json"):
         old.unlink()
     for code, v in by_country.items():
         ids = v["ids"]
-        shown[ids[:COUNTRY_ROWS]] = True
         save_json(OUT / "c" / f"{code}.json", [row(i, k + 1) for k, i in enumerate(ids[:COUNTRY_ROWS])])
         country_meta.append({"code": code, "name": v["name"], "players": len(ids),
                              "points": round(float(total[ids].sum())), "wr": int(stats["wr"][ids].sum())})
@@ -518,6 +533,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "maps": maps_out, "countries": country_meta,
         "styles": [{"id": t, "name": tmx["tags"].get(str(t), {}).get("name", str(t)),
                     "color": tmx["tags"].get(str(t), {}).get("color", ""), "maps": tag_count[t]} for t in style_ids],
+        "groups": groups,
         "fresh": {s: summary(fresh[s], {"A": 1, "B": B_DAYS, "C": C_DAYS}[s]) for s in SEGMENTS},
         "countryRows": COUNTRY_ROWS,
     }
