@@ -201,7 +201,7 @@ async function loadCountry() {
 }
 
 const cols = [
-  ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"], ["bar", ""],
+  ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"],
   ["wr", "WRs", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"],
   ["best", "Best campaign", "num"], ["ats", "ATs", "num"], ["completion", "Completion", "num"],
 ];
@@ -219,7 +219,6 @@ function renderRanking() {
   }
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q));
   view = list;
-  const max = list.reduce((m, x) => Math.max(m, x.s), 1);
 
   const scope = code ? countryName(code) : "World";
   $("note").textContent = !code
@@ -228,7 +227,7 @@ function renderRanking() {
   if (ci !== "" && !code) $("note").textContent += " Single-campaign view is limited to these players.";
 
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
-      const sortable = !["name", "bar"].includes(k);
+      const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${l}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
@@ -237,7 +236,6 @@ function renderRanking() {
         <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}">${x.pos}${sub}</td>
         <td>${flag(r[R.code])}${esc(r[R.name])}</td>
         <td class="num pts">${fmt(x.s)}</td>
-        <td><div class="bar"><i style="width:${(x.s / max * 100).toFixed(1)}%"></i></div></td>
         <td class="num">${r[R.wr] || ""}</td><td class="num">${r[R.t10] || ""}</td><td class="num">${r[R.t100] || ""}</td>
         <td class="num">${bestCamp(r)}</td>
         <td class="num">${meter(r[R.ats], `${r[R.ats]}/${M.maps.length} author medals`)}</td>
