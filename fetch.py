@@ -386,6 +386,23 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     world_rank = np.zeros(n_acc, np.int32)
     world_rank[order] = np.arange(1, len(order) + 1)
 
+    # best finish in a single campaign's ranking, and in how many campaigns it was reached
+    camp_best = np.full(n_acc, 0, np.int32)
+    camp_best_n = np.zeros(n_acc, np.int32)
+    for ci in range(n_camp):
+        col = np.round(camp[:, ci])                # rank on the points shown on the site
+        o = np.argsort(-col, kind="stable")
+        o = o[col[o] > 0]
+        vals = col[o]                                  # descending
+        # shared rank for equal points: 1 + number of players with strictly more points
+        r = (np.searchsorted(-vals, -vals, side="left") + 1).astype(np.int32)
+        cur = camp_best[o]
+        better = (cur == 0) | (r < cur)
+        same = r == cur
+        camp_best_n[o[same]] += 1
+        camp_best[o[better]] = r[better]
+        camp_best_n[o[better]] = 1
+
     zone_info = [countries.get(z, ("", "")) if z else ("", "") for z in account_zones]
 
     def row(i, crank=None):
@@ -393,7 +410,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         name, code = zone_info[i]
         r = [int(world_rank[i]), names.get(aid) or aid[:8], code, round(float(total[i])),
              int(stats["wr"][i]), int(stats["t10"][i]), int(stats["t100"][i]), int(stats["at"][i]),
-             int(stats["maps"][i]), int(best[i]), [int(round(x)) for x in camp[i]]]
+             int(stats["maps"][i]), [int(camp_best[i]), int(camp_best_n[i])], [int(round(x)) for x in camp[i]]]
         if crank is not None:
             r.append(crank)
         return r
