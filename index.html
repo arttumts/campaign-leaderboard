@@ -133,10 +133,13 @@
   .dd-pop.right { left: auto; right: 0; }
   .ms-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 8px; }
   .ms-mode { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
-  .ms-mode button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; padding: 4px 11px;
+  .ms-mode button { display: grid; place-items: center; width: 34px; height: 26px; background: none; border: 0; color: var(--muted); padding: 0;
                     border-radius: 999px; cursor: pointer; transition: background-color .2s, color .2s; }
+  .ms-mode button:hover { color: var(--text); }
+  .ms-mode button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .ms-mode button.on[data-mode="include"] { background: rgba(62, 224, 143, .18); color: var(--accent); }
   .ms-mode button.on[data-mode="exclude"] { background: rgba(239, 68, 68, .18); color: #ff8a8a; }
+  .ms-hint { flex: 1; color: var(--muted); font-size: 12px; white-space: nowrap; }
   .ms-clear { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 6px; }
   .ms-clear:hover { color: var(--text); }
   .ms-opt { display: flex; align-items: center; gap: 0; }
@@ -385,6 +388,9 @@ function fancySelect(sel, {search = false, deco = () => ""} = {}) {
   sel._sync = label; label();
 }
 
+// include = check mark, exclude = "no entry" sign
+const ICON_INCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON_EXCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.2 11.8 11.8 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 // Multi-select with include / exclude: state = {mode: "include" | "exclude", set: Set of values}
 function multiSelect(host, {items, allLabel, noun, search = false, right = false, onChange}) {
   const state = {mode: "include", set: new Set()};
@@ -392,8 +398,8 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
   wrap.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"></button>
     <div class="dd-pop${right ? " right" : ""}" hidden>
       <div class="ms-head"><span class="ms-mode" role="group" aria-label="Include or exclude">
-        <button type="button" data-mode="include">Include</button><button type="button" data-mode="exclude">Exclude</button></span>
-        <button type="button" class="ms-clear">Clear</button></div>
+        <button type="button" data-mode="include" title="Show only the selected" aria-label="Show only the selected">${ICON_INCLUDE}</button><button type="button" data-mode="exclude" title="Hide the selected" aria-label="Hide the selected">${ICON_EXCLUDE}</button></span>
+        <span class="ms-hint"></span><button type="button" class="ms-clear">Clear</button></div>
       ${search ? `<input type="search" class="dd-search" placeholder="Filter …">` : ""}
       <div class="dd-list" role="listbox" aria-multiselectable="true" tabindex="-1"></div></div>`;
   host.append(wrap);
@@ -405,6 +411,7 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
     btn.innerHTML = `<span>${n && state.mode === "exclude" ? `<span class="excl">Not:</span> ` : ""}${text}</span>${CHEVRON}`;
     wrap.querySelectorAll(".ms-mode button").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
     pop.classList.toggle("ms-excl", state.mode === "exclude");
+    wrap.querySelector(".ms-hint").textContent = state.mode === "include" ? "Only selected" : "All except selected";
   };
   const render = () => {
     const q = (input?.value || "").toLowerCase();
