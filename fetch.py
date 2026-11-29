@@ -1,26 +1,36 @@
 #!/usr/bin/env python3
 """
-Trackmania 2020 – virallisten kampanjoiden kokonaispisteet (avoin / Personal_Best-leaderboard).
+Trackmania 2020 – live all-time points for every official campaign (open / Personal_Best leaderboard).
 
-Hakee jokaisen virallisen kampanjaradan top N -sijoitukset (oletus 1000), laskee niistä
-pisteet Nadeon porrastetulla kaavalla ja kirjoittaa sivun käyttämän data/data.json-tiedoston.
+Every map's leaderboard is split into three segments that are refreshed at different rates:
 
-Ratakohtaiset tulokset tallennetaan välimuistiin (cache/maps/), joten:
-  * nykyisen kampanjan radat haetaan joka ajolla
-  * vanhat radat haetaan uudelleen vain, jos välimuisti on vanhempi kuin OLD_MAP_MAX_AGE_DAYS
+  A  ranks 1–100        every map, every run (daily)            1 request per map
+  B  ranks 101–1000     current campaign every run,              9 requests per map
+                        older maps on a 7-day rotation
+  C  ranks 1001–10000   every map on a 90-day rotation           90 requests per map
 
-Ympäristömuuttujat (GitHub Actionsissa Secrets):
-  NADEO_LOGIN, NADEO_PASSWORD     Dedicated server -tunnus (suositus)  TAI
-  UBI_EMAIL, UBI_PASSWORD         Ubisoft-tunnus
-  NADEO_USER_AGENT                Esim. "tm-pisteet / sinun@email.fi"  (Nadeo vaatii yhteystiedon)
-  TM_OAUTH_ID, TM_OAUTH_SECRET    (valinnainen) api.trackmania.com -sovellus pelaajanimiä varten
-  TOP_N                           montako sijoitusta per rata (oletus 1000, max 10000)
-  OLD_MAP_MAX_AGE_DAYS            vanhojen ratojen päivitysväli päivinä (oletus 30)
-  REQUEST_DELAY                   tauko pyyntöjen välissä sekunteina (oletus 0.4)
-  MAX_MAPS_PER_RUN                (valinnainen) rajoita montako rataa haetaan yhdellä ajolla
+Each run is capped by MAX_REQUESTS, so the first full fetch (~65 000 requests) is spread over
+several runs automatically: missing segments are fetched first, then the oldest ones.
+
+All fetched data lives in ./state (stored between runs as a GitHub release asset, not in git).
+The script writes the site's data files to ./data.
+
+Environment variables (GitHub Actions secrets):
+  NADEO_LOGIN, NADEO_PASSWORD     dedicated server account (recommended)  OR
+  UBI_EMAIL, UBI_PASSWORD         Ubisoft account
+  NADEO_USER_AGENT                e.g. "campaign-leaderboard / you@email.com" (required by Nadeo)
+  TM_OAUTH_ID, TM_OAUTH_SECRET    api.trackmania.com app, for display names
+
+Tuning (optional):
+  MAX_REQUESTS      Nadeo requests per run (default 12000)
+  REQUEST_DELAY     seconds between Nadeo requests (default 0.6)
+  B_DAYS / C_DAYS   rotation length in days for ranks 101–1000 / 1001–10000 (default 7 / 90)
+  DEPTH             deepest rank fetched (default 10000, the API maximum)
+  NAME_REQUESTS     display-name requests per run, 50 names each (default 1500)
 """
 
 import base64
+import gzip
 import json
 import math
 import os
@@ -30,32 +40,37 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import requests
 
 ROOT = Path(__file__).resolve().parent
-CACHE = ROOT / "cache"
-MAP_CACHE = CACHE / "maps"
-OUT = ROOT / "data" / "data.json"
+STATE = ROOT / "state"
+MAPS_DIR = STATE / "maps"
+OUT = ROOT / "data"
 
-TOP_N = min(int(os.getenv("TOP_N", "1000")), 10000)
-OLD_MAP_MAX_AGE_DAYS = float(os.getenv("OLD_MAP_MAX_AGE_DAYS", "30"))
-REQUEST_DELAY = float(os.getenv("REQUEST_DELAY", "0.4"))
-MAX_MAPS_PER_RUN = int(os.getenv("MAX_MAPS_PER_RUN", "0")) or None
-USER_AGENT = os.getenv("NADEO_USER_AGENT", "tm-campaign-points (set NADEO_USER_AGENT with contact info)")
-PLAYERS_IN_OUTPUT = int(os.getenv("PLAYERS_IN_OUTPUT", "10000"))
+MAX_REQUESTS = int(os.getenv("MAX_REQUESTS", "12000"))
+REQUEST_DELAY = float(os.getenv("REQUEST_DELAY", "0.6"))
+B_DAYS = float(os.getenv("B_DAYS", "7"))
+C_DAYS = float(os.getenv("C_DAYS", "90"))
+DEPTH = min(int(os.getenv("DEPTH", "10000")), 10000)
+NAME_REQUESTS = int(os.getenv("NAME_REQUESTS", "1500"))
+USER_AGENT = os.getenv("NADEO_USER_AGENT", "")
+TOP_ROWS = 10000          # rows in the world list
+COUNTRY_ROWS = 25000      # max rows per country file
 
 CORE = "https://prod.trackmania.core.nadeo.online"
 LIVE = "https://live-services.trackmania.nadeo.live"
 UBI_APP_ID = "86263886-327a-4328-ac69-527f0d20a237"
 
+# segment -> (first offset, end offset)
+SEGMENTS = {"A": (0, 100), "B": (100, 1000), "C": (1000, DEPTH)}
 
-# --------------------------------------------------------------------------- pisteet
+
+# --------------------------------------------------------------------------- points
 def map_points(position: int) -> float:
-    """Nadeon porrastettu kaava: top1 = 40 000, top10 = 4 000, top100 = 2 000,
-    top1000 = 1 000, top10000 = 500 … ja lineaarinen väli porrasten sisällä.
-    Sijat 1–10: 40 000 / sija. Muuten: base = 4000 / 2^(tier-1),
-    pisteet = base * (1 + (10^tier - sija) / (9 * 10^(tier-1))), tier = ceil(log10(sija)).
-    Muuta tätä funktiota, jos haluat käyttää omaa kaavaasi."""
+    """Nadeo's tiered formula: rank 1 = 40 000, 10 = 4 000, 100 = 2 000, 1000 = 1 000, 10 000 = 500.
+    Ranks 1–10: 40 000 / rank. Otherwise, with tier = ceil(log10(rank)) and base = 4000 / 2^(tier-1):
+    points = base * (1 + (10^tier - rank) / (9 * 10^(tier-1)))."""
     if position < 1:
         return 0.0
     if position <= 10:
@@ -65,23 +80,23 @@ def map_points(position: int) -> float:
     return base * (1 + (10 ** tier - position) / (9 * 10 ** (tier - 1)))
 
 
-# --------------------------------------------------------------------------- auth
+# --------------------------------------------------------------------------- Nadeo client
 class Nadeo:
     def __init__(self):
+        if not USER_AGENT:
+            sys.exit("Set NADEO_USER_AGENT (project / contact), Nadeo requires it.")
         self.s = requests.Session()
         self.s.headers["User-Agent"] = USER_AGENT
         self.tokens = {}
         self.ubi_ticket = None
+        self.requests = 0
 
     def _ubi_ticket(self):
         email, pw = os.environ["UBI_EMAIL"], os.environ["UBI_PASSWORD"]
         r = self.s.post(
             "https://public-ubiservices.ubi.com/v3/profiles/sessions",
-            headers={
-                "Content-Type": "application/json",
-                "Ubi-AppId": UBI_APP_ID,
-                "Authorization": "Basic " + base64.b64encode(f"{email}:{pw}".encode()).decode(),
-            },
+            headers={"Content-Type": "application/json", "Ubi-AppId": UBI_APP_ID,
+                     "Authorization": "Basic " + base64.b64encode(f"{email}:{pw}".encode()).decode()},
             json={},
         )
         r.raise_for_status()
@@ -100,11 +115,9 @@ class Nadeo:
         elif os.getenv("UBI_EMAIL"):
             if self.ubi_ticket is None or force:
                 self.ubi_ticket = self._ubi_ticket()
-            r = self.s.post(
-                f"{CORE}/v2/authentication/token/ubiservices",
-                headers={"Authorization": f"ubi_v1 t={self.ubi_ticket}"},
-                json={"audience": audience},
-            )
+            r = self.s.post(f"{CORE}/v2/authentication/token/ubiservices",
+                            headers={"Authorization": f"ubi_v1 t={self.ubi_ticket}"},
+                            json={"audience": audience})
         else:
             sys.exit("Set NADEO_LOGIN/NADEO_PASSWORD or UBI_EMAIL/UBI_PASSWORD.")
         r.raise_for_status()
@@ -112,28 +125,75 @@ class Nadeo:
         return self.tokens[audience]
 
     def get(self, url, audience="NadeoLiveServices", params=None):
-        for attempt in range(5):
+        r = None
+        for attempt in range(6):
             r = self.s.get(url, params=params,
                            headers={"Authorization": f"nadeo_v1 t={self.token(audience)}"})
+            self.requests += 1
             if r.status_code == 401:
                 self.token(audience, force=True)
                 continue
             if r.status_code == 429 or r.status_code >= 500:
-                wait = 5 * (attempt + 1)
-                print(f"  {r.status_code}, waiting {wait}s …")
+                wait = 30 * (attempt + 1)
+                print(f"  HTTP {r.status_code}, backing off {wait}s …", flush=True)
                 time.sleep(wait)
                 continue
             r.raise_for_status()
             time.sleep(REQUEST_DELAY)
             return r.json()
         r.raise_for_status()
+        raise RuntimeError(f"Giving up on {url}")
 
 
-# --------------------------------------------------------------------------- data
+# --------------------------------------------------------------------------- state helpers
+def load_json(path, default):
+    try:
+        if str(path).endswith(".gz"):
+            with gzip.open(path, "rt", encoding="utf-8") as f:
+                return json.load(f)
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return default
+
+
+def save_json(path, data, compress=False):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    if compress:
+        with gzip.open(path, "wt", encoding="utf-8") as f:
+            f.write(text)
+    else:
+        path.write_text(text, encoding="utf-8")
+
+
+class Accounts:
+    """accountId <-> integer index, plus each account's latest zoneId."""
+
+    def __init__(self):
+        d = load_json(STATE / "accounts.json.gz", {"ids": [], "zones": []})
+        self.ids, self.zones = d["ids"], d["zones"]
+        self.index = {a: i for i, a in enumerate(self.ids)}
+
+    def idx(self, account_id, zone):
+        i = self.index.get(account_id)
+        if i is None:
+            i = self.index[account_id] = len(self.ids)
+            self.ids.append(account_id)
+            self.zones.append(zone)
+        elif zone:
+            self.zones[i] = zone
+        return i
+
+    def save(self):
+        save_json(STATE / "accounts.json.gz", {"ids": self.ids, "zones": self.zones}, compress=True)
+
+
 def strip_format(name: str) -> str:
     return re.sub(r"\$([0-9a-fA-F]{3}|[lh]\[[^\]]*\]|.)", "", name or "").strip()
 
 
+# --------------------------------------------------------------------------- fetching
 def get_campaigns(api: Nadeo):
     campaigns, offset = [], 0
     while True:
@@ -150,195 +210,252 @@ def get_campaigns(api: Nadeo):
     for c in campaigns:
         name = strip_format(c.get("name", ""))
         maps = sorted(c.get("playlist", []), key=lambda m: m["position"])
-        out.append({
-            "id": c.get("id"),
-            "seasonUid": c.get("seasonUid"),
-            "name": name,
-            "start": c.get("startTimestamp"),
-            "end": c.get("endTimestamp"),
-            "maps": [{"uid": m["mapUid"], "name": f"{name} - {m['position'] + 1:02d}"} for m in maps],
-        })
+        out.append({"name": name, "start": c.get("startTimestamp"), "end": c.get("endTimestamp"),
+                    "maps": [{"uid": m["mapUid"], "name": f"{name} - {m['position'] + 1:02d}"} for m in maps]})
     out.sort(key=lambda c: c["start"] or 0)
+    save_json(STATE / "campaigns.json", out)
     return out
 
 
-def fetch_map_top(api: Nadeo, uid: str):
+def fetch_segment(api: Nadeo, accounts: Accounts, uid: str, seg: str):
+    start, end = SEGMENTS[seg]
     entries = []
-    for offset in range(0, TOP_N, 100):
-        data = api.get(
-            f"{LIVE}/api/token/leaderboard/group/Personal_Best/map/{uid}/top",
-            params={"onlyWorld": "true", "length": 100, "offset": offset},
-        )
-        tops = (data.get("tops") or [{}])[0].get("top", [])
-        entries += [{"a": t["accountId"], "p": t["position"], "s": t["score"], "z": t.get("zoneId")}
-                    for t in tops]
-        if len(tops) < 100:
+    for offset in range(start, end, 100):
+        data = api.get(f"{LIVE}/api/token/leaderboard/group/Personal_Best/map/{uid}/top",
+                       params={"onlyWorld": "true", "length": 100, "offset": offset})
+        top = (data.get("tops") or [{}])[0].get("top", [])
+        entries += [[accounts.idx(t["accountId"], t.get("zoneId")), t["position"], t["score"]] for t in top]
+        if len(top) < 100:
             break
     return entries
 
 
-def load_json(path, default):
-    try:
-        return json.loads(Path(path).read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError):
-        return default
+def plan(campaigns, now):
+    """Pick (map, segment) jobs for this run, most important first."""
+    current = max(campaigns, key=lambda c: c["start"] or 0)
+    all_maps = [m for c in campaigns for m in c["maps"]]
+    cur_uids = {m["uid"] for m in current["maps"]}
+    ages = {}
+    for m in all_maps:
+        st = load_json(MAPS_DIR / f"{m['uid']}.json.gz", {})
+        ages[m["uid"]] = {s: (now - st[s]["t"]) / 86400 if s in st else 1e9 for s in SEGMENTS}
+
+    jobs = []
+    # A: every map, if older than ~a day (or missing)
+    jobs += [(m, "A") for m in sorted(all_maps, key=lambda m: -ages[m["uid"]]["A"]) if ages[m["uid"]]["A"] > 0.8]
+    # B: current campaign daily, older maps on rotation
+    jobs += [(m, "B") for m in current["maps"] if ages[m["uid"]]["B"] > 0.8]
+    for seg, days in (("B", B_DAYS), ("C", C_DAYS)):
+        pool = sorted([m for m in all_maps if not (seg == "B" and m["uid"] in cur_uids)],
+                      key=lambda m: -ages[m["uid"]][seg])
+        quota = math.ceil(len(pool) / days)
+        overdue = sum(1 for m in pool if ages[m["uid"]][seg] > days)
+        jobs += [(m, seg) for m in pool[:max(quota, overdue)] if ages[m["uid"]][seg] > 0.8]
+    return jobs
 
 
-def zone_countries(api: Nadeo):
-    """zoneId -> maan nimi (World > maanosa > maa > alue)."""
-    cache = CACHE / "zones.json"
-    zones = load_json(cache, None)
-    if zones is None:
+def zone_countries(api):
+    """zoneId -> (country name, flag code)."""
+    zones = load_json(STATE / "zones.json", None)
+    if zones is None and api:
         zones = api.get(f"{CORE}/zones/", audience="NadeoServices")
-        cache.write_text(json.dumps(zones), encoding="utf-8")
+        save_json(STATE / "zones.json", zones)
+    zones = zones or []
+    codes = load_json(ROOT / "countries.json", {})
     by_id = {z["zoneId"]: z for z in zones}
     result = {}
-    for zid in by_id:
-        chain, cur = [], by_id.get(zid)
+    for zid, z in by_id.items():
+        chain, cur = [], z
         while cur:
-            chain.append(cur["name"])
+            chain.append(cur)
             cur = by_id.get(cur.get("parentId"))
-        chain.reverse()
-        result[zid] = chain[2] if len(chain) > 2 else (chain[-1] if chain else "")
+        chain.reverse()                       # World, continent, country, region …
+        country = chain[2] if len(chain) > 2 else None
+        if not country:
+            continue
+        name = country["name"]
+        code = codes.get(name.lower(), "")
+        if not code:                          # try the 3-letter code in the flag path, e.g. .../FIN
+            m = re.search(r"/([A-Z]{3})(?:\.|/|$)", country.get("icon", "") or "")
+            code = codes.get(m.group(1).lower(), "") if m else ""
+        result[zid] = (name, code)
     return result
 
 
 def display_names(account_ids):
-    cache_path = CACHE / "names.json"
-    names = load_json(cache_path, {})
+    path = STATE / "names.json.gz"
+    names = load_json(path, {})
     cid, secret = os.getenv("TM_OAUTH_ID"), os.getenv("TM_OAUTH_SECRET")
-    missing = [a for a in account_ids if a not in names]
-    if missing and cid and secret:
-        s = requests.Session()
-        s.headers["User-Agent"] = USER_AGENT
-        r = s.post("https://api.trackmania.com/api/access_token",
-                   data={"grant_type": "client_credentials", "client_id": cid, "client_secret": secret})
-        r.raise_for_status()
-        s.headers["Authorization"] = "Bearer " + r.json()["access_token"]
-        print(f"Fetching {len(missing)} display names …")
-        for i in range(0, len(missing), 50):
-            chunk = missing[i:i + 50]
-            r = s.get("https://api.trackmania.com/api/display-names",
-                      params=[("accountId[]", a) for a in chunk])
-            if r.ok and isinstance(r.json(), dict):
-                names.update(r.json())
-            time.sleep(REQUEST_DELAY)
-        cache_path.write_text(json.dumps(names, ensure_ascii=False), encoding="utf-8")
+    missing = [a for a in account_ids if a not in names][: NAME_REQUESTS * 50]
+    if not missing or not (cid and secret):
+        return names
+    s = requests.Session()
+    s.headers["User-Agent"] = USER_AGENT
+    r = s.post("https://api.trackmania.com/api/access_token",
+               data={"grant_type": "client_credentials", "client_id": cid, "client_secret": secret})
+    r.raise_for_status()
+    s.headers["Authorization"] = "Bearer " + r.json()["access_token"]
+    print(f"Fetching {len(missing)} display names …", flush=True)
+    for i in range(0, len(missing), 50):
+        chunk = missing[i:i + 50]
+        r = s.get("https://api.trackmania.com/api/display-names", params=[("accountId[]", a) for a in chunk])
+        if r.status_code == 429:
+            print("  name API rate limited, stopping for this run")
+            break
+        if r.ok and isinstance(r.json(), dict):
+            names.update(r.json())
+        time.sleep(0.5)
+    save_json(path, names, compress=True)
     return names
 
 
-# --------------------------------------------------------------------------- koonti
-def build(campaigns, map_tops, countries, names, generated):
-    players = {}
-    maps_out = []
-    camp_index = {}
+# --------------------------------------------------------------------------- building the site data
+def merged_entries(state):
+    """Union of a map's segments; a player keeps the entry from the freshest/highest segment."""
+    seen, out = set(), []
+    for seg in ("A", "B", "C"):
+        for idx, pos, score in state.get(seg, {}).get("e", []):
+            if idx not in seen:
+                seen.add(idx)
+                out.append((idx, pos, score))
+    return out
+
+
+def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now):
+    n_acc, n_camp = len(account_ids), len(campaigns)
+    total = np.zeros(n_acc, np.float64)
+    camp = np.zeros((n_acc, n_camp), np.float32)
+    stats = {k: np.zeros(n_acc, np.int32) for k in ("wr", "t10", "t100", "t1000", "maps")}
+    best = np.full(n_acc, 10 ** 6, np.int32)
+
+    maps_out, fresh = [], {s: [] for s in SEGMENTS}
     for ci, c in enumerate(campaigns):
         for m in c["maps"]:
-            camp_index[m["uid"]] = ci
+            st = map_states.get(m["uid"], {})
+            for s in SEGMENTS:
+                fresh[s].append((now - st[s]["t"]) / 86400 if s in st else None)
+            entries = merged_entries(st)
+            if entries:
+                idx = np.fromiter((e[0] for e in entries), np.int64, len(entries))
+                pos = np.fromiter((e[1] for e in entries), np.int64, len(entries))
+                pts = np.array([map_points(p) for p in pos])
+                np.add.at(total, idx, pts)
+                np.add.at(camp[:, ci], idx, pts.astype(np.float32))
+                np.add.at(stats["maps"], idx, 1)
+                for k, lim in (("wr", 1), ("t10", 10), ("t100", 100), ("t1000", 1000)):
+                    np.add.at(stats[k], idx[pos <= lim], 1)
+                np.minimum.at(best, idx, pos)
+            a = st.get("A", {}).get("e", [])
+            wr = min(a, key=lambda e: e[1]) if a else None
+            maps_out.append({"name": m["name"], "c": ci, "n": len(entries),
+                             "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None})
 
-    n_camp = len(campaigns)
-    for c in campaigns:
-        for m in c["maps"]:
-            top = map_tops.get(m["uid"], [])
-            ci = camp_index[m["uid"]]
-            wr = top[0] if top else None
-            maps_out.append({
-                "uid": m["uid"], "name": m["name"], "c": ci, "n": len(top),
-                "wr": wr["a"] if wr else None, "wrTime": wr["s"] if wr else None,
-            })
-            for e in top:
-                p = players.get(e["a"])
-                if p is None:
-                    p = players[e["a"]] = {
-                        "id": e["a"], "zone": e.get("z"), "total": 0.0,
-                        "camp": [0.0] * n_camp, "maps": 0, "wr": 0, "t10": 0, "t100": 0, "best": 10 ** 9,
-                    }
-                pts = map_points(e["p"])
-                p["total"] += pts
-                p["camp"][ci] += pts
-                p["maps"] += 1
-                p["wr"] += e["p"] == 1
-                p["t10"] += e["p"] <= 10
-                p["t100"] += e["p"] <= 100
-                p["best"] = min(p["best"], e["p"])
+    order = np.argsort(-total, kind="stable")
+    order = order[total[order] > 0]
+    world_rank = np.zeros(n_acc, np.int32)
+    world_rank[order] = np.arange(1, len(order) + 1)
 
-    ranked = sorted(players.values(), key=lambda p: -p["total"])
-    out_players = []
-    for rank, p in enumerate(ranked[:PLAYERS_IN_OUTPUT], 1):
-        out_players.append({
-            "r": rank, "id": p["id"], "name": names.get(p["id"]) or p["id"][:8],
-            "country": countries.get(p["zone"], ""),
-            "total": round(p["total"]), "camp": [round(x) for x in p["camp"]],
-            "maps": p["maps"], "wr": p["wr"], "t10": p["t10"], "t100": p["t100"], "best": p["best"],
-        })
+    zone_info = [countries.get(z, ("", "")) if z else ("", "") for z in account_zones]
 
-    id_to_name = {p["id"]: p["name"] for p in out_players}
+    def row(i, crank=None):
+        aid = account_ids[i]
+        name, code = zone_info[i]
+        r = [int(world_rank[i]), names.get(aid) or aid[:8], code, round(float(total[i])),
+             int(stats["wr"][i]), int(stats["t10"][i]), int(stats["t100"][i]), int(stats["t1000"][i]),
+             int(stats["maps"][i]), int(best[i]), [int(round(x)) for x in camp[i]]]
+        if crank is not None:
+            r.append(crank)
+        return r
+
+    top_rows = [row(i) for i in order[:TOP_ROWS]]
+
+    by_country = {}
+    for i in order:
+        name, code = zone_info[i]
+        if code:
+            by_country.setdefault(code, {"name": name, "ids": []})["ids"].append(i)
+    country_meta = []
+    shown = np.zeros(n_acc, bool)
+    shown[order[:TOP_ROWS]] = True
+    (OUT / "c").mkdir(parents=True, exist_ok=True)
+    for old in (OUT / "c").glob("*.json"):
+        old.unlink()
+    for code, v in by_country.items():
+        ids = v["ids"]
+        shown[ids[:COUNTRY_ROWS]] = True
+        save_json(OUT / "c" / f"{code}.json", [row(i, k + 1) for k, i in enumerate(ids[:COUNTRY_ROWS])])
+        country_meta.append({"code": code, "name": v["name"], "players": len(ids),
+                             "points": round(float(total[ids].sum())), "wr": int(stats["wr"][ids].sum())})
+    country_meta.sort(key=lambda c: -c["points"])
+
+    id_name = lambda a: names.get(a) or (a[:8] if a else None)
+    acc_index = {a: i for i, a in enumerate(account_ids)}
     for m in maps_out:
-        if m["wr"]:
-            m["wrName"] = id_to_name.get(m["wr"]) or names.get(m["wr"]) or m["wr"][:8]
+        aid = m.pop("wr")
+        m["wrName"] = id_name(aid)
+        m["wrCode"] = zone_info[acc_index[aid]][1] if aid else ""
 
-    return {
-        "generated": generated,
-        "topN": TOP_N,
-        "totalPlayers": len(players),
-        "campaigns": [{"name": c["name"], "start": c["start"], "end": c["end"], "maps": len(c["maps"])}
-                      for c in campaigns],
-        "maps": maps_out,
-        "players": out_players,
+    def summary(vals, days):
+        have = [v for v in vals if v is not None]
+        return {"coverage": round(len(have) / max(len(vals), 1), 3),
+                "maxAgeDays": round(max(have), 1) if have else None, "rotationDays": days}
+
+    meta = {
+        "generated": generated, "depth": DEPTH, "players": int(len(order)),
+        "campaigns": [{"name": c["name"], "start": c["start"], "end": c["end"]} for c in campaigns],
+        "maps": maps_out, "countries": country_meta,
+        "fresh": {"A": summary(fresh["A"], 1), "B": summary(fresh["B"], B_DAYS), "C": summary(fresh["C"], C_DAYS)},
+        "countryRows": COUNTRY_ROWS,
     }
+    save_json(OUT / "meta.json", meta)
+    save_json(OUT / "top.json", top_rows)
+    # accounts shown anywhere on the site, best world rank first (for display-name fetching)
+    wr_ids = [a for a in (account_ids[i] for i in order if shown[i])]
+    return meta, wr_ids
 
 
+# --------------------------------------------------------------------------- main
 def main():
-    MAP_CACHE.mkdir(parents=True, exist_ok=True)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+    MAPS_DIR.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     api = Nadeo()
-
-    print("Fetching campaigns …")
-    campaigns = get_campaigns(api)
-    print(f"  {len(campaigns)} campaigns, {sum(len(c['maps']) for c in campaigns)} maps")
+    accounts = Accounts()
     now = time.time()
-    current = max(campaigns, key=lambda c: c["start"] or 0)
 
-    # Päivitettävät radat: nykyinen kampanja aina, vanhat vain jos välimuisti on vanha.
-    todo = []
-    for c in campaigns:
-        for m in c["maps"]:
-            f = MAP_CACHE / f"{m['uid']}.json"
-            cached = load_json(f, None)
-            age_days = (now - cached["fetched"]) / 86400 if cached else 1e9
-            if c is current or age_days > OLD_MAP_MAX_AGE_DAYS:
-                todo.append((age_days, m, f))
-    todo.sort(key=lambda t: -t[0])  # vanhin välimuisti ensin
-    if MAX_MAPS_PER_RUN:
-        todo = todo[:MAX_MAPS_PER_RUN]
+    print("Fetching campaigns …", flush=True)
+    campaigns = get_campaigns(api)
+    print(f"  {len(campaigns)} campaigns, {sum(len(c['maps']) for c in campaigns)} maps", flush=True)
 
-    print(f"Updating {len(todo)} maps (top {TOP_N}) …")
-    for i, (_, m, f) in enumerate(todo, 1):
-        print(f"  [{i}/{len(todo)}] {m['name']}")
-        top = fetch_map_top(api, m["uid"])
-        f.write_text(json.dumps({"fetched": now, "top": top}), encoding="utf-8")
+    jobs = plan(campaigns, now)
+    cost = {"A": 1, "B": 9, "C": math.ceil((DEPTH - 1000) / 100)}
+    print(f"{len(jobs)} segments due, request budget {MAX_REQUESTS}", flush=True)
+    done = 0
+    try:
+        for m, seg in jobs:
+            if api.requests + cost[seg] > MAX_REQUESTS:
+                print("Request budget reached, the rest continues next run.", flush=True)
+                break
+            path = MAPS_DIR / f"{m['uid']}.json.gz"
+            st = load_json(path, {})
+            st[seg] = {"t": now, "e": fetch_segment(api, accounts, m["uid"], seg)}
+            save_json(path, st, compress=True)
+            done += 1
+            if done % 25 == 0:
+                print(f"  {done}/{len(jobs)} segments, {api.requests} requests", flush=True)
+                accounts.save()
+    finally:
+        accounts.save()
+    print(f"Fetched {done} segments with {api.requests} requests.", flush=True)
 
-    map_tops = {}
-    for c in campaigns:
-        for m in c["maps"]:
-            cached = load_json(MAP_CACHE / f"{m['uid']}.json", None)
-            if cached:
-                map_tops[m["uid"]] = cached["top"][:TOP_N]
-
-    print("Fetching countries …")
     countries = zone_countries(api)
+    map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
 
-    ids = set()
-    for top in map_tops.values():
-        ids.update(e["a"] for e in top)
-    # nimet vain listalle päätyville + WR-haltijoille
-    prelim = build(campaigns, map_tops, countries, {}, "")
-    wanted = [p["id"] for p in prelim["players"]] + [m["wr"] for m in prelim["maps"] if m["wr"]]
-    names = display_names(list(dict.fromkeys(wanted)))
-
-    data = build(campaigns, map_tops, countries, names, datetime.now(timezone.utc).isoformat(timespec="minutes"))
-    OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"Done: {OUT} – {data['totalPlayers']} players, {len(data['players'])} listed")
+    names = load_json(STATE / "names.json.gz", {})
+    _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now)
+    names = display_names(wanted)
+    generated = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    meta, _ = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, generated, now)
+    print(f"Done: {meta['players']} players with points, {len(meta['countries'])} countries.", flush=True)
 
 
 if __name__ == "__main__":

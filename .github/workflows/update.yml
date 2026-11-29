@@ -1,9 +1,13 @@
 name: Update points
 
+# Fetches leaderboards from Nadeo, rebuilds the data and deploys the site.
+# Each run is capped at MAX_REQUESTS, so the first full fetch (~65,000 requests)
+# takes several runs. After that, one daily run is about 2,400 requests.
+
 on:
-  # Automatic weekly run is disabled for now. Remove the # from the next two lines to enable it.
+  # Automatic daily run is disabled for now. Remove the # from the next two lines to enable it.
   # schedule:
-  #   - cron: "17 4 * * 1"   # Mondays ~04:17 UTC
+  #   - cron: "23 2 * * *"   # every day ~02:23 UTC
   workflow_dispatch:        # manual: Actions → Update points → Run workflow
 
 permissions:
@@ -12,20 +16,31 @@ permissions:
   id-token: write
 
 concurrency:
-  group: update
+  group: site
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 340
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
-      - name: Fetch data
+      - run: pip install requests numpy
+
+      - name: Restore saved state
+        run: |
+          if gh release download state --pattern state.tar.gz; then tar xzf state.tar.gz; rm state.tar.gz; else echo "No saved state yet"; fi
+
+      - name: Fetch and build
+        id: fetch
         env:
           NADEO_LOGIN: ${{ secrets.NADEO_LOGIN }}
           NADEO_PASSWORD: ${{ secrets.NADEO_PASSWORD }}
@@ -34,18 +49,29 @@ jobs:
           TM_OAUTH_ID: ${{ secrets.TM_OAUTH_ID }}
           TM_OAUTH_SECRET: ${{ secrets.TM_OAUTH_SECRET }}
           NADEO_USER_AGENT: ${{ secrets.NADEO_USER_AGENT }}
-          TOP_N: "1000"
-          OLD_MAP_MAX_AGE_DAYS: "30"
+          MAX_REQUESTS: "12000"
+          REQUEST_DELAY: "0.6"
         run: python fetch.py
-      - name: Commit cache and data
+
+      - name: Save state and site data
+        if: always()
         run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git add cache data
-          git diff --cached --quiet || git commit -m "Update points $(date -u +%F)"
-          git push
+          [ -d state ] || exit 0
+          tar czf state.tar.gz state
+          gh release view state >/dev/null 2>&1 || gh release create state --title "Saved state" --notes "Leaderboard cache used by the Update points workflow. Do not delete."
+          gh release upload state state.tar.gz --clobber
+          if [ "${{ steps.fetch.outcome }}" = "success" ]; then
+            tar czf site-data.tar.gz data
+            gh release upload state site-data.tar.gz --clobber
+          fi
+
+      - name: Build site
+        run: |
+          mkdir _site
+          cp -r index.html flags data _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
-      - uses: actions/deploy-pages@v4
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

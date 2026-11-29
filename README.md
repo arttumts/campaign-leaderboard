@@ -1,54 +1,43 @@
-# Trackmania – all-time official campaign points
+# Trackmania – live all-time official campaign points
 
-A site that totals every player's points across **all official campaigns** using the open
-(Personal_Best) leaderboard. The top 1000 of every map is fetched and each rank is converted to
-points with Nadeo's tiered formula (ranks 1–10 = 40,000 / rank, top 100 = 2,000,
-top 1000 = 1,000, linear in between). The formula lives in `map_points` in `fetch.py`.
+Totals every player's points across **all official campaigns** from the live (open,
+Personal_Best) leaderboards, ranks 1–10,000 on every map. Points per map follow Nadeo's tiered
+formula (rank 1 = 40,000, top 10 = 4,000, top 100 = 2,000, top 1,000 = 1,000, top 10,000 = 500),
+see `map_points` in `fetch.py`.
 
-`data/data.json` ships with **made-up demo data** so you can try the page right away.
-The first real run replaces it.
+Features: world ranking (top 10,000), every country's full list with flags, per-campaign view,
+map WR holders, country table and stats.
 
-## Setup (GitHub Pages, free)
+## How fresh is the data
 
-1. Create a new GitHub repo and upload these files.
-2. **Credentials:** create a dedicated server account at
-   <https://www.trackmania.com/player/dedicated_servers> (login + password). A Ubisoft account also
-   works, but a server account doesn't trigger two-factor authentication.
-3. **Display names (recommended):** create an app at <https://api.trackmania.com/manager> to get a
-   client id and secret. Without it, the page shows the start of each accountId instead of names.
-4. Repo → *Settings → Secrets and variables → Actions* → add:
-   - `NADEO_LOGIN`, `NADEO_PASSWORD` (or `UBI_EMAIL`, `UBI_PASSWORD`)
-   - `NADEO_USER_AGENT`, e.g. `tm-points / you@email.com` (Nadeo requires contact info)
-   - `TM_OAUTH_ID`, `TM_OAUTH_SECRET`
-5. *Settings → Pages* → Source: **GitHub Actions**.
-6. *Actions → Update points → Run workflow*.
-
-The first run fetches ~650 maps × 10 pages ≈ 6,500 requests and takes about an hour.
-After that the workflow runs every Monday: the current campaign is always refreshed, older maps
-only when their cache is more than 30 days old (`OLD_MAP_MAX_AGE_DAYS`).
-
-## Running locally
-
-```bash
-pip install requests
-export NADEO_LOGIN=... NADEO_PASSWORD=... NADEO_USER_AGENT="tm-points / you@email.com"
-python fetch.py
-python -m http.server 8000     # open http://localhost:8000
-```
-
-`index.html` can't be opened directly as a file, because browsers won't load `data.json` from a `file://` URL.
-
-## Settings (environment variables)
-
-| Variable | Default | Description |
+| Ranks | Refreshed | Requests per day |
 |---|---|---|
-| `TOP_N` | 1000 | ranks fetched per map (max 10,000) |
-| `OLD_MAP_MAX_AGE_DAYS` | 30 | refresh interval for older maps |
-| `REQUEST_DELAY` | 0.4 | pause between requests (s) |
-| `MAX_MAPS_PER_RUN` | – | split the first fetch across several runs |
-| `PLAYERS_IN_OUTPUT` | 10000 | players included on the page |
+| 1–100, every map | daily | ~650 |
+| 101–1,000 | current campaign daily, older maps on a 7-day rotation | ~1,000 |
+| 1,001–10,000 | 90-day rotation | ~720 |
 
-## Limitations
+About 2,400 requests per day at ~1 request/second (≈ 40 min). The very first full fetch is
+~65,000 requests; each run stops at `MAX_REQUESTS` (12,000) and the next run continues, so it
+takes about 6 runs.
 
-- Only ranks inside the top 1000 count; a player at rank 1001+ on a map gets 0 points for it.
-- Country is derived from the player's Nadeo zone (World → continent → country → region).
+## Files
+
+- `fetch.py` – fetches leaderboards, computes points, writes `data/`
+- `index.html`, `flags/` – the site (flags from [flag-icons](https://github.com/lipis/flag-icons), MIT)
+- `countries.json` – country name → flag code
+- `data/` – demo data until the first real run
+- `.github/workflows/update.yml` – **Update points**: fetch + deploy (manual for now)
+- `.github/workflows/deploy.yml` – **Deploy site**: publishes on every push, no Nadeo requests
+
+Fetched data is stored between runs as assets of a GitHub release named `state`
+(not in git history). Don't delete that release, or the next run starts from scratch.
+
+## Secrets (Settings → Secrets and variables → Actions)
+
+`NADEO_LOGIN`, `NADEO_PASSWORD` (dedicated server account), `NADEO_USER_AGENT`
+(e.g. `campaign-leaderboard / you@email.com`), `TM_OAUTH_ID`, `TM_OAUTH_SECRET`.
+
+## Running
+
+Actions → **Update points** → Run workflow. To run daily automatically, remove the `#` from the
+two `schedule` lines in `update.yml`.

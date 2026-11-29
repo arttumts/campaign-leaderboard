@@ -1,0 +1,42 @@
+name: Deploy site
+
+# Publishes the site after a code change. Makes no requests to Nadeo:
+# it reuses the latest data saved by "Update points" (or the demo data if there is none yet).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use latest saved data if available
+        run: |
+          if gh release download state --pattern site-data.tar.gz; then rm -rf data; tar xzf site-data.tar.gz; else echo "Using demo data"; fi
+      - name: Build site
+        run: |
+          mkdir _site
+          cp -r index.html flags data _site/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
