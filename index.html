@@ -29,7 +29,8 @@
   main { max-width: 1320px; margin: 0 auto; padding: 0 24px 48px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 18px 0; }
   .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
-  .kpi b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .kpi { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .kpi b { font-size: 22px; font-variant-numeric: tabular-nums; }
   .kpi small { color: var(--muted); }
   nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; flex-wrap: wrap; }
   nav button { background: none; border: 0; color: var(--muted); padding: 10px 14px; font: inherit; cursor: pointer;
