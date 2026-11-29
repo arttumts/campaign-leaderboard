@@ -50,7 +50,7 @@ jobs:
           TM_OAUTH_SECRET: ${{ secrets.TM_OAUTH_SECRET }}
           NADEO_USER_AGENT: ${{ secrets.NADEO_USER_AGENT }}
           MAX_REQUESTS: "12000"
-          REQUEST_DELAY: "1.0"
+          REQUEST_DELAY: "1.5"
           NAME_REQUESTS: "1000"
         run: python fetch.py
 

@@ -23,7 +23,7 @@ Environment variables (GitHub Actions secrets):
 
 Tuning (optional):
   MAX_REQUESTS      Nadeo requests per run (default 12000)
-  REQUEST_DELAY     seconds between Nadeo requests (default 1.0)
+  REQUEST_DELAY     seconds between Nadeo requests (default 1.5)
   B_DAYS / C_DAYS   rotation length in days for ranks 101–1000 / 1001–10000 (default 7 / 90)
   DEPTH             deepest rank fetched (default 1000, API maximum 10000)
   NAME_REQUESTS     display-name requests per run, 50 names each (default 1000)
@@ -49,7 +49,7 @@ MAPS_DIR = STATE / "maps"
 OUT = ROOT / "data"
 
 MAX_REQUESTS = int(os.getenv("MAX_REQUESTS", "12000"))
-REQUEST_DELAY = float(os.getenv("REQUEST_DELAY", "1.0"))
+REQUEST_DELAY = float(os.getenv("REQUEST_DELAY", "1.5"))
 B_DAYS = float(os.getenv("B_DAYS", "7"))
 C_DAYS = float(os.getenv("C_DAYS", "90"))
 DEPTH = min(int(os.getenv("DEPTH", "1000")), 10000)
@@ -62,7 +62,7 @@ CORE = "https://prod.trackmania.core.nadeo.online"
 LIVE = "https://live-services.trackmania.nadeo.live"
 UBI_APP_ID = "86263886-327a-4328-ac69-527f0d20a237"
 TMX_API = "https://trackmania.exchange/api/maps"
-TMX_DELAY = float(os.getenv("TMX_DELAY", "0.5"))
+TMX_DELAY = float(os.getenv("TMX_DELAY", "1.0"))
 
 # segment -> (first offset, end offset)
 SEGMENTS = {"A": (0, 100), "B": (100, min(DEPTH, 1000))}
@@ -399,7 +399,7 @@ def display_names(account_ids):
             break
         if r.ok and isinstance(r.json(), dict):
             names.update(r.json())
-        time.sleep(1.0)
+        time.sleep(1.5)
     save_json(path, names, compress=True)
     return names
 
