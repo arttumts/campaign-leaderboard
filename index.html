@@ -28,10 +28,11 @@
              border: 1px solid rgba(230, 207, 140, .35); cursor: help; }
   .sub { color: var(--muted); font-size: 13px; }
   .banner { position: relative; overflow: hidden; margin: 18px 0; cursor: pointer; min-height: 132px; border-radius: 14px;
-            background: linear-gradient(180deg, #ea5d18, #df4f13); }
+            background: linear-gradient(180deg, var(--b-top, #e85c17), var(--b-bot, #df4f13)); transition: background .45s; }
   /* darker orange behind the text, easing back to the artwork's own colours towards the right */
   .banner::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-                   background: linear-gradient(90deg, rgba(60, 14, 0, .42) 0%, rgba(60, 14, 0, .3) 30%, rgba(60, 14, 0, 0) 60%); }
+                   background: linear-gradient(90deg, rgb(var(--shade, 60 14 0) / var(--shade-a, .42)) 0%,
+                               rgb(var(--shade, 60 14 0) / calc(var(--shade-a, .42) * .7)) 30%, rgb(var(--shade, 60 14 0) / 0) 60%); }
   .banner .banner-body { z-index: 1; }
   .banner .fact { text-shadow: 0 1px 2px rgba(0, 0, 0, .25); }
   .banner .fact .fk { color: rgba(255, 255, 255, .78); }
@@ -44,7 +45,8 @@
      in the artwork's own left-edge orange, so the soft fade on the image's left edge is invisible */
   .banner-img { position: absolute; bottom: 0; right: 0; height: 133.4%; width: auto; max-width: none;
                 -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%);
-                mask-image: linear-gradient(90deg, transparent 0%, #000 12%); }
+                mask-image: linear-gradient(90deg, transparent 0%, #000 12%); transition: opacity .45s ease; }
+  .banner-img.out { opacity: 0; }
   .banner-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
                  gap: 12px; min-height: 132px; padding: 18px 26px; text-align: left; }
   .fact { transition: opacity .45s ease, transform .45s ease; max-width: 560px; }
@@ -213,7 +215,7 @@
 </header>
 <main>
   <section class="banner" id="banner" aria-label="Facts">
-    <img class="banner-img" src="img/banner.jpg" alt="" aria-hidden="true">
+    <img class="banner-img" id="bannerImg" src="img/fall.jpg" alt="" aria-hidden="true">
     <div class="banner-body">
       <div class="fact" id="fact" aria-live="polite"></div>
     </div>
@@ -516,10 +518,26 @@ const groupSel = st => {        // which tag groups count under the style filter
 };
 
 // ---------- rotating facts banner
+// Banner artwork per season: image, the image's own left-edge colours (top/bottom) and a tint that darkens
+// the area behind the text. A fact about a campaign shows that campaign's season; other facts the current one.
+const SEASON_ART = {
+  fall:   {src: "img/fall.jpg",   top: "#e85c17", bot: "#df4f13", shade: "60 14 0",  a: .42},
+  winter: {src: "img/winter.jpg", top: "#1c4176", bot: "#1c4176", shade: "4 12 32",  a: .35},
+  spring: {src: "img/spring.jpg", top: "#9f4757", bot: "#893650", shade: "40 8 22",  a: .38},
+  summer: {src: "img/summer.jpg", top: "#bfd03c", bot: "#d9c729", shade: "48 44 0",  a: .55},
+};
+const seasonOf = ci => (M.campaigns[ci]?.name.split(" ")[0] || "").toLowerCase();
+function paintSeason(ci) {
+  const art = SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall, b = $("banner");
+  b.style.setProperty("--b-top", art.top); b.style.setProperty("--b-bot", art.bot);
+  b.style.setProperty("--shade", art.shade); b.style.setProperty("--shade-a", art.a);
+  const img = $("bannerImg");
+  if (!img.src.endsWith(art.src)) img.src = art.src;
+}
 function buildFacts() {
   const F = [], who = r => `${flag(r[R.code])}${esc(r[R.name])}`, secs = ms => (ms / 1000).toFixed(3) + " s";
   const cur = M.campaigns.length - 1;
-  const add = (k, b, s) => F.push({k, b, s});
+  const add = (k, b, s, c = cur) => F.push({k, b, s, c});   // c = campaign whose artwork is shown
   // the overall numbers (formerly the boxes above the banner)
   add("Official campaigns", fmt(M.campaigns.length), `<b>${fmt(M.maps.length)}</b> maps from ${esc(M.campaigns[0]?.name ?? "")} to ${esc(M.campaigns[cur]?.name ?? "")}`);
   add("Players with points", fmt(M.players), `from <b>${fmt(M.countries.length)}</b> countries`);
@@ -545,20 +563,20 @@ function buildFacts() {
   if (tcw) add("Most WRs by country", `${flag(tcw[0])}${esc(countryName(tcw[0]))}`, `holds <b>${tcw[1]}</b> of ${M.maps.length} world records`);
   // best single campaign ever
   let bc = null; TOP.forEach(r => r[R.camp].forEach((v, i) => { if (!bc || v > bc.v) bc = {r, v, i}; }));
-  if (bc) add("Best single campaign", fmt(bc.v), `${who(bc.r)} in <b>${esc(M.campaigns[bc.i].name)}</b>`);
+  if (bc) add("Best single campaign", fmt(bc.v), `${who(bc.r)} in <b>${esc(M.campaigns[bc.i].name)}</b>`, bc.i);
   // WR vs author time
   const gaps = M.maps.filter(m => m.at && m.wrTime).map(m => ({m, g: m.at - m.wrTime})).sort((a, b) => a.g - b.g);
   if (gaps.length) {
     const lo = gaps[0], hi = gaps.at(-1);
-    add("Closest WR to author time", secs(lo.g), `under AT on <b>${esc(lo.m.name)}</b> by ${flag(lo.m.wrCode)}${esc(lo.m.wrName ?? "")}`);
-    add("Biggest WR to author gap", secs(hi.g), `under AT on <b>${esc(hi.m.name)}</b> by ${flag(hi.m.wrCode)}${esc(hi.m.wrName ?? "")}`);
+    add("Closest WR to author time", secs(lo.g), `under AT on <b>${esc(lo.m.name)}</b> by ${flag(lo.m.wrCode)}${esc(lo.m.wrName ?? "")}`, lo.m.c);
+    add("Biggest WR to author gap", secs(hi.g), `under AT on <b>${esc(hi.m.name)}</b> by ${flag(hi.m.wrCode)}${esc(hi.m.wrName ?? "")}`, hi.m.c);
   }
   // longest WR
   const lw = [...M.maps].filter(m => m.wrTime).sort((a, b) => b.wrTime - a.wrTime)[0];
-  if (lw) add("Longest world record", fmtTime(lw.wrTime), `<b>${esc(lw.name)}</b> by ${flag(lw.wrCode)}${esc(lw.wrName ?? "")}`);
+  if (lw) add("Longest world record", fmtTime(lw.wrTime), `<b>${esc(lw.name)}</b> by ${flag(lw.wrCode)}${esc(lw.wrName ?? "")}`, lw.c);
   // most contested campaign (most different WR holders)
-  const mc = M.campaigns.map((c, i) => ({c, n: new Set(M.maps.filter(m => m.c === i && m.wrName).map(m => m.wrName)).size})).sort((a, b) => b.n - a.n)[0];
-  if (mc?.n) add("Most contested campaign", esc(mc.c.name), `<b>${mc.n}</b> different WR holders`);
+  const mc = M.campaigns.map((c, i) => ({c, i, n: new Set(M.maps.filter(m => m.c === i && m.wrName).map(m => m.wrName)).size})).sort((a, b) => b.n - a.n)[0];
+  if (mc?.n) add("Most contested campaign", esc(mc.c.name), `<b>${mc.n}</b> different WR holders`, mc.i);
   // points in every campaign
   const all = TOP.filter(r => r[R.camp].every(v => v > 0)).length;
   add("Played them all", fmt(all), `players with points in all <b>${M.campaigns.length}</b> campaigns`);
@@ -569,15 +587,18 @@ function buildFacts() {
   if (st) add("Most common style", `${chip(st.id)}`, `<b>${st.maps}</b> of ${M.maps.length} official maps`);
   return F;
 }
-let factTimer = null, factIdx = 0, FACTS = [];
+let factTimer = null, factIdx = 0, prevFact = -1, FACTS = [];
 function showFact(i, animate = true) {
   factIdx = (i + FACTS.length) % FACTS.length;
   const f = FACTS[factIdx], el = $("fact");
-  const paint = () => { el.innerHTML = `<div class="fk">${f.k}</div><div class="fb">${f.b}</div><div class="fs">${f.s}</div>`; el.classList.remove("out"); };
+  const img = $("bannerImg"), swap = SEASON_ART[seasonOf(f.c)]?.src !== SEASON_ART[seasonOf(FACTS[prevFact]?.c)]?.src;
+  const paint = () => { el.innerHTML = `<div class="fk">${f.k}</div><div class="fb">${f.b}</div><div class="fs">${f.s}</div>`; el.classList.remove("out");
+    paintSeason(f.c); img.classList.remove("out"); prevFact = factIdx; };
   if (!animate || reduceMotion()) return paint();
-  el.classList.add("out"); setTimeout(paint, 450);
+  el.classList.add("out"); if (swap) img.classList.add("out"); setTimeout(paint, 450);
 }
 function startBanner() {
+  Object.values(SEASON_ART).forEach(a => { new Image().src = a.src; });   // preload the four artworks
   FACTS = buildFacts();
   if (!FACTS.length) { $("banner").hidden = true; return; }
   const restart = () => { clearInterval(factTimer); factTimer = setInterval(() => showFact(factIdx + 1), 10000); };

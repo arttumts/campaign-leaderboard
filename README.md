@@ -27,7 +27,7 @@ With the default depth of 1,000: the first full fetch is ~6,500 Nadeo requests (
 ## Files
 
 - `fetch.py` – fetches leaderboards, computes points, writes `data/`
-- `index.html`, `flags/`, `img/` – the site (banner artwork: Trackmania official campaign art, © Ubisoft Nadeo) (flags from [flag-icons](https://github.com/lipis/flag-icons), MIT)
+- `index.html`, `flags/`, `img/` – the site (banner artwork: Trackmania official seasonal campaign art, © Ubisoft Nadeo) (flags from [flag-icons](https://github.com/lipis/flag-icons), MIT)
 - `countries.json` – country name → flag code
 - `data/` – demo data until the first real run
 - `.github/workflows/update.yml` – **Update points**: fetch + deploy (manual for now)
