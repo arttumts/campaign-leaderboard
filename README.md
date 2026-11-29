@@ -12,6 +12,12 @@ Map styles (Ice, Dirt, Tech …) come from the map's tags on [Trackmania Exchang
 the first run lists every map uploaded by Ubisoft Nadeo (~11 requests), after that only new maps are
 looked up. Styles are cached and never fetched twice (not Nadeo's API).
 
+Club tags are shown before player names. Each run checks the tags of players shown on the site
+(150 players per request, each player re-checked every 7 days, at most `TAG_REQUESTS` = 300 requests per run;
+the first pass over ~40,000 players is ~270 requests). Openplanet notes that this endpoint may only accept
+Ubisoft-account tokens: if the dedicated server account is refused, tags are skipped for 30 days and
+everything else works as before.
+
 ## How fresh is the data
 
 | Ranks | Refreshed | Requests per day |

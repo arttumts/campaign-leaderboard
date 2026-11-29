@@ -183,6 +183,9 @@
   .push-right { margin-left: auto; }
   .dd-pop.right { left: auto; right: 0; }
   .ms-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 8px; }
+  .ms-opt.pin-end { position: relative; margin-bottom: 9px; }
+  .ms-opt.pin-end::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 1px; background: var(--line); }
+  .ctag { font-size: .86em; font-weight: 500; color: var(--muted); margin-right: 5px; white-space: nowrap; }
   .ms-mode { display: inline-flex; background: var(--panel2); border: 0; border-radius: 999px; padding: 2px; }
   .ms-mode button { display: grid; place-items: center; width: 34px; height: 26px; background: none; border: 0; color: var(--muted); padding: 0;
                     border-radius: 999px; cursor: pointer; transition: background-color .2s, color .2s; }
@@ -265,7 +268,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -282,11 +285,43 @@ const countryName = code => M?.countries.find(c => c.code === code)?.name ?? cod
 const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
 // the ×N slot is always there (empty for ×1) so every rank lines up in the same column
 const bestCamp = r => { const [b, n] = r[R.best]; return `<span class="bestrank">${b ? `#${fmt(b)}` : "–"}<span class="times">${n > 1 ? `×${n}` : ""}</span></span>`; };
-const avgRank = r => { const a = r[R.best][2]; return a ? (a < 100 ? a.toFixed(1) : fmt(a)) : "–"; };
+// Avg rank sorting only ranks players with at least AVG_MIN campaigns played (others go below), so a player with one
+// good campaign doesn't top the list
+const AVG_MIN = 10;
+const campsPlayed = r => r[R.camp].reduce((n, v) => n + (v > 0), 0);
+const avgRank = r => { const a = r[R.best][2]; if (!a) return "–";
+  const txt = a < 100 ? a.toFixed(1) : fmt(a), n = campsPlayed(r);
+  return n < AVG_MIN ? `<span class="muted" title="Only ${n} campaign${n === 1 ? "" : "s"} played (${AVG_MIN} needed for the Avg rank ranking)">${txt}</span>` : txt; };
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 const dash = `<span class="muted">-</span>`;   // shown instead of an empty cell when a count is 0
+// club tag with Trackmania $-formatting: $RGB colour, $i italic, $o bold, $z/$g reset, $$ = "$"; other codes are dropped.
+// Very dark colours are lightened so the tag stays readable on the dark background.
+const tagColor = h => { let [r, g, b] = [...h].map(c => parseInt(c, 16) * 17);
+  const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  if (l < 0.45) { const k = (0.45 - l) / (1 - l); [r, g, b] = [r, g, b].map(v => Math.round(v + (255 - v) * k)); }
+  return `rgb(${r},${g},${b})`; };
+const tmFormat = raw => {
+  let out = "", color = null, it = false, bold = false, buf = "";
+  const flush = () => { if (!buf) return; const st = [color && `color:${color}`, it && "font-style:italic", bold && "font-weight:700"].filter(Boolean).join(";");
+    out += st ? `<span style="${st}">${esc(buf)}</span>` : esc(buf); buf = ""; };
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch !== "$") { buf += ch; continue; }
+    const nx = raw[i + 1] ?? "";
+    if (nx === "$") { buf += "$"; i++; continue; }
+    if (/^[0-9a-f]{3}$/i.test(raw.substr(i + 1, 3))) { flush(); color = tagColor(raw.substr(i + 1, 3)); i += 3; continue; }
+    flush(); i++;
+    const c = nx.toLowerCase();
+    if (c === "i") it = !it; else if (c === "o") bold = !bold;
+    else if (c === "z" || c === "g") { color = null; it = bold = false; }
+    else if ((c === "l" || c === "h") && raw[i + 1] === "[") { const e = raw.indexOf("]", i); if (e > 0) i = e; }
+  }
+  flush(); return out; };
+const tagText = raw => raw ? raw.replace(/\$([0-9a-f]{3}|[lh]\[[^\]]*\]|.)/gi, m => m === "$$" ? "$" : "") : "";
+// flag + club tag + name
+const who = r => `${flag(r[R.code])}${r[R.tag] && tagText(r[R.tag]).trim() ? `<span class="ctag">[${tmFormat(r[R.tag])}]</span>` : ""}${esc(r[R.name])}`;
 const pctOf = n => Math.round(n / M.maps.length * 100);
 // bar colour bands (roughly): 0–25 % grey, 25–40 % red, 50–70 % orange, 70–90 % yellow, 90 %+ green, 100 % its own animated style.
 // Pairs of stops hold a colour across a band; the gaps between bands blend smoothly.
@@ -371,7 +406,7 @@ function init() {
   MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles",
     items: M.styles.map(st => ({value: st.id, label: st.name, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
     onChange: st => { if (st.set.size) MS.camp.clear(); shown = 100; renderRanking(); }});
-  MS.country = multiSelect($("countryMS"), {allLabel: "All countries", noun: "countries", search: true, right: true,
+  MS.country = multiSelect($("countryMS"), {allLabel: "All countries", noun: "countries", search: true, right: true, pinSelected: true,
     items: [...M.countries].sort((a, b) => a.name.localeCompare(b.name, "en")).map(c => ({value: c.code, label: c.name, deco: flag(c.code)})),
     onChange: () => loadCountry()});
   fancySelect($("mapCamp"));
@@ -451,7 +486,7 @@ function fancySelect(sel, {search = false, deco = () => ""} = {}) {
 const ICON_INCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_EXCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.2 11.8 11.8 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 // Multi-select with include / exclude: state = {mode: "include" | "exclude", set: Set of values}
-function multiSelect(host, {items, allLabel, noun, search = false, right = false, onChange}) {
+function multiSelect(host, {items, allLabel, noun, search = false, right = false, pinSelected = false, onChange}) {
   const state = {mode: "include", set: new Set()};
   const wrap = document.createElement("div"); wrap.className = "dd";
   wrap.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"></button>
@@ -463,7 +498,12 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
       <div class="dd-list" role="listbox" aria-multiselectable="true" tabindex="-1"></div></div>`;
   host.append(wrap);
   const btn = wrap.querySelector(".dd-btn"), pop = wrap.querySelector(".dd-pop"), list = wrap.querySelector(".dd-list"), input = wrap.querySelector(".dd-search");
-  let shownItems = [], active = 0;
+  let shownItems = [], active = 0, order = items, pinned = 0;
+  // pinSelected: selected items are lifted to the top (alphabetically) when the list opens or the search changes,
+  // not on every click, so options don't jump away from under the cursor
+  const reorder = () => { if (!pinSelected) return;
+    const sel = items.filter(it => state.set.has(it.value)).sort((a, b) => a.label.localeCompare(b.label));
+    pinned = sel.length; order = [...sel, ...items.filter(it => !state.set.has(it.value))]; };
   const label = () => {
     const n = state.set.size, one = n === 1 ? items.find(it => state.set.has(it.value)) : null;
     const text = !n ? esc(allLabel) : one ? (one.deco ?? "") + esc(one.label) : `${n} ${noun}`;
@@ -474,9 +514,10 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
   };
   const render = () => {
     const q = (input?.value || "").toLowerCase();
-    shownItems = items.filter(it => it.label.toLowerCase().includes(q));
+    shownItems = order.filter(it => it.label.toLowerCase().includes(q));
+    const lastPin = pinned ? shownItems.findLastIndex(it => order.indexOf(it) < pinned) : -1;
     list.innerHTML = shownItems.length ? shownItems.map((it, i) => `<div role="option" aria-selected="${state.set.has(it.value)}"
-        class="dd-opt ms-opt${state.set.has(it.value) ? " sel" : ""}${i === active ? " act" : ""}" data-i="${i}"><span class="ms-box"></span>${it.deco ?? ""}${esc(it.label)}</div>`).join("")
+        class="dd-opt ms-opt${state.set.has(it.value) ? " sel" : ""}${i === active ? " act" : ""}${i === lastPin && i < shownItems.length - 1 ? " pin-end" : ""}" data-i="${i}"><span class="ms-box"></span>${it.deco ?? ""}${esc(it.label)}</div>`).join("")
       : `<div class="dd-empty">No matches</div>`;
   };
   const changed = () => { label(); render(); onChange(state); };
@@ -485,7 +526,7 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
   wrap._close = close;
   btn.onclick = () => { if (!pop.hidden) return close();
     document.querySelectorAll(".dd.open").forEach(d => d._close()); pop.hidden = false; wrap.classList.add("open");
-    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; active = -1; render(); (input || list).focus(); };
+    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; active = -1; reorder(); render(); (input || list).focus(); };
   wrap.querySelectorAll(".ms-mode button").forEach(b => b.onclick = () => { if (state.mode !== b.dataset.mode) { state.mode = b.dataset.mode; changed(); } });
   wrap.querySelector(".ms-clear").onclick = () => { if (state.set.size) { state.set.clear(); changed(); } };
   list.onclick = e => { const el = e.target.closest(".ms-opt"); if (el) { active = +el.dataset.i; toggle(shownItems[active]); } };
@@ -493,7 +534,7 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
   list.onmousemove = e => { const el = e.target.closest(".ms-opt"); if (el && +el.dataset.i !== active) {
     active = +el.dataset.i; [...list.children].forEach((c, i) => c.classList.toggle("act", i === active)); } };
   list.onmouseleave = () => { active = -1; [...list.children].forEach(c => c.classList.remove("act")); };
-  if (input) input.oninput = () => { active = input.value ? 0 : -1; render(); };
+  if (input) input.oninput = () => { active = input.value ? 0 : -1; reorder(); render(); };
   pop.onkeydown = e => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { active = Math.max(0, Math.min(shownItems.length - 1, active < 0 ? 0 : active + (e.key === "ArrowDown" ? 1 : -1))); render();
       list.children[active]?.scrollIntoView({block: "nearest"}); e.preventDefault(); }
@@ -535,7 +576,7 @@ function paintSeason(ci) {
   if (!img.src.endsWith(art.src)) img.src = art.src;
 }
 function buildFacts() {
-  const F = [], who = r => `${flag(r[R.code])}${esc(r[R.name])}`, secs = ms => (ms / 1000).toFixed(3) + " s";
+  const F = [], secs = ms => (ms / 1000).toFixed(3) + " s";
   const cur = M.campaigns.length - 1;
   const add = (k, b, s, c = cur) => F.push({k, b, s, c});   // c = campaign whose artwork is shown
   // the overall numbers (formerly the boxes above the banner)
@@ -628,11 +669,12 @@ function renderRanking() {
   list.forEach((x, i) => x.pos = i + 1);
   if (sortKey !== "total") {
     if (sortKey === "best") list.sort((a, b) => a.r[R.best][0] - b.r[R.best][0] || b.r[R.best][1] - a.r[R.best][1]);
-    else if (sortKey === "avg") list.sort((a, b) => (a.r[R.best][2] || 1e9) - (b.r[R.best][2] || 1e9));
+    else if (sortKey === "avg") { list.forEach(x => x.ok = campsPlayed(x.r) >= AVG_MIN);
+      list.sort((a, b) => (b.ok - a.ok) || (a.r[R.best][2] || 1e9) - (b.r[R.best][2] || 1e9)); }
     else if (sortKey === "wr") list.sort((a, b) => b.w - a.w);
     else { const k = R[sortKey === "completion" ? "maps" : sortKey]; list.sort((a, b) => b.r[k] - a.r[k]); }
   }
-  if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q));
+  if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q) || tagText(x.r[R.tag]).toLowerCase().includes(q));
   view = list;
 
   const notes = [];
@@ -641,6 +683,7 @@ function renderRanking() {
   if (styleOn) { const nm = M.groups.reduce((t, g, i) => t + (gsel[i] ? g.maps : 0), 0);
     notes.push(`Points and WRs from ${nm} maps matching the style filter; other columns count all maps.`); }
   else if (campOn) notes.push("Points from the selected campaigns; other columns count all campaigns.");
+  if (sortKey === "avg") notes.push(`Avg rank ranks players with at least ${AVG_MIN} campaigns played; players with fewer are listed after them.`);
   $("note").textContent = notes.join(" ");
 
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
@@ -654,7 +697,7 @@ function renderRanking() {
       const sub = inCountries && !campOn && !styleOn ? `<div class="sub-rank">world #${fmt(r[R.rank])}</div>` : "";
       return `<tr class="click" data-i="${i}">
         <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}">${x.pos}${sub}</td>
-        <td>${flag(r[R.code])}${esc(r[R.name])}</td>
+        <td>${who(r)}</td>
         <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${r[R.t10] || dash}</td><td class="num">${r[R.t100] || dash}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
@@ -683,7 +726,7 @@ function openPlayer(r) {
   const camp = r[R.camp], max = Math.max(...camp, 1);
   const topCamp = camp.indexOf(Math.max(...camp));
   $("playerBody").innerHTML = `
-    <h2>${flag(r[R.code])}${esc(r[R.name])}</h2>
+    <h2>${who(r)}</h2>
     <div class="muted">${r[R.code] ? esc(countryName(r[R.code])) + " · " : ""}world #${fmt(r[R.rank])}${r[R.crank] ? ` · country #${fmt(r[R.crank])}` : ""}</div>
     <div class="stats">
       <div><b class="pts">${fmt(r[R.total])}</b><small>points</small></div>
@@ -713,7 +756,7 @@ function renderCampaigns() {
     const lead = Object.entries(wrs).sort((a, b) => b[1] - a[1])[0];
     return `<div class="card"><h3>${esc(c.name)}</h3>
       <div class="muted" style="font-size:13px;margin-bottom:8px">${lead ? `Most WRs: ${esc(lead[0])} (${lead[1]})` : ""}</div>
-      <ol>${top.slice(0, 5).map(r => `<li><div><span>${flag(r[R.code])}${esc(r[R.name])}</span><span>${fmt(r[R.camp][i])}</span></div></li>`).join("")}</ol></div>`;
+      <ol>${top.slice(0, 5).map(r => `<li><div><span>${who(r)}</span><span>${fmt(r[R.camp][i])}</span></div></li>`).join("")}</ol></div>`;
   }).reverse().join("");
 }
 
@@ -745,7 +788,7 @@ function renderStats() {
   $("statsNote").textContent = !codes.length ? `Stats for the world top ${fmt(TOP.length)}.`
     : ctry.mode === "include" ? `Stats for ${codes.map(countryName).join(", ")}.` : `Stats for the world top ${fmt(TOP.length)}, excluding ${codes.map(countryName).join(", ")}.`;
   const top = (k, f = r => r[R[k]], n = 10) => rows.filter(r => f(r) > 0).sort((a, b) => f(b) - f(a)).slice(0, n);
-  const li = (r, v) => `<li><div><span>${flag(r[R.code])}${esc(r[R.name])}</span><span>${v}</span></div></li>`;
+  const li = (r, v) => `<li><div><span>${who(r)}</span><span>${v}</span></div></li>`;
   const card = (title, list, f) => `<div class="card"><h3>${title}</h3><ol>${list.map(r => li(r, f(r))).join("")}</ol></div>`;
   const nCamp = r => r[R.camp].filter(x => x > 0).length;
   const single = rows.flatMap(r => r[R.camp].map((v, i) => ({r, v, i}))).sort((a, b) => b.v - a.v).slice(0, 10);
@@ -754,8 +797,8 @@ function renderStats() {
     let lead = null, lp = 0, wl = null, lw = 0;
     rows.forEach((r, k) => { const v = tot[k][st.id]; if (!v) return; if (v[0] > lp) { lp = v[0]; lead = r; } if (v[1] > lw) { lw = v[1]; wl = r; } });
     return `<tr><td>${chip(st.id)}</td><td class="num">${st.maps}</td>
-      <td>${lead ? flag(lead[R.code]) + esc(lead[R.name]) : "–"}</td><td class="num pts">${lead ? fmt(lp) : ""}</td>
-      <td>${wl ? flag(wl[R.code]) + esc(wl[R.name]) + ` <span class="muted">(${lw})</span>` : "–"}</td></tr>`; }).join("");
+      <td>${lead ? who(lead) : "–"}</td><td class="num pts">${lead ? fmt(lp) : ""}</td>
+      <td>${wl ? who(wl) + ` <span class="muted">(${lw})</span>` : "–"}</td></tr>`; }).join("");
   $("statGrid").innerHTML = (M.styles.length ? `<div class="card wide"><h3>Style leaders</h3><div class="wrap"><table>
       <thead><tr><th>Style</th><th class="num">Maps</th><th>Most points</th><th class="num">Points</th><th>Most WRs</th></tr></thead>
       <tbody>${styleRows}</tbody></table></div></div>` : "") + [
@@ -768,7 +811,7 @@ function renderStats() {
       .sort((a, b) => b[R.total] / b[R.maps] - a[R.total] / a[R.maps]).slice(0, 10), r => fmt(r[R.total] / r[R.maps])),
     card("Most all-round (points in most campaigns)", top("camps", nCamp), r => `${nCamp(r)} / ${M.campaigns.length}`),
     `<div class="card"><h3>Best single campaigns</h3><ol>${single.map(x =>
-      `<li><div><span>${flag(x.r[R.code])}${esc(x.r[R.name])} <span class="muted">· ${esc(M.campaigns[x.i].name)}</span></span><span>${fmt(x.v)}</span></div></li>`).join("")}</ol></div>`,
+      `<li><div><span>${who(x.r)} <span class="muted">· ${esc(M.campaigns[x.i].name)}</span></span><span>${fmt(x.v)}</span></div></li>`).join("")}</ol></div>`,
   ].join("");
 }
 </script>

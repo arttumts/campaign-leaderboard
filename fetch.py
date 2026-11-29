@@ -54,6 +54,8 @@ B_DAYS = float(os.getenv("B_DAYS", "7"))
 C_DAYS = float(os.getenv("C_DAYS", "90"))
 DEPTH = min(int(os.getenv("DEPTH", "1000")), 10000)
 NAME_REQUESTS = int(os.getenv("NAME_REQUESTS", "1000"))
+TAG_REQUESTS = int(os.getenv("TAG_REQUESTS", "300"))     # club-tag requests per run (150 players each), 0 = off
+TAG_DAYS = float(os.getenv("TAG_DAYS", "7"))              # how often a player's club tag is re-checked
 USER_AGENT = os.getenv("NADEO_USER_AGENT", "")
 TOP_ROWS = 10000          # rows in the world list
 COUNTRY_ROWS = 25000      # max rows per country file
@@ -135,12 +137,14 @@ class Nadeo:
         self.tokens[audience] = r.json()["accessToken"]
         return self.tokens[audience]
 
-    def get(self, url, audience="NadeoLiveServices", params=None):
+    def get(self, url, audience="NadeoLiveServices", params=None, reauth=True):
         r = None
         for attempt in range(6):
             r = self.s.get(url, params=params,
                            headers={"Authorization": f"nadeo_v1 t={self.token(audience)}"})
             self.requests += 1
+            if r.status_code in (401, 403) and not reauth:
+                r.raise_for_status()
             if r.status_code == 401:
                 self.token(audience, force=True)
                 continue
@@ -411,6 +415,39 @@ def display_names(account_ids):
     return names
 
 
+def club_tags(api, account_ids, now):
+    """accountId -> club tag (with Trackmania $-formatting). Each player is re-checked every TAG_DAYS days,
+    best world rank first, at most TAG_REQUESTS requests of 150 players per run. Openplanet notes that this
+    endpoint may need a Ubisoft-account token: if the server account is refused, tags are skipped for 30 days."""
+    path = STATE / "clubtags.json.gz"
+    data = load_json(path, {"tags": {}, "checked": {}, "off_until": 0})
+    tags, checked = data["tags"], data["checked"]
+    if not api or TAG_REQUESTS <= 0 or data.get("off_until", 0) > now:
+        return tags
+    due = [a for a in account_ids if now - checked.get(a, 0) > TAG_DAYS * 86400][: TAG_REQUESTS * 150]
+    if due:
+        print(f"Checking club tags for {len(due)} players …", flush=True)
+    for i in range(0, len(due), 150):
+        chunk = due[i:i + 150]
+        try:
+            res = api.get(f"{CORE}/accounts/clubTags/", audience="NadeoServices",
+                          params={"accountIdList": ",".join(chunk)}, reauth=False)
+        except requests.HTTPError as e:
+            code = e.response.status_code if e.response is not None else "?"
+            print(f"  club tags refused (HTTP {code}); skipping them for 30 days", flush=True)
+            if code in (401, 403):
+                data["off_until"] = now + 30 * 86400
+            break
+        for a in chunk:
+            checked[a] = now
+            tags.pop(a, None)
+        for t in res if isinstance(res, list) else []:
+            if t.get("accountId") and t.get("clubTag"):
+                tags[t["accountId"]] = t["clubTag"]
+    save_json(path, data, compress=True)
+    return tags
+
+
 # --------------------------------------------------------------------------- building the site data
 def merged_entries(state):
     """Union of a map's segments; a player keeps the entry from the freshest/highest segment."""
@@ -423,7 +460,7 @@ def merged_entries(state):
     return out
 
 
-def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now, mapinfo=None, tmx=None):
+def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now, mapinfo=None, tmx=None, tags=None):
     mapinfo = mapinfo or {}
     tmx = tmx or {"maps": {}, "tags": {}}
     # styles used by official maps, most common first
@@ -514,8 +551,11 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
              int(stats["maps"][i]), [int(camp_best[i]), int(camp_best_n[i]),
               round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0], [int(round(x)) for x in camp[i]],
              [[g, int(round(v[0])), int(v[1])] for g, v in sorted(gacc.get(i, {}).items())]]
-        if crank is not None:
-            r.append(crank)
+        tag = (tags or {}).get(aid)
+        if crank is not None or tag:
+            r.append(crank or 0)
+        if tag:
+            r.append(tag)
         return r
 
     by_country = {}
@@ -622,8 +662,9 @@ def main():
     names = load_json(STATE / "names.json.gz", {})
     _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now, mapinfo, tmx)
     names = display_names(wanted)
+    tags = club_tags(api, wanted, now)
     generated = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    meta, _ = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, generated, now, mapinfo, tmx)
+    meta, _ = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, generated, now, mapinfo, tmx, tags)
     print(f"Done: {meta['players']} players with points, {len(meta['countries'])} countries.", flush=True)
 
 
