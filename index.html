@@ -209,6 +209,7 @@ const avgRank = r => { const a = r[R.best][2]; return a ? (a < 100 ? a.toFixed(1
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
+const dash = `<span class="muted">-</span>`;   // shown instead of an empty cell when a count is 0
 const pctOf = n => Math.round(n / M.maps.length * 100);
 // bar colour bands (roughly): 0–25 % grey, 25–40 % red, 50–70 % orange, 70–90 % yellow, 90 %+ green, 100 % its own animated style.
 // Pairs of stops hold a colour across a band; the gaps between bands blend smoothly.
@@ -410,7 +411,7 @@ function renderRanking() {
         <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}">${x.pos}${sub}</td>
         <td>${flag(r[R.code])}${esc(r[R.name])}</td>
         <td class="num pts">${fmt(x.s)}</td>
-        <td class="num">${x.w || ""}</td><td class="num">${r[R.t10] || ""}</td><td class="num">${r[R.t100] || ""}</td>
+        <td class="num">${x.w || dash}</td><td class="num">${r[R.t10] || dash}</td><td class="num">${r[R.t100] || dash}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
         <td class="num">${(() => {
           const val = meterMode === "ats" ? r[R.ats] : r[R.maps], other = meterMode === "ats" ? r[R.maps] : r[R.ats];
@@ -490,7 +491,7 @@ function renderCountries() {
     <th class="num">Points / player</th><th class="num">WRs</th></tr></thead>
     <tbody>${M.countries.map((c, i) => `<tr class="click" data-c="${c.code}"><td class="num">${i + 1}</td><td>${flag(c.code)}${esc(c.name)}</td>
       <td class="num pts">${fmt(c.points)}</td><td class="num">${fmt(c.players)}</td>
-      <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || ""}</td></tr>`).join("")}</tbody>`;
+      <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td></tr>`).join("")}</tbody>`;
   $("countryTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => {
     $("country").value = tr.dataset.c; document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
 }
