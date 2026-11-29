@@ -19,9 +19,9 @@ one request per map, fetched once and cached (not Nadeo's API).
 | 101–1,000 | current campaign daily, older maps on a 7-day rotation | ~1,000 |
 | 1,001–10,000 | 90-day rotation | ~720 |
 
-About 2,400 requests per day at ~1 request/second (≈ 40 min). The very first full fetch is
-~65,000 requests; each run stops at `MAX_REQUESTS` (12,000) and the next run continues, so it
-takes about 6 runs.
+With the default depth of 1,000: the first full fetch is ~6,500 Nadeo requests (one run, ~2 h at
+~0.75 requests/second); after that a daily run is ~1,700 requests (~35 min). Each run is capped at
+`MAX_REQUESTS` (12,000) and continues where it left off next time.
 
 ## Files
 

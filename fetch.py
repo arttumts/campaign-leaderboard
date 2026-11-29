@@ -23,10 +23,10 @@ Environment variables (GitHub Actions secrets):
 
 Tuning (optional):
   MAX_REQUESTS      Nadeo requests per run (default 12000)
-  REQUEST_DELAY     seconds between Nadeo requests (default 0.6)
+  REQUEST_DELAY     seconds between Nadeo requests (default 1.0)
   B_DAYS / C_DAYS   rotation length in days for ranks 101–1000 / 1001–10000 (default 7 / 90)
   DEPTH             deepest rank fetched (default 1000, API maximum 10000)
-  NAME_REQUESTS     display-name requests per run, 50 names each (default 1500)
+  NAME_REQUESTS     display-name requests per run, 50 names each (default 1000)
 """
 
 import base64
@@ -49,11 +49,11 @@ MAPS_DIR = STATE / "maps"
 OUT = ROOT / "data"
 
 MAX_REQUESTS = int(os.getenv("MAX_REQUESTS", "12000"))
-REQUEST_DELAY = float(os.getenv("REQUEST_DELAY", "0.6"))
+REQUEST_DELAY = float(os.getenv("REQUEST_DELAY", "1.0"))
 B_DAYS = float(os.getenv("B_DAYS", "7"))
 C_DAYS = float(os.getenv("C_DAYS", "90"))
 DEPTH = min(int(os.getenv("DEPTH", "1000")), 10000)
-NAME_REQUESTS = int(os.getenv("NAME_REQUESTS", "1500"))
+NAME_REQUESTS = int(os.getenv("NAME_REQUESTS", "1000"))
 USER_AGENT = os.getenv("NADEO_USER_AGENT", "")
 TOP_ROWS = 10000          # rows in the world list
 COUNTRY_ROWS = 25000      # max rows per country file
@@ -369,7 +369,7 @@ def display_names(account_ids):
             break
         if r.ok and isinstance(r.json(), dict):
             names.update(r.json())
-        time.sleep(0.5)
+        time.sleep(1.0)
     save_json(path, names, compress=True)
     return names
 
