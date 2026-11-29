@@ -22,6 +22,10 @@
   h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -.3px; }
   h1 span { color: var(--accent); }
   .sub { color: var(--muted); font-size: 13px; }
+  .infobar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .infobox { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 12.5px;
+             background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
+  .infobox svg { color: var(--accent); flex: none; }
   main { max-width: 1320px; margin: 0 auto; padding: 0 24px 48px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 18px 0; }
   .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
@@ -162,6 +166,7 @@
 <header>
   <h1>NADEO <span>CAMPAIGN POINTS</span></h1>
   <div class="sub" id="sub">Loading …</div>
+  <div class="infobar" id="infobar"></div>
 </header>
 <main>
   <div class="kpis" id="kpis"></div>
@@ -285,8 +290,12 @@ Promise.all(["data/meta.json", "data/top.json"].map(u => fetch(u).then(r => { if
 
 function init() {
   const date = new Date(M.generated);
-  $("sub").textContent = `All official campaigns · ranks 1–${fmt(M.depth)} per map · updated ${
-    isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"})}`;
+  $("sub").textContent = "All official campaigns";
+  $("infobar").innerHTML = `
+    <span class="infobox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Only the top ${fmt(M.depth)} times on each map count</span>
+    <span class="infobox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M12.5 1.8v2.8H9.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
   const f = M.fresh;
   $("foot").innerHTML = `Only the top ${fmt(M.depth)} times on each map count. Points per map: ranks 1–10 = 40,000 / rank, then tiered (top 100 = 2,000, top 1,000 = 1,000), summed over all maps.
     Best rank / Avg rank = best and average finish in single-campaign rankings (campaigns with points).
