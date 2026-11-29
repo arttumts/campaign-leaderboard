@@ -2,15 +2,15 @@
 """
 Trackmania 2020 – live all-time points for every official campaign (open / Personal_Best leaderboard).
 
-Every map's leaderboard is split into three segments that are refreshed at different rates:
+Every map's top 1000 (DEPTH) is split into segments refreshed at different rates:
 
   A  ranks 1–100        every map, every run (daily)            1 request per map
   B  ranks 101–1000     current campaign every run,              9 requests per map
                         older maps on a 7-day rotation
-  C  ranks 1001–10000   every map on a 90-day rotation           90 requests per map
+  C  ranks 1001–DEPTH   only if DEPTH > 1000, 90-day rotation
 
-Each run is capped by MAX_REQUESTS, so the first full fetch (~65 000 requests) is spread over
-several runs automatically: missing segments are fetched first, then the oldest ones.
+Each run is capped by MAX_REQUESTS. With DEPTH=1000 the first full fetch is ~6,500 requests
+(one run) and a normal daily run ~1,700 requests.
 
 All fetched data lives in ./state (stored between runs as a GitHub release asset, not in git).
 The script writes the site's data files to ./data.
@@ -25,7 +25,7 @@ Tuning (optional):
   MAX_REQUESTS      Nadeo requests per run (default 12000)
   REQUEST_DELAY     seconds between Nadeo requests (default 0.6)
   B_DAYS / C_DAYS   rotation length in days for ranks 101–1000 / 1001–10000 (default 7 / 90)
-  DEPTH             deepest rank fetched (default 10000, the API maximum)
+  DEPTH             deepest rank fetched (default 1000, API maximum 10000)
   NAME_REQUESTS     display-name requests per run, 50 names each (default 1500)
 """
 
@@ -52,7 +52,7 @@ MAX_REQUESTS = int(os.getenv("MAX_REQUESTS", "12000"))
 REQUEST_DELAY = float(os.getenv("REQUEST_DELAY", "0.6"))
 B_DAYS = float(os.getenv("B_DAYS", "7"))
 C_DAYS = float(os.getenv("C_DAYS", "90"))
-DEPTH = min(int(os.getenv("DEPTH", "10000")), 10000)
+DEPTH = min(int(os.getenv("DEPTH", "1000")), 10000)
 NAME_REQUESTS = int(os.getenv("NAME_REQUESTS", "1500"))
 USER_AGENT = os.getenv("NADEO_USER_AGENT", "")
 TOP_ROWS = 10000          # rows in the world list
@@ -63,7 +63,9 @@ LIVE = "https://live-services.trackmania.nadeo.live"
 UBI_APP_ID = "86263886-327a-4328-ac69-527f0d20a237"
 
 # segment -> (first offset, end offset)
-SEGMENTS = {"A": (0, 100), "B": (100, 1000), "C": (1000, DEPTH)}
+SEGMENTS = {"A": (0, 100), "B": (100, min(DEPTH, 1000))}
+if DEPTH > 1000:
+    SEGMENTS["C"] = (1000, DEPTH)
 
 
 # --------------------------------------------------------------------------- points
@@ -246,6 +248,8 @@ def plan(campaigns, now):
     # B: current campaign daily, older maps on rotation
     jobs += [(m, "B") for m in current["maps"] if ages[m["uid"]]["B"] > 0.8]
     for seg, days in (("B", B_DAYS), ("C", C_DAYS)):
+        if seg not in SEGMENTS:
+            continue
         pool = sorted([m for m in all_maps if not (seg == "B" and m["uid"] in cur_uids)],
                       key=lambda m: -ages[m["uid"]][seg])
         quota = math.ceil(len(pool) / days)
@@ -404,7 +408,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "generated": generated, "depth": DEPTH, "players": int(len(order)),
         "campaigns": [{"name": c["name"], "start": c["start"], "end": c["end"]} for c in campaigns],
         "maps": maps_out, "countries": country_meta,
-        "fresh": {"A": summary(fresh["A"], 1), "B": summary(fresh["B"], B_DAYS), "C": summary(fresh["C"], C_DAYS)},
+        "fresh": {s: summary(fresh[s], {"A": 1, "B": B_DAYS, "C": C_DAYS}[s]) for s in SEGMENTS},
         "countryRows": COUNTRY_ROWS,
     }
     save_json(OUT / "meta.json", meta)
@@ -427,7 +431,7 @@ def main():
     print(f"  {len(campaigns)} campaigns, {sum(len(c['maps']) for c in campaigns)} maps", flush=True)
 
     jobs = plan(campaigns, now)
-    cost = {"A": 1, "B": 9, "C": math.ceil((DEPTH - 1000) / 100)}
+    cost = {s: math.ceil((b - a) / 100) for s, (a, b) in SEGMENTS.items()}
     print(f"{len(jobs)} segments due, request budget {MAX_REQUESTS}", flush=True)
     done = 0
     try:

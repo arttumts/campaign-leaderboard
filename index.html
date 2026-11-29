@@ -48,6 +48,8 @@
   .bar { height: 6px; background: var(--panel2); border-radius: 3px; min-width: 70px; }
   .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
   .wrap { overflow-x: auto; }
+  .comp { display: inline-flex; align-items: center; gap: 8px; }
+  .comp .bar { min-width: 60px; width: 60px; }
   .more { display: block; margin: 14px auto; background: var(--panel); color: var(--text); border: 1px solid var(--line);
           padding: 8px 18px; border-radius: 8px; cursor: pointer; font: inherit; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
@@ -137,6 +139,7 @@ const flag = code => code ? `<img class="flag" src="flags/${code}.svg" alt="${co
 let M, TOP, rows = [], view = [], shown = 100, sortKey = "total";
 const countryCache = {};
 const countryName = code => M?.countries.find(c => c.code === code)?.name ?? code.toUpperCase();
+const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
 const ago = d => d == null ? "–" : d < 1 ? `${Math.max(1, Math.round(d * 24))} h` : `${Math.round(d)} d`;
 
 Promise.all(["data/meta.json", "data/top.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); })))
@@ -149,9 +152,10 @@ function init() {
   $("sub").textContent = `All official campaigns · live (open) leaderboard · ranks 1–${fmt(M.depth)} per map · updated ${
     isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"})}`;
   const f = M.fresh;
-  $("foot").innerHTML = `Points per map: ranks 1–10 = 40,000 / rank, then tiered (top 100 = 2,000, top 1,000 = 1,000, top 10,000 = 500), summed over all maps.<br>
-    Ranks 1–100 refreshed daily (oldest ${ago(f.A.maxAgeDays)}) · ranks 101–1,000 every ${f.B.rotationDays} days (oldest ${ago(f.B.maxAgeDays)}, current campaign daily) ·
-    ranks 1,001–${fmt(M.depth)} every ${f.C.rotationDays} days (${Math.round(f.C.coverage * 100)}% of maps fetched, oldest ${ago(f.C.maxAgeDays)}).`;
+  $("foot").innerHTML = `Only the top ${fmt(M.depth)} times on each map count. Points per map: ranks 1–10 = 40,000 / rank, then tiered (top 100 = 2,000, top 1,000 = 1,000), summed over all maps.
+    Completion = share of all maps where the player is in the top ${fmt(M.depth)}.<br>
+    Ranks 1–100 refreshed daily (oldest ${ago(f.A.maxAgeDays)}) · ranks 101–${fmt(Math.min(M.depth, 1000))} every ${f.B.rotationDays} days, current campaign daily (oldest ${ago(f.B.maxAgeDays)})${
+    f.C ? ` · ranks 1,001–${fmt(M.depth)} every ${f.C.rotationDays} days (${Math.round(f.C.coverage * 100)}% fetched)` : ""}.`;
 
   $("kpis").innerHTML = [
     [M.campaigns.length, "campaigns"], [M.maps.length, "maps"], [M.players, "players with points"],
@@ -194,8 +198,8 @@ async function loadCountry() {
 
 const cols = [
   ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"], ["bar", ""],
-  ["wr", "WRs", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"], ["t1000", "Top 1k", "num"],
-  ["maps", "Maps ranked", "num"], ["best", "Best rank", "num"],
+  ["wr", "WRs", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"],
+  ["best", "Best rank", "num"], ["maps", "Maps", "num"], ["completion", "Completion", "num"],
 ];
 
 function renderRanking() {
@@ -206,7 +210,7 @@ function renderRanking() {
   list.sort((a, b) => b.s - a.s);
   list.forEach((x, i) => x.pos = i + 1);
   if (sortKey !== "total") {
-    const k = R[sortKey], asc = sortKey === "best";
+    const k = R[sortKey === "completion" ? "maps" : sortKey], asc = sortKey === "best";
     list.sort((a, b) => asc ? a.r[k] - b.r[k] : b.r[k] - a.r[k]);
   }
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q));
@@ -231,7 +235,8 @@ function renderRanking() {
         <td class="num pts">${fmt(x.s)}</td>
         <td><div class="bar"><i style="width:${(x.s / max * 100).toFixed(1)}%"></i></div></td>
         <td class="num">${r[R.wr] || ""}</td><td class="num">${r[R.t10] || ""}</td><td class="num">${r[R.t100] || ""}</td>
-        <td class="num">${r[R.t1000] || ""}</td><td class="num">${r[R.maps]}</td><td class="num">${r[R.best]}</td></tr>`; }).join("")}</tbody>`;
+        <td class="num">${r[R.best]}</td><td class="num">${r[R.maps]}/${M.maps.length}</td>
+        <td class="num"><span class="comp"><span class="bar"><i style="width:${pct(r)}%"></i></span>${pct(r)}%</span></td></tr>`; }).join("")}</tbody>`;
   $("count").textContent = `${fmt(list.length)} players · ${scope}`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
@@ -250,8 +255,7 @@ function openPlayer(r) {
       <div><b>${r[R.wr]}</b><small>world records</small></div>
       <div><b>${r[R.t10]}</b><small>top 10 times</small></div>
       <div><b>${r[R.t100]}</b><small>top 100 times</small></div>
-      <div><b>${r[R.t1000]}</b><small>top 1,000 times</small></div>
-      <div><b>${r[R.maps]}/${M.maps.length}</b><small>maps in top ${fmt(M.depth)}</small></div>
+      <div><b>${pct(r)}%</b><small>completion (${r[R.maps]}/${M.maps.length} maps in top ${fmt(M.depth)})</small></div>
       <div><b>${fmt(r[R.total] / Math.max(r[R.maps], 1))}</b><small>points / map</small></div>
       <div><b>${esc(M.campaigns[bestCamp]?.name ?? "–")}</b><small>best campaign</small></div>
     </div>
@@ -302,7 +306,7 @@ function renderStats() {
     card("Most world records", top("wr"), r => r[R.wr]),
     card("Most top 10 times", top("t10"), r => r[R.t10]),
     card("Most top 100 times", top("t100"), r => r[R.t100]),
-    card("Most maps ranked", top("maps"), r => `${r[R.maps]} / ${M.maps.length}`),
+    card("Highest completion", top("maps"), r => `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`),
     card("Best average per map (min. 100 maps)", rows.filter(r => r[R.maps] >= 100)
       .sort((a, b) => b[R.total] / b[R.maps] - a[R.total] / a[R.maps]).slice(0, 10), r => fmt(r[R.total] / r[R.maps])),
     card("Most all-round (points in most campaigns)", top("camps", nCamp), r => `${nCamp(r)} / ${M.campaigns.length}`),
