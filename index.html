@@ -128,7 +128,7 @@
 <footer id="foot"></footer>
 
 <script>
-// Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached], campaignPoints[], countryRank?]
+// Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank], campaignPoints[], countryRank?]
 const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, crank: 11};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
@@ -142,6 +142,7 @@ const countryCache = {};
 const countryName = code => M?.countries.find(c => c.code === code)?.name ?? code.toUpperCase();
 const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
 const bestCamp = r => { const [b, n] = r[R.best]; return b ? `#${fmt(b)}${n > 1 ? ` <span class="times">×${n}</span>` : ""}` : "–"; };
+const avgRank = r => { const a = r[R.best][2]; return a ? (a < 100 ? a.toFixed(1) : fmt(a)) : "–"; };
 const meter = (n, title) => { const p = Math.round(n / M.maps.length * 100);
   return `<span class="comp" title="${title}"><span class="bar"><i style="width:${p}%"></i></span>${p}%</span>`; };
 const ago = d => d == null ? "–" : d < 1 ? `${Math.max(1, Math.round(d * 24))} h` : `${Math.round(d)} d`;
@@ -157,6 +158,7 @@ function init() {
     isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"})}`;
   const f = M.fresh;
   $("foot").innerHTML = `Only the top ${fmt(M.depth)} times on each map count. Points per map: ranks 1–10 = 40,000 / rank, then tiered (top 100 = 2,000, top 1,000 = 1,000), summed over all maps.
+    Best rank / Avg rank = best and average finish in single-campaign rankings (campaigns with points).
     Completion = share of all maps where the player is in the top ${fmt(M.depth)}. ATs = share of all maps with an author medal, counted from times in the top ${fmt(M.depth)}.<br>
     Ranks 1–100 refreshed daily (oldest ${ago(f.A.maxAgeDays)}) · ranks 101–${fmt(Math.min(M.depth, 1000))} every ${f.B.rotationDays} days, current campaign daily (oldest ${ago(f.B.maxAgeDays)})${
     f.C ? ` · ranks 1,001–${fmt(M.depth)} every ${f.C.rotationDays} days (${Math.round(f.C.coverage * 100)}% fetched)` : ""}.`;
@@ -203,7 +205,7 @@ async function loadCountry() {
 const cols = [
   ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"],
   ["wr", "WRs", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"],
-  ["best", "Best campaign", "num"], ["ats", "ATs", "num"], ["completion", "Completion", "num"],
+  ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["ats", "ATs", "num"], ["completion", "Completion", "num"],
 ];
 
 function renderRanking() {
@@ -215,6 +217,7 @@ function renderRanking() {
   list.forEach((x, i) => x.pos = i + 1);
   if (sortKey !== "total") {
     if (sortKey === "best") list.sort((a, b) => a.r[R.best][0] - b.r[R.best][0] || b.r[R.best][1] - a.r[R.best][1]);
+    else if (sortKey === "avg") list.sort((a, b) => (a.r[R.best][2] || 1e9) - (b.r[R.best][2] || 1e9));
     else { const k = R[sortKey === "completion" ? "maps" : sortKey]; list.sort((a, b) => b.r[k] - a.r[k]); }
   }
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q));
@@ -237,7 +240,7 @@ function renderRanking() {
         <td>${flag(r[R.code])}${esc(r[R.name])}</td>
         <td class="num pts">${fmt(x.s)}</td>
         <td class="num">${r[R.wr] || ""}</td><td class="num">${r[R.t10] || ""}</td><td class="num">${r[R.t100] || ""}</td>
-        <td class="num">${bestCamp(r)}</td>
+        <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
         <td class="num">${meter(r[R.ats], `${r[R.ats]}/${M.maps.length} author medals`)}</td>
         <td class="num">${meter(r[R.maps], `${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}`)}</td></tr>`; }).join("")}</tbody>`;
   $("count").textContent = `${fmt(list.length)} players · ${scope}`;
@@ -261,7 +264,8 @@ function openPlayer(r) {
       <div><b>${Math.round(r[R.ats] / M.maps.length * 100)}%</b><small>ATs (${r[R.ats]}/${M.maps.length} author medals)</small></div>
       <div><b>${pct(r)}%</b><small>completion (${r[R.maps]}/${M.maps.length} maps in top ${fmt(M.depth)})</small></div>
       <div><b>${fmt(r[R.total] / Math.max(r[R.maps], 1))}</b><small>points / map</small></div>
-      <div><b>${bestCamp(r)}</b><small>best campaign finish</small></div>
+      <div><b>${bestCamp(r)}</b><small>best campaign rank</small></div>
+      <div><b>${avgRank(r)}</b><small>average campaign rank</small></div>
       <div><b>${esc(M.campaigns[topCamp]?.name ?? "–")}</b><small>most points in</small></div>
     </div>
     <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow"><span>${esc(c.name)}</span>
