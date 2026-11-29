@@ -50,6 +50,13 @@
   .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
   .wrap { overflow-x: auto; }
   .times { color: var(--accent); font-size: 12px; font-weight: 600; }
+  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+  .seg button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: rgba(62, 224, 143, .16); color: var(--accent); font-weight: 600; }
+  .seg button.sorted::after { content: " ▾"; }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  th.meter-th { padding-top: 6px; padding-bottom: 6px; }
   .comp { display: inline-flex; align-items: center; gap: 8px; }
   .comp .bar { min-width: 32px; width: 32px; }
   .more { display: block; margin: 14px auto; background: var(--panel); color: var(--text); border: 1px solid var(--line);
@@ -170,6 +177,9 @@ const $ = id => document.getElementById(id);
 const flag = code => code ? `<img class="flag" src="flags/${code}.svg" alt="${code.toUpperCase()}" title="${esc(countryName(code))}" loading="lazy">` : `<span class="noflag"></span>`;
 
 let M, TOP, rows = [], view = [], shown = 100, sortKey = "total";
+// which percentage the toggle column shows: "ats" or "completion" (remembered in this browser)
+let meterMode = "completion";
+try { if (["ats", "completion"].includes(localStorage.getItem("meterMode"))) meterMode = localStorage.getItem("meterMode"); } catch (e) {}
 const countryCache = {};
 const countryName = code => M?.countries.find(c => c.code === code)?.name ?? code.toUpperCase();
 const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
@@ -296,7 +306,7 @@ function fancySelect(sel, {search = false, deco = () => ""} = {}) {
 const cols = [
   ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"],
   ["wr", "WRs", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"],
-  ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["ats", "ATs", "num"], ["completion", "Completion", "num"],
+  ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["meter", "", "num"],
 ];
 
 function renderRanking() {
@@ -324,6 +334,8 @@ function renderRanking() {
   if (si !== "") $("note").textContent += ` Points and WRs from the ${M.styles[si].maps} ${M.styles[si].name} maps only; other columns count all maps.`;
 
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
+      if (k === "meter") return `<th class="num meter-th"><span class="seg" role="group" aria-label="Show ATs or completion">${
+        [["ats", "ATs"], ["completion", "Completion"]].map(([m, t]) => `<button type="button" data-m="${m}" class="${meterMode === m ? "on" : ""}${sortKey === m ? " sorted" : ""}" aria-pressed="${meterMode === m}">${t}</button>`).join("")}</span></th>`;
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
       const lab = si !== "" && (k === "total" || k === "wr") ? `${l} <span class="muted">· ${esc(M.styles[si].name)}</span>` : l;
@@ -336,12 +348,18 @@ function renderRanking() {
         <td class="num pts">${fmt(x.s)}</td>
         <td class="num">${x.w || ""}</td><td class="num">${r[R.t10] || ""}</td><td class="num">${r[R.t100] || ""}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
-        <td class="num">${meter(r[R.ats], `${r[R.ats]}/${M.maps.length} author medals`)}</td>
-        <td class="num">${meter(r[R.maps], `${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}`)}</td></tr>`; }).join("")}</tbody>`;
+        <td class="num">${meterMode === "ats" ? meter(r[R.ats], `${r[R.ats]}/${M.maps.length} author medals`)
+          : meter(r[R.maps], `${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}`)}</td></tr>`; }).join("")}</tbody>`;
   $("count").textContent = `${fmt(list.length)} players · ${scope}`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
+  // toggle: first click switches what the column shows, clicking the active side sorts by it
+  $("rankTable").querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+    const m = b.dataset.m;
+    if (m === meterMode) sortKey = m;
+    else { if (sortKey === meterMode) sortKey = m; meterMode = m; try { localStorage.setItem("meterMode", m); } catch (e) {} }
+    renderRanking(); });
   $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openPlayer(view[tr.dataset.i].r));
 }
 
