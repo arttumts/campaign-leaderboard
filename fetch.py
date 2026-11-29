@@ -285,20 +285,53 @@ def map_info(api, uids):
 
 def tmx_info(uids):
     """Map styles from Trackmania Exchange: mapUid -> {"id": TMX id, "tags": [tag ids]}, plus the tag catalog.
-    One request per map, fetched once and cached; maps not found on TMX are retried weekly."""
+    The first time, every map uploaded by "Ubisoft Nadeo" is listed in pages of 100 (~11 requests for all
+    official campaign maps). After that only maps that are still missing (a new campaign) are looked up one
+    by one; maps not found on TMX are retried weekly. Everything is cached, so styles are fetched once."""
     path = STATE / "tmx.json"
     d = load_json(path, {"maps": {}, "tags": {}})
     now = time.time()
-    todo = [u for u in uids if u not in d["maps"]
-            or (d["maps"][u]["id"] is None and now - d["maps"][u]["t"] > 7 * 86400)]
-    if not todo:
-        return d
-    print(f"Fetching styles for {len(todo)} maps from Trackmania Exchange …", flush=True)
     s = requests.Session()
     s.headers["User-Agent"] = USER_AGENT
+    fields = "MapId,MapUid,Uploader.Name,Tags"
+
+    def keep(m):
+        d["maps"][m["MapUid"]] = {"id": m["MapId"], "tags": [t["TagId"] for t in m.get("Tags") or []], "t": now}
+        for t in m.get("Tags") or []:
+            d["tags"][str(t["TagId"])] = {"name": t["Name"], "color": t.get("Color") or ""}
+
+    wanted = set(uids)
+    if not d.get("bulk"):
+        print("Listing Ubisoft Nadeo maps on Trackmania Exchange …", flush=True)
+        after, pages = None, 0
+        try:
+            while pages < 60:
+                params = {"fields": fields, "author": "Ubisoft Nadeo", "count": 100}
+                if after:
+                    params["after"] = after
+                r = s.get(TMX_API, params=params, timeout=30)
+                r.raise_for_status()
+                j = r.json()
+                pages += 1
+                for m in j.get("Results", []):
+                    if m.get("MapUid") in wanted:
+                        keep(m)
+                if not j.get("More") or not j.get("Results"):
+                    break
+                after = j["Results"][-1]["MapId"]
+                time.sleep(TMX_DELAY)
+            d["bulk"] = now
+            print(f"  {pages} pages, styles for {sum(u in d['maps'] for u in wanted)}/{len(wanted)} maps", flush=True)
+        except (requests.RequestException, ValueError) as e:
+            print(f"  TMX listing failed ({e}), falling back to per-map lookups", flush=True)
+
+    todo = [u for u in uids if u not in d["maps"]
+            or (d["maps"][u]["id"] is None and now - d["maps"][u]["t"] > 7 * 86400)]
+    if todo:
+        print(f"Looking up styles for {len(todo)} maps on Trackmania Exchange …", flush=True)
     for u in todo:
         try:
-            r = s.get(TMX_API, params={"fields": "MapId,MapUid,Uploader.Name,Tags", "uid": u}, timeout=30)
+            r = s.get(TMX_API, params={"fields": fields, "uid": u}, timeout=30)
             if r.status_code == 429:
                 print("  TMX rate limited, continuing next run", flush=True)
                 break
@@ -306,10 +339,7 @@ def tmx_info(uids):
             results = [m for m in r.json().get("Results", []) if m.get("MapUid") == u]
             results.sort(key=lambda m: (m.get("Uploader") or {}).get("Name") != "Ubisoft Nadeo")
             if results:
-                m = results[0]
-                d["maps"][u] = {"id": m["MapId"], "tags": [t["TagId"] for t in m.get("Tags") or []], "t": now}
-                for t in m.get("Tags") or []:
-                    d["tags"][str(t["TagId"])] = {"name": t["Name"], "color": t.get("Color") or ""}
+                keep(results[0])
             else:
                 d["maps"][u] = {"id": None, "tags": [], "t": now}
         except (requests.RequestException, ValueError) as e:

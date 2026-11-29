@@ -9,7 +9,8 @@ Features: world ranking (top 10,000), every country's full list with flags, per-
 views, map WR holders with author times and styles, country table and stats.
 
 Map styles (Ice, Dirt, Tech …) come from the map's tags on [Trackmania Exchange](https://trackmania.exchange):
-one request per map, fetched once and cached (not Nadeo's API).
+the first run lists every map uploaded by Ubisoft Nadeo (~11 requests), after that only new maps are
+looked up. Styles are cached and never fetched twice (not Nadeo's API).
 
 ## How fresh is the data
 
