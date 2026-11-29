@@ -352,7 +352,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     n_acc, n_camp = len(account_ids), len(campaigns)
     total = np.zeros(n_acc, np.float64)
     camp = np.zeros((n_acc, n_camp), np.float32)
-    stats = {k: np.zeros(n_acc, np.int32) for k in ("wr", "t10", "t100", "t1000", "maps")}
+    stats = {k: np.zeros(n_acc, np.int32) for k in ("wr", "t10", "t100", "at", "maps")}
     best = np.full(n_acc, 10 ** 6, np.int32)
 
     maps_out, fresh = [], {s: [] for s in SEGMENTS}
@@ -369,8 +369,12 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                 np.add.at(total, idx, pts)
                 np.add.at(camp[:, ci], idx, pts.astype(np.float32))
                 np.add.at(stats["maps"], idx, 1)
-                for k, lim in (("wr", 1), ("t10", 10), ("t100", 100), ("t1000", 1000)):
+                for k, lim in (("wr", 1), ("t10", 10), ("t100", 100)):
                     np.add.at(stats[k], idx[pos <= lim], 1)
+                at = mapinfo.get(m["uid"], {}).get("at")
+                if at:
+                    score = np.fromiter((e[2] for e in entries), np.int64, len(entries))
+                    np.add.at(stats["at"], idx[score <= at], 1)
                 np.minimum.at(best, idx, pos)
             a = st.get("A", {}).get("e", [])
             wr = min(a, key=lambda e: e[1]) if a else None
@@ -388,7 +392,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         aid = account_ids[i]
         name, code = zone_info[i]
         r = [int(world_rank[i]), names.get(aid) or aid[:8], code, round(float(total[i])),
-             int(stats["wr"][i]), int(stats["t10"][i]), int(stats["t100"][i]), int(stats["t1000"][i]),
+             int(stats["wr"][i]), int(stats["t10"][i]), int(stats["t100"][i]), int(stats["at"][i]),
              int(stats["maps"][i]), int(best[i]), [int(round(x)) for x in camp[i]]]
         if crank is not None:
             r.append(crank)
