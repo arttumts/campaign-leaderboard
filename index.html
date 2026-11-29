@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
-<title>Nadeo campaign points</title>
+<title>NADEO CAMPAIGN POINTS</title>
 <style>
   :root {
     --bg: #0e1116; --panel: #161b22; --panel2: #1c232d; --line: #2a3340;
@@ -160,7 +160,7 @@
 </head>
 <body>
 <header>
-  <h1>Nadeo <span>campaign points</span></h1>
+  <h1>NADEO <span>CAMPAIGN POINTS</span></h1>
   <div class="sub" id="sub">Loading …</div>
 </header>
 <main>
@@ -285,7 +285,7 @@ Promise.all(["data/meta.json", "data/top.json"].map(u => fetch(u).then(r => { if
 
 function init() {
   const date = new Date(M.generated);
-  $("sub").textContent = `All official campaigns · live (open) leaderboard · ranks 1–${fmt(M.depth)} per map · updated ${
+  $("sub").textContent = `All official campaigns · ranks 1–${fmt(M.depth)} per map · updated ${
     isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"})}`;
   const f = M.fresh;
   $("foot").innerHTML = `Only the top ${fmt(M.depth)} times on each map count. Points per map: ranks 1–10 = 40,000 / rank, then tiered (top 100 = 2,000, top 1,000 = 1,000), summed over all maps.
