@@ -30,9 +30,11 @@
   .banner { position: relative; overflow: hidden; margin: 18px 0; cursor: pointer; min-height: 132px; border-radius: 14px;
             background: var(--panel); }
   /* campaign artwork on the right, fading into the panel towards the text on the left */
-  .banner-img { position: absolute; top: 0; right: 0; height: 100%; width: 100%; object-fit: cover; object-position: 100% 50%;
-                -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 25%, rgba(0,0,0,.8) 50%, #000 70%);
-                mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.25) 25%, rgba(0,0,0,.8) 50%, #000 70%); }
+  /* the whole artwork at full banner height on the right; the rest of the banner is the panel colour, and the
+     artwork's left edge fades into it */
+  .banner-img { position: absolute; top: 0; right: 0; height: 100%; width: auto; max-width: none;
+                -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.5) 18%, #000 40%);
+                mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.5) 18%, #000 40%); }
   .banner-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
                  gap: 12px; min-height: 132px; padding: 18px 26px; text-align: left; }
   .fact { transition: opacity .45s ease, transform .45s ease; max-width: 560px; }
@@ -45,7 +47,7 @@
   .fact-dots { display: flex; gap: 6px; }
   .fact-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #3a3a3a; cursor: pointer; transition: background .3s, width .3s; }
   .fact-dots button.on { width: 22px; border-radius: 4px; background: linear-gradient(90deg, #9ee6cf, #8cc9e3); }
-  @media (max-width: 600px) { .banner-img { width: 100%; opacity: .35; } .fact .fb { font-size: 26px; } }
+  @media (max-width: 600px) { .banner-img { opacity: .35; } .fact .fb { font-size: 26px; } }
   @media (prefers-reduced-motion: reduce) { .fact { transition: none; } }
   .infobar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 29px; }
   .infobox { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 12.5px;
