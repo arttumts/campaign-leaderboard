@@ -32,6 +32,7 @@
   .kpi { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .kpi b { font-size: 22px; font-variant-numeric: tabular-nums; }
   .kpi small { color: var(--muted); }
+  .kpi small .flag { width: 16px; height: 12px; margin: 0 5px 0 2px; vertical-align: -1px; }
   nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; flex-wrap: wrap; }
   nav button { background: none; border: 0; color: var(--muted); padding: 10px 14px; font: inherit; cursor: pointer;
                border-bottom: 2px solid transparent; margin-bottom: -1px; }
@@ -307,8 +308,11 @@ function init() {
   $("kpis").innerHTML = [
     [M.campaigns.length, "campaigns"], [M.maps.length, "maps"], [M.players, "players with points"],
     [new Set(M.maps.map(m => m.wrName).filter(Boolean)).size, "different WR holders"],
-    [TOP.filter(r => r[R.maps] === M.maps.length).length, "at 100% completion"],
-  ].map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><small>${l}</small></div>`).join("");
+  ].map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><small>${l}</small></div>`).join("")
+    + (() => {   // most current world records
+      const n = {}; M.maps.forEach(m => { if (m.wrName) (n[m.wrName] ??= {c: 0, code: m.wrCode}).c++; });
+      const [name, v] = Object.entries(n).sort((a, b) => b[1].c - a[1].c)[0] ?? [];
+      return name ? `<div class="kpi"><b>${v.c}</b><small>WRs held by ${flag(v.code)}${esc(name)}</small></div>` : ""; })();
 
   const campOpts = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
   $("mapCamp").innerHTML += campOpts;
