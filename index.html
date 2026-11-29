@@ -279,9 +279,9 @@ function renderCampaigns() {
 function renderMaps() {
   const ci = +$("mapCamp").value, maps = M.maps.filter(m => m.c === ci);
   $("mapCount").textContent = `${maps.length} maps`;
-  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>World record</th><th class="num">WR time</th><th class="num">Ranked times</th></tr></thead>
+  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Player</th><th class="num">WR</th><th class="num">AT</th><th class="num">Ranked times</th></tr></thead>
     <tbody>${maps.map(m => `<tr><td>${esc(m.name)}</td><td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>
-      <td class="num">${fmtTime(m.wrTime)}</td><td class="num">${fmt(m.n)}</td></tr>`).join("")}</tbody>`;
+      <td class="num">${fmtTime(m.wrTime)}</td><td class="num muted">${fmtTime(m.at)}</td><td class="num">${fmt(m.n)}</td></tr>`).join("")}</tbody>`;
 }
 
 function renderCountries() {

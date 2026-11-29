@@ -258,6 +258,28 @@ def plan(campaigns, now):
     return jobs
 
 
+def map_info(api, uids):
+    """mapUid -> {"at": author time ms}. Fetched once per map and cached (~7 requests in total)."""
+    path = STATE / "mapinfo.json"
+    info = load_json(path, {})
+    missing = [u for u in uids if u not in info]
+    for i in range(0, len(missing), 100):
+        chunk = missing[i:i + 100]
+        try:
+            data = api.get(f"{LIVE}/api/token/map/get-multiple", params={"mapUidList": ",".join(chunk)})
+            maps = data.get("mapList", []) if isinstance(data, dict) else data
+        except requests.HTTPError:
+            maps = api.get(f"{CORE}/maps/", audience="NadeoServices", params={"mapUidList": ",".join(chunk)})
+        for m in maps or []:
+            uid = m.get("uid") or m.get("mapUid")
+            at = m.get("authorTime", m.get("authorScore"))
+            if uid and at is not None:
+                info[uid] = {"at": at}
+    if missing:
+        save_json(path, info)
+    return info
+
+
 def zone_countries(api):
     """zoneId -> (country name, flag code)."""
     zones = load_json(STATE / "zones.json", None)
@@ -325,7 +347,8 @@ def merged_entries(state):
     return out
 
 
-def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now):
+def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now, mapinfo=None):
+    mapinfo = mapinfo or {}
     n_acc, n_camp = len(account_ids), len(campaigns)
     total = np.zeros(n_acc, np.float64)
     camp = np.zeros((n_acc, n_camp), np.float32)
@@ -351,7 +374,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                 np.minimum.at(best, idx, pos)
             a = st.get("A", {}).get("e", [])
             wr = min(a, key=lambda e: e[1]) if a else None
-            maps_out.append({"name": m["name"], "c": ci, "n": len(entries),
+            maps_out.append({"name": m["name"], "c": ci, "n": len(entries), "at": mapinfo.get(m["uid"], {}).get("at"),
                              "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None})
 
     order = np.argsort(-total, kind="stable")
@@ -452,13 +475,14 @@ def main():
     print(f"Fetched {done} segments with {api.requests} requests.", flush=True)
 
     countries = zone_countries(api)
+    mapinfo = map_info(api, [m["uid"] for c in campaigns for m in c["maps"]])
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
 
     names = load_json(STATE / "names.json.gz", {})
-    _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now)
+    _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now, mapinfo)
     names = display_names(wanted)
     generated = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    meta, _ = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, generated, now)
+    meta, _ = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, generated, now, mapinfo)
     print(f"Done: {meta['players']} players with points, {len(meta['countries'])} countries.", flush=True)
 
 
