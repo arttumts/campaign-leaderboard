@@ -49,7 +49,8 @@
   .bar { height: 6px; background: var(--panel2); border-radius: 3px; min-width: 70px; }
   .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
   .wrap { overflow-x: auto; }
-  .times { color: var(--accent); font-size: 12px; font-weight: 600; }
+  .bestrank { display: inline-flex; align-items: center; justify-content: flex-end; }
+  .times { display: inline-block; width: 24px; margin-left: 4px; color: var(--accent); font-size: 10.5px; font-weight: 600; text-align: left; line-height: 1; }
   .seg { position: relative; display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
   .seg-pill { position: absolute; top: 2px; bottom: 2px; left: 2px; width: 0; border-radius: 999px; background: rgba(62, 224, 143, .18);
               box-shadow: inset 0 0 0 1px rgba(62, 224, 143, .35); transition: left .32s cubic-bezier(.3, .9, .3, 1), width .32s cubic-bezier(.3, .9, .3, 1); }
@@ -189,7 +190,8 @@ try { if (["ats", "completion"].includes(localStorage.getItem("meterMode"))) met
 const countryCache = {};
 const countryName = code => M?.countries.find(c => c.code === code)?.name ?? code.toUpperCase();
 const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
-const bestCamp = r => { const [b, n] = r[R.best]; return b ? `#${fmt(b)}${n > 1 ? ` <span class="times">×${n}</span>` : ""}` : "–"; };
+// the ×N slot is always there (empty for ×1) so every rank lines up in the same column
+const bestCamp = r => { const [b, n] = r[R.best]; return `<span class="bestrank">${b ? `#${fmt(b)}` : "–"}<span class="times">${n > 1 ? `×${n}` : ""}</span></span>`; };
 const avgRank = r => { const a = r[R.best][2]; return a ? (a < 100 ? a.toFixed(1) : fmt(a)) : "–"; };
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
