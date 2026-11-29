@@ -306,7 +306,8 @@ function init() {
 
   $("kpis").innerHTML = [
     [M.campaigns.length, "campaigns"], [M.maps.length, "maps"], [M.players, "players with points"],
-    [M.countries.length, "countries"], [TOP[0]?.[R.total] ?? 0, "leader's points"],
+    [new Set(M.maps.map(m => m.wrName).filter(Boolean)).size, "different WR holders"],
+    [TOP.filter(r => r[R.maps] === M.maps.length).length, "at 100% completion"],
   ].map(([v, l]) => `<div class="kpi"><b>${fmt(v)}</b><small>${l}</small></div>`).join("");
 
   const campOpts = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
