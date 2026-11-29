@@ -98,20 +98,13 @@
   .pts-plain { font-weight: 600; }
   .sub-rank { color: var(--muted); font-size: 12px; font-weight: 400; }
   .flag { width: 20px; height: 15px; border-radius: 2px; vertical-align: -2px; margin-right: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
-  .noflag { display: inline-block; width: 20px; margin-right: 10px; }
+  /* no country set in game: an empty flag in trackmania.io's "world" green */
+  .noflag { display: inline-block; background: radial-gradient(circle at 35% 30%, #5fae8c, #2e7563 60%, #1d5a4b); }
   .bar { height: 6px; background: var(--panel2); border-radius: 3px; min-width: 70px; }
   .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
   .wrap { overflow-x: auto; }
   .bestrank { display: inline-flex; align-items: center; justify-content: flex-end; }
   .times { display: inline-block; width: 24px; margin-left: 4px; color: var(--accent); font-size: 10.5px; font-weight: 600; text-align: left; line-height: 1; }
-  .seg { position: relative; display: inline-flex; background: var(--panel2); border: 0; border-radius: 999px; padding: 2px; }
-  .seg-pill { position: absolute; top: 2px; bottom: 2px; left: 2px; width: 0; border-radius: 999px; background: rgba(143, 220, 198, .18);
-              box-shadow: inset 0 0 0 1px rgba(143, 220, 198, .35); transition: left .32s cubic-bezier(.3, .9, .3, 1), width .32s cubic-bezier(.3, .9, .3, 1); }
-  .seg.noanim .seg-pill { transition: none; }
-  .seg button { position: relative; z-index: 1; background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600;
-                padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: color .25s; }
-  .seg button:hover { color: var(--text); }
-  .seg button.on { color: var(--accent); }
   .comp .bar i { transition: width .5s cubic-bezier(.25, .8, .25, 1), background-color .5s; }
   /* 100 %: animated "champion" gradient */
   /* 100 %: mint → aqua → cyan, colours taken from the reference image */
@@ -119,13 +112,9 @@
                       animation: shine 6s linear infinite; box-shadow: 0 0 6px rgba(140, 201, 227, .35); }
   .comp .pct.full { background: linear-gradient(90deg, #9ee6cf, #8cc9e3); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
   @keyframes shine { to { background-position: 200% 0; } }
-  @media (prefers-reduced-motion: reduce) { .seg-pill, .seg button, .comp .bar i { transition: none; animation: none; } }
-  .seg button.sorted::after { content: " ▾"; }
-  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  th.meter-th { padding-top: 6px; padding-bottom: 6px; }
+  @media (prefers-reduced-motion: reduce) { .comp .bar i { transition: none; animation: none; } }
   .comp { display: inline-flex; align-items: center; gap: 8px; }
-  /* the meter fills its cell, so the bar starts at the toggle's left edge */
-  #rankTable .comp { width: var(--meterW, 134px); }
+  #rankTable .comp { width: 150px; }
   .comp .bar { flex: 1; min-width: 0; width: auto; }
   .comp .pct { width: 44px; text-align: right; flex: none; white-space: nowrap; }
   .more { display: block; margin: 14px auto; background: var(--hover); color: var(--text); border: 0;
@@ -274,12 +263,9 @@ const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 
   return m ? m + ":" + s.padStart(6, "0") : s; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
-const flag = code => code ? `<img class="flag" src="flags/${code}.svg" alt="${code.toUpperCase()}" title="${esc(countryName(code))}" loading="lazy">` : `<span class="noflag"></span>`;
+const flag = code => code ? `<img class="flag" src="flags/${code}.svg" alt="${code.toUpperCase()}" title="${esc(countryName(code))}" loading="lazy">` : `<span class="flag noflag" title="No country set" role="img" aria-label="No country"></span>`;
 
 let M, TOP, rows = [], view = [], shown = 100, sortKey = "total";
-// which percentage the toggle column shows: "ats" or "completion" (remembered in this browser)
-let meterMode = "completion";
-try { if (["ats", "completion"].includes(localStorage.getItem("meterMode"))) meterMode = localStorage.getItem("meterMode"); } catch (e) {}
 const countryCache = {};
 const countryName = code => M?.countries.find(c => c.code === code)?.name ?? code.toUpperCase();
 const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
@@ -341,8 +327,7 @@ const paintMeter = (i, p) => { i.classList.toggle("full", p >= 100); i.style.bac
 const meter = (n, title, from = null) => { const p = pctOf(n), f = from ?? p;
   return `<span class="comp" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span><span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span></span>`; };
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-let meterAnim = "zero";          // "zero" = grow from 0 (first load), "swap" = from the other metric, null = none
-let prevMeterMode = null;
+let meterAnim = "zero";          // "zero" = bars grow from 0 (first load), null = no animation
 function runMeterAnimation() {
   const bars = $("rankTable").querySelectorAll(".comp .bar i"), nums = $("rankTable").querySelectorAll(".comp .pct");
   if (reduceMotion()) { bars.forEach(i => { i.style.width = i.dataset.w + "%"; paintMeter(i, +i.dataset.w); }); nums.forEach(n => n.textContent = n.dataset.to + "%"); return; }
@@ -354,18 +339,6 @@ function runMeterAnimation() {
       if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }));
-}
-function placePill(animate) {
-  const seg = $("rankTable").querySelector(".seg"); if (!seg) return;
-  if (seg.offsetWidth) $("rankTable").style.setProperty("--meterW", seg.offsetWidth + "px");   // bar spans the toggle's width
-  const pill = seg.querySelector(".seg-pill");
-  const at = m => { const b = seg.querySelector(`button[data-m="${m}"]`); pill.style.left = b.offsetLeft + "px"; pill.style.width = b.offsetWidth + "px"; };
-  const btns = seg.querySelectorAll("button");
-  if (!animate || reduceMotion()) { seg.classList.add("noanim"); at(meterMode); btns.forEach(b => b.classList.toggle("on", b.dataset.m === meterMode)); return; }
-  seg.classList.add("noanim"); at(prevMeterMode); btns.forEach(b => b.classList.toggle("on", b.dataset.m === prevMeterMode));
-  void pill.offsetWidth;                       // commit the start position before animating
-  seg.classList.remove("noanim");
-  requestAnimationFrame(() => { at(meterMode); btns.forEach(b => b.classList.toggle("on", b.dataset.m === meterMode)); });
 }
 const ago = d => d == null ? "–" : d < 1 ? `${Math.max(1, Math.round(d * 24))} h` : `${Math.round(d)} d`;
 
@@ -386,7 +359,7 @@ function init() {
   const f = M.fresh;
   $("foot").innerHTML = `Only the top ${fmt(M.depth)} times on each map count. Points per map: ranks 1–10 = 40,000 / rank, then tiered (top 100 = 2,000, top 1,000 = 1,000), summed over all maps.
     Best rank / Avg rank = best and average finish in single-campaign rankings (campaigns with points).
-    Completion = share of all maps where the player is in the top ${fmt(M.depth)}. ATs = share of all maps with an author medal, counted from times in the top ${fmt(M.depth)}.<br>
+    Completion = share of all maps where the player is in the top ${fmt(M.depth)}.<br>
     Ranks 1–100 refreshed daily (oldest ${ago(f.A.maxAgeDays)}) · ranks 101–${fmt(Math.min(M.depth, 1000))} every ${f.B.rotationDays} days, current campaign daily (oldest ${ago(f.B.maxAgeDays)})${
     f.C ? ` · ranks 1,001–${fmt(M.depth)} every ${f.C.rotationDays} days (${Math.round(f.C.coverage * 100)}% fetched)` : ""}.`;
 
@@ -415,7 +388,6 @@ function init() {
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
     document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
     ["ranking", "campaigns", "maps", "countries", "stats"].forEach(id => $(id).classList.toggle("hidden", id !== b.dataset.tab));
-    if (b.dataset.tab === "ranking") placePill(false);
   });
   $("q").oninput = () => { shown = 100; renderRanking(); };
   $("mapStyle").oninput = renderMaps;
@@ -653,7 +625,7 @@ function startBanner() {
 const cols = [
   ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"],
   ["wr", "WRs", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"],
-  ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["meter", "", "num"],
+  ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["completion", "Completion", "num comp-th"],
 ];
 
 function renderRanking() {
@@ -687,8 +659,6 @@ function renderRanking() {
   $("note").textContent = notes.join(" ");
 
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
-      if (k === "meter") return `<th class="num meter-th"><span class="seg noanim" role="group" aria-label="Show ATs or completion"><span class="seg-pill"></span>${
-        [["ats", "ATs"], ["completion", "Completion"]].map(([m, t]) => `<button type="button" data-m="${m}" class="${meterMode === m ? "on" : ""}${sortKey === m ? " sorted" : ""}" aria-pressed="${meterMode === m}">${t}</button>`).join("")}</span></th>`;
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
       const lab = (styleOn && (k === "total" || k === "wr")) || (campOn && k === "total") ? `${l} <span class="muted">· filtered</span>` : l;
@@ -701,22 +671,10 @@ function renderRanking() {
         <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${r[R.t10] || dash}</td><td class="num">${r[R.t100] || dash}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
-        <td class="num">${(() => {
-          const val = meterMode === "ats" ? r[R.ats] : r[R.maps], other = meterMode === "ats" ? r[R.maps] : r[R.ats];
-          const from = meterAnim === "zero" ? 0 : meterAnim === "swap" ? pctOf(other) : null;
-          return meterMode === "ats" ? meter(val, `${val}/${M.maps.length} author medals`, from)
-            : meter(val, `${val}/${M.maps.length} maps in the top ${fmt(M.depth)}`, from); })()}</td></tr>`; }).join("")}</tbody>`;
+        <td class="num">${meter(r[R.maps], `${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null)}</td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
-  // toggle: first click switches what the column shows, clicking the active side sorts by it
-  $("rankTable").querySelectorAll(".seg button").forEach(b => b.onclick = () => {
-    const m = b.dataset.m;
-    if (m === meterMode) sortKey = m;
-    else { if (sortKey === meterMode) sortKey = m; prevMeterMode = meterMode; meterMode = m; meterAnim = "swap";
-      try { localStorage.setItem("meterMode", m); } catch (e) {} }
-    renderRanking(); });
-  placePill(meterAnim === "swap");
   if (meterAnim) runMeterAnimation();
   meterAnim = null;
   $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openPlayer(view[tr.dataset.i].r));
@@ -733,7 +691,6 @@ function openPlayer(r) {
       <div><b>${r[R.wr]}</b><small>world records</small></div>
       <div><b>${r[R.t10]}</b><small>top 10 times</small></div>
       <div><b>${r[R.t100]}</b><small>top 100 times</small></div>
-      <div><b>${Math.round(r[R.ats] / M.maps.length * 100)}%</b><small>ATs (${r[R.ats]}/${M.maps.length} author medals)</small></div>
       <div><b>${pct(r)}%</b><small>completion (${r[R.maps]}/${M.maps.length} maps in top ${fmt(M.depth)})</small></div>
       <div><b>${fmt(r[R.total] / Math.max(r[R.maps], 1))}</b><small>points / map</small></div>
       <div><b>${bestCamp(r)}</b><small>best campaign rank</small></div>
@@ -806,7 +763,6 @@ function renderStats() {
     card("Most top 10 times", top("t10"), r => r[R.t10]),
     card("Most top 100 times", top("t100"), r => r[R.t100]),
     card("Highest completion", top("maps"), r => `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`),
-    card("Most author medals", top("ats"), r => `${r[R.ats]} / ${M.maps.length}`),
     card("Best average per map (min. 100 maps)", rows.filter(r => r[R.maps] >= 100)
       .sort((a, b) => b[R.total] / b[R.maps] - a[R.total] / a[R.maps]).slice(0, 10), r => fmt(r[R.total] / r[R.maps])),
     card("Most all-round (points in most campaigns)", top("camps", nCamp), r => `${nCamp(r)} / ${M.campaigns.length}`),
