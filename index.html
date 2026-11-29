@@ -48,6 +48,7 @@
   tbody tr.click:hover { background: var(--panel); }
   .r1 { color: var(--gold); font-weight: 700; } .r2 { color: var(--silver); font-weight: 700; } .r3 { color: var(--bronze); font-weight: 700; }
   .pts { color: var(--accent); font-weight: 600; }
+  .pts-plain { font-weight: 600; }
   .sub-rank { color: var(--muted); font-size: 12px; font-weight: 400; }
   .flag { width: 20px; height: 15px; border-radius: 2px; vertical-align: -2px; margin-right: 10px; box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
   .noflag { display: inline-block; width: 20px; margin-right: 10px; }
@@ -504,7 +505,7 @@ function renderRanking() {
       return `<tr class="click" data-i="${i}">
         <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}">${x.pos}${sub}</td>
         <td>${flag(r[R.code])}${esc(r[R.name])}</td>
-        <td class="num pts">${fmt(x.s)}</td>
+        <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${r[R.t10] || dash}</td><td class="num">${r[R.t100] || dash}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
         <td class="num">${(() => {
