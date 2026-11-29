@@ -388,7 +388,8 @@ function renderMaps() {
   const sid = sv === "" ? null : M.styles[sv].id;
   const maps = M.maps.filter(m => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)));
   $("mapCount").textContent = `${maps.length} maps`;
-  const name = m => m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name);
+  const name = m => (m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name))
+    + (cv === "all" && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
   $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Styles</th><th>Player</th><th class="num">WR</th><th class="num">AT</th><th class="num">Ranked times</th></tr></thead>
     <tbody>${maps.map(m => `<tr><td>${name(m)}</td><td>${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td>
       <td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>

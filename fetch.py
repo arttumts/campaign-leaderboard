@@ -261,10 +261,11 @@ def plan(campaigns, now):
 
 
 def map_info(api, uids):
-    """mapUid -> {"at": author time ms}. Fetched once per map and cached (~7 requests in total)."""
+    """mapUid -> {"at": author time ms, "name": map name}. Fetched once per map and cached (~7 requests in total).
+    Names matter: since 2026 the last five maps of a campaign have their own names (e.g. "Egypt 2026")."""
     path = STATE / "mapinfo.json"
     info = load_json(path, {})
-    missing = [u for u in uids if u not in info]
+    missing = [u for u in uids if u not in info or "name" not in info[u]]
     for i in range(0, len(missing), 100):
         chunk = missing[i:i + 100]
         try:
@@ -276,7 +277,7 @@ def map_info(api, uids):
             uid = m.get("uid") or m.get("mapUid")
             at = m.get("authorTime", m.get("authorScore"))
             if uid and at is not None:
-                info[uid] = {"at": at}
+                info[uid] = {"at": at, "name": strip_format(m.get("name", ""))}
     if missing:
         save_json(path, info)
     return info
@@ -433,7 +434,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             a = st.get("A", {}).get("e", [])
             wr = min(a, key=lambda e: e[1]) if a else None
             tm = tmx["maps"].get(m["uid"], {})
-            maps_out.append({"name": m["name"], "c": ci, "n": len(entries), "at": mapinfo.get(m["uid"], {}).get("at"),
+            real = mapinfo.get(m["uid"], {}).get("name")
+            maps_out.append({"name": real or m["name"], "c": ci, "n": len(entries), "at": mapinfo.get(m["uid"], {}).get("at"),
                              "tmx": tm.get("id"), "tags": tm.get("tags", []),
                              "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None})
 
