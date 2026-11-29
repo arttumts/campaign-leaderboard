@@ -61,6 +61,8 @@ COUNTRY_ROWS = 25000      # max rows per country file
 CORE = "https://prod.trackmania.core.nadeo.online"
 LIVE = "https://live-services.trackmania.nadeo.live"
 UBI_APP_ID = "86263886-327a-4328-ac69-527f0d20a237"
+TMX_API = "https://trackmania.exchange/api/maps"
+TMX_DELAY = float(os.getenv("TMX_DELAY", "0.5"))
 
 # segment -> (first offset, end offset)
 SEGMENTS = {"A": (0, 100), "B": (100, min(DEPTH, 1000))}
@@ -280,6 +282,42 @@ def map_info(api, uids):
     return info
 
 
+def tmx_info(uids):
+    """Map styles from Trackmania Exchange: mapUid -> {"id": TMX id, "tags": [tag ids]}, plus the tag catalog.
+    One request per map, fetched once and cached; maps not found on TMX are retried weekly."""
+    path = STATE / "tmx.json"
+    d = load_json(path, {"maps": {}, "tags": {}})
+    now = time.time()
+    todo = [u for u in uids if u not in d["maps"]
+            or (d["maps"][u]["id"] is None and now - d["maps"][u]["t"] > 7 * 86400)]
+    if not todo:
+        return d
+    print(f"Fetching styles for {len(todo)} maps from Trackmania Exchange …", flush=True)
+    s = requests.Session()
+    s.headers["User-Agent"] = USER_AGENT
+    for u in todo:
+        try:
+            r = s.get(TMX_API, params={"fields": "MapId,MapUid,Uploader.Name,Tags", "uid": u}, timeout=30)
+            if r.status_code == 429:
+                print("  TMX rate limited, continuing next run", flush=True)
+                break
+            r.raise_for_status()
+            results = [m for m in r.json().get("Results", []) if m.get("MapUid") == u]
+            results.sort(key=lambda m: (m.get("Uploader") or {}).get("Name") != "Ubisoft Nadeo")
+            if results:
+                m = results[0]
+                d["maps"][u] = {"id": m["MapId"], "tags": [t["TagId"] for t in m.get("Tags") or []], "t": now}
+                for t in m.get("Tags") or []:
+                    d["tags"][str(t["TagId"])] = {"name": t["Name"], "color": t.get("Color") or ""}
+            else:
+                d["maps"][u] = {"id": None, "tags": [], "t": now}
+        except (requests.RequestException, ValueError) as e:
+            print(f"  TMX lookup failed for {u}: {e}", flush=True)
+        time.sleep(TMX_DELAY)
+    save_json(path, d)
+    return d
+
+
 def zone_countries(api):
     """zoneId -> (country name, flag code)."""
     zones = load_json(STATE / "zones.json", None)
@@ -347,13 +385,25 @@ def merged_entries(state):
     return out
 
 
-def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now, mapinfo=None):
+def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now, mapinfo=None, tmx=None):
     mapinfo = mapinfo or {}
+    tmx = tmx or {"maps": {}, "tags": {}}
+    # styles used by official maps, most common first
+    tag_count = {}
+    for c in campaigns:
+        for m in c["maps"]:
+            for t in tmx["maps"].get(m["uid"], {}).get("tags", []):
+                tag_count[t] = tag_count.get(t, 0) + 1
+    style_ids = sorted(tag_count, key=lambda t: -tag_count[t])
+    style_ix = {t: i for i, t in enumerate(style_ids)}
     n_acc, n_camp = len(account_ids), len(campaigns)
     total = np.zeros(n_acc, np.float64)
     camp = np.zeros((n_acc, n_camp), np.float32)
     stats = {k: np.zeros(n_acc, np.int32) for k in ("wr", "t10", "t100", "at", "maps")}
     best = np.full(n_acc, 10 ** 6, np.int32)
+    n_style = max(len(style_ids), 1)
+    style_pts = np.zeros((n_acc, n_style), np.float32)
+    style_wr = np.zeros((n_acc, n_style), np.int16)
 
     maps_out, fresh = [], {s: [] for s in SEGMENTS}
     for ci, c in enumerate(campaigns):
@@ -376,9 +426,15 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     score = np.fromiter((e[2] for e in entries), np.int64, len(entries))
                     np.add.at(stats["at"], idx[score <= at], 1)
                 np.minimum.at(best, idx, pos)
+                for t in tmx["maps"].get(m["uid"], {}).get("tags", []):
+                    si = style_ix[t]
+                    np.add.at(style_pts[:, si], idx, pts.astype(np.float32))
+                    np.add.at(style_wr[:, si], idx[pos == 1], 1)
             a = st.get("A", {}).get("e", [])
             wr = min(a, key=lambda e: e[1]) if a else None
+            tm = tmx["maps"].get(m["uid"], {})
             maps_out.append({"name": m["name"], "c": ci, "n": len(entries), "at": mapinfo.get(m["uid"], {}).get("at"),
+                             "tmx": tm.get("id"), "tags": tm.get("tags", []),
                              "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None})
 
     order = np.argsort(-total, kind="stable")
@@ -415,7 +471,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         r = [int(world_rank[i]), names.get(aid) or aid[:8], code, round(float(total[i])),
              int(stats["wr"][i]), int(stats["t10"][i]), int(stats["t100"][i]), int(stats["at"][i]),
              int(stats["maps"][i]), [int(camp_best[i]), int(camp_best_n[i]),
-              round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0], [int(round(x)) for x in camp[i]]]
+              round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0], [int(round(x)) for x in camp[i]],
+             [int(round(x)) for x in style_pts[i, :len(style_ids)]], [int(x) for x in style_wr[i, :len(style_ids)]]]
         if crank is not None:
             r.append(crank)
         return r
@@ -457,6 +514,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "generated": generated, "depth": DEPTH, "players": int(len(order)),
         "campaigns": [{"name": c["name"], "start": c["start"], "end": c["end"]} for c in campaigns],
         "maps": maps_out, "countries": country_meta,
+        "styles": [{"id": t, "name": tmx["tags"].get(str(t), {}).get("name", str(t)),
+                    "color": tmx["tags"].get(str(t), {}).get("color", ""), "maps": tag_count[t]} for t in style_ids],
         "fresh": {s: summary(fresh[s], {"A": 1, "B": B_DAYS, "C": C_DAYS}[s]) for s in SEGMENTS},
         "countryRows": COUNTRY_ROWS,
     }
@@ -502,13 +561,14 @@ def main():
 
     countries = zone_countries(api)
     mapinfo = map_info(api, [m["uid"] for c in campaigns for m in c["maps"]])
+    tmx = tmx_info([m["uid"] for c in campaigns for m in c["maps"]])
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
 
     names = load_json(STATE / "names.json.gz", {})
-    _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now, mapinfo)
+    _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now, mapinfo, tmx)
     names = display_names(wanted)
     generated = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    meta, _ = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, generated, now, mapinfo)
+    meta, _ = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, generated, now, mapinfo, tmx)
     print(f"Done: {meta['players']} players with points, {len(meta['countries'])} countries.", flush=True)
 
 

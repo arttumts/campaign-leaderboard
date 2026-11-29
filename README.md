@@ -5,8 +5,11 @@ Personal_Best) leaderboards, ranks 1–10,000 on every map. Points per map follo
 formula (rank 1 = 40,000, top 10 = 4,000, top 100 = 2,000, top 1,000 = 1,000, top 10,000 = 500),
 see `map_points` in `fetch.py`.
 
-Features: world ranking (top 10,000), every country's full list with flags, per-campaign view,
-map WR holders, country table and stats.
+Features: world ranking (top 10,000), every country's full list with flags, per-campaign and per-style
+views, map WR holders with author times and styles, country table and stats.
+
+Map styles (Ice, Dirt, Tech …) come from the map's tags on [Trackmania Exchange](https://trackmania.exchange):
+one request per map, fetched once and cached (not Nadeo's API).
 
 ## How fresh is the data
 

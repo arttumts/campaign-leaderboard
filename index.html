@@ -93,6 +93,14 @@
   .dd-opt { padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
   .dd-opt.act { background: rgba(62, 224, 143, .12); }
   .dd-opt.sel { color: var(--accent); font-weight: 600; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; margin: 2px 6px 2px 0; border-radius: 999px;
+          background: var(--panel2); border: 1px solid var(--line); font-size: 12px; color: var(--text); white-space: nowrap; }
+  .chip i, .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.25); flex: none; }
+  .dot { margin-right: 10px; vertical-align: 1px; }
+  .chip b { color: var(--accent); font-weight: 600; }
+  a.maplink { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--muted); }
+  a.maplink:hover { color: var(--accent); border-color: var(--accent); }
+  .wide { grid-column: 1 / -1; }
   .globe { display: inline-block; width: 20px; margin-right: 10px; text-align: center; }
   .dd-empty { padding: 8px 10px; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .dd-btn svg { transition: none; } }
@@ -119,6 +127,7 @@
     <div class="tools">
       <select id="country"><option value="">World</option></select>
       <select id="campFilter"><option value="">All campaigns combined</option></select>
+      <select id="styleFilter"><option value="">All styles</option></select>
       <input type="search" id="q" placeholder="Search player …">
       <span class="count" id="count"></span>
     </div>
@@ -130,7 +139,7 @@
   <section id="campaigns" class="hidden"><div class="grid" id="campGrid"></div></section>
 
   <section id="maps" class="hidden">
-    <div class="tools"><select id="mapCamp"></select><span class="count" id="mapCount"></span></div>
+    <div class="tools"><select id="mapCamp"><option value="all">All campaigns</option></select><select id="mapStyle"><option value="">All styles</option></select><span class="count" id="mapCount"></span></div>
     <div class="wrap"><table id="mapTable"></table></div>
   </section>
 
@@ -150,8 +159,9 @@
 <footer id="foot"></footer>
 
 <script>
-// Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank], campaignPoints[], countryRank?]
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, crank: 11};
+// Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
+//              campaignPoints[], stylePoints[], styleWRs[], countryRank?]   (styles in the order of meta.styles)
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, spts: 11, swr: 12, crank: 13};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -165,6 +175,9 @@ const countryName = code => M?.countries.find(c => c.code === code)?.name ?? cod
 const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
 const bestCamp = r => { const [b, n] = r[R.best]; return b ? `#${fmt(b)}${n > 1 ? ` <span class="times">×${n}</span>` : ""}` : "–"; };
 const avgRank = r => { const a = r[R.best][2]; return a ? (a < 100 ? a.toFixed(1) : fmt(a)) : "–"; };
+const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
+const styleById = id => M.styles.find(x => x.id === id);
+const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 const meter = (n, title) => { const p = Math.round(n / M.maps.length * 100);
   return `<span class="comp" title="${title}"><span class="bar"><i style="width:${p}%"></i></span>${p}%</span>`; };
 const ago = d => d == null ? "–" : d < 1 ? `${Math.max(1, Math.round(d * 24))} h` : `${Math.round(d)} d`;
@@ -194,17 +207,28 @@ function init() {
     .map(c => `<option value="${c.code}">${esc(c.name)} (${fmt(c.players)})</option>`).join("");
   const campOpts = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
   $("campFilter").innerHTML += campOpts;
-  $("mapCamp").innerHTML = campOpts;
+  $("mapCamp").innerHTML += campOpts;
+  $("mapCamp").value = String(M.campaigns.length - 1);
+  const styleOpts = M.styles.map((st, i) => `<option value="${i}">${esc(st.name)} (${st.maps} maps)</option>`).join("");
+  $("styleFilter").innerHTML += styleOpts;
+  $("mapStyle").innerHTML += styleOpts;
+  const styleDeco = v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles[v])}"></span>`;
   fancySelect($("country"), {search: true, deco: v => v ? flag(v) : `<span class="globe">🌍</span>`});
   fancySelect($("campFilter"));
+  fancySelect($("styleFilter"), {deco: styleDeco});
   fancySelect($("mapCamp"));
+  fancySelect($("mapStyle"), {deco: styleDeco});
 
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
     document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
     ["ranking", "campaigns", "maps", "countries", "stats"].forEach(id => $(id).classList.toggle("hidden", id !== b.dataset.tab));
   });
   $("country").oninput = loadCountry;
-  ["q", "campFilter"].forEach(id => $(id).oninput = () => { shown = 100; renderRanking(); });
+  $("q").oninput = () => { shown = 100; renderRanking(); };
+  // a campaign and a style can't be combined: picking one resets the other
+  $("campFilter").oninput = () => { $("styleFilter").value = ""; $("styleFilter")._sync(); shown = 100; renderRanking(); };
+  $("styleFilter").oninput = () => { $("campFilter").value = ""; $("campFilter")._sync(); shown = 100; renderRanking(); };
+  $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
   $("mapCamp").oninput = renderMaps;
 
@@ -276,15 +300,17 @@ const cols = [
 ];
 
 function renderRanking() {
-  const code = $("country").value, ci = $("campFilter").value, q = $("q").value.trim().toLowerCase();
-  const score = r => ci === "" ? r[R.total] : r[R.camp][ci];
-  let list = rows.map(r => ({r, s: score(r)}));
-  if (ci !== "") list = list.filter(x => x.s > 0);
+  const code = $("country").value, ci = $("campFilter").value, si = $("styleFilter").value, q = $("q").value.trim().toLowerCase();
+  const score = r => si !== "" ? r[R.spts][si] : ci === "" ? r[R.total] : r[R.camp][ci];
+  const wrs = r => si !== "" ? r[R.swr][si] : r[R.wr];
+  let list = rows.map(r => ({r, s: score(r), w: wrs(r)}));
+  if (ci !== "" || si !== "") list = list.filter(x => x.s > 0);
   list.sort((a, b) => b.s - a.s);
   list.forEach((x, i) => x.pos = i + 1);
   if (sortKey !== "total") {
     if (sortKey === "best") list.sort((a, b) => a.r[R.best][0] - b.r[R.best][0] || b.r[R.best][1] - a.r[R.best][1]);
     else if (sortKey === "avg") list.sort((a, b) => (a.r[R.best][2] || 1e9) - (b.r[R.best][2] || 1e9));
+    else if (sortKey === "wr") list.sort((a, b) => b.w - a.w);
     else { const k = R[sortKey === "completion" ? "maps" : sortKey]; list.sort((a, b) => b.r[k] - a.r[k]); }
   }
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q));
@@ -294,19 +320,21 @@ function renderRanking() {
   $("note").textContent = !code
     ? `World list shows the top ${fmt(TOP.length)} players overall. Pick a country to see all of its players.`
     : rows.length >= M.countryRows ? `Showing the top ${fmt(M.countryRows)} players from ${scope}.` : "";
-  if (ci !== "" && !code) $("note").textContent += " Single-campaign view is limited to these players.";
+  if ((ci !== "" || si !== "") && !code) $("note").textContent += ` ${si !== "" ? "Style" : "Single-campaign"} view is limited to these players.`;
+  if (si !== "") $("note").textContent += ` Points and WRs from the ${M.styles[si].maps} ${M.styles[si].name} maps only; other columns count all maps.`;
 
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
-      return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${l}</th>`; }).join("")}</tr></thead>
+      const lab = si !== "" && (k === "total" || k === "wr") ? `${l} <span class="muted">· ${esc(M.styles[si].name)}</span>` : l;
+      return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
-      const sub = code && ci === "" ? `<div class="sub-rank">world #${fmt(r[R.rank])}</div>` : "";
+      const sub = code && ci === "" && si === "" ? `<div class="sub-rank">world #${fmt(r[R.rank])}</div>` : "";
       return `<tr class="click" data-i="${i}">
         <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}">${x.pos}${sub}</td>
         <td>${flag(r[R.code])}${esc(r[R.name])}</td>
         <td class="num pts">${fmt(x.s)}</td>
-        <td class="num">${r[R.wr] || ""}</td><td class="num">${r[R.t10] || ""}</td><td class="num">${r[R.t100] || ""}</td>
+        <td class="num">${x.w || ""}</td><td class="num">${r[R.t10] || ""}</td><td class="num">${r[R.t100] || ""}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
         <td class="num">${meter(r[R.ats], `${r[R.ats]}/${M.maps.length} author medals`)}</td>
         <td class="num">${meter(r[R.maps], `${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}`)}</td></tr>`; }).join("")}</tbody>`;
@@ -335,6 +363,9 @@ function openPlayer(r) {
       <div><b>${avgRank(r)}</b><small>average campaign rank</small></div>
       <div><b>${esc(M.campaigns[topCamp]?.name ?? "–")}</b><small>most points in</small></div>
     </div>
+    ${M.styles.length ? `<div style="margin:-4px 0 12px"><div class="muted" style="font-size:12px;margin-bottom:4px">Strongest styles</div>${
+      r[R.spts].map((p, i) => ({p, i})).filter(x => x.p > 0).sort((a, b) => b.p - a.p).slice(0, 5)
+        .map(x => chip(M.styles[x.i].id, ` <b>${fmt(x.p)}</b>${r[R.swr][x.i] ? ` · ${r[R.swr][x.i]} WR` : ""}`)).join("")}</div>` : ""}
     <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow"><span>${esc(c.name)}</span>
       <div class="bar"><i style="width:${(camp[i] / max * 100).toFixed(1)}%"></i></div>
       <span class="num">${camp[i] ? fmt(camp[i]) : "–"}</span></div>`).reverse().join("")}</div>`;
@@ -353,10 +384,14 @@ function renderCampaigns() {
 }
 
 function renderMaps() {
-  const ci = +$("mapCamp").value, maps = M.maps.filter(m => m.c === ci);
+  const cv = $("mapCamp").value, sv = $("mapStyle").value;
+  const sid = sv === "" ? null : M.styles[sv].id;
+  const maps = M.maps.filter(m => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)));
   $("mapCount").textContent = `${maps.length} maps`;
-  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Player</th><th class="num">WR</th><th class="num">AT</th><th class="num">Ranked times</th></tr></thead>
-    <tbody>${maps.map(m => `<tr><td>${esc(m.name)}</td><td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>
+  const name = m => m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name);
+  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Styles</th><th>Player</th><th class="num">WR</th><th class="num">AT</th><th class="num">Ranked times</th></tr></thead>
+    <tbody>${maps.map(m => `<tr><td>${name(m)}</td><td>${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td>
+      <td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>
       <td class="num">${fmtTime(m.wrTime)}</td><td class="num muted">${fmtTime(m.at)}</td><td class="num">${fmt(m.n)}</td></tr>`).join("")}</tbody>`;
 }
 
@@ -378,7 +413,15 @@ function renderStats() {
   const card = (title, list, f) => `<div class="card"><h3>${title}</h3><ol>${list.map(r => li(r, f(r))).join("")}</ol></div>`;
   const nCamp = r => r[R.camp].filter(x => x > 0).length;
   const single = rows.flatMap(r => r[R.camp].map((v, i) => ({r, v, i}))).sort((a, b) => b.v - a.v).slice(0, 10);
-  $("statGrid").innerHTML = [
+  const styleRows = M.styles.map((st, i) => {
+    const lead = rows.reduce((b, r) => r[R.spts][i] > (b?.[R.spts][i] ?? 0) ? r : b, null);
+    const wl = rows.reduce((b, r) => r[R.swr][i] > (b?.[R.swr][i] ?? 0) ? r : b, null);
+    return `<tr><td>${chip(st.id)}</td><td class="num">${st.maps}</td>
+      <td>${lead ? flag(lead[R.code]) + esc(lead[R.name]) : "–"}</td><td class="num pts">${lead ? fmt(lead[R.spts][i]) : ""}</td>
+      <td>${wl ? flag(wl[R.code]) + esc(wl[R.name]) + ` <span class="muted">(${wl[R.swr][i]})</span>` : "–"}</td></tr>`; }).join("");
+  $("statGrid").innerHTML = (M.styles.length ? `<div class="card wide"><h3>Style leaders</h3><div class="wrap"><table>
+      <thead><tr><th>Style</th><th class="num">Maps</th><th>Most points</th><th class="num">Points</th><th>Most WRs</th></tr></thead>
+      <tbody>${styleRows}</tbody></table></div></div>` : "") + [
     card("Most world records", top("wr"), r => r[R.wr]),
     card("Most top 10 times", top("t10"), r => r[R.t10]),
     card("Most top 100 times", top("t100"), r => r[R.t100]),
