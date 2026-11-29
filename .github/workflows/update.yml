@@ -1,0 +1,51 @@
+name: Update points
+
+on:
+  # Automatic weekly run is disabled for now. Remove the # from the next two lines to enable it.
+  # schedule:
+  #   - cron: "17 4 * * 1"   # Mondays ~04:17 UTC
+  workflow_dispatch:        # manual: Actions → Update points → Run workflow
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Fetch data
+        env:
+          NADEO_LOGIN: ${{ secrets.NADEO_LOGIN }}
+          NADEO_PASSWORD: ${{ secrets.NADEO_PASSWORD }}
+          UBI_EMAIL: ${{ secrets.UBI_EMAIL }}
+          UBI_PASSWORD: ${{ secrets.UBI_PASSWORD }}
+          TM_OAUTH_ID: ${{ secrets.TM_OAUTH_ID }}
+          TM_OAUTH_SECRET: ${{ secrets.TM_OAUTH_SECRET }}
+          NADEO_USER_AGENT: ${{ secrets.NADEO_USER_AGENT }}
+          TOP_N: "1000"
+          OLD_MAP_MAX_AGE_DAYS: "30"
+        run: python fetch.py
+      - name: Commit cache and data
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add cache data
+          git diff --cached --quiet || git commit -m "Update points $(date -u +%F)"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4
