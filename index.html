@@ -59,8 +59,13 @@
                 padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: color .25s; }
   .seg button:hover { color: var(--text); }
   .seg button.on { color: var(--accent); }
-  .comp .bar i { transition: width .5s cubic-bezier(.25, .8, .25, 1); }
-  @media (prefers-reduced-motion: reduce) { .seg-pill, .seg button, .comp .bar i { transition: none; } }
+  .comp .bar i { transition: width .5s cubic-bezier(.25, .8, .25, 1), background-color .5s; }
+  /* 100 %: animated "champion" gradient */
+  .comp .bar i.full { background: linear-gradient(90deg, #3ee08f, #2bb3ff, #b06bff, #ff6bd5, #3ee08f); background-size: 300% 100%;
+                      animation: shine 3s linear infinite; box-shadow: 0 0 8px rgba(176, 107, 255, .55); }
+  .comp .pct.full { background: linear-gradient(90deg, #3ee08f, #2bb3ff, #b06bff); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+  @keyframes shine { to { background-position: 300% 0; } }
+  @media (prefers-reduced-motion: reduce) { .seg-pill, .seg button, .comp .bar i { transition: none; animation: none; } }
   .seg button.sorted::after { content: " ▾"; }
   .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   th.meter-th { padding-top: 6px; padding-bottom: 6px; }
@@ -68,7 +73,7 @@
   /* the meter fills its cell, so the bar starts at the toggle's left edge */
   #rankTable .comp { width: var(--meterW, 134px); }
   .comp .bar { flex: 1; min-width: 0; width: auto; }
-  .comp .pct { width: 36px; text-align: right; flex: none; }
+  .comp .pct { width: 44px; text-align: right; flex: none; white-space: nowrap; }
   .more { display: block; margin: 14px auto; background: var(--panel); color: var(--text); border: 1px solid var(--line);
           padding: 8px 18px; border-radius: 8px; cursor: pointer; font: inherit; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
@@ -200,17 +205,28 @@ const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 const pctOf = n => Math.round(n / M.maps.length * 100);
+// bar colour: grey → red → orange → yellow → green as the percentage grows (100 % gets its own animated style)
+const METER_STOPS = [[0, [107, 114, 128]], [20, [239, 68, 68]], [45, [249, 140, 22]], [70, [234, 200, 8]], [99, [46, 213, 115]]];
+function meterColor(p) {
+  for (let i = 1; i < METER_STOPS.length; i++) {
+    const [p1, c1] = METER_STOPS[i];
+    if (p <= p1) { const [p0, c0] = METER_STOPS[i - 1], t = (p - p0) / (p1 - p0);
+      return `rgb(${c0.map((v, k) => Math.round(v + (c1[k] - v) * t)).join(",")})`; }
+  }
+  return `rgb(${METER_STOPS.at(-1)[1].join(",")})`;
+}
+const paintMeter = (i, p) => { i.classList.toggle("full", p >= 100); i.style.backgroundColor = p >= 100 ? "" : meterColor(p); };
 // from = start value for the animation (null = no animation)
 const meter = (n, title, from = null) => { const p = pctOf(n), f = from ?? p;
-  return `<span class="comp" title="${title}"><span class="bar"><i style="width:${f}%" data-w="${p}"></i></span><span class="pct" data-from="${f}" data-to="${p}">${f}%</span></span>`; };
+  return `<span class="comp" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span><span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span></span>`; };
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 let meterAnim = "zero";          // "zero" = grow from 0 (first load), "swap" = from the other metric, null = none
 let prevMeterMode = null;
 function runMeterAnimation() {
   const bars = $("rankTable").querySelectorAll(".comp .bar i"), nums = $("rankTable").querySelectorAll(".comp .pct");
-  if (reduceMotion()) { bars.forEach(i => i.style.width = i.dataset.w + "%"); nums.forEach(n => n.textContent = n.dataset.to + "%"); return; }
+  if (reduceMotion()) { bars.forEach(i => { i.style.width = i.dataset.w + "%"; paintMeter(i, +i.dataset.w); }); nums.forEach(n => n.textContent = n.dataset.to + "%"); return; }
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    bars.forEach(i => i.style.width = i.dataset.w + "%");
+    bars.forEach(i => { i.style.width = i.dataset.w + "%"; paintMeter(i, +i.dataset.w); });
     const t0 = performance.now(), dur = 500, ease = t => 1 - Math.pow(1 - t, 3);
     const step = now => { const k = ease(Math.min(1, (now - t0) / dur));
       nums.forEach(n => { const a = +n.dataset.from, b = +n.dataset.to; n.textContent = Math.round(a + (b - a) * k) + "%"; });
