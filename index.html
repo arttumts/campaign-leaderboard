@@ -75,6 +75,27 @@
   .camprow { display: grid; grid-template-columns: 140px 1fr 80px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
   .camprow .bar { height: 10px; }
   .hidden { display: none; }
+  /* themed dropdowns (wrap the native <select>, which stays hidden and holds the value) */
+  .native-hidden { display: none; }
+  .dd { position: relative; }
+  .dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 200px;
+            background: var(--panel); border: 1px solid var(--line); color: var(--text); padding: 8px 12px;
+            border-radius: 8px; font: inherit; cursor: pointer; text-align: left; }
+  .dd-btn:hover, .dd.open .dd-btn { border-color: #3a4656; }
+  .dd-btn:focus-visible, .dd-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .dd-btn svg { flex: none; color: var(--muted); transition: transform .15s; }
+  .dd.open .dd-btn svg { transform: rotate(180deg); }
+  .dd-pop { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content; max-width: 340px;
+            background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px;
+            box-shadow: 0 14px 36px rgba(0,0,0,.5); }
+  .dd-search { width: 100%; margin-bottom: 6px; background: var(--panel); }
+  .dd-list { max-height: 340px; overflow-y: auto; outline: none; scrollbar-width: thin; scrollbar-color: #3a4656 transparent; }
+  .dd-opt { padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+  .dd-opt.act { background: rgba(62, 224, 143, .12); }
+  .dd-opt.sel { color: var(--accent); font-weight: 600; }
+  .globe { display: inline-block; width: 20px; margin-right: 10px; text-align: center; }
+  .dd-empty { padding: 8px 10px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .dd-btn svg { transition: none; } }
   .err { background: #3a1c1c; border: 1px solid #6b2b2b; padding: 14px; border-radius: 10px; }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; line-height: 1.7; }
 </style>
@@ -96,7 +117,7 @@
 
   <section id="ranking">
     <div class="tools">
-      <select id="country"><option value="">🌍 World</option></select>
+      <select id="country"><option value="">World</option></select>
       <select id="campFilter"><option value="">All campaigns combined</option></select>
       <input type="search" id="q" placeholder="Search player …">
       <span class="count" id="count"></span>
@@ -174,6 +195,9 @@ function init() {
   const campOpts = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
   $("campFilter").innerHTML += campOpts;
   $("mapCamp").innerHTML = campOpts;
+  fancySelect($("country"), {search: true, deco: v => v ? flag(v) : `<span class="globe">🌍</span>`});
+  fancySelect($("campFilter"));
+  fancySelect($("mapCamp"));
 
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
     document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
@@ -192,6 +216,7 @@ function init() {
 
 async function loadCountry() {
   const code = $("country").value;
+  $("country")._sync?.();
   history.replaceState(null, "", code ? `#country=${code}` : location.pathname);
   if (!code) rows = TOP;
   else {
@@ -201,6 +226,47 @@ async function loadCountry() {
   }
   shown = 100;
   renderRanking(); renderCampaigns(); renderStats();
+}
+
+const CHEVRON = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function fancySelect(sel, {search = false, deco = () => ""} = {}) {
+  sel.classList.add("native-hidden");
+  const wrap = document.createElement("div"); wrap.className = "dd";
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "dd-btn";
+  btn.setAttribute("aria-haspopup", "listbox"); btn.setAttribute("aria-expanded", "false");
+  const pop = document.createElement("div"); pop.className = "dd-pop"; pop.hidden = true;
+  const input = search ? Object.assign(document.createElement("input"), {type: "search", className: "dd-search", placeholder: "Filter …"}) : null;
+  const list = document.createElement("div"); list.className = "dd-list"; list.tabIndex = -1; list.setAttribute("role", "listbox");
+  if (input) pop.append(input);
+  pop.append(list); wrap.append(btn, pop); sel.after(wrap);
+  let items = [], active = -1;
+  const label = () => { const o = sel.selectedOptions[0]; btn.innerHTML = `<span>${o ? deco(o.value) + esc(o.textContent) : ""}</span>${CHEVRON}`; };
+  const mark = scroll => { [...list.children].forEach((el, i) => el.classList.toggle("act", i === active));
+    if (scroll) list.children[active]?.scrollIntoView({block: "nearest"}); };
+  const render = (q = "") => {
+    items = [...sel.options].filter(o => o.textContent.toLowerCase().includes(q.toLowerCase()));
+    list.innerHTML = items.length ? items.map((o, i) => `<div role="option" class="dd-opt${o.value === sel.value ? " sel" : ""}" data-i="${i}">${deco(o.value)}${esc(o.textContent)}</div>`).join("")
+      : `<div class="dd-empty">No matches</div>`;
+    active = q ? 0 : Math.max(0, items.findIndex(o => o.value === sel.value)); mark(true);
+  };
+  const close = () => { pop.hidden = true; wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  const open = () => { document.querySelectorAll(".dd.open").forEach(d => d._close()); pop.hidden = false; wrap.classList.add("open");
+    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; render(); (input || list).focus(); };
+  const pick = o => { if (!o) return; close(); btn.focus(); if (o.value !== sel.value) { sel.value = o.value; label(); sel.dispatchEvent(new Event("input")); } };
+  wrap._close = close;
+  btn.onclick = () => pop.hidden ? open() : close();
+  btn.onkeydown = e => { if (["ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); open(); } };
+  list.onclick = e => { const el = e.target.closest(".dd-opt"); if (el) pick(items[+el.dataset.i]); };
+  list.onmousemove = e => { const el = e.target.closest(".dd-opt"); if (el && +el.dataset.i !== active) { active = +el.dataset.i; mark(false); } };
+  pop.onkeydown = e => {
+    if (e.key === "ArrowDown") { active = Math.min(items.length - 1, active + 1); mark(true); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { active = Math.max(0, active - 1); mark(true); e.preventDefault(); }
+    else if (e.key === "Enter") { pick(items[active]); e.preventDefault(); }
+    else if (e.key === "Escape" || e.key === "Tab") { close(); if (e.key === "Escape") btn.focus(); }
+  };
+  if (input) input.oninput = () => render(input.value);
+  document.addEventListener("click", e => { if (!wrap.contains(e.target)) close(); });
+  sel._sync = label; label();
 }
 
 const cols = [
