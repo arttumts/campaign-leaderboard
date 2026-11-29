@@ -110,7 +110,10 @@ class Nadeo:
         if not force and audience in self.tokens:
             return self.tokens[audience]
         if os.getenv("NADEO_LOGIN"):
-            login, pw = os.environ["NADEO_LOGIN"], os.environ["NADEO_PASSWORD"]
+            # strip: a secret pasted with a trailing space or newline would otherwise fail with 401
+            login, pw = os.environ["NADEO_LOGIN"].strip(), os.environ.get("NADEO_PASSWORD", "").strip()
+            if not pw:
+                sys.exit("NADEO_PASSWORD is empty. Add it under Settings → Secrets and variables → Actions.")
             r = self.s.post(
                 f"{CORE}/v2/authentication/token/basic",
                 headers={"Authorization": "Basic " + base64.b64encode(f"{login}:{pw}".encode()).decode()},
@@ -124,6 +127,10 @@ class Nadeo:
                             json={"audience": audience})
         else:
             sys.exit("Set NADEO_LOGIN/NADEO_PASSWORD or UBI_EMAIL/UBI_PASSWORD.")
+        if r.status_code == 401:
+            sys.exit(f"Nadeo login failed (401 Unauthorized) for login '{os.getenv('NADEO_LOGIN', '').strip()}'. "
+                     "Check that NADEO_LOGIN is the server/service account login exactly as shown on trackmania.com "
+                     "and that NADEO_PASSWORD is that account's password.")
         r.raise_for_status()
         self.tokens[audience] = r.json()["accessToken"]
         return self.tokens[audience]
