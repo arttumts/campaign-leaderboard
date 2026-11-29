@@ -1,7 +1,7 @@
 name: Deploy site
 
-# Publishes the site after a code change. Makes no requests to Nadeo:
-# it reuses the latest data saved by "Update points" (or the demo data if there is none yet).
+# Publishes the site after a code change. Makes no requests to Nadeo: it rebuilds data/ from the state saved by
+# "Update points" (so a new data format goes live right away), or uses the demo data if there is none yet.
 
 on:
   push:
@@ -24,9 +24,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: Use latest saved data if available
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy
+      - name: Rebuild data from the saved state (no Nadeo requests)
         run: |
-          if gh release download state --pattern site-data.tar.gz; then rm -rf data; tar xzf site-data.tar.gz; else echo "Using demo data"; fi
+          if gh release download state --pattern site-data.tar.gz; then rm -rf data; tar xzf site-data.tar.gz; rm site-data.tar.gz; else echo "No saved site data"; fi
+          if gh release download state --pattern state.tar.gz; then tar xzf state.tar.gz; rm state.tar.gz; python rebuild.py; else echo "No saved state, using the data above"; fi
       - name: Build site
         run: |
           mkdir _site
