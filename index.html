@@ -191,7 +191,7 @@
   dialog::backdrop { background: rgba(0,0,0,.6); }
   dialog h2 { margin: 0 0 2px; }
   .close { float: right; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 14px 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 14px 0; }
   .stats div { background: var(--panel2); border-radius: 8px; padding: 8px 10px; }
   .stats b { display: block; font-size: 18px; }
   .stats small { color: var(--muted); font-size: 12px; }
@@ -364,7 +364,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -831,7 +831,7 @@ function startBanner() {
 
 const cols = [
   ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"],
-  ["wr", "WRs", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"],
+  ["wr", "WRs", "num"], ["t3", "Top 3", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"],
   ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["completion", "Completion", "num comp-th"],
 ];
 
@@ -893,7 +893,7 @@ function renderRanking() {
         <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}"><span class="rk"${tip}>${x.pos}</span></td>
         <td>${who(r)}</td>
         <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
-        <td class="num">${x.w || dash}</td><td class="num">${r[R.t10] || dash}</td><td class="num">${r[R.t100] || dash}</td>
+        <td class="num">${x.w || dash}</td><td class="num">${r[R.t3] || dash}</td><td class="num">${r[R.t10] || dash}</td><td class="num">${r[R.t100] || dash}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
         <td class="num">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN)}</td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
@@ -938,6 +938,7 @@ function playerMain() {
   $("playerBody").innerHTML = `${playerHead(r, true)}
     <div class="stats">
       ${box(r[R.wr], "world records", hasTop && r[R.wr] ? "list:1" : null)}
+      ${r[R.t3] != null ? box(r[R.t3], "top 3 times", hasTop && r[R.t3] ? "list:3" : null) : ""}
       ${box(r[R.t10], "top 10 times", hasTop && r[R.t10] ? "list:10" : null)}
       ${box(r[R.t100], "top 100 times", hasTop && r[R.t100] ? "list:100" : null)}
       ${box(bestCamp(r), "best campaign rank", bestCi >= 0 ? `camp:${bestCi}` : null)}
