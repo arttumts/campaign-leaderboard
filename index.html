@@ -402,15 +402,16 @@ if (window.ResizeObserver) {
   dlg.addEventListener("pointerdown", e => { downOutside = e.target === dlg && outside(e); });
   dlg.addEventListener("click", e => { if (downOutside && e.target === dlg && outside(e)) dlg.close(); downOutside = false; });
 }
-// search box hint: a random well-known player, someone from the current top 50, Finland's top 25 or a few countries' top 5
+// search box hint: a random well-known player, someone from the current top 50, Finland's top 10 or a few countries' top 5
 const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM", "AR_Down", "CarlJr.",
-  "Raceta", "Micka_TM", "Monkey.TM", "shieldbandit", "SSanoTM", "MASSA_", "PacTM", "Gwenn.", "Binkss.", "WosileTM", "Tekky..", "Epos."];
+  "Raceta", "Micka_TM", "Monkey.TM", "shieldbandit", "SSanoTM", "MASSA_", "PacTM", "Gwenn.", "Binkss.", "WosileTM", "Tekky..", "Epos.",
+  "twist__", "Hege._.", "Clearvision.."];
 // search box: shows "Search"; when focused, "Search" slides up and away and a random example name
 // ("e.g. WirtualTM") slides in from below; on blur the example slides up and "Search" comes back from below.
 // The hint hides while there is text in the box.
 function setSearchHint() {
   const q = $("q"), A = $("qphA"), B = $("qphB"), ph = q.parentElement.querySelector(".qph");
-  const finns = TOP.filter(r => r[R.code] === "fi").slice(0, 25);   // + Finland's top 25
+  const finns = TOP.filter(r => r[R.code] === "fi").slice(0, 10);   // + Finland's top 10
   // + top 5 of the other Nordic countries and the countries with the most players
   const BIG = ["se", "no", "dk", "is", "de", "fr", "us", "pl", "cz", "hu", "pt", "es",
                "gb", "nl", "ca", "au", "be", "it", "at", "ch", "br"];
