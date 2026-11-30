@@ -147,7 +147,7 @@
                       animation: shine 6s linear infinite; box-shadow: 0 0 6px rgba(140, 201, 227, .35); }
   .comp .pct.full { background: linear-gradient(90deg, #9ee6cf, #8cc9e3); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
   @keyframes shine { to { background-position: 200% 0; } }
-  @media (prefers-reduced-motion: reduce) { .comp .bar i { transition: none; animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .comp .bar i { transition: none; animation: none; } .campgrid .card.click:hover { transform: none; } }
   .comp { display: inline-flex; align-items: center; gap: 8px; }
   #rankTable .comp { width: 150px; }
   .comp .bar { flex: 1; min-width: 0; width: auto; }
@@ -212,18 +212,24 @@
   .back svg { transform: rotate(180deg); }
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
-  .campgrid .card.click { cursor: pointer; transition: background .15s, box-shadow .15s; }
+  .campgrid .card.click { cursor: pointer; position: relative; isolation: isolate;
+    transition: box-shadow .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
+  /* the colour glow is a layer that fades in (gradients themselves can't be animated) */
+  .campgrid .card.click::before { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+    background: linear-gradient(135deg, rgba(var(--sc), .22), rgba(var(--sc), .05) 55%, transparent 100%);
+    opacity: 0; transition: opacity .45s ease; }
+  .campgrid .card.click:hover::before, .campgrid .card.click:focus-visible::before { opacity: 1; }
   /* hover: the campaign's season colour, taken from the season artwork (winter lightened so it shows on the dark card) */
   .campgrid .card { --sc: 143, 220, 198; }
   .campgrid .card.season-fall   { --sc: 232, 92, 23; }
   .campgrid .card.season-winter { --sc: 78, 128, 206; }
   .campgrid .card.season-spring { --sc: 196, 92, 116; }
   .campgrid .card.season-summer { --sc: 191, 208, 60; }
+  .campgrid .card.click { box-shadow: inset 0 0 0 1px rgba(var(--sc), 0); }
   .campgrid .card.click:hover, .campgrid .card.click:focus-visible { outline: none;
-    background: linear-gradient(135deg, rgba(var(--sc), .22), rgba(var(--sc), .05) 55%, var(--panel) 100%);
-    box-shadow: inset 0 0 0 1px rgba(var(--sc), .55); }
+    box-shadow: inset 0 0 0 1px rgba(var(--sc), .55); transform: translateY(-2px); }
   .campgrid .card h3 { display: flex; justify-content: space-between; align-items: center; }
-  .campgrid .card .go { font-size: 12px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; opacity: .7; transition: opacity .15s, color .15s; }
+  .campgrid .card .go { font-size: 12px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; opacity: .7; transition: opacity .45s ease, color .45s ease; }
   .campgrid .card.click:hover .go, .campgrid .card.click:focus-visible .go { opacity: 1; color: rgb(var(--sc)); }
   .maptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
   .maptabs button { background: var(--panel2); border: 0; color: var(--muted); font: inherit; font-size: 12.5px; padding: 5px 9px; border-radius: 6px;
