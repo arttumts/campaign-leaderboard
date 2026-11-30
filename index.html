@@ -175,6 +175,17 @@
   .back svg { transform: rotate(180deg); }
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
+  .campgrid .card.click { cursor: pointer; transition: background .15s, box-shadow .15s; }
+  .campgrid .card.click:hover, .campgrid .card.click:focus-visible { background: var(--panel2); box-shadow: inset 0 0 0 1px rgba(143, 220, 198, .25); outline: none; }
+  .campgrid .card h3 { display: flex; justify-content: space-between; align-items: center; }
+  .campgrid .card .go { font-size: 12px; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; gap: 2px; opacity: .7; transition: opacity .15s, color .15s; }
+  .campgrid .card.click:hover .go { opacity: 1; color: var(--accent); }
+  .maptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
+  .maptabs button { background: var(--panel2); border: 0; color: var(--muted); font: inherit; font-size: 12.5px; padding: 5px 9px; border-radius: 6px;
+                    cursor: pointer; font-variant-numeric: tabular-nums; }
+  .maptabs button:hover { color: var(--text); background: var(--hover); }
+  .maptabs button.on { color: #101010; background: var(--accent); font-weight: 600; }
+  a.plink { color: inherit; text-decoration: none; } a.plink:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ptable td, .ptable th { padding: 7px 10px; }
   .camprow { display: grid; grid-template-columns: 140px 1fr 80px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
   .camprow .bar { height: 10px; }
@@ -819,16 +830,46 @@ function renderCampaigns() {
   const SEASONS = ["Winter", "Spring", "Summer", "Fall"];
   const card = i => { const c = M.campaigns[i];
     const top = rows.filter(r => r[R.camp][i] > 0).sort((a, b) => b[R.camp][i] - a[R.camp][i]);
-    const wrs = {}; M.maps.filter(m => m.c === i).forEach(m => m.wrName && (wrs[m.wrName] = (wrs[m.wrName] || 0) + 1));
-    const lead = Object.entries(wrs).sort((a, b) => b[1] - a[1])[0];
-    return `<div class="card"><h3>${esc(c.name)}</h3>
-      <div class="muted" style="font-size:13px;margin-bottom:8px">${lead ? `Most WRs: ${esc(lead[0])} (${lead[1]})` : ""}</div>
+    return `<div class="card click" data-ci="${i}" tabindex="0" role="button" aria-label="Open ${esc(c.name)} top 100"><h3>${esc(c.name)}<span class="go">Top 100 ${ARROW}</span></h3>
       <ol>${top.slice(0, 5).map(r => `<li><div><span>${who(r)}</span><span>${fmt(r[R.camp][i])}</span></div></li>`).join("")}</ol></div>`; };
   // group by year (newest first); a year with fewer seasons (2020) starts from the left
   const years = {};
   M.campaigns.forEach((c, i) => { const [season, year] = c.name.split(" "); (years[year] ??= {})[season] = i; });
   $("campGrid").innerHTML = Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("");
+  $("campGrid").querySelectorAll(".card.click").forEach(el => {
+    el.onclick = () => openCampaign(+el.dataset.ci);
+    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCampaign(+el.dataset.ci); } }; });
+}
+
+// Campaign top 100 (by campaign points), or one map's top 100, in the same dialog as the player card
+async function openCampaign(ci, k = -1) {
+  playerRow = null;
+  const c = M.campaigns[ci];
+  if (!$("player").open) { $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2><div class="muted">Loading …</div>`; $("player").showModal(); }
+  let d;
+  try { d = await loadCamp(ci); } catch (e) { $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
+  const P = d.players || {};
+  const person = wr => { const p = P[wr]; if (!p) return `<span class="muted">world #${fmt(wr)}</span>`;
+    const row = TOP.find(r => r[R.rank] === wr && r[R.name] === p[0]);
+    const fake = []; fake[R.code] = p[1]; fake[R.tag] = p[2]; fake[R.name] = p[0];
+    return row ? `<a href="#" class="plink" data-wr="${wr}">${who(row)}</a>` : who(fake); };
+  const tabs = `<div class="maptabs"><button type="button" data-k="-1" class="${k < 0 ? "on" : ""}">Campaign</button>${
+    d.maps.map((mi, j) => `<button type="button" data-k="${j}" class="${k === j ? "on" : ""}" title="${esc(M.maps[mi].name)}">${String(j + 1).padStart(2, "0")}</button>`).join("")}</div>`;
+  let body;
+  if (k < 0) {
+    body = `<h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable"><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
+      (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div>`;
+  } else {
+    const m = M.maps[d.maps[k]], list = d.e[k].filter(x => x[0] <= 100);
+    body = `<h3 class="sub-h">${mapLink(m)} <span class="muted" style="font-weight:400;font-size:13px">· top 100 · AT ${fmtTime(m.at)}</span></h3>
+      <div class="wrap"><table class="ptable"><thead><tr><th class="num">#</th><th>Player</th><th class="num">Time</th><th class="num">Points</th></tr></thead><tbody>${
+      list.map(([p, t, wr]) => `<tr><td class="num ${p <= 3 ? "r" + p : ""}">${p}</td><td>${person(wr)}</td><td class="num">${fmtTime(t)}</td><td class="num">${fmt(mapPts(p))}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2>${tabs}${body}`;
+  $("playerBody").querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
+  $("playerBody").querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
+    const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && r[R.name] === P[wr][0]); if (row) openPlayer(row); });
 }
 
 function renderMaps() {

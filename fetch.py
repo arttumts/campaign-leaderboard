@@ -605,7 +605,22 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             me = map_entries[mi]
             e.append([] if me is None else
                      [[p, t, int(world_rank[i])] for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1])])
-        save_json(OUT / "camp" / f"{ci}.json", {"maps": mis, "e": e})
+        # campaign top 100 by campaign points: [world rank, points, campaign rank]
+        col = np.round(camp[:, ci])
+        o = np.argsort(-col, kind="stable")[:100]
+        o = o[col[o] > 0]
+        ctop = [[int(world_rank[i]), int(col[i]), int((col > col[i]).sum()) + 1] for i in o]
+        # names of everyone in the campaign top 100 or in a map's top 100: world rank -> [name, country, club tag]
+        who = set(o.tolist())
+        for mi in mis:
+            me = map_entries[mi]
+            if me is not None:
+                who.update(i for i, p in zip(me[0].tolist(), me[1].tolist()) if p <= 100)
+        pl = {}
+        for i in who:
+            aid = account_ids[i]
+            pl[int(world_rank[i])] = [names.get(aid) or aid[:8], zone_info[i][1], (tags or {}).get(aid, "")]
+        save_json(OUT / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl})
 
     top_rows = [row(i) for i in order[:TOP_ROWS]]
     (OUT / "c").mkdir(parents=True, exist_ok=True)
