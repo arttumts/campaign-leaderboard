@@ -1129,7 +1129,11 @@ function renderStats() {
     card("Highest completion", top("maps"), r => `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`),
     card("Best average per map (min. 100 maps)", rows.filter(r => r[R.maps] >= 100)
       .sort((a, b) => b[R.total] / b[R.maps] - a[R.total] / a[R.maps]).slice(0, 10), r => fmt(r[R.total] / r[R.maps])),
-    card("Most all-round (points in most campaigns)", top("camps", nCamp), r => `${nCamp(r)} / ${M.campaigns.length}`),
+    // players with points in every campaign, ranked by their worst campaign placement
+    `<div class="card"><h3>Most consistent <span class="muted" style="font-weight:400;font-size:12px">· worst campaign rank, all ${M.campaigns.length} campaigns played</span></h3><ol>${
+      rows.filter(r => nCamp(r) === M.campaigns.length && r[R.cranks]).map(r => ({r, w: Math.max(...r[R.cranks])}))
+        .sort((a, b) => a.w - b.w).slice(0, 10)
+        .map(x => li(x.r, "#" + fmt(x.w))).join("")}</ol></div>`,
     `<div class="card"><h3>Best single campaigns</h3><ol>${single.map(x =>
       `<li><div><span>${who(x.r)} <span class="muted">· ${esc(M.campaigns[x.i].name)}</span></span><span>${fmt(x.v)}</span></div></li>`).join("")}</ol></div>`,
   ].join("") + (M.styles.length ? `<div class="card wide"><h3>Style leaders</h3><div class="wrap"><table>
