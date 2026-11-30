@@ -153,7 +153,16 @@
   @media (max-width: 600px) { .campgrid { grid-template-columns: 1fr; } }
   .muted { color: var(--muted); }
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
-           width: min(760px, 94vw); padding: 20px 22px; }
+           width: min(860px, 94vw); max-height: 96vh; padding: 20px 22px; }
+  /* player card header: name on the left, points + completion on the right */
+  .ph { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-right: 34px; }
+  .ph-side { display: flex; gap: 26px; align-items: center; }
+  .ph-pts b { display: block; font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; line-height: 1.1; }
+  .ph-pts small, .ph-comp small { color: var(--muted); font-size: 12px; }
+  .ph-comp { display: grid; grid-template-columns: auto 110px; column-gap: 10px; align-items: center; }
+  .ph-comp b { font-size: 20px; font-weight: 700; }
+  .ph-comp .bar { height: 8px; }
+  .ph-comp small { grid-column: 1 / -1; }
   dialog::backdrop { background: rgba(0,0,0,.6); }
   dialog h2 { margin: 0 0 2px; }
   .close { float: right; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
@@ -161,7 +170,7 @@
   .stats div { background: var(--panel2); border-radius: 8px; padding: 8px 10px; }
   .stats b { display: block; font-size: 18px; }
   .stats small { color: var(--muted); font-size: 12px; }
-  .camps { max-height: 46vh; overflow-y: auto; }
+  .camps { }
   .camprow.click { cursor: pointer; border-radius: 6px; }
   .camprow .crk { color: var(--muted); }
   .camprow .crk.r1 { color: var(--gold); } .camprow .crk.r2 { color: var(--silver); } .camprow .crk.r3 { color: var(--bronze); }
@@ -191,7 +200,7 @@
   .maptabs button.on { color: #101010; background: var(--accent); font-weight: 600; }
   a.plink { color: inherit; text-decoration: none; } a.plink:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ptable td, .ptable th { padding: 7px 10px; }
-  .camprow { display: grid; grid-template-columns: 140px 1fr 80px 64px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
+  .camprow { display: grid; grid-template-columns: 120px 56px 1fr 76px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
   .camprow .bar { height: 10px; }
   .hidden { display: none; }
   /* themed dropdowns (wrap the native <select>, which stays hidden and holds the value) */
@@ -745,9 +754,16 @@ let playerRow = null;
 
 function openPlayer(r) { playerRow = r; playerMain(); if (!$("player").open) $("player").showModal(); }
 
-function playerHead(r) {
-  return `<h2>${who(r)}</h2>
-    <div class="muted">${r[R.code] ? esc(countryName(r[R.code])) + " · " : ""}world #${fmt(r[R.rank])}${r[R.crank] ? ` · country #${fmt(r[R.crank])}` : ""}</div>`;
+function playerHead(r, full = false) {
+  const p = pct(r);
+  const side = full ? `<div class="ph-side">
+      <div class="ph-pts"><b>${fmt(r[R.total])}</b><small>points</small></div>
+      <div class="ph-comp" title="${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}">
+        <b style="color:${p >= 100 ? "var(--accent)" : meterColor(p)}">${p}%</b>
+        <span class="bar"><i class="${p >= 100 ? "full" : ""}" style="width:${p}%;background-color:${p >= 100 ? "" : meterColor(p)}"></i></span>
+        <small>completion · ${r[R.maps]}/${M.maps.length} maps</small></div></div>` : "";
+  return `<div class="ph"><div><h2>${who(r)}</h2>
+    <div class="muted">${r[R.code] ? esc(countryName(r[R.code])) + " · " : ""}world #${fmt(r[R.rank])}${r[R.crank] ? ` · country #${fmt(r[R.crank])}` : ""}</div></div>${side}</div>`;
 }
 
 function playerMain() {
@@ -758,14 +774,11 @@ function playerMain() {
     ? `<button type="button" class="stat-link" data-view="${view}"><b class="${cls}">${val}</b><small>${label}</small><span class="go">${ARROW}</span></button>`
     : `<div><b class="${cls}">${val}</b><small>${label}</small></div>`;
   const hasTop = Array.isArray(r[R.top]);
-  $("playerBody").innerHTML = `${playerHead(r)}
+  $("playerBody").innerHTML = `${playerHead(r, true)}
     <div class="stats">
-      ${box(fmt(r[R.total]), "points", null, "pts")}
       ${box(r[R.wr], "world records", hasTop && r[R.wr] ? "list:1" : null)}
       ${box(r[R.t10], "top 10 times", hasTop && r[R.t10] ? "list:10" : null)}
       ${box(r[R.t100], "top 100 times", hasTop && r[R.t100] ? "list:100" : null)}
-      ${box(pct(r) + "%", `completion (${r[R.maps]}/${M.maps.length} maps in top ${fmt(M.depth)})`)}
-      ${box(fmt(r[R.total] / Math.max(r[R.maps], 1)), "points / map")}
       ${box(bestCamp(r), "best campaign rank", bestCi >= 0 ? `camp:${bestCi}` : null)}
       ${box(avgRank(r), "average campaign rank")}
       ${box(esc(M.campaigns[topCamp]?.name ?? "–"), "most points in", camp[topCamp] > 0 ? `camp:${topCamp}` : null)}
@@ -775,9 +788,9 @@ function playerMain() {
         .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR` : ""}`)).join("")}</div>` : ""}
     <div class="muted" style="font-size:12px;margin-bottom:4px">Campaigns <span style="opacity:.7">· click one to see its maps</span></div>
     <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow${camp[i] ? " click" : ""}" ${camp[i] ? `data-view="camp:${i}"` : ""}><span>${esc(c.name)}</span>
+      <span class="num crk ${(r[R.cranks]?.[i] ?? 0) <= 3 ? "r" + (r[R.cranks]?.[i] ?? 0) : ""}">${r[R.cranks]?.[i] ? "#" + fmt(r[R.cranks][i]) : ""}</span>
       <div class="bar"><i style="width:${(camp[i] / max * 100).toFixed(1)}%"></i></div>
-      <span class="num">${camp[i] ? fmt(camp[i]) : "–"}</span>
-      <span class="num crk ${(r[R.cranks]?.[i] ?? 0) <= 3 ? "r" + (r[R.cranks]?.[i] ?? 0) : ""}">${r[R.cranks]?.[i] ? "#" + fmt(r[R.cranks][i]) : ""}</span></div>`).reverse().join("")}</div>`;
+      <span class="num">${camp[i] ? fmt(camp[i]) : "–"}</span></div>`).reverse().join("")}</div>`;
   $("playerBody").querySelectorAll("[data-view]").forEach(el => el.onclick = () => {
     const [kind, v] = el.dataset.view.split(":");
     kind === "list" ? playerList(+v) : playerCampaign(+v); });
