@@ -1072,6 +1072,8 @@ const wrDateCell = d => { if (!d) return dash;
   const txt = new Date(d[0] * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
   return d[1] === 1 ? `<span data-tip="Not known yet; driven on or before this date">≤ ${txt}</span>`
     : d[1] === 3 ? `<span data-tip="Date when the site saw this WR">≈ ${txt}</span>` : txt; };
+// Maps tab: click a heading to sort by it (again to reverse); default is campaign order
+let mapSort = null;
 function renderMaps() {
   const cv = $("mapCamp").value, sv = $("mapStyle").value;
   const sid = sv === "" ? null : M.styles[sv].id;
@@ -1079,11 +1081,22 @@ function renderMaps() {
   $("mapCount").textContent = `${maps.length} maps`;
   const name = m => (m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name))
     + (cv === "all" && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
-  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Player</th><th class="num">WR</th><th class="num">Driven</th><th class="num">AT</th><th class="styles-th">Styles</th></tr></thead>
+  const MCOLS = [["map", "Map", "", 1], ["player", "Player", "", 1], ["wr", "WR", "num", 1], ["driven", "Driven", "num", -1], ["at", "AT", "num", 1]];
+  const mval = (m, k) => k === "map" ? M.maps.indexOf(m) : k === "player" ? (m.wrName || "").toLowerCase()
+    : k === "wr" ? m.wrTime ?? 1e12 : k === "driven" ? m.wrDate?.[0] ?? 0 : m.at ?? 1e12;
+  if (mapSort) maps.sort((a, b) => { const x = mval(a, mapSort.k), y = mval(b, mapSort.k);
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * mapSort.dir || M.maps.indexOf(a) - M.maps.indexOf(b); });
+  const th = ([k, lab, cls]) => { const on = mapSort ? mapSort.k === k : k === "map";
+    return `<th data-k="${k}" class="${cls} sortable ${on ? "sorted" + ((mapSort?.dir ?? 1) > 0 ? " asc" : "") : ""}">${lab}</th>`; };
+  $("mapTable").innerHTML = `<thead><tr>${MCOLS.map(th).join("")}<th class="styles-th">Styles</th></tr></thead>
     <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}" title="WR history and top 100"><td>${name(m)}</td>
       <td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>
       <td class="num">${fmtTime(m.wrTime)}</td><td class="num muted">${wrDateCell(m.wrDate)}</td><td class="num muted">${fmtTime(m.at)}</td>
       <td class="styles-td">${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td></tr>`).join("")}</tbody>`;
+  $("mapTable").querySelectorAll("th.sortable").forEach(h => h.onclick = () => {
+    const k = h.dataset.k, first = MCOLS.find(c => c[0] === k)[3], cur = mapSort ?? {k: "map", dir: 1};
+    mapSort = cur.k === k ? {k, dir: -cur.dir} : {k, dir: first};
+    renderMaps(); });
   $("mapTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = e => {
     if (e.target.closest("a")) return;                       // the TMX link opens TMX
     const mi = +tr.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); });
