@@ -624,7 +624,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             pl[int(world_rank[i])] = [names.get(aid) or aid[:8], zone_info[i][1], (tags or {}).get(aid, "")]
         save_json(OUT / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl})
 
-    top_rows = [row(i) for i in order[:TOP_ROWS]]
+    country_rank = {i: k + 1 for v in by_country.values() for k, i in enumerate(v["ids"])}
+    top_rows = [row(i, country_rank.get(i)) for i in order[:TOP_ROWS]]
     (OUT / "c").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "c").glob("*.json"):
         old.unlink()
