@@ -147,7 +147,7 @@
   .campgrid .year { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .08em; margin: 10px 0 -4px; }
   .campgrid .year:first-child { margin-top: 0; }
   .campgrid .card { padding: 14px 14px; }
-  @media (max-width: 1100px) { .campgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .campgrid .empty { display: none; } }
+  @media (max-width: 1100px) { .campgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .campgrid { grid-template-columns: 1fr; } }
   .muted { color: var(--muted); }
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
@@ -824,11 +824,11 @@ function renderCampaigns() {
     return `<div class="card"><h3>${esc(c.name)}</h3>
       <div class="muted" style="font-size:13px;margin-bottom:8px">${lead ? `Most WRs: ${esc(lead[0])} (${lead[1]})` : ""}</div>
       <ol>${top.slice(0, 5).map(r => `<li><div><span>${who(r)}</span><span>${fmt(r[R.camp][i])}</span></div></li>`).join("")}</ol></div>`; };
-  // group by year (newest first); a season that doesn't exist (e.g. Winter 2020) keeps its column empty
+  // group by year (newest first); a year with fewer seasons (2020) starts from the left
   const years = {};
   M.campaigns.forEach((c, i) => { const [season, year] = c.name.split(" "); (years[year] ??= {})[season] = i; });
   $("campGrid").innerHTML = Object.keys(years).sort((a, b) => b - a).map(y =>
-    `<div class="year">${y}</div>` + SEASONS.map(se => years[y][se] != null ? card(years[y][se]) : `<div class="empty"></div>`).join("")).join("");
+    `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("");
 }
 
 function renderMaps() {
