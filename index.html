@@ -411,8 +411,9 @@ const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM
 function setSearchHint() {
   const q = $("q"), A = $("qphA"), B = $("qphB"), ph = q.parentElement.querySelector(".qph");
   const finns = TOP.filter(r => r[R.code] === "fi").slice(0, 25);   // + Finland's top 25
-  // + top 5 of the other Nordic countries, Germany, France, USA, Poland, Czechia, Hungary, Portugal and Spain
-  const top5 = ["se", "no", "dk", "is", "de", "fr", "us", "pl", "cz", "hu", "pt", "es"]
+  // + top 5 of the other Nordic countries and the countries with the most players
+  const top5 = ["se", "no", "dk", "is", "de", "fr", "us", "pl", "cz", "hu", "pt", "es",
+                "gb", "nl", "ca", "au", "be", "it", "at", "ch", "ru", "br"]
     .flatMap(c => TOP.filter(r => r[R.code] === c).slice(0, 5));
   const pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50), ...finns, ...top5].map(x => typeof x === "string" ? x : x[R.name]).filter(Boolean))];
   const fits = n => { const cs = getComputedStyle(q), ctx = document.createElement("canvas").getContext("2d");
