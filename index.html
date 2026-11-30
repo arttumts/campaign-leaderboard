@@ -402,7 +402,7 @@ if (window.ResizeObserver) {
   dlg.addEventListener("pointerdown", e => { downOutside = e.target === dlg && outside(e); });
   dlg.addEventListener("click", e => { if (downOutside && e.target === dlg && outside(e)) dlg.close(); downOutside = false; });
 }
-// search box hint: a random well-known player, or someone from the current top 50
+// search box hint: a random well-known player, someone from the current top 50 or Finland's top 25
 const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM", "AR_Down", "CarlJr.",
   "Raceta", "Micka_TM", "Monkey.TM", "shieldbandit", "SSanoTM", "MASSA_", "PacTM", "Gwenn.", "Binkss.", "WosileTM", "Tekky..", "Epos."];
 // search box: shows "Search"; when focused, "Search" slides up and away and a random example name
@@ -410,7 +410,8 @@ const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM
 // The hint hides while there is text in the box.
 function setSearchHint() {
   const q = $("q"), A = $("qphA"), B = $("qphB"), ph = q.parentElement.querySelector(".qph");
-  const pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50).map(r => r[R.name]).filter(Boolean)])];
+  const finns = TOP.filter(r => r[R.code] === "fi").slice(0, 25);   // + Finland's top 25
+  const pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50), ...finns].map(x => typeof x === "string" ? x : x[R.name]).filter(Boolean))];
   const fits = n => { const cs = getComputedStyle(q), ctx = document.createElement("canvas").getContext("2d");
     ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     return ctx.measureText(`e.g. ${n}`).width <= ph.clientWidth - 4; };
