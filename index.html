@@ -123,6 +123,7 @@
   th.sortable { cursor: pointer; user-select: none; }
   th.num, td.num { text-align: right; }
   th.sorted::after { content: " ▾"; color: var(--accent); }
+  th.sorted.asc::after { content: " ▴"; }
   tbody tr.click { cursor: pointer; }
   tbody tr.click:hover { background: var(--panel); }
   ::selection { background: rgba(0, 161, 255, .3); color: #a8d9ff; }
@@ -1082,12 +1083,24 @@ function renderMaps() {
     const mi = +tr.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); });
 }
 
+// Countries tab: click a column heading to sort by it (again to reverse)
+let ctrySort = {k: "points", dir: -1};
 function renderCountries() {
-  $("countryTable").innerHTML = `<thead><tr><th class="num">#</th><th>Country</th><th class="num">Points</th><th class="num">Players</th>
-    <th class="num">Points / player</th><th class="num">WRs</th><th class="num" title="Campaigns won by a player from this country">Campaign wins</th></tr></thead>
-    <tbody>${M.countries.map((c, i) => `<tr class="click" data-c="${c.code}"><td class="num">${i + 1}</td><td>${flag(c.code)}${esc(c.name)}</td>
+  const COLS = [["name", "Country", "", 1], ["points", "Points", "num", -1], ["players", "Players", "num", -1],
+                ["ppp", "Points / player", "num", -1], ["wr", "WRs", "num", -1], ["cwins", "Campaign wins", "num", -1]];
+  const val = (c, k) => k === "ppp" ? c.points / c.players : k === "name" ? c.name : (c[k] || 0);
+  const list = [...M.countries].sort((a, b) => { const x = val(a, ctrySort.k), y = val(b, ctrySort.k);
+    const d = typeof x === "string" ? x.localeCompare(y, "en") : x - y;
+    return d * ctrySort.dir || b.points - a.points; });
+  $("countryTable").innerHTML = `<thead><tr><th class="num">#</th>${COLS.map(([k, lab, cls]) =>
+      `<th data-k="${k}" class="${cls} sortable ${ctrySort.k === k ? "sorted" + (ctrySort.dir > 0 ? " asc" : "") : ""}"${k === "cwins" ? ' title="Campaigns won by a player from this country"' : ""}>${lab}</th>`).join("")}</tr></thead>
+    <tbody>${list.map((c, i) => `<tr class="click" data-c="${c.code}"><td class="num">${i + 1}</td><td>${flag(c.code)}${esc(c.name)}</td>
       <td class="num pts">${fmt(c.points)}</td><td class="num">${fmt(c.players)}</td>
       <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td><td class="num">${c.cwins || dash}</td></tr>`).join("")}</tbody>`;
+  $("countryTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
+    const k = th.dataset.k, first = COLS.find(c => c[0] === k)[3];
+    ctrySort = ctrySort.k === k ? {k, dir: -ctrySort.dir} : {k, dir: first};
+    renderCountries(); });
   $("countryTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => {
     MS.country.set([tr.dataset.c]); document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
 }
