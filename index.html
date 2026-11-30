@@ -402,7 +402,7 @@ if (window.ResizeObserver) {
   dlg.addEventListener("pointerdown", e => { downOutside = e.target === dlg && outside(e); });
   dlg.addEventListener("click", e => { if (downOutside && e.target === dlg && outside(e)) dlg.close(); downOutside = false; });
 }
-// search box hint: a random well-known player, someone from the current top 50 or Finland's top 25
+// search box hint: a random well-known player, someone from the current top 50, Finland's top 25 or a few countries' top 5
 const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM", "AR_Down", "CarlJr.",
   "Raceta", "Micka_TM", "Monkey.TM", "shieldbandit", "SSanoTM", "MASSA_", "PacTM", "Gwenn.", "Binkss.", "WosileTM", "Tekky..", "Epos."];
 // search box: shows "Search"; when focused, "Search" slides up and away and a random example name
@@ -411,7 +411,10 @@ const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM
 function setSearchHint() {
   const q = $("q"), A = $("qphA"), B = $("qphB"), ph = q.parentElement.querySelector(".qph");
   const finns = TOP.filter(r => r[R.code] === "fi").slice(0, 25);   // + Finland's top 25
-  const pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50), ...finns].map(x => typeof x === "string" ? x : x[R.name]).filter(Boolean))];
+  // + top 5 of the other Nordic countries, Germany, France, USA, Poland, Czechia, Hungary, Portugal and Spain
+  const top5 = ["se", "no", "dk", "is", "de", "fr", "us", "pl", "cz", "hu", "pt", "es"]
+    .flatMap(c => TOP.filter(r => r[R.code] === c).slice(0, 5));
+  const pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50), ...finns, ...top5].map(x => typeof x === "string" ? x : x[R.name]).filter(Boolean))];
   const fits = n => { const cs = getComputedStyle(q), ctx = document.createElement("canvas").getContext("2d");
     ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     return ctx.measureText(`e.g. ${n}`).width <= ph.clientWidth - 4; };
