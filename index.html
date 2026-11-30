@@ -213,6 +213,7 @@
   .back svg { transform: rotate(180deg); }
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
+  #mapTable .styles-th, #mapTable .styles-td { text-align: right; padding-left: 28px; }
   .wrh .gain { color: var(--accent); font-variant-numeric: tabular-nums; }
   .campgrid .card.click { cursor: pointer; position: relative; isolation: isolate;
     transition: box-shadow .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
@@ -1075,10 +1076,11 @@ function renderMaps() {
   $("mapCount").textContent = `${maps.length} maps`;
   const name = m => (m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name))
     + (cv === "all" && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
-  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Styles</th><th>Player</th><th class="num">WR</th><th class="num">AT</th><th class="num">Ranked times</th></tr></thead>
-    <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}" title="WR history and top 100"><td>${name(m)}</td><td>${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td>
+  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Player</th><th class="num">WR</th><th class="num">AT</th><th class="styles-th">Styles</th></tr></thead>
+    <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}" title="WR history and top 100"><td>${name(m)}</td>
       <td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>
-      <td class="num">${fmtTime(m.wrTime)}</td><td class="num muted">${fmtTime(m.at)}</td><td class="num">${fmt(m.n)}</td></tr>`).join("")}</tbody>`;
+      <td class="num">${fmtTime(m.wrTime)}</td><td class="num muted">${fmtTime(m.at)}</td>
+      <td class="styles-td">${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td></tr>`).join("")}</tbody>`;
   $("mapTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = e => {
     if (e.target.closest("a")) return;                       // the TMX link opens TMX
     const mi = +tr.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); });
