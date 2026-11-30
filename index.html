@@ -1069,6 +1069,11 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
     const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && r[R.name] === P[wr][0]); if (row) openPlayer(row); });
 }
 
+// when the current WR was driven: exact for kinds 0 and 2, "≤ date" when not known yet, "≈ date" when only seen
+const wrDateCell = d => { if (!d) return dash;
+  const txt = new Date(d[0] * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+  return d[1] === 1 ? `<span data-tip="Not known yet; driven on or before this date">≤ ${txt}</span>`
+    : d[1] === 3 ? `<span data-tip="Date when the site saw this WR">≈ ${txt}</span>` : txt; };
 function renderMaps() {
   const cv = $("mapCamp").value, sv = $("mapStyle").value;
   const sid = sv === "" ? null : M.styles[sv].id;
@@ -1076,10 +1081,10 @@ function renderMaps() {
   $("mapCount").textContent = `${maps.length} maps`;
   const name = m => (m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name))
     + (cv === "all" && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
-  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Player</th><th class="num">WR</th><th class="num">AT</th><th class="styles-th">Styles</th></tr></thead>
+  $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Player</th><th class="num">WR</th><th class="num">Driven</th><th class="num">AT</th><th class="styles-th">Styles</th></tr></thead>
     <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}" title="WR history and top 100"><td>${name(m)}</td>
       <td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>
-      <td class="num">${fmtTime(m.wrTime)}</td><td class="num muted">${fmtTime(m.at)}</td>
+      <td class="num">${fmtTime(m.wrTime)}</td><td class="num muted">${wrDateCell(m.wrDate)}</td><td class="num muted">${fmtTime(m.at)}</td>
       <td class="styles-td">${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td></tr>`).join("")}</tbody>`;
   $("mapTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = e => {
     if (e.target.closest("a")) return;                       // the TMX link opens TMX

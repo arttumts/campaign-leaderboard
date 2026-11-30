@@ -480,6 +480,13 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     best = np.full(n_acc, 10 ** 6, np.int32)
 
     maps_out, fresh = [], {s: [] for s in SEGMENTS}
+    wrhist_all = load_json(STATE / "wrhist.json", {})
+    def wr_date(uid, aid, score, seen):
+        """[unix time, kind] of the current WR (kinds as in update_wr_history); kind 1 = not known, on or before"""
+        h = wrhist_all.get(uid) or []
+        if h and (h[-1][1], h[-1][2]) == (aid, score):
+            return [int(h[-1][0]), h[-1][3] if len(h[-1]) > 3 else 0]
+        return [int(seen), 1]
     map_entries = []          # per site map: (account idx, position, time) arrays, for the player and campaign views
     map_uids = []             # per site map: its uid
     for ci, c in enumerate(campaigns):
@@ -519,7 +526,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             map_uids.append(m["uid"])
             maps_out.append({"name": real or m["name"], "c": ci, "n": len(entries), "at": mapinfo.get(m["uid"], {}).get("at"),
                              "tmx": tm.get("id"), "tags": tm.get("tags", []),
-                             "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None})
+                             "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None,
+                             "wrDate": wr_date(m["uid"], account_ids[wr[0]], wr[2], st["A"]["t"]) if wr else None})
 
     order = np.argsort(-total, kind="stable")
     order = order[total[order] > 0]
