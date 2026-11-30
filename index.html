@@ -155,14 +155,15 @@
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
            width: min(860px, 94vw); max-height: 96vh; padding: 20px 22px; }
   /* player card header: name on the left, points + completion on the right */
-  .ph { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-right: 34px; }
-  .ph-side { display: flex; gap: 26px; align-items: center; }
-  .ph-pts b { display: block; font-size: 26px; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; line-height: 1.1; }
+  .ph { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; padding-right: 40px; margin-bottom: 2px; }
+  .ph h2 { margin: 0; }
+  .ph-side { display: flex; gap: 24px; align-items: center; margin-left: auto; }
+  .ph-pts { white-space: nowrap; }
+  .ph-pts b { font-size: 22px; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; }
   .ph-pts small, .ph-comp small { color: var(--muted); font-size: 12px; }
-  .ph-comp { display: grid; grid-template-columns: auto 110px; column-gap: 10px; align-items: center; }
+  .ph-comp { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
   .ph-comp b { font-size: 20px; font-weight: 700; }
-  .ph-comp .bar { height: 8px; }
-  .ph-comp small { grid-column: 1 / -1; }
+  .ph-comp .bar { width: 90px; min-width: 90px; height: 8px; }
   dialog::backdrop { background: rgba(0,0,0,.6); }
   dialog h2 { margin: 0 0 2px; }
   .close { float: right; background: none; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
@@ -757,13 +758,13 @@ function openPlayer(r) { playerRow = r; playerMain(); if (!$("player").open) $("
 function playerHead(r, full = false) {
   const p = pct(r);
   const side = full ? `<div class="ph-side">
-      <div class="ph-pts"><b>${fmt(r[R.total])}</b><small>points</small></div>
-      <div class="ph-comp" title="${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}">
+      <span class="ph-pts"><b>${fmt(r[R.total])}</b> <small>points</small></span>
+      <span class="ph-comp" title="${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}">
         <b style="color:${p >= 100 ? "var(--accent)" : meterColor(p)}">${p}%</b>
         <span class="bar"><i class="${p >= 100 ? "full" : ""}" style="width:${p}%;background-color:${p >= 100 ? "" : meterColor(p)}"></i></span>
-        <small>completion · ${r[R.maps]}/${M.maps.length} maps</small></div></div>` : "";
-  return `<div class="ph"><div><h2>${who(r)}</h2>
-    <div class="muted">${r[R.code] ? esc(countryName(r[R.code])) + " · " : ""}world #${fmt(r[R.rank])}${r[R.crank] ? ` · country #${fmt(r[R.crank])}` : ""}</div></div>${side}</div>`;
+        <small>completion</small></span></div>` : "";
+  return `<div class="ph"><h2>${who(r)}</h2>${side}</div>
+    <div class="muted">${r[R.code] ? esc(countryName(r[R.code])) + " · " : ""}world #${fmt(r[R.rank])}${r[R.crank] ? ` · country #${fmt(r[R.crank])}` : ""}</div>`;
 }
 
 function playerMain() {
