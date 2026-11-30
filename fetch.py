@@ -665,7 +665,28 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
 
 
 # --------------------------------------------------------------------------- main
+def tags_only():
+    """ONLY_TAGS=1: fetch club tags only (~270 requests the first time), using the saved leaderboards.
+    No leaderboard, name, map or TMX requests; "Last updated" keeps the time of the last leaderboard fetch."""
+    campaigns = load_json(STATE / "campaigns.json", None)
+    acc = load_json(STATE / "accounts.json.gz", None)
+    if not campaigns or not acc:
+        raise SystemExit("No saved state: run a normal update first.")
+    api, now = Nadeo(), time.time()
+    generated = load_json(OUT / "meta.json", {}).get("generated", "")
+    countries = zone_countries(None)
+    mapinfo, tmx = load_json(STATE / "mapinfo.json", {}), load_json(STATE / "tmx.json", {})
+    names = load_json(STATE / "names.json.gz", {})
+    map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
+    _, wanted = build(campaigns, map_states, acc["ids"], acc["zones"], countries, names, generated, now, mapinfo, tmx)
+    tags = club_tags(api, wanted, now)
+    print(f"Club tags: {len(tags)} players have one ({api.requests} requests).", flush=True)
+    build(campaigns, map_states, acc["ids"], acc["zones"], countries, names, generated, now, mapinfo, tmx, tags)
+
+
 def main():
+    if os.getenv("ONLY_TAGS") == "1":
+        return tags_only()
     MAPS_DIR.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     api = Nadeo()
