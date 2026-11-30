@@ -1088,13 +1088,13 @@ function renderMaps() {
 let ctrySort = {k: "points", dir: -1};
 function renderCountries() {
   const COLS = [["name", "Country", "", 1], ["points", "Points", "num", -1], ["players", "Players", "num", -1],
-                ["ppp", "Points / player", "num", -1], ["wr", "WRs", "num", -1], ["cwins", "Campaign wins", "num", -1]];
+                ["ppp", "Points / player", "num", -1], ["wr", "WRs", "num", -1], ["cwins", "Campaign #1s", "num", -1]];
   const val = (c, k) => k === "ppp" ? c.points / c.players : k === "name" ? c.name : (c[k] || 0);
   const list = [...M.countries].sort((a, b) => { const x = val(a, ctrySort.k), y = val(b, ctrySort.k);
     const d = typeof x === "string" ? x.localeCompare(y, "en") : x - y;
     return d * ctrySort.dir || b.points - a.points; });
   $("countryTable").innerHTML = `<thead><tr><th class="num">#</th>${COLS.map(([k, lab, cls]) =>
-      `<th data-k="${k}" class="${cls} sortable ${ctrySort.k === k ? "sorted" + (ctrySort.dir > 0 ? " asc" : "") : ""}"${k === "cwins" ? ' title="Campaigns won by a player from this country"' : ""}>${lab}</th>`).join("")}</tr></thead>
+      `<th data-k="${k}" class="${cls} sortable ${ctrySort.k === k ? "sorted" + (ctrySort.dir > 0 ? " asc" : "") : ""}"${k === "cwins" ? ' title="Campaigns where a player from this country is #1 right now (live leaderboard, not the final standings)"' : ""}>${lab}</th>`).join("")}</tr></thead>
     <tbody>${list.map((c, i) => `<tr class="click" data-c="${c.code}"><td class="num">${i + 1}</td><td>${flag(c.code)}${esc(c.name)}</td>
       <td class="num pts">${fmt(c.points)}</td><td class="num">${fmt(c.players)}</td>
       <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td><td class="num">${c.cwins || dash}</td></tr>`).join("")}</tbody>`;
