@@ -300,7 +300,7 @@
     <div class="tools">
       <div id="campMS"></div>
       <div id="styleMS"></div>
-      <input type="search" id="q" class="push-right" placeholder="Search player …">
+      <input type="search" id="q" class="push-right" placeholder="Player">
       <div id="countryMS"></div>
     </div>
     <div class="note" id="note"></div>
@@ -387,6 +387,12 @@ if (window.ResizeObserver) {
   dlg.addEventListener("pointerdown", e => { downOutside = e.target === dlg && outside(e); });
   dlg.addEventListener("click", e => { if (downOutside && e.target === dlg && outside(e)) dlg.close(); downOutside = false; });
 }
+// search box hint: a random well-known player, or someone from the current top 50
+const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM", "AR_Down", "CarlJr."];
+function setSearchHint() {
+  const pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50).map(r => r[R.name]).filter(Boolean)])];
+  $("q").placeholder = `Player (e.g. ${pool[Math.floor(Math.random() * pool.length)]})`;
+}
 // rotating facts banner: switched off for now (set to true to bring it back)
 const SHOW_BANNER = false;
 const dash = `<span class="muted">-</span>`;   // shown instead of an empty cell when a count is 0
@@ -458,7 +464,7 @@ function runMeterAnimation() {
 const ago = d => d == null ? "–" : d < 1 ? `${Math.max(1, Math.round(d * 24))} h` : `${Math.round(d)} d`;
 
 Promise.all(["data/meta.json", "data/top.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); })))
-  .then(([meta, top]) => { M = meta; TOP = top; init(); })
+  .then(([meta, top]) => { M = meta; TOP = top; init(); setSearchHint(); })
   .catch(e => { document.querySelector("main").innerHTML =
     `<div class="err">Could not load the data (${esc(e.message)}).</div>`; });
 
