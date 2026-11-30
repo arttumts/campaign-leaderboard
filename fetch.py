@@ -712,7 +712,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
 
 
 # --------------------------------------------------------------------------- main
-WR_BACKFILL = int(os.getenv("WR_BACKFILL", "700"))   # max maps per run whose WR history is reconstructed
+WR_BACKFILL = int(os.getenv("WR_BACKFILL", "700"))   # max maps per run whose starting WR gets its exact date
 
 
 def record_times(api, map_id, aids):
@@ -739,10 +739,10 @@ def update_wr_history(api, campaigns, map_states, account_ids, mapinfo):
     """WR history per map in state/wrhist.json: [[unix time, accountId, time ms, kind], ...], oldest first.
     kind 0 = new WR seen by this site, dated by the record's own timestamp
          1 = WR when tracking started, date unknown (set on or before the given date)
-         2 = reconstructed from the record timestamps of the current top 100 (WRs that still stand as
-             someone's PB; a WR its holder later beat themselves is lost)
+         2 = (reserved for older WRs imported later)
          3 = new WR seen by this site, dated by when it was seen (the record timestamp was unavailable)
-    New WRs cost one request each; the one-time reconstruction costs one request per map."""
+         4 = the WR when tracking started, dated by its record timestamp (history before it is not known)
+    New WRs cost one request each; dating the starting WRs costs one request per map, once."""
     path = STATE / "wrhist.json"
     hist = load_json(path, {})
     ok = api is not None              # records endpoint usable (turned off on 401/403)
@@ -760,19 +760,14 @@ def update_wr_history(api, campaigns, map_states, account_ids, mapinfo):
             map_id = mapinfo.get(uid, {}).get("id")
             pending = not h or all(ev[3] == 1 for ev in h)
             if pending and ok and map_id and rebuilt < WR_BACKFILL and api.requests < MAX_REQUESTS - 20:
-                rt = record_times(api, map_id, [account_ids[e[0]] for e in a[:100]])
+                # first look at this map: date the current WR by its own record timestamp (exact). Older WRs are
+                # not reconstructed: a WR that its holder later beat themselves can't be seen any more.
+                rt = record_times(api, map_id, [aid])
                 if rt is None:
                     ok = False
                     print("  record timestamps refused for this account; WR dates use detection time", flush=True)
-                else:
-                    events, best = [], None
-                    for acc, (tm, ts) in sorted(rt.items(), key=lambda x: (x[1][1], x[1][0])):
-                        if best is None or tm < best:
-                            events.append([ts, acc, tm, 2])
-                            best = tm
-                    if events and (events[-1][1], events[-1][2]) != (aid, score):
-                        events.append([seen, aid, score, 3])
-                    hist[uid] = h = events or h
+                elif aid in rt:
+                    hist[uid] = h = [[rt[aid][1], aid, score, 4]]
                     rebuilt += 1
                     continue
             if not h:
@@ -788,11 +783,11 @@ def update_wr_history(api, campaigns, map_states, account_ids, mapinfo):
                 h.append([ts, aid, score, 0] if ts else [seen, aid, score, 3])
                 new += 1
     save_json(path, hist)
-    print(f"WR history: {new} new WRs, {rebuilt} maps reconstructed.", flush=True)
+    print(f"WR history: {new} new WRs, {rebuilt} starting WRs dated.", flush=True)
 
 
 def wr_only():
-    """ONLY_WR=1: update the WR history only (one request per map the first time), using the saved leaderboards."""
+    """ONLY_WR=1: date the current WRs / update the WR history only (one request per map the first time)."""
     campaigns = load_json(STATE / "campaigns.json", None)
     acc = load_json(STATE / "accounts.json.gz", None)
     if not campaigns or not acc:

@@ -57,8 +57,8 @@ two `schedule` lines in `update.yml`.
 Each "Update points" run compares every map's current WR with the last one recorded in `state/wrhist.json`
 and appends a new entry when the holder or time changed (no extra requests: it uses the top-100 fetch).
 Each new WR is dated with its own record timestamp (one Core request per new WR).
-The first time, each map's history is rebuilt from the record timestamps of its current top 100 (one request
-per map, ~650 in total): every PB that was faster than all earlier ones when it was driven is a past WR.
-WRs that their holder later beat themselves are no longer in the leaderboard, so those are missing.
-Run it on its own with Actions → Update points → "Only WR history".
+The history starts from the WR that stood when tracking began; that WR is dated by its record timestamp
+(one request per map, ~650, once). Older WRs are not reconstructed: a WR that its holder later beat
+themselves is no longer in the leaderboard, so a rebuilt history would be incomplete.
+Run it on its own with Actions → Update points → "Only WR dates".
 The history shows in a map's view (Maps tab → click a map, or a campaign's map tabs).
