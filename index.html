@@ -683,7 +683,10 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
     document.querySelectorAll(".dd.open").forEach(d => d._close()); pop.hidden = false; wrap.classList.add("open");
     btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; active = -1; reorder(); render(); (input || list).focus(); };
   wrap.querySelectorAll(".ms-mode button").forEach(b => b.onclick = () => { if (state.mode !== b.dataset.mode) { state.mode = b.dataset.mode; changed(); } });
-  wrap.querySelector(".ms-clear").onclick = () => { if (state.set.size) { state.set.clear(); changed(); } };
+  // Clear empties both the selection and the filter text
+  wrap.querySelector(".ms-clear").onclick = () => {
+    if (input && input.value) { input.value = ""; active = -1; reorder(); render(); input.focus(); }
+    if (state.set.size) { state.set.clear(); changed(); } };
   list.onclick = e => { const el = e.target.closest(".ms-opt"); if (el) { active = +el.dataset.i; toggle(shownItems[active]); } };
   // hover highlight follows the mouse (keyboard arrows move the same highlight)
   list.onmousemove = e => { const el = e.target.closest(".ms-opt"); if (el && +el.dataset.i !== active) {
