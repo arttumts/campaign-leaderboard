@@ -95,7 +95,8 @@
                   padding: 8px 10px; border-radius: 8px; font: inherit; }
   input[type=search] { min-width: 220px; }
   /* player names are at most 15 characters, so the search box only needs room for "Player (e.g. <name>)" */
-  #q { min-width: 0; width: 248px; }
+  #q { min-width: 0; width: 262px; padding-left: 32px;
+       background: var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 10px center; }
   .count { color: var(--muted); font-size: 13px; margin-left: auto; }
   .note { color: var(--muted); font-size: 12px; margin: -4px 0 10px; }
   /* ranking notes as tinted boxes, so they're noticed */
@@ -400,7 +401,8 @@ async function setSearchHint() {
   try { await document.fonts?.ready; } catch (e) {}
   const cs = getComputedStyle(q), ctx = document.createElement("canvas").getContext("2d");
   ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-  const room = q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+  const room = q.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+    - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - 10;
   const fits = pool.filter(n => ctx.measureText(hint(n)).width <= room);
   if (fits.length) pool = fits;
   if (!fits.includes(q.placeholder.slice(13, -1))) q.placeholder = hint(pool[Math.floor(Math.random() * pool.length)]);
