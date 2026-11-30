@@ -1005,12 +1005,12 @@ async function playerCampaign(ci) {
 }
 
 function renderCampaigns() {
-  const SEASONS = ["Winter", "Spring", "Summer", "Fall"];
+  const SEASONS = ["Fall", "Summer", "Spring", "Winter"];   // newest first within a year
   const card = i => { const c = M.campaigns[i];
     const top = rows.filter(r => r[R.camp][i] > 0).sort((a, b) => b[R.camp][i] - a[R.camp][i]);
     return `<div class="card click season-${seasonOf(i)}" data-ci="${i}" tabindex="0" role="button" aria-label="Open ${esc(c.name)} top 100"><h3>${esc(c.name)}<span class="go">Top 100 ${ARROW}</span></h3>
       <ol>${top.slice(0, 5).map(r => `<li><div><span>${who(r)}</span><span>${fmt(r[R.camp][i])}</span></div></li>`).join("")}</ol></div>`; };
-  // group by year (newest first); a year with fewer seasons (2020) starts from the left
+  // group by year (newest first), seasons newest first; a year with fewer seasons (2020) starts from the left
   const years = {};
   M.campaigns.forEach((c, i) => { const [season, year] = c.name.split(" "); (years[year] ??= {})[season] = i; });
   $("campGrid").innerHTML = Object.keys(years).sort((a, b) => b - a).map(y =>
