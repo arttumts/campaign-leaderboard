@@ -1084,10 +1084,10 @@ function renderMaps() {
 
 function renderCountries() {
   $("countryTable").innerHTML = `<thead><tr><th class="num">#</th><th>Country</th><th class="num">Points</th><th class="num">Players</th>
-    <th class="num">Points / player</th><th class="num">WRs</th></tr></thead>
+    <th class="num">Points / player</th><th class="num">WRs</th><th class="num" title="Campaigns won by a player from this country">Campaign wins</th></tr></thead>
     <tbody>${M.countries.map((c, i) => `<tr class="click" data-c="${c.code}"><td class="num">${i + 1}</td><td>${flag(c.code)}${esc(c.name)}</td>
       <td class="num pts">${fmt(c.points)}</td><td class="num">${fmt(c.players)}</td>
-      <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td></tr>`).join("")}</tbody>`;
+      <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td><td class="num">${c.cwins || dash}</td></tr>`).join("")}</tbody>`;
   $("countryTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => {
     MS.country.set([tr.dataset.c]); document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
 }

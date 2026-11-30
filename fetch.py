@@ -663,11 +663,13 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     (OUT / "c").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "c").glob("*.json"):
         old.unlink()
+    camp_wins = (camp_rank == 1).sum(axis=1)          # campaigns each player finished #1 in (shared on ties)
     for code, v in by_country.items():
         ids = v["ids"]
         save_json(OUT / "c" / f"{code}.json", [row(i, k + 1) for k, i in enumerate(ids[:COUNTRY_ROWS])])
         country_meta.append({"code": code, "name": v["name"], "players": len(ids),
-                             "points": round(float(total[ids].sum())), "wr": int(stats["wr"][ids].sum())})
+                             "points": round(float(total[ids].sum())), "wr": int(stats["wr"][ids].sum()),
+                             "cwins": int(camp_wins[ids].sum())})
     country_meta.sort(key=lambda c: -c["points"])
 
     id_name = lambda a: names.get(a) or (a[:8] if a else None)
