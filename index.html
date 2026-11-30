@@ -94,6 +94,8 @@
   input, select { background: var(--panel2); border: 1px solid transparent; color: var(--text);
                   padding: 8px 10px; border-radius: 8px; font: inherit; }
   input[type=search] { min-width: 220px; }
+  /* player names are at most 15 characters, so the search box only needs room for "Player (e.g. <name>)" */
+  #q { min-width: 0; width: 248px; }
   .count { color: var(--muted); font-size: 13px; margin-left: auto; }
   .note { color: var(--muted); font-size: 12px; margin: -4px 0 10px; }
   /* ranking notes as tinted boxes, so they're noticed */
@@ -390,9 +392,18 @@ if (window.ResizeObserver) {
 // search box hint: a random well-known player, or someone from the current top 50
 const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM", "AR_Down", "CarlJr.",
   "Raceta", "Micka_TM", "Monkey.TM", "shieldbandit", "SSanoTM", "MASSA_", "PacTM", "Gwenn.", "Binkss.", "WosileTM", "Tekky..", "Epos."];
-function setSearchHint() {
-  const pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50).map(r => r[R.name]).filter(Boolean)])];
-  $("q").placeholder = `Player (e.g. ${pool[Math.floor(Math.random() * pool.length)]})`;
+async function setSearchHint() {
+  const q = $("q"), hint = n => `Player (e.g. ${n})`;
+  let pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50).map(r => r[R.name]).filter(Boolean)])];
+  q.placeholder = hint(pool[Math.floor(Math.random() * pool.length)]);
+  // only names whose hint fits the (narrow) box, measured once the font has loaded
+  try { await document.fonts?.ready; } catch (e) {}
+  const cs = getComputedStyle(q), ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const room = q.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 4;
+  const fits = pool.filter(n => ctx.measureText(hint(n)).width <= room);
+  if (fits.length) pool = fits;
+  if (!fits.includes(q.placeholder.slice(13, -1))) q.placeholder = hint(pool[Math.floor(Math.random() * pool.length)]);
 }
 // rotating facts banner: switched off for now (set to true to bring it back)
 const SHOW_BANNER = false;
