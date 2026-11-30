@@ -560,7 +560,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
               round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0, int(camp_best_ci[i])],
              [int(round(x)) for x in camp[i]],
              [[g, int(round(v[0])), int(v[1])] for g, v in sorted(gacc.get(i, {}).items())],
-             crank or 0, (tags or {}).get(aid, ""), top100.get(i, []), camp_rank[i].tolist()]
+             crank or 0, (tags or {}).get(aid, ""), top100.get(i, []), camp_rank[i].tolist(),
+             base64.b64encode(map_bits[i].tobytes()).decode()]
         return r
 
     by_country = {}
@@ -624,6 +625,12 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             pl[int(world_rank[i])] = [names.get(aid) or aid[:8], zone_info[i][1], (tags or {}).get(aid, "")]
         save_json(OUT / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl})
 
+    # one bit per map (in site map order): is the player in that map's top DEPTH? Lets the site count
+    # completion for any campaign/style filter combination.
+    map_bits = np.zeros((n_acc, (len(maps_out) + 7) // 8), np.uint8)
+    for mi, me in enumerate(map_entries):
+        if me is not None:
+            np.bitwise_or.at(map_bits, (me[0], mi >> 3), np.uint8(1 << (mi & 7)))
     country_rank = {i: k + 1 for v in by_country.values() for k, i in enumerate(v["ids"])}
     top_rows = [row(i, country_rank.get(i)) for i in order[:TOP_ROWS]]
     (OUT / "c").mkdir(parents=True, exist_ok=True)

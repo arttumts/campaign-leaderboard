@@ -333,7 +333,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -416,7 +416,14 @@ const tmFormat = raw => {
 const tagText = raw => raw ? raw.replace(/\$([0-9a-f]{3}|[lh]\[[^\]]*\]|.)/gi, m => m === "$$" ? "$" : "") : "";
 // flag + club tag + name
 const who = r => `${flag(r[R.code])}${r[R.tag] && tagText(r[R.tag]).trim() ? `<span class="ctag">[${tmFormat(r[R.tag])}]</span>` : ""}${esc(r[R.name])}`;
-const pctOf = n => Math.round(n / M.maps.length * 100);
+const pctOf = (n, tot = M.maps.length) => Math.round(n / Math.max(tot, 1) * 100);
+// per-player map bits (R.mm, base64): bit i = in the top on map i. Decoded once per row.
+const bitCache = new WeakMap();
+const mapBits = r => { let b = bitCache.get(r);
+  if (!b && r[R.mm]) { b = Uint8Array.from(atob(r[R.mm]), c => c.charCodeAt(0)); bitCache.set(r, b); }
+  return b; };
+const countMaps = (r, sel) => { const b = mapBits(r); if (!b) return r[R.maps];
+  let n = 0; for (const i of sel) n += (b[i >> 3] >> (i & 7)) & 1; return n; };
 // bar colour bands (roughly): 0–25 % grey, 25–40 % red, 50–70 % orange, 70–90 % yellow, 90 %+ green, 100 % its own animated style.
 // Pairs of stops hold a colour across a band; the gaps between bands blend smoothly.
 // softened, near-pastel tones
@@ -432,7 +439,7 @@ function meterColor(p) {
 }
 const paintMeter = (i, p) => { i.classList.toggle("full", p >= 100); i.style.backgroundColor = p >= 100 ? "" : meterColor(p); };
 // from = start value for the animation (null = no animation)
-const meter = (n, title, from = null) => { const p = pctOf(n), f = from ?? p;
+const meter = (n, title, from = null, tot = M.maps.length) => { const p = pctOf(n, tot), f = from ?? p;
   return `<span class="comp" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span><span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span></span>`; };
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 let meterAnim = "zero";          // "zero" = bars grow from 0 (first load), null = no animation
@@ -633,6 +640,11 @@ const styleTotals = r => {      // style id -> [points, WRs]; a map with several
   for (const [g, p, w] of r[R.grp]) for (const t of M.groups[g].tags) { const v = out[t] ??= [0, 0]; v[0] += p; v[1] += w; }
   return out;
 };
+// tag group of each map (same grouping as M.groups: the map's exact set of styles)
+let mapGroupIdx = null;
+const mapGroup = i => { if (!mapGroupIdx) { const key = t => [...t].sort((a, b) => a - b).join(",");
+    const gi = new Map(M.groups.map((g, k) => [key(g.tags), k])); mapGroupIdx = M.maps.map(m => gi.get(key(m.tags || [])) ?? -1); }
+  return mapGroupIdx[i]; };
 const groupSel = st => {        // which tag groups count under the style filter
   if (!st.set.size) return null;
   return M.groups.map(g => { const hit = g.tags.some(t => st.set.has(t)); return st.mode === "include" ? hit : !hit; });
@@ -742,8 +754,19 @@ function renderRanking() {
   const campOn = cs.set.size > 0, styleOn = !!gsel, inCountries = ctry.set.size > 0 && ctry.mode === "include";
   const campSum = r => { let t = 0; cs.set.forEach(i => t += r[R.camp][i]); return cs.mode === "include" ? t : r[R.total] - t; };
   const styleSum = r => { let p = 0, w = 0; for (const [g, pts, wr] of r[R.grp]) if (gsel[g]) { p += pts; w += wr; } return [p, w]; };
-  let list = rows.map(r => { if (styleOn) { const [p, w] = styleSum(r); return {r, s: p, w}; }
-    return {r, s: campOn ? campSum(r) : r[R.total], w: r[R.wr]}; });
+  // maps that count for completion under the current campaign and style filters
+  let sel = null;
+  if (campOn || styleOn) {
+    sel = [];
+    M.maps.forEach((m, i) => {
+      if (campOn && cs.set.has(m.c) !== (cs.mode === "include")) return;
+      if (styleOn && !gsel[mapGroup(i)]) return;
+      sel.push(i); });
+  }
+  const selN = sel ? sel.length : M.maps.length;
+  let list = rows.map(r => { const c = sel ? countMaps(r, sel) : r[R.maps];
+    if (styleOn) { const [p, w] = styleSum(r); return {r, s: p, w, c}; }
+    return {r, s: campOn ? campSum(r) : r[R.total], w: r[R.wr], c}; });
   if (campOn || styleOn) list = list.filter(x => x.s > 0);
   list.sort((a, b) => b.s - a.s);
   list.forEach((x, i) => x.pos = i + 1);
@@ -752,6 +775,7 @@ function renderRanking() {
     else if (sortKey === "avg") { list.forEach(x => x.ok = campsPlayed(x.r) >= AVG_MIN);
       list.sort((a, b) => (b.ok - a.ok) || (a.r[R.best][2] || 1e9) - (b.r[R.best][2] || 1e9)); }
     else if (sortKey === "wr") list.sort((a, b) => b.w - a.w);
+    else if (sortKey === "completion") list.sort((a, b) => b.c - a.c);
     else { const k = R[sortKey === "completion" ? "maps" : sortKey]; list.sort((a, b) => b.r[k] - a.r[k]); }
   }
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q) || tagText(x.r[R.tag]).toLowerCase().includes(q));
@@ -761,8 +785,9 @@ function renderRanking() {
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
   if (!inCountries && (campOn || styleOn || ctry.set.size)) notes.push(`Based on the world top ${fmt(TOP.length)}.`);
   if (styleOn) { const nm = M.groups.reduce((t, g, i) => t + (gsel[i] ? g.maps : 0), 0);
-    notes.push(`Points and WRs from ${nm} maps matching the style filter; other columns count all maps.`); }
-  else if (campOn) notes.push("Points from the selected campaigns; other columns count all campaigns.");
+    notes.push(`Points and WRs from ${nm} maps matching the style filter.`); }
+  else if (campOn) notes.push("Points from the selected campaigns.");
+  if (sel) notes.push(`Completion counts the ${fmt(selN)} map${selN === 1 ? "" : "s"} matching the filters; Top 10, Top 100 and ranks count all maps.`);
   if (sortKey === "avg") notes.push(`Avg rank ranks players with at least ${AVG_MIN} campaigns played; players with fewer are listed after them.`);
   const INFO = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
@@ -770,7 +795,7 @@ function renderRanking() {
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
-      const lab = (styleOn && (k === "total" || k === "wr")) || (campOn && k === "total") ? `${l} <span class="muted">· filtered</span>` : l;
+      const lab = (styleOn && (k === "total" || k === "wr")) || (campOn && k === "total") || (sel && k === "completion") ? `${l} <span class="muted">· filtered</span>` : l;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
       // country view: the world rank shows as a tooltip when hovering the rank,
@@ -783,7 +808,7 @@ function renderRanking() {
         <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${r[R.t10] || dash}</td><td class="num">${r[R.t100] || dash}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
-        <td class="num">${meter(r[R.maps], `${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null)}</td></tr>`; }).join("")}</tbody>`;
+        <td class="num">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN)}</td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
