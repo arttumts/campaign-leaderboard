@@ -40,6 +40,8 @@
   .banner .fact .fk { color: rgba(255, 255, 255, .78); }
   .banner .fact .fs { color: rgba(255, 255, 255, .85); }
   .banner .fact .fs b, .banner .fact .fb { color: #fff; }
+  /* in the banner, club tags read like the rest of the text (no colours, same size) */
+  .banner .fact .ctag, .banner .fact .ctag span { color: inherit !important; font: inherit !important; }
   /* campaign artwork on the right, fading into the panel towards the text on the left */
   /* the whole artwork at full banner height on the right; the rest of the banner is the panel colour, and the
      artwork's left edge fades into it */
@@ -621,7 +623,7 @@ function buildFacts() {
   add("Top 10 club", fmt(TOP.filter(r => r[R.t10] > 0).length), "players with at least one top 10 time");
   // most common style
   const st = M.styles[0];
-  if (st) add("Most common style", `${chip(st.id)}`, `<b>${st.maps}</b> of ${M.maps.length} official maps`);
+  if (st) add("Most common style", esc(styleById(st.id)?.name ?? ""), `<b>${st.maps}</b> of ${M.maps.length} official maps`);
   return F;
 }
 let factTimer = null, factIdx = 0, prevFact = -1, FACTS = [];
