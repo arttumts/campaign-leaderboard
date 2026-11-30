@@ -276,7 +276,7 @@ def map_info(api, uids):
     Names matter: since 2026 the last five maps of a campaign have their own names (e.g. "Egypt 2026")."""
     path = STATE / "mapinfo.json"
     info = load_json(path, {})
-    missing = [u for u in uids if u not in info or "name" not in info[u]]
+    missing = [u for u in uids if u not in info or "name" not in info[u] or "id" not in info[u]]
     for i in range(0, len(missing), 100):
         chunk = missing[i:i + 100]
         try:
@@ -288,7 +288,7 @@ def map_info(api, uids):
             uid = m.get("uid") or m.get("mapUid")
             at = m.get("authorTime", m.get("authorScore"))
             if uid and at is not None:
-                info[uid] = {"at": at, "name": strip_format(m.get("name", ""))}
+                info[uid] = {"at": at, "name": strip_format(m.get("name", "")), "id": m.get("mapId") or m.get("id")}
     if missing:
         save_json(path, info)
     return info
@@ -600,7 +600,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                 top100.setdefault(i, []).append([mi, p, t])
 
     # WR history per map (from wrhist.json, kept by the fetcher); a map without history yet shows its current WR
-    # as the first known record. [detected unix time, name, country, time ms, 1 = first known]
+    # as the first known record. [unix time, name, country, time ms, kind] (kinds: see update_wr_history)
     wrhist = load_json(STATE / "wrhist.json", {})
     acc_ix = {a: i for i, a in enumerate(account_ids)}
     hist_ids = set()
@@ -620,7 +620,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             hist_ids.add(aid)
             i = acc_ix.get(aid)
             out.append([int(ev[0]), names.get(aid) or aid[:8], zone_info[i][1] if i is not None else "", ev[2],
-                        1 if len(ev) > 3 and ev[3] else 0])
+                        ev[3] if len(ev) > 3 else 0])
         return out
 
     # one file per campaign with every map's top times: [position, time, world rank] (loaded when a campaign is opened)
@@ -702,27 +702,103 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
 
 
 # --------------------------------------------------------------------------- main
-def update_wr_history(campaigns, map_states, account_ids):
-    """Append a map's new WR to state/wrhist.json whenever the top-100 fetch sees a different WR holder or time.
-    Times are when the change was detected (the fetch time), not when the run was driven."""
+WR_BACKFILL = int(os.getenv("WR_BACKFILL", "700"))   # max maps per run whose WR history is reconstructed
+
+
+def record_times(api, map_id, aids):
+    """accountId -> (time ms, unix timestamp of that PB) on one map (one request, up to ~150 accounts).
+    Returns None if the records endpoint refuses this account type."""
+    try:
+        res = api.get(f"{CORE}/v2/mapRecords/by-account/", audience="NadeoServices",
+                      params={"accountIdList": ",".join(aids), "mapId": map_id}, reauth=False)
+    except requests.HTTPError as e:
+        if e.response is not None and e.response.status_code in (401, 403):
+            return None
+        raise
+    out = {}
+    for r in res if isinstance(res, list) else []:
+        try:
+            ts = int(datetime.fromisoformat(r["timestamp"]).timestamp())
+            out[r["accountId"]] = (r["recordScore"]["time"], ts)
+        except (KeyError, TypeError, ValueError):
+            pass
+    return out
+
+
+def update_wr_history(api, campaigns, map_states, account_ids, mapinfo):
+    """WR history per map in state/wrhist.json: [[unix time, accountId, time ms, kind], ...], oldest first.
+    kind 0 = new WR seen by this site, dated by the record's own timestamp
+         1 = WR when tracking started, date unknown (set on or before the given date)
+         2 = reconstructed from the record timestamps of the current top 100 (WRs that still stand as
+             someone's PB; a WR its holder later beat themselves is lost)
+         3 = new WR seen by this site, dated by when it was seen (the record timestamp was unavailable)
+    New WRs cost one request each; the one-time reconstruction costs one request per map."""
     path = STATE / "wrhist.json"
     hist = load_json(path, {})
-    changed = 0
+    ok = api is not None              # records endpoint usable (turned off on 401/403)
+    new = rebuilt = 0
     for c in campaigns:
         for m in c["maps"]:
-            st = map_states.get(m["uid"], {}).get("A")
+            uid = m["uid"]
+            st = map_states.get(uid, {}).get("A")
             if not st or not st.get("e"):
                 continue
-            w = min(st["e"], key=lambda e: e[1])
-            aid, score, t = account_ids[w[0]], w[2], int(st["t"])
-            h = hist.setdefault(m["uid"], [])
+            a = sorted(st["e"], key=lambda e: e[1])
+            w = a[0]
+            aid, score, seen = account_ids[w[0]], w[2], int(st["t"])
+            h = hist.get(uid, [])
+            map_id = mapinfo.get(uid, {}).get("id")
+            pending = not h or all(ev[3] == 1 for ev in h)
+            if pending and ok and map_id and rebuilt < WR_BACKFILL and api.requests < MAX_REQUESTS - 20:
+                rt = record_times(api, map_id, [account_ids[e[0]] for e in a[:100]])
+                if rt is None:
+                    ok = False
+                    print("  record timestamps refused for this account; WR dates use detection time", flush=True)
+                else:
+                    events, best = [], None
+                    for acc, (tm, ts) in sorted(rt.items(), key=lambda x: (x[1][1], x[1][0])):
+                        if best is None or tm < best:
+                            events.append([ts, acc, tm, 2])
+                            best = tm
+                    if events and (events[-1][1], events[-1][2]) != (aid, score):
+                        events.append([seen, aid, score, 3])
+                    hist[uid] = h = events or h
+                    rebuilt += 1
+                    continue
             if not h:
-                h.append([t, aid, score, 1])          # first time we look: WR as of now
-            elif (h[-1][1], h[-1][2]) != (aid, score) and t > h[-1][0]:
-                h.append([t, aid, score])
-                changed += 1
+                hist[uid] = [[seen, aid, score, 1]]
+            elif (h[-1][1], h[-1][2]) != (aid, score) and seen > h[-1][0]:
+                ts = None
+                if ok and map_id:
+                    rt = record_times(api, map_id, [aid])
+                    if rt is None:
+                        ok = False
+                    elif aid in rt:
+                        ts = rt[aid][1]
+                h.append([ts, aid, score, 0] if ts else [seen, aid, score, 3])
+                new += 1
     save_json(path, hist)
-    print(f"WR history: {changed} new WRs recorded.", flush=True)
+    print(f"WR history: {new} new WRs, {rebuilt} maps reconstructed.", flush=True)
+
+
+def wr_only():
+    """ONLY_WR=1: update the WR history only (one request per map the first time), using the saved leaderboards."""
+    campaigns = load_json(STATE / "campaigns.json", None)
+    acc = load_json(STATE / "accounts.json.gz", None)
+    if not campaigns or not acc:
+        raise SystemExit("No saved state: run a normal update first.")
+    api, now = Nadeo(), time.time()
+    generated = load_json(OUT / "meta.json", {}).get("generated", "")
+    mapinfo = map_info(api, [m["uid"] for c in campaigns for m in c["maps"]])
+    map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
+    update_wr_history(api, campaigns, map_states, acc["ids"], mapinfo)
+    names = load_json(STATE / "names.json.gz", {})
+    countries, tmx = zone_countries(None), load_json(STATE / "tmx.json", {})
+    tags = load_json(STATE / "clubtags.json.gz", {"tags": {}})["tags"]
+    _, wanted = build(campaigns, map_states, acc["ids"], acc["zones"], countries, names, generated, now, mapinfo, tmx, tags)
+    names = display_names(wanted)          # names for WR holders that aren't on the site yet
+    build(campaigns, map_states, acc["ids"], acc["zones"], countries, names, generated, now, mapinfo, tmx, tags)
+    print(f"Done ({api.requests} Nadeo requests).", flush=True)
 
 
 def tags_only():
@@ -747,6 +823,8 @@ def tags_only():
 def main():
     if os.getenv("ONLY_TAGS") == "1":
         return tags_only()
+    if os.getenv("ONLY_WR") == "1":
+        return wr_only()
     MAPS_DIR.mkdir(parents=True, exist_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     api = Nadeo()
@@ -783,7 +861,7 @@ def main():
     tmx = tmx_info([m["uid"] for c in campaigns for m in c["maps"]])
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
 
-    update_wr_history(campaigns, map_states, accounts.ids)
+    update_wr_history(api, campaigns, map_states, accounts.ids, mapinfo)
     names = load_json(STATE / "names.json.gz", {})
     _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now, mapinfo, tmx)
     names = display_names(wanted)

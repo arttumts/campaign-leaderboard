@@ -10,10 +10,14 @@ on:
   #   - cron: "23 2 * * *"   # every day ~02:23 UTC
   workflow_dispatch:        # manual: Actions → Update points → Run workflow
     inputs:
-      only_tags:
-        description: "Only fetch club tags (~270 requests, ~7 min). Leaderboards are not updated."
-        type: boolean
-        default: false
+      mode:
+        description: "What to fetch"
+        type: choice
+        default: "Full update"
+        options:
+          - "Full update"
+          - "Only club tags (~270 requests, ~7 min)"
+          - "Only WR history (~650 requests the first time, ~17 min)"
 
 permissions:
   contents: write
@@ -40,8 +44,8 @@ jobs:
       - name: Restore saved state
         run: |
           if gh release download state --pattern state.tar.gz; then tar xzf state.tar.gz; rm state.tar.gz; else echo "No saved state yet"; fi
-          # club-tags-only runs keep the previous "Last updated" time, which is in the saved site data
-          if [ "${{ inputs.only_tags }}" = "true" ] && gh release download state --pattern site-data.tar.gz; then rm -rf data; tar xzf site-data.tar.gz; rm site-data.tar.gz; fi
+          # partial runs (club tags or WR history only) keep the previous "Last updated" time, which is in the saved site data
+          if [ "${{ inputs.mode }}" != "" ] && [ "${{ inputs.mode }}" != "Full update" ] && gh release download state --pattern site-data.tar.gz; then rm -rf data; tar xzf site-data.tar.gz; rm site-data.tar.gz; fi
 
       - name: Fetch and build
         id: fetch
@@ -56,7 +60,8 @@ jobs:
           MAX_REQUESTS: "12000"
           REQUEST_DELAY: "1.5"
           NAME_REQUESTS: "1000"
-          ONLY_TAGS: ${{ inputs.only_tags && '1' || '0' }}
+          ONLY_TAGS: ${{ startsWith(inputs.mode, 'Only club tags') && '1' || '0' }}
+          ONLY_WR: ${{ startsWith(inputs.mode, 'Only WR history') && '1' || '0' }}
         run: python fetch.py
 
       - name: Save state and site data
