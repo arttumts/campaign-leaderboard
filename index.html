@@ -362,6 +362,16 @@ if (window.ResizeObserver) {
   });
   ro.observe(document.querySelector("header")); ro.observe(document.querySelector("#ranking .tools"));
 }
+// clicking outside the player / campaign window closes it (only when the press also started outside,
+// so selecting text inside and releasing outside doesn't close it)
+{
+  const dlg = document.getElementById("player");
+  const outside = e => { const r = dlg.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  let downOutside = false;
+  dlg.addEventListener("pointerdown", e => { downOutside = e.target === dlg && outside(e); });
+  dlg.addEventListener("click", e => { if (downOutside && e.target === dlg && outside(e)) dlg.close(); downOutside = false; });
+}
 // rotating facts banner: switched off for now (set to true to bring it back)
 const SHOW_BANNER = false;
 const dash = `<span class="muted">-</span>`;   // shown instead of an empty cell when a count is 0
