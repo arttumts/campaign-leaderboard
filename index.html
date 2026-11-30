@@ -388,7 +388,8 @@ if (window.ResizeObserver) {
   dlg.addEventListener("click", e => { if (downOutside && e.target === dlg && outside(e)) dlg.close(); downOutside = false; });
 }
 // search box hint: a random well-known player, or someone from the current top 50
-const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM", "AR_Down", "CarlJr."];
+const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM", "AR_Down", "CarlJr.",
+  "Raceta", "Micka_TM", "Monkey.TM", "shieldbandit", "SSanoTM", "MASSA_", "PacTM", "Gwenn.", "Binkss.", "WosileTM", "Tekky..", "Epos."];
 function setSearchHint() {
   const pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50).map(r => r[R.name]).filter(Boolean)])];
   $("q").placeholder = `Player (e.g. ${pool[Math.floor(Math.random() * pool.length)]})`;
