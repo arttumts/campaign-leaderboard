@@ -70,14 +70,22 @@
   .infobox { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 12.5px;
              background: var(--panel); border: 0; color: var(--muted); }
   .infobox svg { color: var(--accent); flex: none; }
-  main { max-width: 1320px; margin: 0 auto; padding: 0 24px 48px; }
+  main { max-width: 1320px; margin: 0 auto; padding: 16px 24px 48px; }
+  header nav { margin: 14px 0 0; }
+  /* wide screens: title, tabs, the ranking filters and the table header stay at the top while scrolling */
+  @media (min-width: 900px) and (min-height: 560px) {
+    header { position: sticky; top: 0; z-index: 30; background: var(--bg); padding-bottom: 0; }
+    #ranking .tools { position: sticky; top: var(--hdrH, 0px); z-index: 20; background: var(--bg); padding: 14px 0 12px; margin: -14px 0 0; }
+    #ranking .wrap { overflow: visible; }
+    #rankTable th { top: calc(var(--hdrH, 0px) + var(--toolsH, 0px)); z-index: 10; }
+  }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 18px 0; }
   .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
   .kpi { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .kpi b { font-size: 22px; font-variant-numeric: tabular-nums; }
   .kpi small { color: var(--muted); }
   .kpi small .flag { width: 16px; height: 12px; margin: 0 5px 0 2px; vertical-align: -1px; }
-  nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; flex-wrap: wrap; }
+  nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   nav button { background: none; border: 0; color: var(--idle); padding: 10px 14px; font: inherit; cursor: pointer;
                border-bottom: 2px solid transparent; margin-bottom: -1px; }
   nav button:hover { color: var(--text); }
@@ -268,6 +276,13 @@
 <header>
   <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
   <div class="infobar" id="infobar"></div>
+  <nav id="tabs">
+    <button data-tab="ranking" class="on">Ranking</button>
+    <button data-tab="campaigns">Campaigns</button>
+    <button data-tab="maps">Maps</button>
+    <button data-tab="countries">Countries</button>
+    <button data-tab="stats">Stats</button>
+  </nav>
 </header>
 <main>
   <section class="banner" id="banner" aria-label="Facts" hidden>
@@ -276,13 +291,6 @@
       <div class="fact" id="fact" aria-live="polite"></div>
     </div>
   </section>
-  <nav id="tabs">
-    <button data-tab="ranking" class="on">Ranking</button>
-    <button data-tab="campaigns">Campaigns</button>
-    <button data-tab="maps">Maps</button>
-    <button data-tab="countries">Countries</button>
-    <button data-tab="stats">Stats</button>
-  </nav>
 
   <section id="ranking">
     <div class="tools">
@@ -345,6 +353,15 @@ const avgRank = r => { const a = r[R.best][2]; if (!a) return "–";
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
+// heights of the sticky header and ranking filters, for the sticky table header's offset
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => {
+    const root = document.documentElement.style;
+    root.setProperty("--hdrH", document.querySelector("header").offsetHeight + "px");
+    root.setProperty("--toolsH", document.querySelector("#ranking .tools").offsetHeight + "px");
+  });
+  ro.observe(document.querySelector("header")); ro.observe(document.querySelector("#ranking .tools"));
+}
 // rotating facts banner: switched off for now (set to true to bring it back)
 const SHOW_BANNER = false;
 const dash = `<span class="muted">-</span>`;   // shown instead of an empty cell when a count is 0
