@@ -29,6 +29,7 @@
              font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #e6cf8c; background: rgba(230, 207, 140, .1);
              border: 1px solid rgba(230, 207, 140, .35); cursor: help; }
   .sub { color: var(--muted); font-size: 13px; }
+  .banner[hidden] { display: none; }
   .banner { position: relative; overflow: hidden; margin: 18px 0; cursor: pointer; min-height: 132px; border-radius: 14px;
             background: linear-gradient(180deg, var(--b-top, #e85c17), var(--b-bot, #df4f13)); transition: background .45s; }
   /* darker orange behind the text, easing back to the artwork's own colours towards the right */
@@ -269,7 +270,7 @@
   <div class="infobar" id="infobar"></div>
 </header>
 <main>
-  <section class="banner" id="banner" aria-label="Facts">
+  <section class="banner" id="banner" aria-label="Facts" hidden>
     <img class="banner-img" id="bannerImg" src="img/fall.jpg" alt="" aria-hidden="true">
     <div class="banner-body">
       <div class="fact" id="fact" aria-live="polite"></div>
@@ -344,6 +345,8 @@ const avgRank = r => { const a = r[R.best][2]; if (!a) return "–";
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
+// rotating facts banner: switched off for now (set to true to bring it back)
+const SHOW_BANNER = false;
 const dash = `<span class="muted">-</span>`;   // shown instead of an empty cell when a count is 0
 // club tag with Trackmania $-formatting: $RGB colour, $i italic, $o bold, $z/$g reset, $$ = "$"; other codes are dropped.
 // Very dark colours are lightened so the tag stays readable on the dark background.
@@ -426,7 +429,7 @@ function init() {
     Ranks 1–100 refreshed daily (oldest ${ago(f.A.maxAgeDays)}) · ranks 101–${fmt(Math.min(M.depth, 1000))} every ${f.B.rotationDays} days, current campaign daily (oldest ${ago(f.B.maxAgeDays)})${
     f.C ? ` · ranks 1,001–${fmt(M.depth)} every ${f.C.rotationDays} days (${Math.round(f.C.coverage * 100)}% fetched)` : ""}.`;
 
-  startBanner();
+  if (SHOW_BANNER) { $("banner").hidden = false; startBanner(); }
 
   const campOpts = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
   $("mapCamp").innerHTML += campOpts;
