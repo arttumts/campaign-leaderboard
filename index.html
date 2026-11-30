@@ -114,7 +114,9 @@
   .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
   .wrap { overflow-x: auto; }
   .bestrank { display: inline-flex; align-items: center; justify-content: flex-end; }
-  .times { display: inline-block; width: 24px; margin-left: 4px; color: var(--accent); font-size: 10.5px; font-weight: 600; text-align: left; line-height: 1; }
+  .times { display: inline-block; width: 24px; margin-left: 4px; color: var(--muted); font-size: 10.5px; font-weight: 600; text-align: left; line-height: 1; }
+  /* ×N takes the colour of the rank it counts: gold #1, silver #2, bronze #3, grey otherwise */
+  .times.t1 { color: var(--gold); } .times.t2 { color: var(--silver); } .times.t3 { color: var(--bronze); }
   .comp .bar i { transition: width .5s cubic-bezier(.25, .8, .25, 1), background-color .5s; }
   /* 100 %: animated "champion" gradient */
   /* 100 %: mint → aqua → cyan, colours taken from the reference image */
@@ -319,7 +321,7 @@ const countryCache = {};
 const countryName = code => M?.countries.find(c => c.code === code)?.name ?? code.toUpperCase();
 const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
 // the ×N slot is always there (empty for ×1) so every rank lines up in the same column
-const bestCamp = r => { const [b, n] = r[R.best]; return `<span class="bestrank">${b ? `#${fmt(b)}` : "–"}<span class="times">${n > 1 ? `×${n}` : ""}</span></span>`; };
+const bestCamp = r => { const [b, n] = r[R.best]; return `<span class="bestrank">${b ? `#${fmt(b)}` : "–"}<span class="times${b >= 1 && b <= 3 ? " t" + b : ""}">${n > 1 ? `×${n}` : ""}</span></span>`; };
 // Avg rank sorting only ranks players with at least AVG_MIN campaigns played (others go below), so a player with one
 // good campaign doesn't top the list
 const AVG_MIN = 10;
