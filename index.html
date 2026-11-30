@@ -831,7 +831,7 @@ function startBanner() {
 
 const cols = [
   ["rank", "#", "num"], ["name", "Player"], ["total", "Points", "num"],
-  ["wr", "WRs", "num"], ["t3", "Top 3", "num"], ["t10", "Top 10", "num"], ["t100", "Top 100", "num"],
+  ["wr", "WRs", "num"], ["t3", "Top 3", "num"], ["t10", "Top 10", "num"],
   ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["completion", "Completion", "num comp-th"],
 ];
 
@@ -874,7 +874,7 @@ function renderRanking() {
   if (styleOn) { const nm = M.groups.reduce((t, g, i) => t + (gsel[i] ? g.maps : 0), 0);
     notes.push(`Points and WRs from ${nm} maps matching the style filter.`); }
   else if (campOn) notes.push("Points from the selected campaigns.");
-  if (sel) notes.push(`Completion counts the ${fmt(selN)} map${selN === 1 ? "" : "s"} matching the filters; Top 10, Top 100 and ranks count all maps.`);
+  if (sel) notes.push(`Completion counts the ${fmt(selN)} map${selN === 1 ? "" : "s"} matching the filters; Top 3, Top 10 and ranks count all maps.`);
   if (sortKey === "avg") notes.push(`Avg rank ranks players with at least ${AVG_MIN} campaigns played; players with fewer are listed after them.`);
   const INFO = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
@@ -893,7 +893,7 @@ function renderRanking() {
         <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}"><span class="rk"${tip}>${x.pos}</span></td>
         <td>${who(r)}</td>
         <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
-        <td class="num">${x.w || dash}</td><td class="num">${r[R.t3] || dash}</td><td class="num">${r[R.t10] || dash}</td><td class="num">${r[R.t100] || dash}</td>
+        <td class="num">${x.w || dash}</td><td class="num">${r[R.t3] || dash}</td><td class="num">${r[R.t10] || dash}</td>
         <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
         <td class="num">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN)}</td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
