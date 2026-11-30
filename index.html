@@ -248,7 +248,7 @@
   .ms-opt.pin-end::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 1px; background: var(--line); }
   .ctag { font-size: .86em; font-weight: 500; color: var(--muted); margin-right: 5px; white-space: nowrap; }
   .rk[data-tip] { position: relative; cursor: help; }
-  .rk[data-tip]::after { content: attr(data-tip); position: absolute; right: -6px; bottom: calc(100% + 6px); white-space: nowrap;
+  .rk[data-tip]::after { content: attr(data-tip); position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap;
     background: var(--panel2); color: var(--text); font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: 6px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
   .rk[data-tip]:hover::after { opacity: 1; }
