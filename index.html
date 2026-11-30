@@ -163,6 +163,8 @@
   .stats small { color: var(--muted); font-size: 12px; }
   .camps { max-height: 46vh; overflow-y: auto; }
   .camprow.click { cursor: pointer; border-radius: 6px; }
+  .camprow .crk { color: var(--muted); }
+  .camprow .crk.r1 { color: var(--gold); } .camprow .crk.r2 { color: var(--silver); } .camprow .crk.r3 { color: var(--bronze); }
   .camprow.click:hover { background: var(--panel2); }
   .stats .stat-link { position: relative; display: block; text-align: left; background: var(--panel2); border: 0; border-radius: 8px;
                       padding: 8px 10px; color: inherit; font: inherit; cursor: pointer; transition: background .15s, box-shadow .15s; }
@@ -189,7 +191,7 @@
   .maptabs button.on { color: #101010; background: var(--accent); font-weight: 600; }
   a.plink { color: inherit; text-decoration: none; } a.plink:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ptable td, .ptable th { padding: 7px 10px; }
-  .camprow { display: grid; grid-template-columns: 140px 1fr 80px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
+  .camprow { display: grid; grid-template-columns: 140px 1fr 80px 64px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
   .camprow .bar { height: 10px; }
   .hidden { display: none; }
   /* themed dropdowns (wrap the native <select>, which stays hidden and holds the value) */
@@ -308,7 +310,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -774,7 +776,8 @@ function playerMain() {
     <div class="muted" style="font-size:12px;margin-bottom:4px">Campaigns <span style="opacity:.7">· click one to see its maps</span></div>
     <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow${camp[i] ? " click" : ""}" ${camp[i] ? `data-view="camp:${i}"` : ""}><span>${esc(c.name)}</span>
       <div class="bar"><i style="width:${(camp[i] / max * 100).toFixed(1)}%"></i></div>
-      <span class="num">${camp[i] ? fmt(camp[i]) : "–"}</span></div>`).reverse().join("")}</div>`;
+      <span class="num">${camp[i] ? fmt(camp[i]) : "–"}</span>
+      <span class="num crk ${(r[R.cranks]?.[i] ?? 0) <= 3 ? "r" + (r[R.cranks]?.[i] ?? 0) : ""}">${r[R.cranks]?.[i] ? "#" + fmt(r[R.cranks][i]) : ""}</span></div>`).reverse().join("")}</div>`;
   $("playerBody").querySelectorAll("[data-view]").forEach(el => el.onclick = () => {
     const [kind, v] = el.dataset.view.split(":");
     kind === "list" ? playerList(+v) : playerCampaign(+v); });

@@ -530,6 +530,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     camp_best_ci = np.full(n_acc, -1, np.int32)     # campaign of the best finish (the latest one on ties)
     camp_rank_sum = np.zeros(n_acc, np.float64)
     camp_count = np.zeros(n_acc, np.int32)
+    camp_rank = np.zeros((n_acc, n_camp), np.int32)  # rank in each campaign (0 = no points there)
     for ci in range(n_camp):
         col = np.round(camp[:, ci])                # rank on the points shown on the site
         o = np.argsort(-col, kind="stable")
@@ -537,6 +538,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         vals = col[o]                                  # descending
         # shared rank for equal points: 1 + number of players with strictly more points
         r = (np.searchsorted(-vals, -vals, side="left") + 1).astype(np.int32)
+        camp_rank[o, ci] = r
         camp_rank_sum[o] += r
         camp_count[o] += 1
         cur = camp_best[o]
@@ -558,7 +560,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
               round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0, int(camp_best_ci[i])],
              [int(round(x)) for x in camp[i]],
              [[g, int(round(v[0])), int(v[1])] for g, v in sorted(gacc.get(i, {}).items())],
-             crank or 0, (tags or {}).get(aid, ""), top100.get(i, [])]
+             crank or 0, (tags or {}).get(aid, ""), top100.get(i, []), camp_rank[i].tolist()]
         return r
 
     by_country = {}
