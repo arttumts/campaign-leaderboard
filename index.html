@@ -247,6 +247,11 @@
   .ms-opt.pin-end { position: relative; margin-bottom: 9px; }
   .ms-opt.pin-end::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 1px; background: var(--line); }
   .ctag { font-size: .86em; font-weight: 500; color: var(--muted); margin-right: 5px; white-space: nowrap; }
+  .rk[data-tip] { position: relative; cursor: help; }
+  .rk[data-tip]::after { content: attr(data-tip); position: absolute; right: -6px; bottom: calc(100% + 6px); white-space: nowrap;
+    background: var(--panel2); color: var(--text); font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: 6px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .45); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+  .rk[data-tip]:hover::after { opacity: 1; }
   .ms-mode { display: inline-flex; background: var(--panel2); border: 0; border-radius: 999px; padding: 2px; }
   .ms-mode button { display: grid; place-items: center; width: 34px; height: 26px; background: none; border: 0; color: var(--muted); padding: 0;
                     border-radius: 999px; cursor: pointer; transition: background-color .2s, color .2s; }
@@ -758,9 +763,10 @@ function renderRanking() {
       const lab = (styleOn && (k === "total" || k === "wr")) || (campOn && k === "total") ? `${l} <span class="muted">· filtered</span>` : l;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
-      const sub = inCountries && !campOn && !styleOn ? `<div class="sub-rank">world #${fmt(r[R.rank])}</div>` : "";
+      // country view: the world rank shows as a tooltip when hovering the country rank
+      const tip = inCountries && !campOn && !styleOn ? ` data-tip="World #${fmt(r[R.rank])}"` : "";
       return `<tr class="click" data-i="${i}">
-        <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}">${x.pos}${sub}</td>
+        <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}"><span class="rk"${tip}>${x.pos}</span></td>
         <td>${who(r)}</td>
         <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${r[R.t10] || dash}</td><td class="num">${r[R.t100] || dash}</td>
