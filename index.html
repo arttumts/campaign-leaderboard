@@ -415,9 +415,8 @@ function setSearchHint() {
   const BIG = ["se", "no", "dk", "is", "de", "fr", "us", "pl", "cz", "hu", "pt", "es",
                "gb", "nl", "ca", "au", "be", "it", "at", "ch", "br"];
   const top5 = BIG.flatMap(c => TOP.filter(r => r[R.code] === c).slice(0, 5));
-  // + top 2 of every other country (Russia left out)
-  const SKIP = new Set(["fi", "ru", ...BIG]), perCountry = {};
-  const top2 = TOP.filter(r => r[R.code] && !SKIP.has(r[R.code]) && (perCountry[r[R.code]] = (perCountry[r[R.code]] || 0) + 1) <= 2);
+  // + top 2 of the next-largest countries
+  const top2 = ["nz", "sk", "ee", "hr", "ie"].flatMap(c => TOP.filter(r => r[R.code] === c).slice(0, 2));
   const pool = [...new Set([...KNOWN_PLAYERS, ...TOP.slice(0, 50).filter(r => r[R.code] !== "ru"), ...finns, ...top5, ...top2].map(x => typeof x === "string" ? x : x[R.name]).filter(Boolean))];
   const fits = n => { const cs = getComputedStyle(q), ctx = document.createElement("canvas").getContext("2d");
     ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
