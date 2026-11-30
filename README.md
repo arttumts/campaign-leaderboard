@@ -51,3 +51,10 @@ Fetched data is stored between runs as assets of a GitHub release named `state`
 
 Actions → **Update points** → Run workflow. To run daily automatically, remove the `#` from the
 two `schedule` lines in `update.yml`.
+
+## WR history
+
+Each "Update points" run compares every map's current WR with the last one recorded in `state/wrhist.json`
+and appends a new entry when the holder or time changed (no extra requests: it uses the top-100 fetch).
+Dates are when the change was seen. The first entry of each map is the WR when tracking started.
+The history shows in a map's view (Maps tab → click a map, or a campaign's map tabs).

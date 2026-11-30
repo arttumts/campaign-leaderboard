@@ -481,6 +481,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
 
     maps_out, fresh = [], {s: [] for s in SEGMENTS}
     map_entries = []          # per site map: (account idx, position, time) arrays, for the player and campaign views
+    map_uids = []             # per site map: its uid
     for ci, c in enumerate(campaigns):
         for m in c["maps"]:
             st = map_states.get(m["uid"], {})
@@ -515,6 +516,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             wr = min(a, key=lambda e: e[1]) if a else None
             tm = tmx["maps"].get(m["uid"], {})
             real = mapinfo.get(m["uid"], {}).get("name")
+            map_uids.append(m["uid"])
             maps_out.append({"name": real or m["name"], "c": ci, "n": len(entries), "at": mapinfo.get(m["uid"], {}).get("at"),
                              "tmx": tm.get("id"), "tags": tm.get("tags", []),
                              "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None})
@@ -597,6 +599,30 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             if p <= 100 and shown[i]:
                 top100.setdefault(i, []).append([mi, p, t])
 
+    # WR history per map (from wrhist.json, kept by the fetcher); a map without history yet shows its current WR
+    # as the first known record. [detected unix time, name, country, time ms, 1 = first known]
+    wrhist = load_json(STATE / "wrhist.json", {})
+    acc_ix = {a: i for i, a in enumerate(account_ids)}
+    hist_ids = set()
+    def wr_history_out(mi):
+        uid = map_uids[mi]
+        h = wrhist.get(uid)
+        if not h:
+            st = map_states.get(uid, {})
+            a = st.get("A", {}).get("e", [])
+            if not a:
+                return []
+            w = min(a, key=lambda e: e[1])
+            h = [[st["A"]["t"], account_ids[w[0]], w[2], 1]]
+        out = []
+        for ev in h:
+            aid = ev[1]
+            hist_ids.add(aid)
+            i = acc_ix.get(aid)
+            out.append([int(ev[0]), names.get(aid) or aid[:8], zone_info[i][1] if i is not None else "", ev[2],
+                        1 if len(ev) > 3 and ev[3] else 0])
+        return out
+
     # one file per campaign with every map's top times: [position, time, world rank] (loaded when a campaign is opened)
     (OUT / "camp").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "camp").glob("*.json"):
@@ -623,7 +649,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         for i in who:
             aid = account_ids[i]
             pl[int(world_rank[i])] = [names.get(aid) or aid[:8], zone_info[i][1], (tags or {}).get(aid, "")]
-        save_json(OUT / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl})
+        save_json(OUT / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl,
+                                                 "wrh": [wr_history_out(mi) for mi in mis]})
 
     # one bit per map (in site map order): is the player in that map's top DEPTH? Lets the site count
     # completion for any campaign/style filter combination.
@@ -669,10 +696,35 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     save_json(OUT / "top.json", top_rows)
     # accounts shown anywhere on the site, best world rank first (for display-name fetching)
     wr_ids = [a for a in (account_ids[i] for i in order if shown[i])]
+    seen = set(wr_ids)
+    wr_ids += [a for a in hist_ids if a not in seen]      # WR holders in the history need names too
     return meta, wr_ids
 
 
 # --------------------------------------------------------------------------- main
+def update_wr_history(campaigns, map_states, account_ids):
+    """Append a map's new WR to state/wrhist.json whenever the top-100 fetch sees a different WR holder or time.
+    Times are when the change was detected (the fetch time), not when the run was driven."""
+    path = STATE / "wrhist.json"
+    hist = load_json(path, {})
+    changed = 0
+    for c in campaigns:
+        for m in c["maps"]:
+            st = map_states.get(m["uid"], {}).get("A")
+            if not st or not st.get("e"):
+                continue
+            w = min(st["e"], key=lambda e: e[1])
+            aid, score, t = account_ids[w[0]], w[2], int(st["t"])
+            h = hist.setdefault(m["uid"], [])
+            if not h:
+                h.append([t, aid, score, 1])          # first time we look: WR as of now
+            elif (h[-1][1], h[-1][2]) != (aid, score) and t > h[-1][0]:
+                h.append([t, aid, score])
+                changed += 1
+    save_json(path, hist)
+    print(f"WR history: {changed} new WRs recorded.", flush=True)
+
+
 def tags_only():
     """ONLY_TAGS=1: fetch club tags only (~270 requests the first time), using the saved leaderboards.
     No leaderboard, name, map or TMX requests; "Last updated" keeps the time of the last leaderboard fetch."""
@@ -731,6 +783,7 @@ def main():
     tmx = tmx_info([m["uid"] for c in campaigns for m in c["maps"]])
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
 
+    update_wr_history(campaigns, map_states, accounts.ids)
     names = load_json(STATE / "names.json.gz", {})
     _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now, mapinfo, tmx)
     names = display_names(wanted)

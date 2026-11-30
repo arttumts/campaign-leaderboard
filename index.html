@@ -212,6 +212,7 @@
   .back svg { transform: rotate(180deg); }
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
+  .wrh .gain { color: var(--accent); font-variant-numeric: tabular-nums; }
   .campgrid .card.click { cursor: pointer; position: relative; isolation: isolate;
     transition: box-shadow .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
   /* the colour glow is a layer that fades in (gradients themselves can't be animated) */
@@ -1020,12 +1021,13 @@ function renderCampaigns() {
 }
 
 // Campaign top 100 (by campaign points), or one map's top 100, in the same dialog as the player card
-async function openCampaign(ci, k = -1) {
+async function openCampaign(ci, k = -1, mapIdx = null) {
   playerRow = null;
   const c = M.campaigns[ci];
   if (!$("player").open) { $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2><div class="muted">Loading …</div>`; $("player").showModal(); }
   let d;
   try { d = await loadCamp(ci); } catch (e) { $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
+  if (mapIdx != null) k = d.maps.indexOf(mapIdx);
   const P = d.players || {};
   const person = wr => { const p = P[wr]; if (!p) return `<span class="muted">world #${fmt(wr)}</span>`;
     const row = TOP.find(r => r[R.rank] === wr && r[R.name] === p[0]);
@@ -1039,7 +1041,17 @@ async function openCampaign(ci, k = -1) {
       (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div>`;
   } else {
     const m = M.maps[d.maps[k]], list = d.e[k].filter(x => x[0] <= 100);
-    body = `<h3 class="sub-h">${mapLink(m)} <span class="muted" style="font-weight:400;font-size:13px">· top 100 · AT ${fmtTime(m.at)}</span></h3>
+    // WR history, newest first: when the change was seen, holder, time and the improvement on the previous WR
+    const hist = (d.wrh?.[k] || []).map((h, j, a) => ({t: h[0], name: h[1], code: h[2], score: h[3], first: h[4], gain: j ? a[j - 1][3] - h[3] : null})).reverse();
+    const day = t => new Date(t * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+    const histHtml = hist.length ? `<h3 class="sub-h">WR history <span class="muted" style="font-weight:400;font-size:13px">· ${hist.length} record${hist.length === 1 ? "" : "s"}</span></h3>
+      <div class="wrap"><table class="ptable wrh"><thead><tr><th>Date</th><th>Player</th><th class="num">Time</th><th class="num">Improvement</th></tr></thead><tbody>${
+        hist.map((h, j) => `<tr><td class="muted">${h.first ? `<span data-tip="WR when tracking started; set on or before this date">≤ ${day(h.t)}</span>` : day(h.t)}</td>
+          <td>${flag(h.code)}${esc(h.name)}</td><td class="num ${j === 0 ? "r1" : ""}">${fmtTime(h.score)}</td>
+          <td class="num">${h.gain != null ? `<span class="gain">−${(h.gain / 1000).toFixed(3)}</span>` : dash}</td></tr>`).join("")}</tbody></table></div>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">History is recorded from the site's updates onward; dates are when a new WR was seen.</p>` : "";
+    body = `<h3 class="sub-h">${mapLink(m)} <span class="muted" style="font-weight:400;font-size:13px">· AT ${fmtTime(m.at)}</span></h3>${histHtml}
+      <h3 class="sub-h">Top 100</h3>
       <div class="wrap"><table class="ptable"><thead><tr><th class="num">#</th><th>Player</th><th class="num">Time</th><th class="num">Points</th></tr></thead><tbody>${
       list.map(([p, t, wr]) => `<tr><td class="num ${p <= 3 ? "r" + p : ""}">${p}</td><td>${person(wr)}</td><td class="num">${fmtTime(t)}</td><td class="num">${fmt(mapPts(p))}</td></tr>`).join("")}</tbody></table></div>`;
   }
@@ -1057,9 +1069,12 @@ function renderMaps() {
   const name = m => (m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name))
     + (cv === "all" && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
   $("mapTable").innerHTML = `<thead><tr><th>Map</th><th>Styles</th><th>Player</th><th class="num">WR</th><th class="num">AT</th><th class="num">Ranked times</th></tr></thead>
-    <tbody>${maps.map(m => `<tr><td>${name(m)}</td><td>${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td>
+    <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}" title="WR history and top 100"><td>${name(m)}</td><td>${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td>
       <td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>
       <td class="num">${fmtTime(m.wrTime)}</td><td class="num muted">${fmtTime(m.at)}</td><td class="num">${fmt(m.n)}</td></tr>`).join("")}</tbody>`;
+  $("mapTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = e => {
+    if (e.target.closest("a")) return;                       // the TMX link opens TMX
+    const mi = +tr.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); });
 }
 
 function renderCountries() {
