@@ -402,6 +402,19 @@ if (window.ResizeObserver) {
   dlg.addEventListener("pointerdown", e => { downOutside = e.target === dlg && outside(e); });
   dlg.addEventListener("click", e => { if (downOutside && e.target === dlg && outside(e)) dlg.close(); downOutside = false; });
 }
+// extra names to find countries by in the country filter (the two-letter code always works too)
+const COUNTRY_ALIASES = {
+  gb: ["uk", "gbr", "england", "britain", "great britain", "scotland", "wales", "northern ireland"],
+  us: ["usa", "america", "united states of america"], nl: ["nld", "holland"], de: ["ger", "deu", "deutschland"],
+  fr: ["fra"], fi: ["fin", "suomi"], se: ["swe", "sverige"], no: ["nor", "norge"], dk: ["den", "dnk", "danmark"],
+  is: ["isl", "iceland", "ísland"], ee: ["est", "eesti"], pl: ["pol", "polska"], cz: ["cze", "czech", "czech republic"],
+  sk: ["svk"], hu: ["hun", "magyarország"], at: ["aut", "österreich"], ch: ["sui", "che", "swiss", "schweiz"],
+  es: ["esp", "españa"], pt: ["por", "prt"], it: ["ita", "italia"], be: ["bel", "belgique", "belgië"],
+  ca: ["can"], au: ["aus", "oz"], nz: ["nzl"], br: ["bra", "brasil"], ar: ["arg"], mx: ["mex"],
+  ae: ["uae", "emirates"], sa: ["ksa"], za: ["rsa"], kr: ["kor", "korea", "south korea"], kp: ["north korea"],
+  jp: ["jpn"], cn: ["chn", "prc"], tw: ["roc"], ba: ["bih"], mk: ["north macedonia"], hr: ["cro", "hrv", "hrvatska"],
+  si: ["slo", "svn"], rs: ["srb"], ie: ["irl", "eire"], tr: ["tur", "turkey"], ci: ["ivory coast"], cd: ["drc"],
+};
 // search box hint: a random well-known player, someone from the current top 50, Finland's top 10 or a few countries' top 5
 const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM", "AR_Down", "CarlJr.",
   "Raceta", "Micka_TM", "Monkey.TM", "shieldbandit", "SSanoTM", "MASSA_", "PacTM", "Gwenn.", "Binkss.", "WosileTM", "Tekky..", "Epos.",
@@ -546,7 +559,8 @@ function init() {
     items: M.styles.map(st => ({value: st.id, label: st.name, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
     onChange: st => { if (st.set.size) MS.camp.clear(); shown = 100; renderRanking(); }});
   MS.country = multiSelect($("countryMS"), {allLabel: "All countries", noun: "countries", search: true, right: true, pinSelected: true,
-    items: [...M.countries].sort((a, b) => a.name.localeCompare(b.name, "en")).map(c => ({value: c.code, label: c.name, deco: flag(c.code)})),
+    items: [...M.countries].sort((a, b) => a.name.localeCompare(b.name, "en"))
+      .map(c => ({value: c.code, label: c.name, deco: flag(c.code), aliases: [c.code, ...(COUNTRY_ALIASES[c.code] || [])]})),
     onChange: () => loadCountry()});
   fancySelect($("mapCamp"));
   fancySelect($("mapStyle"), {deco: styleDeco});
@@ -652,7 +666,10 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
   };
   const render = () => {
     const q = (input?.value || "").toLowerCase();
-    shownItems = order.filter(it => it.label.toLowerCase().includes(q));
+    // matches on the label, or exactly on one of the item's aliases (e.g. "uk" → United Kingdom); alias hits first
+    const hitAlias = it => q && it.aliases?.includes(q);
+    shownItems = order.filter(it => it.label.toLowerCase().includes(q) || hitAlias(it));
+    if (q) shownItems.sort((a, b) => hitAlias(b) - hitAlias(a));
     const lastPin = pinned ? shownItems.findLastIndex(it => order.indexOf(it) < pinned) : -1;
     list.innerHTML = shownItems.length ? shownItems.map((it, i) => `<div role="option" aria-selected="${state.set.has(it.value)}"
         class="dd-opt ms-opt${state.set.has(it.value) ? " sel" : ""}${i === active ? " act" : ""}${i === lastPin && i < shownItems.length - 1 ? " pin-end" : ""}" data-i="${i}"><span class="ms-box"></span>${it.deco ?? ""}${esc(it.label)}</div>`).join("")
