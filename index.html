@@ -1122,9 +1122,7 @@ function renderStats() {
     return `<tr><td>${chip(st.id)}</td><td class="num">${st.maps}</td>
       <td>${lead ? who(lead) : "–"}</td><td class="num pts">${lead ? fmt(lp) : ""}</td>
       <td>${wl ? who(wl) + ` <span class="muted">(${lw})</span>` : "–"}</td></tr>`; }).join("");
-  $("statGrid").innerHTML = (M.styles.length ? `<div class="card wide"><h3>Style leaders</h3><div class="wrap"><table>
-      <thead><tr><th>Style</th><th class="num">Maps</th><th>Most points</th><th class="num">Points</th><th>Most WRs</th></tr></thead>
-      <tbody>${styleRows}</tbody></table></div></div>` : "") + [
+  $("statGrid").innerHTML = [
     card("Most world records", top("wr"), r => r[R.wr]),
     card("Most top 10 times", top("t10"), r => r[R.t10]),
     card("Most top 100 times", top("t100"), r => r[R.t100]),
@@ -1134,7 +1132,10 @@ function renderStats() {
     card("Most all-round (points in most campaigns)", top("camps", nCamp), r => `${nCamp(r)} / ${M.campaigns.length}`),
     `<div class="card"><h3>Best single campaigns</h3><ol>${single.map(x =>
       `<li><div><span>${who(x.r)} <span class="muted">· ${esc(M.campaigns[x.i].name)}</span></span><span>${fmt(x.v)}</span></div></li>`).join("")}</ol></div>`,
-  ].join("");
+  ].join("") + (M.styles.length ? `<div class="card wide"><h3>Style leaders</h3><div class="wrap"><table>
+      <thead><tr><th>Style</th><th class="num">Maps</th><th>Most points</th><th class="num">Points</th><th>Most WRs</th></tr></thead>
+      <tbody>${styleRows}</tbody></table></div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Styles are the map tags on Trackmania Exchange; a style with one map is led by that map's WR holder.</p></div>` : "");
 }
 </script>
 </body>
