@@ -216,8 +216,10 @@
   #mapTable .styles-th, #mapTable .styles-td { text-align: right; padding-left: 28px; }
   .ptable.mapt { table-layout: fixed; }
   #mapTable .more-th, #mapTable .more-td { width: 44px; text-align: right; padding-left: 4px; }
-  .more { background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; width: 30px; height: 28px; border-radius: 6px; cursor: pointer; }
-  .more:hover, .more:focus-visible { background: var(--panel2); color: var(--text); outline: none; }
+  .mapmore { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; background: none; border: 0; padding: 0;
+             color: var(--muted); width: 30px; height: 28px; border-radius: 6px; cursor: pointer; }
+  .mapmore svg { fill: currentColor; display: block; }
+  .mapmore:hover, .mapmore:focus-visible { background: var(--panel2); color: var(--text); outline: none; }
   .mapmenu { position: fixed; z-index: 60; min-width: 210px; padding: 6px; background: var(--panel); border: 1px solid var(--line);
              border-radius: 10px; box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
   .mapmenu a, .mapmenu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 7px;
@@ -976,7 +978,7 @@ function openMapMenu(btn) {
   mapMenu.querySelectorAll("a").forEach(a => a.onclick = () => { mapMenu.hidden = true; });
 }
 document.addEventListener("click", e => {
-  const btn = e.target.closest(".more");
+  const btn = e.target.closest(".mapmore");
   if (btn) { e.stopPropagation(); e.preventDefault();
     if (!mapMenu.hidden && mapMenu.dataset.mi === btn.dataset.mi) mapMenu.hidden = true;     // same button again: close
     else { mapMenu.dataset.mi = btn.dataset.mi; openMapMenu(btn); }
@@ -1190,11 +1192,11 @@ function renderMaps() {
   const th = ([k, lab, cls]) => { const on = mapSort ? mapSort.k === k : k === "map";
     return `<th data-k="${k}" class="${cls} sortable ${on ? "sorted" + ((mapSort?.dir ?? 1) > 0 ? " asc" : "") : ""}">${lab}</th>`; };
   $("mapTable").innerHTML = `<thead><tr>${MCOLS.map(th).join("")}<th class="styles-th">Styles</th><th class="more-th"></th></tr></thead>
-    <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}" title="WR history and top 100"><td>${name(m)}</td>
+    <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}"><td>${name(m)}</td>
       <td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>
       <td class="num">${ytBtn(m)}${fmtTime(m.wrTime)}</td><td class="num muted">${wrDateCell(m.wrDate)}</td><td class="num muted">${fmtTime(m.at)}</td>
       <td class="styles-td">${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td>
-      <td class="more-td"><button type="button" class="more" data-mi="${M.maps.indexOf(m)}" aria-label="More for ${esc(m.name)}" aria-haspopup="menu">⋯</button></td></tr>`).join("")}</tbody>`;
+      <td class="more-td"><button type="button" class="mapmore" data-mi="${M.maps.indexOf(m)}" aria-label="More for ${esc(m.name)}" aria-haspopup="menu"><svg width="16" height="4" viewBox="0 0 16 4" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="14" cy="2" r="1.6"/></svg></button></td></tr>`).join("")}</tbody>`;
   $("mapTable").querySelectorAll("th.sortable").forEach(h => h.onclick = () => {
     const k = h.dataset.k, first = MCOLS.find(c => c[0] === k)[3], cur = mapSort ?? {k: "map", dir: 1};
     mapSort = cur.k === k ? {k, dir: -cur.dir} : {k, dir: first};
