@@ -600,14 +600,22 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                 v[1] += ps == 1
 
     # every top-100 time of a player shown on the site: [map index, position, time] (for the WR / top 10 / top 100 lists)
+    # top 10 times also carry when they were driven (unix time), if known for that exact time: [map, pos, time, ts]
+    recdates = load_json(STATE / "recdates.json.gz", {})
     top100 = {}
     for mi, me in enumerate(map_entries):
         if me is None:
             continue
         idx, pos, score = me
+        rd = recdates.get(map_uids[mi], {})
         for i, p, t in zip(idx.tolist(), pos.tolist(), score.tolist()):
             if p <= 100 and shown[i]:
-                top100.setdefault(i, []).append([mi, p, t])
+                x = [mi, p, t]
+                if p <= 10:
+                    r = rd.get(account_ids[i])
+                    if r and r[0] == t:
+                        x.append(int(r[1]))
+                top100.setdefault(i, []).append(x)
 
     # WR history per map (from wrhist.json, kept by the fetcher); a map without history yet shows its current WR
     # as the first known record. [unix time, name, country, time ms, kind] (kinds: see update_wr_history)
@@ -632,8 +640,6 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             out.append([int(ev[0]), names.get(aid) or aid[:8], zone_info[i][1] if i is not None else "", ev[2],
                         ev[3] if len(ev) > 3 else 0])
         return out
-
-    recdates = load_json(STATE / "recdates.json.gz", {})
 
     # one file per campaign with every map's top times: [position, time, world rank] (loaded when a campaign is opened)
     (OUT / "camp").mkdir(parents=True, exist_ok=True)

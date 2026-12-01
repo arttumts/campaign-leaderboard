@@ -239,7 +239,7 @@
   .mapt .tcell { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .mapt .tcell .t { display: inline-block; min-width: 76px; text-align: right; }
   .mapt .tcell .d { display: inline-block; margin-left: 8px; font-size: 13px; }
-  .mapt .behind { color: #e07b7b; }
+  .mapt .behind, .latest .behind { color: #e07b7b; font-variant-numeric: tabular-nums; }
   .mapt .c-date { width: 124px; } .mapt .c-pts { width: 80px; }
   .mapt td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .latest .gain, .mapt .gain { color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -1030,6 +1030,7 @@ function playerMain() {
     ${M.styles.length ? `<div style="margin:-4px 0 12px"><div class="muted" style="font-size:12px;margin-bottom:4px">Strongest styles</div>${
       Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5)
         .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR` : ""}`)).join("")}</div>` : ""}
+    ${latestTop10(r)}
     <div class="muted" style="font-size:12px;margin-bottom:4px">Campaigns <span style="opacity:.7">· click one to see its maps</span></div>
     <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow${camp[i] ? " click" : ""}" ${camp[i] ? `data-view="camp:${i}"` : ""}><span>${esc(c.name)}</span>
       <span class="num crk ${(r[R.cranks]?.[i] ?? 0) <= 3 ? "r" + (r[R.cranks]?.[i] ?? 0) : ""}">${r[R.cranks]?.[i] ? "#" + fmt(r[R.cranks][i]) : ""}</span>
@@ -1038,6 +1039,20 @@ function playerMain() {
   $("playerBody").querySelectorAll("[data-view]").forEach(el => el.onclick = () => {
     const [kind, v] = el.dataset.view.split(":");
     kind === "list" ? playerList(+v) : playerCampaign(+v); });
+  $("playerBody").querySelectorAll("tr[data-mi]").forEach(el => el.onclick = () => {
+    const m = M.maps[+el.dataset.mi]; openCampaign(m.c, -1, +el.dataset.mi); });
+}
+
+// the player's newest top 10 times (dated ones only), same look as a campaign's Latest WRs
+function latestTop10(r) {
+  const list = (Array.isArray(r[R.top]) ? r[R.top] : []).filter(x => x[1] <= 10 && x[3]).sort((a, b) => b[3] - a[3]).slice(0, 5);
+  if (!list.length) return "";
+  return `<div class="muted" style="font-size:12px;margin-bottom:4px">Latest top 10s</div><div class="wrap" style="margin-bottom:12px"><table class="ptable latest">
+    <thead><tr><th>Date</th><th>Map</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th></tr></thead><tbody>${list.map(([mi, p, t, ts]) => {
+      const m = M.maps[mi], gap = m.wrTime != null ? t - m.wrTime : null;
+      return `<tr class="click" data-mi="${mi}"><td class="muted">${wrWhen(ts, 0)}</td><td>${esc(m.name)}</td>
+        <td class="num ${p <= 3 ? "r" + p : ""}">#${p}</td><td class="num">${fmtTime(t)}</td>
+        <td class="num">${gap > 0 ? `<span class="behind">+${(gap / 1000).toFixed(3)}</span>` : dash}</td></tr>`; }).join("")}</tbody></table></div>`;
 }
 
 const backBtn = `<button type="button" class="back">${ARROW}Back</button>`;
