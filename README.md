@@ -64,3 +64,10 @@ The date of every top-100 time is kept too (state/recdates.json.gz): one request
 only for maps whose top 100 changed.
 Run these on their own with Actions → Update points → mode "dates".
 The history shows in a map's view (Maps tab → click a map, or a campaign's map tabs).
+
+## WR videos
+
+With a `YOUTUBE_API_KEY` secret (YouTube Data API v3, free), each run lists the uploads of the
+[Trackmania 2020 World Records](https://www.youtube.com/@Trackmania2020WorldRecords) channel (the whole channel
+once, then only new uploads) and links a map's WR to the video whose title has the map's name and the exact WR
+time. The ▶ button plays it on the page (youtube-nocookie embed).

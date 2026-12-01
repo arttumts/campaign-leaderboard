@@ -461,6 +461,7 @@ def merged_entries(state):
 
 
 def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now, mapinfo=None, tmx=None, tags=None):
+    videos = load_json(STATE / "youtube.json", {"videos": {}})["videos"]
     mapinfo = mapinfo or {}
     tmx = tmx or {"maps": {}, "tags": {}}
     # styles used by official maps, most common first
@@ -527,7 +528,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             maps_out.append({"name": real or m["name"], "uid": m["uid"], "c": ci, "n": len(entries), "at": mapinfo.get(m["uid"], {}).get("at"),
                              "tmx": tm.get("id"), "tags": tm.get("tags", []),
                              "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None,
-                             "wrDate": wr_date(m["uid"], account_ids[wr[0]], wr[2], st["A"]["t"]) if wr else None})
+                             "wrDate": wr_date(m["uid"], account_ids[wr[0]], wr[2], st["A"]["t"]) if wr else None,
+                             "yt": match_video(videos, real or m["name"], wr[2]) if wr and videos else None})
 
     order = np.argsort(-total, kind="stable")
     order = order[total[order] > 0]
@@ -796,6 +798,81 @@ def update_wr_history(api, campaigns, map_states, account_ids, mapinfo):
     print(f"WR history: {new} new WRs, {rebuilt} starting WRs dated.", flush=True)
 
 
+YT_KEY = os.getenv("YOUTUBE_API_KEY", "").strip()
+YT_HANDLE = os.getenv("YOUTUBE_HANDLE", "@Trackmania2020WorldRecords")
+
+
+def youtube_videos():
+    """Titles of every upload of the WR channel, cached in state/youtube.json ({videoId: title}).
+    Uses the YouTube Data API (YOUTUBE_API_KEY): the first run lists the whole channel (50 per request),
+    later runs stop at the first video already known. Without a key, the cache is used as is."""
+    path = STATE / "youtube.json"
+    data = load_json(path, {"playlist": None, "videos": {}})
+    if not YT_KEY:
+        return data["videos"]
+    s = requests.Session()
+    api = "https://www.googleapis.com/youtube/v3"
+    try:
+        if not data["playlist"]:
+            r = s.get(f"{api}/channels", params={"part": "contentDetails", "forHandle": YT_HANDLE, "key": YT_KEY}, timeout=30)
+            r.raise_for_status()
+            data["playlist"] = r.json()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+        token, added, pages = None, 0, 0
+        while True:
+            params = {"part": "snippet", "playlistId": data["playlist"], "maxResults": 50, "key": YT_KEY}
+            if token:
+                params["pageToken"] = token
+            r = s.get(f"{api}/playlistItems", params=params, timeout=30)
+            r.raise_for_status()
+            j = r.json()
+            pages += 1
+            known = 0
+            for it in j.get("items", []):
+                vid = it["snippet"].get("resourceId", {}).get("videoId")
+                if not vid:
+                    continue
+                if vid in data["videos"]:
+                    known += 1
+                else:
+                    data["videos"][vid] = it["snippet"].get("title", "")
+                    added += 1
+            token = j.get("nextPageToken")
+            if not token or (known and data.get("complete")):
+                break
+            time.sleep(0.3)
+        if not token:
+            data["complete"] = True                 # the whole channel has been listed once
+        print(f"YouTube: {added} new videos ({pages} requests, {len(data['videos'])} known).", flush=True)
+    except (requests.RequestException, KeyError, IndexError) as e:
+        print(f"YouTube: skipped ({e})", flush=True)
+    save_json(path, data)
+    return data["videos"]
+
+
+def fmt_ms(ms):
+    """26207 -> "26.207", 67980 -> "1:07.980" (how the times appear in video titles)."""
+    m, rest = divmod(ms, 60000)
+    sec = f"{rest / 1000:06.3f}" if m else f"{rest / 1000:.3f}"
+    return f"{m}:{sec}" if m else sec
+
+
+def match_video(videos, map_name, ms):
+    """Video whose title names this map and this exact time, or None."""
+    norm = lambda t: re.sub(r"\s+", " ", re.sub(r"[–—]", "-", t.lower()))
+    name, t = norm(map_name), fmt_ms(ms)
+    names = {name}
+    mm = re.match(r"^(.*?) - 0?(\d+)$", name)          # "fall 2024 - 05" also as "- 5", "#05", "#5"
+    if mm:
+        base, n = mm.group(1), int(mm.group(2))
+        names |= {f"{base} - {n:02d}", f"{base} - {n}", f"{base} #{n:02d}", f"{base} #{n}"}
+    alts = {t, "0:" + t, "00:" + t} if ":" not in t else {t, "0" + t}
+    for vid, title in videos.items():
+        tl = norm(title)
+        if any(re.search(re.escape(nm) + r"(?!\d)", tl) for nm in names) and any(re.search(r"(?<![\d:.])" + re.escape(a) + r"(?!\d)", tl) for a in alts):
+            return vid
+    return None
+
+
 REC_DATES = int(os.getenv("REC_DATES", "700"))   # max maps per run whose top-100 record dates are refreshed
 
 
@@ -843,12 +920,15 @@ def wr_only():
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
     update_wr_history(api, campaigns, map_states, acc["ids"], mapinfo)
     update_record_dates(api, campaigns, map_states, acc["ids"], mapinfo)
+    youtube_videos()
     names = load_json(STATE / "names.json.gz", {})
     countries, tmx = zone_countries(None), load_json(STATE / "tmx.json", {})
     tags = load_json(STATE / "clubtags.json.gz", {"tags": {}})["tags"]
     _, wanted = build(campaigns, map_states, acc["ids"], acc["zones"], countries, names, generated, now, mapinfo, tmx, tags)
     names = display_names(wanted)          # names for WR holders that aren't on the site yet
     build(campaigns, map_states, acc["ids"], acc["zones"], countries, names, generated, now, mapinfo, tmx, tags)
+    meta = load_json(OUT / "meta.json", {})
+    print(f"WR videos matched: {sum(1 for m in meta.get('maps', []) if m.get('yt'))}/{len(meta.get('maps', []))} maps.", flush=True)
     print(f"Done ({api.requests} Nadeo requests).", flush=True)
 
 
@@ -914,6 +994,7 @@ def main():
 
     update_wr_history(api, campaigns, map_states, accounts.ids, mapinfo)
     update_record_dates(api, campaigns, map_states, accounts.ids, mapinfo)
+    youtube_videos()
     names = load_json(STATE / "names.json.gz", {})
     _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now, mapinfo, tmx)
     names = display_names(wanted)
