@@ -230,6 +230,7 @@
   .ytb { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 18px; margin: 0 8px 0 0; padding: 0;
          vertical-align: -3px; border: 0; border-radius: 5px; background: #c4302b; color: #fff; cursor: pointer; opacity: .85; }
   .mapt .tcell .d .ytb { margin: 0; }
+  #mapTable td:first-child .ytb { margin: 0 0 0 10px; vertical-align: -3px; }
   .ytb:hover { opacity: 1; }
   .video-dlg { width: min(960px, 94vw); }
   .video-dlg a { color: var(--accent); }
@@ -1207,9 +1208,9 @@ function renderMaps() {
   const th = ([k, lab, cls]) => { const on = mapSort ? mapSort.k === k : k === "map";
     return `<th data-k="${k}" class="${cls} sortable ${on ? "sorted" + ((mapSort?.dir ?? 1) > 0 ? " asc" : "") : ""}">${lab}</th>`; };
   $("mapTable").innerHTML = `<thead><tr>${MCOLS.map(th).join("")}<th class="styles-th">Styles</th><th class="more-th"></th></tr></thead>
-    <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}"><td>${name(m)}</td>
+    <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}"><td>${name(m)}${ytBtn(m)}</td>
       <td>${flag(m.wrCode)}${esc(m.wrName ?? "–")}</td>
-      <td class="num">${ytBtn(m)}${fmtTime(m.wrTime)}</td><td class="num muted">${wrDateCell(m.wrDate)}</td><td class="num muted">${fmtTime(m.at)}</td>
+      <td class="num">${fmtTime(m.wrTime)}</td><td class="num muted">${wrDateCell(m.wrDate)}</td><td class="num muted">${fmtTime(m.at)}</td>
       <td class="styles-td">${(m.tags || []).map(t => chip(t)).join("") || '<span class="muted">–</span>'}</td>
       <td class="more-td"><button type="button" class="mapmore" data-mi="${M.maps.indexOf(m)}" aria-label="More for ${esc(m.name)}" aria-haspopup="menu"><svg width="16" height="4" viewBox="0 0 16 4" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="14" cy="2" r="1.6"/></svg></button></td></tr>`).join("")}</tbody>`;
   $("mapTable").querySelectorAll("th.sortable").forEach(h => h.onclick = () => {
