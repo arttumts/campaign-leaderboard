@@ -1029,7 +1029,7 @@ function playerMain() {
     </div>
     ${M.styles.length ? `<div style="margin:-4px 0 12px"><div class="muted" style="font-size:12px;margin-bottom:4px">Strongest styles</div>${
       Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5)
-        .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR` : ""}`)).join("")}</div>` : ""}
+        .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR${w > 1 ? "s" : ""}` : ""}`)).join("")}</div>` : ""}
     ${latestTop10(r)}
     <div class="muted" style="font-size:12px;margin-bottom:4px">Campaigns <span style="opacity:.7">· click one to see its maps</span></div>
     <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow${camp[i] ? " click" : ""}" ${camp[i] ? `data-view="camp:${i}"` : ""}><span>${esc(c.name)}</span>
