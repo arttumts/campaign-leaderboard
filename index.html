@@ -1040,7 +1040,16 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
     d.maps.map((mi, j) => `<button type="button" data-k="${j}" class="${k === j ? "on" : ""}" title="${esc(M.maps[mi].name)}">${String(j + 1).padStart(2, "0")}</button>`).join("")}</div>`;
   let body;
   if (k < 0) {
-    body = `<h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable"><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
+    // newest WRs in this campaign: each map's current WR, latest first
+    const latest = d.maps.map((mi, j) => { const h = d.wrh?.[j]; const w = h?.[h.length - 1]; return w && {mi, j, t: w[0], name: w[1], code: w[2], score: w[3], kind: w[4]}; })
+      .filter(Boolean).sort((a, b) => b.t - a.t).slice(0, 5);
+    const lday = w => { const txt = new Date(w.t * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+      return w.kind === 1 ? `≤ ${txt}` : w.kind === 3 ? `≈ ${txt}` : txt; };
+    const latestHtml = latest.length ? `<h3 class="sub-h">Latest WRs</h3><div class="wrap"><table class="ptable latest">
+      <thead><tr><th>Date</th><th>Map</th><th>Player</th><th class="num">Time</th></tr></thead><tbody>${latest.map(w =>
+        `<tr class="click" data-k="${w.j}"><td class="muted">${lday(w)}</td><td>${esc(M.maps[w.mi].name)}</td><td>${flag(w.code)}${esc(w.name)}</td>
+         <td class="num">${fmtTime(w.score)}</td></tr>`).join("")}</tbody></table></div>` : "";
+    body = latestHtml + `<h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable"><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
       (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div>`;
   } else {
     const m = M.maps[d.maps[k]], list = d.e[k].filter(x => x[0] <= 100);
@@ -1063,6 +1072,7 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
   }
   $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2>${tabs}${body}`;
   $("playerBody").querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
+  $("playerBody").querySelectorAll(".latest tr.click").forEach(tr => tr.onclick = () => openCampaign(ci, +tr.dataset.k));
   $("playerBody").querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
     const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && r[R.name] === P[wr][0]); if (row) openPlayer(row); });
 }
