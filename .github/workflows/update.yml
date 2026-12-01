@@ -11,13 +11,13 @@ on:
   workflow_dispatch:        # manual: Actions → Update points → Run workflow
     inputs:
       mode:
-        description: "What to fetch: full update, club tags only (~270 requests) or WR dates only (~650 requests the first time)"
+        description: "What to fetch: full update, club tags only (~270 requests) or record dates only (WR + top-100 dates, ~650 requests the first time)"
         type: choice
         default: full
         options:
           - full
           - club-tags
-          - wr-dates
+          - dates
 
 permissions:
   contents: write
@@ -61,7 +61,7 @@ jobs:
           REQUEST_DELAY: "1.5"
           NAME_REQUESTS: "1000"
           ONLY_TAGS: ${{ inputs.mode == 'club-tags' && '1' || '0' }}
-          ONLY_WR: ${{ inputs.mode == 'wr-dates' && '1' || '0' }}
+          ONLY_WR: ${{ inputs.mode == 'dates' && '1' || '0' }}
         run: python fetch.py
 
       - name: Save state and site data

@@ -631,6 +631,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                         ev[3] if len(ev) > 3 else 0])
         return out
 
+    recdates = load_json(STATE / "recdates.json.gz", {})
+
     # one file per campaign with every map's top times: [position, time, world rank] (loaded when a campaign is opened)
     (OUT / "camp").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "camp").glob("*.json"):
@@ -640,8 +642,16 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         e = []
         for mi in mis:
             me = map_entries[mi]
+            rd = recdates.get(map_uids[mi], {})
+            def entry(i, p, t):
+                x = [p, t, int(world_rank[i])]
+                if p <= 100:                                  # when it was driven, if known for this exact time
+                    r = rd.get(account_ids[i])
+                    if r and r[0] == t:
+                        x.append(int(r[1]))
+                return x
             e.append([] if me is None else
-                     [[p, t, int(world_rank[i])] for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1])])
+                     [entry(i, p, t) for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1])])
         # campaign top 100 by campaign points: [world rank, points, campaign rank]
         col = np.round(camp[:, ci])
         o = np.argsort(-col, kind="stable")[:100]
@@ -786,6 +796,41 @@ def update_wr_history(api, campaigns, map_states, account_ids, mapinfo):
     print(f"WR history: {new} new WRs, {rebuilt} starting WRs dated.", flush=True)
 
 
+REC_DATES = int(os.getenv("REC_DATES", "700"))   # max maps per run whose top-100 record dates are refreshed
+
+
+def update_record_dates(api, campaigns, map_states, account_ids, mapinfo):
+    """When each top-100 time was driven: state/recdates.json.gz = {mapUid: {accountId: [time ms, unix time]}}.
+    One request per map covers its whole top 100; a map is asked again only for players whose time changed or
+    who are new in its top 100 (~650 requests the first time, then only maps where the top 100 moved)."""
+    path = STATE / "recdates.json.gz"
+    rec = load_json(path, {})
+    asked = 0
+    for c in campaigns:
+        for m in c["maps"]:
+            uid = m["uid"]
+            st = map_states.get(uid, {}).get("A")
+            map_id = mapinfo.get(uid, {}).get("id")
+            if not st or not st.get("e") or not map_id:
+                continue
+            top = {account_ids[e[0]]: e[2] for e in st["e"] if e[1] <= 100}
+            have = rec.setdefault(uid, {})
+            for aid in [a for a in have if a not in top]:          # dropped out of the top 100
+                del have[aid]
+            need = [a for a, sc in top.items() if have.get(a, [None])[0] != sc]
+            if not need or asked >= REC_DATES or api.requests >= MAX_REQUESTS - 20:
+                continue
+            rt = record_times(api, map_id, need)
+            asked += 1
+            if rt is None:
+                print("  record timestamps refused for this account; skipping record dates", flush=True)
+                break
+            for aid, (tm, ts) in rt.items():
+                have[aid] = [tm, ts]
+    save_json(path, rec, compress=True)
+    print(f"Record dates: refreshed {asked} maps.", flush=True)
+
+
 def wr_only():
     """ONLY_WR=1: date the current WRs / update the WR history only (one request per map the first time)."""
     campaigns = load_json(STATE / "campaigns.json", None)
@@ -797,6 +842,7 @@ def wr_only():
     mapinfo = map_info(api, [m["uid"] for c in campaigns for m in c["maps"]])
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
     update_wr_history(api, campaigns, map_states, acc["ids"], mapinfo)
+    update_record_dates(api, campaigns, map_states, acc["ids"], mapinfo)
     names = load_json(STATE / "names.json.gz", {})
     countries, tmx = zone_countries(None), load_json(STATE / "tmx.json", {})
     tags = load_json(STATE / "clubtags.json.gz", {"tags": {}})["tags"]
@@ -867,6 +913,7 @@ def main():
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in campaigns for m in c["maps"]}
 
     update_wr_history(api, campaigns, map_states, accounts.ids, mapinfo)
+    update_record_dates(api, campaigns, map_states, accounts.ids, mapinfo)
     names = load_json(STATE / "names.json.gz", {})
     _, wanted = build(campaigns, map_states, accounts.ids, accounts.zones, countries, names, "", now, mapinfo, tmx)
     names = display_names(wanted)

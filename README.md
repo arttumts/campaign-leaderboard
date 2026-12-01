@@ -60,5 +60,7 @@ Each new WR is dated with its own record timestamp (one Core request per new WR)
 The history starts from the WR that stood when tracking began; that WR is dated by its record timestamp
 (one request per map, ~650, once). Older WRs are not reconstructed: a WR that its holder later beat
 themselves is no longer in the leaderboard, so a rebuilt history would be incomplete.
-Run it on its own with Actions → Update points → mode "wr-dates".
+The date of every top-100 time is kept too (state/recdates.json.gz): one request per map the first time, then
+only for maps whose top 100 changed.
+Run these on their own with Actions → Update points → mode "dates".
 The history shows in a map's view (Maps tab → click a map, or a campaign's map tabs).
