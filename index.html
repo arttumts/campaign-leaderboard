@@ -1043,8 +1043,7 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
     // newest WRs in this campaign: each map's current WR, latest first
     const latest = d.maps.map((mi, j) => { const h = d.wrh?.[j]; const w = h?.[h.length - 1]; return w && {mi, j, t: w[0], name: w[1], code: w[2], score: w[3], kind: w[4]}; })
       .filter(Boolean).sort((a, b) => b.t - a.t).slice(0, 5);
-    const lday = w => { const txt = new Date(w.t * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
-      return w.kind === 1 ? `≤ ${txt}` : w.kind === 3 ? `≈ ${txt}` : txt; };
+    const lday = w => wrWhen(w.t, w.kind);
     const latestHtml = latest.length ? `<h3 class="sub-h">Latest WRs</h3><div class="wrap"><table class="ptable latest">
       <thead><tr><th>Date</th><th>Map</th><th>Player</th><th class="num">Time</th></tr></thead><tbody>${latest.map(w =>
         `<tr class="click" data-k="${w.j}"><td class="muted">${lday(w)}</td><td>${esc(M.maps[w.mi].name)}</td><td>${flag(w.code)}${esc(w.name)}</td>
@@ -1056,9 +1055,7 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
     // WR history, newest first: when the change was seen, holder, time and the improvement on the previous WR
     // kind: 0 exact (seen by this site), 1 WR when tracking started (date unknown), 2 imported, 3 date = when seen, 4 starting WR (exact)
     const hist = (d.wrh?.[k] || []).map((h, j, a) => ({t: h[0], name: h[1], code: h[2], score: h[3], kind: h[4], gain: j ? a[j - 1][3] - h[3] : null})).reverse();
-    const DATE_TIP = {1: "WR when tracking started; set on or before this date", 3: "Date when the site saw this WR"};
-    const dateCell = h => h.kind === 1 || h.kind === 3 ? `<span data-tip="${DATE_TIP[h.kind]}">${h.kind === 1 ? "≤" : "≈"} ${day(h.t)}</span>` : day(h.t);
-    const day = t => new Date(t * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+    const dateCell = h => wrWhen(h.t, h.kind);
     const histHtml = hist.length ? `<h3 class="sub-h">WR history <span class="muted" style="font-weight:400;font-size:13px">· ${hist.length} record${hist.length === 1 ? "" : "s"}</span></h3>
       <div class="wrap"><table class="ptable wrh"><thead><tr><th>Date</th><th>Player</th><th class="num">Time</th><th class="num">Improvement</th></tr></thead><tbody>${
         hist.map((h, j) => `<tr><td class="muted">${dateCell(h)}</td>
@@ -1077,11 +1074,17 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
     const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && r[R.name] === P[wr][0]); if (row) openPlayer(row); });
 }
 
-// when the current WR was driven: exact for kinds 0 and 2, "≤ date" when not known yet, "≈ date" when only seen
-const wrDateCell = d => { if (!d) return dash;
-  const txt = new Date(d[0] * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
-  return d[1] === 1 ? `<span data-tip="Not known yet; driven on or before this date">≤ ${txt}</span>`
-    : d[1] === 3 ? `<span data-tip="Date when the site saw this WR">≈ ${txt}</span>` : txt; };
+// a WR's date: hovering shows the full date and time in the visitor's own time zone.
+// kind 1 = not known yet ("≤ date", on or before), kind 3 = when the site saw it ("≈ date"), others exact
+const fullTime = t => new Date(t * 1000).toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric",
+  hour: "2-digit", minute: "2-digit", timeZoneName: "short"});
+const wrWhen = (t, kind) => {
+  if (t == null) return dash;
+  const txt = new Date(t * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+  if (kind === 1) return `<span data-tip="Not known yet; driven on or before this date">≤ ${txt}</span>`;
+  if (kind === 3) return `<span data-tip="Seen by the site ${esc(fullTime(t))}">≈ ${txt}</span>`;
+  return `<span class="when" data-tip="${esc(fullTime(t))}">${txt}</span>`; };
+const wrDateCell = d => d ? wrWhen(d[0], d[1]) : dash;
 // Maps tab: click a heading to sort by it (again to reverse); default is campaign order
 let mapSort = null;
 function renderMaps() {
