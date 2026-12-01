@@ -919,7 +919,9 @@ function renderRanking() {
 // points for one map position (same formula as fetch.py)
 const mapPts = p => { if (p <= 10) return 40000 / p; const t = Math.ceil(Math.log10(p)), b = 4000 / 2 ** (t - 1);
   return b * (1 + (10 ** t - p) / (9 * 10 ** (t - 1))); };
-const mapLink = m => m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name);
+// map names link to the map's leaderboard on trackmania.io
+const mapUrl = m => m.uid ? `https://trackmania.io/#/leaderboard/${encodeURIComponent(m.uid)}` : null;
+const mapLink = m => mapUrl(m) ? `<a class="maplink" href="${mapUrl(m)}" target="_blank" rel="noopener" data-tip="Open on trackmania.io">${esc(m.name)}</a>` : esc(m.name);
 const campCache = {};
 const loadCamp = ci => campCache[ci] ??= fetch(`data/camp/${ci}.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); });
 const ARROW = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -1112,7 +1114,7 @@ function renderMaps() {
   const sid = sv === "" ? null : M.styles[sv].id;
   const maps = M.maps.filter(m => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)));
   $("mapCount").textContent = `${maps.length} maps`;
-  const name = m => (m.tmx ? `<a class="maplink" href="https://trackmania.exchange/mapshow/${m.tmx}" target="_blank" rel="noopener">${esc(m.name)}</a>` : esc(m.name))
+  const name = m => mapLink(m)
     + (cv === "all" && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
   const MCOLS = [["map", "Map", "", 1], ["player", "Player", "", 1], ["wr", "WR", "num", 1], ["driven", "Driven", "num", -1], ["at", "AT", "num", 1]];
   const mval = (m, k) => k === "map" ? M.maps.indexOf(m) : k === "player" ? (m.wrName || "").toLowerCase()

@@ -524,7 +524,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             tm = tmx["maps"].get(m["uid"], {})
             real = mapinfo.get(m["uid"], {}).get("name")
             map_uids.append(m["uid"])
-            maps_out.append({"name": real or m["name"], "c": ci, "n": len(entries), "at": mapinfo.get(m["uid"], {}).get("at"),
+            maps_out.append({"name": real or m["name"], "uid": m["uid"], "c": ci, "n": len(entries), "at": mapinfo.get(m["uid"], {}).get("at"),
                              "tmx": tm.get("id"), "tags": tm.get("tags", []),
                              "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None,
                              "wrDate": wr_date(m["uid"], account_ids[wr[0]], wr[2], st["A"]["t"]) if wr else None})
