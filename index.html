@@ -299,8 +299,6 @@
   .chip i, .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,.25); flex: none; }
   .dot { margin-right: 10px; vertical-align: 1px; }
   .chip b { color: var(--accent); font-weight: 600; }
-  a.maplink { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--muted); }
-  a.maplink:hover { color: var(--accent); border-color: var(--accent); }
   .wide { grid-column: 1 / -1; }
   .push-right { margin-left: auto; }
   .dd-pop.right { left: auto; right: 0; }
@@ -973,33 +971,26 @@ function placeMenu(el, alignLeft) {
   mapMenu.style.left = Math.max(8, Math.min(innerWidth - w - 8, alignLeft ? r.left : r.right - w)) + "px";
   mapMenu.style.top = (r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6) + "px";
 }
-function openNameMenu(a) {
-  const m = M.maps[+a.dataset.mi];
-  mapMenu.innerHTML = `<button type="button" role="menuitem" data-video>${PLAY_ICON}Watch the WR video</button>
-    <a role="menuitem" href="${mapUrl(m)}" target="_blank" rel="noopener">${ARROW_OUT}Open on trackmania.io</a>`;
-  placeMenu(a, true);
-  mapMenu.querySelector("[data-video]").onclick = () => { mapMenu.hidden = true; openVideo(m.yt, m.name); };
-  mapMenu.querySelector("a").onclick = () => { mapMenu.hidden = true; };
-}
 function openMapMenu(btn) {
   const m = M.maps[+btn.dataset.mi];
   const item = (href, label, icon, attrs = "") => href ? `<a role="menuitem" href="${href}" target="_blank" rel="noopener"${attrs}>${icon}${label}</a>` : "";
   const copy = (val, label) => val ? `<button type="button" role="menuitem" data-copy="${esc(String(val))}">${COPY_ICON}${label}</button>` : "";
-  mapMenu.innerHTML = item(m.tmx ? `https://trackmania.exchange/mapshow/${m.tmx}` : null, "Open on TMX", ARROW_OUT)
+  mapMenu.innerHTML = (m.yt ? `<button type="button" role="menuitem" data-video>${PLAY_ICON}Watch the WR video</button>` : "")
+    + item(m.tmx ? `https://trackmania.exchange/mapshow/${m.tmx}` : null, "Open on TMX", ARROW_OUT)
     + item(mapUrl(m), "Open on trackmania.io", ARROW_OUT) + `<hr>` + copy(m.tmx, "Copy TMX ID") + copy(m.uid, "Copy UID");
   placeMenu(btn, false);
+  const v = mapMenu.querySelector("[data-video]");
+  if (v) v.onclick = () => { mapMenu.hidden = true; openVideo(m.yt, m.name); };
   mapMenu.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) {}
     b.innerHTML = `${COPY_ICON}Copied!`; setTimeout(() => { mapMenu.hidden = true; }, 600); });
   mapMenu.querySelectorAll("a").forEach(a => a.onclick = () => { mapMenu.hidden = true; });
 }
 document.addEventListener("click", e => {
-  const btn = e.target.closest(".mapmore"), name = e.target.closest("a.maplink[aria-haspopup]");
-  const el = btn || name;
-  if (el) { e.stopPropagation(); e.preventDefault();
-    const key = (btn ? "more:" : "name:") + el.dataset.mi;
-    if (!mapMenu.hidden && mapMenu.dataset.key === key) mapMenu.hidden = true;     // same control again: close
-    else { mapMenu.dataset.key = key; btn ? openMapMenu(btn) : openNameMenu(name); }
+  const btn = e.target.closest(".mapmore");
+  if (btn) { e.stopPropagation(); e.preventDefault();
+    if (!mapMenu.hidden && mapMenu.dataset.mi === btn.dataset.mi) mapMenu.hidden = true;     // same button again: close
+    else { mapMenu.dataset.mi = btn.dataset.mi; openMapMenu(btn); }
     return; }
   if (!e.target.closest(".mapmenu")) mapMenu.hidden = true;
 }, true);
@@ -1007,9 +998,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") mapMenu.hidd
 document.addEventListener("scroll", () => { mapMenu.hidden = true; }, true);
 // map names link to the map's leaderboard on trackmania.io
 const mapUrl = m => m.uid ? `https://trackmania.io/#/leaderboard/${encodeURIComponent(m.uid)}` : null;
-// a map with a WR video asks which to open (video or trackmania.io); others open trackmania.io straight away
-const mapLink = m => mapUrl(m) ? `<a class="maplink" href="${mapUrl(m)}" target="_blank" rel="noopener" data-mi="${M.maps.indexOf(m)}"${
-  m.yt ? ` aria-haspopup="menu"` : ` data-tip="Open on trackmania.io"`}>${esc(m.name)}</a>` : esc(m.name);
+// map names are plain text; the "⋯" menu on the Maps tab has the video and the outside links
+const mapLink = m => esc(m.name);
 const campCache = {};
 const loadCamp = ci => campCache[ci] ??= fetch(`data/camp/${ci}.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); });
 const ARROW = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
