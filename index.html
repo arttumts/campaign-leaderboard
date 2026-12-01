@@ -215,7 +215,11 @@
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
   #mapTable .styles-th, #mapTable .styles-td { text-align: right; padding-left: 28px; }
   .ptable.mapt { table-layout: fixed; }
-  .mapt .c-rank { width: 44px; } .mapt .c-time { width: 96px; } .mapt .c-diff { width: 112px; }
+  .mapt .c-rank { width: 44px; } .mapt .c-time { width: 190px; }
+  .mapt .tcell { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .mapt .tcell .t { display: inline-block; min-width: 76px; text-align: right; }
+  .mapt .tcell .d { display: inline-block; margin-left: 8px; font-size: 13px; }
+  .mapt .behind { color: #e07b7b; }
   .mapt .c-date { width: 124px; } .mapt .c-pts { width: 80px; }
   .mapt td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .latest .gain, .mapt .gain { color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -1066,19 +1070,21 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
     const hist = (d.wrh?.[k] || []).map((h, j, a) => ({t: h[0], name: h[1], code: h[2], score: h[3], kind: h[4], gain: j ? a[j - 1][3] - h[3] : null})).reverse();
     const dateCell = h => wrWhen(h.t, h.kind);
     // WR history and top 100 share one column layout, so player, time, difference and date line up
-    const COLG = `<colgroup><col class="c-rank"><col><col class="c-time"><col class="c-diff"><col class="c-date"><col class="c-pts"></colgroup>`;
+    const COLG = `<colgroup><col class="c-rank"><col><col class="c-time"><col class="c-date"><col class="c-pts"></colgroup>`;
+    // time with the difference beside it: red "+gap" behind the WR (top 100), green "−gain" on the previous WR (history)
+    const timeCell = (t, diff, cls = "") => `<td class="tcell"><span class="t ${cls}">${fmtTime(t)}</span><span class="d">${diff}</span></td>`;
     const wrT = list[0]?.[1];
     const histHtml = hist.length ? `<h3 class="sub-h">WR history <span class="muted" style="font-weight:400;font-size:13px">· ${hist.length} record${hist.length === 1 ? "" : "s"}</span></h3>
-      <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th></th><th>Player</th><th class="num">Time</th><th class="num">Improvement</th><th class="num">Date</th><th></th></tr></thead><tbody>${
-        hist.map((h, j) => `<tr><td></td><td>${flag(h.code)}${esc(h.name)}</td><td class="num ${j === 0 ? "r1" : ""}">${fmtTime(h.score)}</td>
-          <td class="num">${h.gain != null ? `<span class="gain">−${(h.gain / 1000).toFixed(3)}</span>` : dash}</td>
+      <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th></th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Date</th><th></th></tr></thead><tbody>${
+        hist.map((h, j) => `<tr><td></td><td>${flag(h.code)}${esc(h.name)}</td>
+          ${timeCell(h.score, h.gain != null ? `<span class="gain">(−${(h.gain / 1000).toFixed(3)})</span>` : "", j === 0 ? "r1" : "")}
           <td class="num muted">${dateCell(h)}</td><td></td></tr>`).join("")}</tbody></table></div>
       <p class="muted" style="font-size:12px;margin:6px 0 0">The history starts from the WR that stood when the site began tracking; older WRs aren't shown yet.</p>` : "";
     body = `<h3 class="sub-h">${mapLink(m)} <span class="muted" style="font-weight:400;font-size:13px">· AT ${fmtTime(m.at)}</span></h3>${histHtml}
       <h3 class="sub-h">Top 100</h3>
-      <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="num">Time</th><th class="num">Gap to WR</th><th class="num">Date</th><th class="num">Points</th></tr></thead><tbody>${
-      list.map(([p, t, wr, ts]) => `<tr><td class="num ${p <= 3 ? "r" + p : ""}">${p}</td><td>${person(wr)}</td><td class="num">${fmtTime(t)}</td>
-        <td class="num muted">${p === 1 || wrT == null ? dash : "+" + ((t - wrT) / 1000).toFixed(3)}</td>
+      <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Date</th><th class="num">Points</th></tr></thead><tbody>${
+      list.map(([p, t, wr, ts]) => `<tr><td class="num ${p <= 3 ? "r" + p : ""}">${p}</td><td>${person(wr)}</td>
+        ${timeCell(t, p === 1 || wrT == null ? "" : `<span class="behind">(+${((t - wrT) / 1000).toFixed(3)})</span>`)}
         <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`).join("")}</tbody></table></div>`;
   }
   $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2>${tabs}${body}`;
