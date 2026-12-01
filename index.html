@@ -952,7 +952,7 @@ const ytBtn = m => m.yt ? `<button type="button" class="ytb" data-yt="${esc(m.yt
 function openVideo(id, title) {
   $("videoBody").innerHTML = `<h3 class="sub-h" style="margin-top:0">${esc(title)}</h3>
     <div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" title="${esc(title)} world record"
-      allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe></div>
     <p class="muted" style="font-size:12px;margin:8px 0 0">Video by <a href="https://www.youtube.com/watch?v=${encodeURIComponent(id)}" target="_blank" rel="noopener">Trackmania 2020 World Records on YouTube</a></p>`;
   $("video").showModal();
 }
