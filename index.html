@@ -214,7 +214,7 @@
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
   #mapTable .styles-th, #mapTable .styles-td { text-align: right; padding-left: 28px; }
-  .wrh .gain { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .latest .gain, .wrh .gain { color: var(--accent); font-variant-numeric: tabular-nums; }
   .campgrid .card.click { cursor: pointer; position: relative; isolation: isolate;
     transition: box-shadow .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
   /* the colour glow is a layer that fades in (gradients themselves can't be animated) */
@@ -404,6 +404,9 @@ if (window.ResizeObserver) {
   document.addEventListener("mousemove", e => {
     const el = e.target.closest?.("[data-tip]");
     if (!el) { tip.hidden = true; return; }
+    // an open dialog sits in the browser's top layer, above everything else: show the tip inside it then
+    const host = el.closest("dialog[open]") || document.body;
+    if (tip.parentElement !== host) host.append(tip);
     tip.textContent = el.dataset.tip; tip.hidden = false;
     tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px";
   });
@@ -1041,13 +1044,15 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
   let body;
   if (k < 0) {
     // newest WRs in this campaign: each map's current WR, latest first
-    const latest = d.maps.map((mi, j) => { const h = d.wrh?.[j]; const w = h?.[h.length - 1]; return w && {mi, j, t: w[0], name: w[1], code: w[2], score: w[3], kind: w[4]}; })
+    const latest = d.maps.map((mi, j) => { const h = d.wrh?.[j]; const w = h?.[h.length - 1], prev = h?.[h.length - 2];
+        return w && {mi, j, t: w[0], name: w[1], code: w[2], score: w[3], kind: w[4], gain: prev ? prev[3] - w[3] : null}; })
       .filter(Boolean).sort((a, b) => b.t - a.t).slice(0, 5);
     const lday = w => wrWhen(w.t, w.kind);
     const latestHtml = latest.length ? `<h3 class="sub-h">Latest WRs</h3><div class="wrap"><table class="ptable latest">
-      <thead><tr><th>Date</th><th>Map</th><th>Player</th><th class="num">Time</th></tr></thead><tbody>${latest.map(w =>
+      <thead><tr><th>Date</th><th>Map</th><th>Player</th><th class="num">Time</th><th class="num">Improvement</th></tr></thead><tbody>${latest.map(w =>
         `<tr class="click" data-k="${w.j}"><td class="muted">${lday(w)}</td><td>${esc(M.maps[w.mi].name)}</td><td>${flag(w.code)}${esc(w.name)}</td>
-         <td class="num">${fmtTime(w.score)}</td></tr>`).join("")}</tbody></table></div>` : "";
+         <td class="num">${fmtTime(w.score)}</td>
+         <td class="num">${w.gain != null ? `<span class="gain">−${(w.gain / 1000).toFixed(3)}</span>` : dash}</td></tr>`).join("")}</tbody></table></div>` : "";
     body = latestHtml + `<h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable"><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
       (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div>`;
   } else {
