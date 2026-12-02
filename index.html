@@ -373,6 +373,7 @@
 
   <section id="maps" class="hidden">
     <div class="tools"><select id="mapCamp"><option value="all">All campaigns</option></select><select id="mapStyle"><option value="">All styles</option></select><span class="count" id="mapCount"></span></div>
+    <div id="mapLatest"></div>
     <div class="wrap"><table id="mapTable"></table></div>
   </section>
 
@@ -1157,7 +1158,10 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
         `<tr class="click" data-k="${w.j}"><td class="muted">${lday(w)}</td><td>${esc(M.maps[w.mi].name)}</td><td>${flag(w.code)}${esc(w.name)}</td>
          <td class="num">${fmtTime(w.score)}</td>
          <td class="num">${w.gain != null ? `<span class="gain">−${(w.gain / 1000).toFixed(3)}</span>` : dash}</td></tr>`).join("")}</tbody></table></div>` : "";
-    body = latestHtml + `<h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable"><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
+    const l10 = d.maps.flatMap((mi, j) => (d.e[j] || []).filter(x => x[0] <= 10 && x[3])
+        .map(x => ({mi, j, p: x[0], t: x[1], ts: x[3], name: P[x[2]]?.[0] ?? `world #${fmt(x[2])}`, code: P[x[2]]?.[1] ?? ""})))
+      .sort((a, b) => b.ts - a.ts).slice(0, 5);
+    body = latestHtml + latest10Html(l10, x => `data-k="${x.j}"`) + `<h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable"><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
       (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div>`;
   } else {
     const m = M.maps[d.maps[k]], list = d.e[k].filter(x => x[0] <= 100);
@@ -1203,11 +1207,28 @@ const wrWhen = (t, kind) => {
 const wrDateCell = d => d ? wrWhen(d[0], d[1]) : dash;
 // Maps tab: click a heading to sort by it (again to reverse); default is campaign order
 let mapSort = null;
+// newest top 10 times: items {mi, p, t, ts, name, code}; attr(item) gives the row's click attribute
+function latest10Html(items, attr, title = "Latest top 10s") {
+  if (!items.length) return "";
+  return `<h3 class="sub-h">${title}</h3><div class="wrap"><table class="ptable latest">
+    <thead><tr><th>Date</th><th>Map</th><th>Player</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th></tr></thead><tbody>${items.map(x => {
+      const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : null;
+      return `<tr class="click" ${attr(x)}><td class="muted">${wrWhen(x.ts, 0)}</td><td>${esc(m.name)}</td><td>${flag(x.code)}${esc(x.name)}</td>
+        <td class="num ${x.p <= 3 ? "r" + x.p : ""}">#${x.p}</td><td class="num">${fmtTime(x.t)}</td>
+        <td class="num">${gap > 0 ? `<span class="behind">+${(gap / 1000).toFixed(3)}</span>` : dash}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+
 function renderMaps() {
   const cv = $("mapCamp").value, sv = $("mapStyle").value;
   const sid = sv === "" ? null : M.styles[sv].id;
   const maps = M.maps.filter(m => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)));
   $("mapCount").textContent = `${maps.length} maps`;
+  const shown = new Set(maps.map(m => M.maps.indexOf(m)));
+  const l10 = (M.latest10 || []).filter(x => shown.has(x[0])).slice(0, 5)
+    .map(([mi, p, t, ts, name, code]) => ({mi, p, t, ts, name, code}));
+  $("mapLatest").innerHTML = latest10Html(l10, x => `data-mi="${x.mi}"`) + (l10.length ? `<h3 class="sub-h">Maps</h3>` : "");
+  $("mapLatest").querySelectorAll("tr[data-mi]").forEach(tr => tr.onclick = () => {
+    const mi = +tr.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); });
   const name = m => mapLink(m)
     + (cv === "all" && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
   const MCOLS = [["map", "Map", "", 1], ["player", "Player", "", 1], ["wr", "WR", "num", 1], ["driven", "Driven", "num", -1], ["at", "AT", "num", 1]];

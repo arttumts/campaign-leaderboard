@@ -645,9 +645,10 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     (OUT / "camp").mkdir(parents=True, exist_ok=True)
     for old in (OUT / "camp").glob("*.json"):
         old.unlink()
+    latest10 = []        # newest dated top 10 times, LATEST10 per campaign: [map, pos, time, ts, name, country]
     for ci in range(n_camp):
         mis = [mi for mi, m in enumerate(maps_out) if m["c"] == ci]
-        e = []
+        e, l10 = [], []
         for mi in mis:
             me = map_entries[mi]
             rd = recdates.get(map_uids[mi], {})
@@ -660,6 +661,12 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                 return x
             e.append([] if me is None else
                      [entry(i, p, t) for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1])])
+            if me is not None:
+                for i, p, t in zip(me[0].tolist(), me[1].tolist(), me[2].tolist()):
+                    r = rd.get(account_ids[i]) if p <= 10 else None
+                    if r and r[0] == t:
+                        l10.append([mi, p, t, int(r[1]), names.get(account_ids[i]) or account_ids[i][:8], zone_info[i][1]])
+        latest10 += sorted(l10, key=lambda x: -x[3])[:LATEST10]
         # campaign top 100 by campaign points: [world rank, points, campaign rank]
         col = np.round(camp[:, ci])
         o = np.argsort(-col, kind="stable")[:100]
@@ -719,6 +726,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "groups": groups,
         "fresh": {s: summary(fresh[s], {"A": 1, "B": B_DAYS, "C": C_DAYS}[s]) for s in SEGMENTS},
         "countryRows": COUNTRY_ROWS,
+        "latest10": sorted(latest10, key=lambda x: -x[3]),
     }
     save_json(OUT / "meta.json", meta)
     save_json(OUT / "top.json", top_rows)
@@ -727,6 +735,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     seen = set(wr_ids)
     wr_ids += [a for a in hist_ids if a not in seen]      # WR holders in the history need names too
     return meta, wr_ids
+
+
+LATEST10 = 25        # newest top 10 times kept per campaign for the Maps tab's "Latest top 10s"
 
 
 # --------------------------------------------------------------------------- main
