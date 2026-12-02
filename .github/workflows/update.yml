@@ -1,20 +1,23 @@
 name: Update points
 
 # Fetches leaderboards from Nadeo, rebuilds the data and deploys the site.
-# Each run is capped at MAX_REQUESTS, so the first full fetch (~65,000 requests)
-# takes several runs. After that, one daily run is about 2,400 requests.
+#   daily  (every night except Sun→Mon): ranks 1-100 of every map + record dates + WR videos, ~700-800 requests, ~20 min
+#   weekly (Sun→Mon night):              ranks 1-1000 of every map + the same, ~6,500-7,500 requests, ~3 h
+# Times are UTC: 00:17 UTC = 02:17 Finnish winter time, 22:17 UTC Sunday = 00:17 Monday Finnish winter time.
 
 on:
-  # Automatic daily run is disabled for now. Remove the # from the next two lines to enable it.
-  # schedule:
-  #   - cron: "23 2 * * *"   # every day ~02:23 UTC
+  schedule:
+    - cron: "17 0 * * 0,2-6"   # daily, every night except Monday's
+    - cron: "17 22 * * 0"      # weekly, Sunday 22:17 UTC
   workflow_dispatch:        # manual: Actions → Update points → Run workflow
     inputs:
       mode:
-        description: "What to fetch: full update, club tags only (~270 requests) or record dates + WR videos only (WR + top-100 dates, ~650 requests the first time)"
+        description: "daily = top 100 of every map, weekly = top 1000 of every map, full = mixed (current campaign top 1000 + rotation), club tags only, or record dates + WR videos only"
         type: choice
-        default: full
+        default: daily
         options:
+          - daily
+          - weekly
           - full
           - club-tags
           - dates
@@ -63,6 +66,8 @@ jobs:
           NAME_REQUESTS: "1000"
           ONLY_TAGS: ${{ inputs.mode == 'club-tags' && '1' || '0' }}
           ONLY_WR: ${{ inputs.mode == 'dates' && '1' || '0' }}
+          # scheduled runs: the Sunday-night cron is the weekly one, the other is daily
+          RANKS: ${{ (inputs.mode == 'weekly' || github.event.schedule == '17 22 * * 0') && 'all' || ((inputs.mode == 'daily' || github.event.schedule == '17 0 * * 0,2-6') && 'top100' || '') }}
         run: python fetch.py
 
       - name: Save state and site data

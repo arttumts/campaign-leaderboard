@@ -245,6 +245,9 @@ def fetch_segment(api: Nadeo, accounts: Accounts, uid: str, seg: str):
     return entries
 
 
+RANKS = os.getenv("RANKS", "")   # "top100" = only ranks 1-100 (daily run), "all" = ranks 1-1000 on every map (weekly run)
+
+
 def plan(campaigns, now):
     """Pick (map, segment) jobs for this run, most important first."""
     current = max(campaigns, key=lambda c: c["start"] or 0)
@@ -258,6 +261,13 @@ def plan(campaigns, now):
     jobs = []
     # A: every map, if older than ~a day (or missing)
     jobs += [(m, "A") for m in sorted(all_maps, key=lambda m: -ages[m["uid"]]["A"]) if ages[m["uid"]]["A"] > 0.8]
+    if RANKS == "top100":
+        return jobs
+    if RANKS == "all":                     # every map's ranks 101-1000 (and deeper, if DEPTH > 1000)
+        for seg in SEGMENTS:
+            if seg != "A":
+                jobs += [(m, seg) for m in sorted(all_maps, key=lambda m: -ages[m["uid"]][seg]) if ages[m["uid"]][seg] > 0.8]
+        return jobs
     # B: current campaign daily, older maps on rotation
     jobs += [(m, "B") for m in current["maps"] if ages[m["uid"]]["B"] > 0.8]
     for seg, days in (("B", B_DAYS), ("C", C_DAYS)):
