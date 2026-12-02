@@ -271,7 +271,8 @@
   .maptabs button:hover { color: var(--text); background: var(--hover); }
   /* campaign page: two columns on wide screens (latest lists | campaign top 100, map top 100 | WR history) */
   .cgrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0 40px; align-items: start; }
-  @media (max-width: 1050px) { .cgrid { grid-template-columns: minmax(0, 1fr); } }
+  .cgrid.narrow-left { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); }
+  @media (max-width: 1050px) { .cgrid, .cgrid.narrow-left { grid-template-columns: minmax(0, 1fr); } }
   .latest { table-layout: fixed; }
   .latest td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .latest .c-day { width: 126px; } .latest .c-rk { width: 58px; } .latest .c-tm { width: 92px; } .latest .c-df { width: 96px; }
@@ -1206,9 +1207,9 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const l10 = d.maps.flatMap((mi, j) => (d.e[j] || []).filter(x => x[0] <= 10 && x[3])
         .map(x => ({mi, j, p: x[0], t: x[1], ts: x[3], name: P[x[2]]?.[0] ?? `world #${fmt(x[2])}`, code: P[x[2]]?.[1] ?? ""})))
       .sort((a, b) => b.ts - a.ts).slice(0, 5);
-    body = `<div class="cgrid"><div>` + latestHtml + latest10Html(l10, x => `data-k="${x.j}"`) + `</div><div>`
-      + `<h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col><col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
-      (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div></div></div>`;
+    const latestCol = latestHtml + latest10Html(l10, x => `data-k="${x.j}"`);
+    body = `<div class="cgrid narrow-left"><div><h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col><col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
+      (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div></div><div>${latestCol}</div></div>`;
   } else {
     const m = M.maps[d.maps[k]], list = d.e[k].filter(x => x[0] <= 100);
     // WR history, newest first: when the change was seen, holder, time and the improvement on the previous WR
