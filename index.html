@@ -269,6 +269,9 @@
   .maptabs button { background: var(--panel2); border: 0; color: var(--muted); font: inherit; font-size: 12.5px; padding: 5px 9px; border-radius: 6px;
                     cursor: pointer; font-variant-numeric: tabular-nums; }
   .maptabs button:hover { color: var(--text); background: var(--hover); }
+  .backlink { background: none; border: 0; padding: 4px 0; margin: 2px 0 10px; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; }
+  .backlink:hover { color: var(--text); }
+  #campBody h2 { margin: 0 0 4px; font-size: 26px; }
   .maptabs button.on { color: #101010; background: var(--accent); font-weight: 600; }
   a.plink { color: inherit; text-decoration: none; } a.plink:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ptable td, .ptable th { padding: 7px 10px; }
@@ -377,6 +380,7 @@
     <div class="wrap"><table id="mapTable"></table></div>
   </section>
 
+  <section id="campview" class="hidden"><div id="campBody"></div></section>
   <section id="countries" class="hidden"><div class="wrap"><table id="countryTable"></table></div></section>
 
   <section id="stats" class="hidden">
@@ -621,9 +625,11 @@ function init() {
   fancySelect($("mapStyle"), {deco: styleDeco});
 
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
-    document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
-    ["ranking", "campaigns", "maps", "countries", "stats"].forEach(id => $(id).classList.toggle("hidden", id !== b.dataset.tab));
+    if (!$("campview").classList.contains("hidden")) try { history.pushState(null, "", listHash()); } catch (e) {}
+    showTab(b.dataset.tab);
   });
+  // the browser's back/forward buttons move between a campaign page and the tabs
+  addEventListener("popstate", () => { const h = campHash(); h ? openCampaign(h.ci, -1, h.mi, false) : showTab(lastTab); });
   $("q").oninput = () => { shown = 100; renderRanking(); };
   $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
@@ -633,11 +639,31 @@ function init() {
   if (params.get("country")) MS.country.set(params.get("country").split(",").filter(c => M.countries.some(x => x.code === c)));
   loadCountry();
   renderMaps(); renderCountries();
+  const h = campHash(); if (h) openCampaign(h.ci, -1, h.mi, false);
 }
+
+// tabs, and the campaign page that takes the place of the tab content
+const TABS = ["ranking", "campaigns", "maps", "countries", "stats"];
+let lastTab = "ranking";
+function showTab(tab) {
+  lastTab = tab;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
+  TABS.forEach(id => $(id).classList.toggle("hidden", id !== tab));
+  $("campview").classList.add("hidden");
+}
+// #campaign=25 (campaign page) or #campaign=25&map=640 (one map of it)
+function campHash() {
+  const p = new URLSearchParams(location.hash.slice(1)), c = p.get("campaign");
+  if (c == null || !M.campaigns[+c]) return null;
+  const mi = p.get("map");
+  return {ci: +c, mi: mi != null && M.maps[+mi]?.c === +c ? +mi : null};
+}
+const listHash = () => { const st = MS.country.state, codes = [...st.set];
+  return codes.length && st.mode === "include" ? `#country=${codes.join(",")}` : location.pathname; };
 
 async function loadCountry() {
   const st = MS.country.state, codes = [...st.set];
-  try { history.replaceState(null, "", codes.length && st.mode === "include" ? `#country=${codes.join(",")}` : location.pathname); } catch (e) {}
+  if (!campHash()) try { history.replaceState(null, "", listHash()); } catch (e) {}
   if (!codes.length) rows = TOP;
   else if (st.mode === "exclude") rows = TOP.filter(r => !st.set.has(r[R.code]));
   else {
@@ -1131,14 +1157,24 @@ function renderCampaigns() {
     el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCampaign(+el.dataset.ci); } }; });
 }
 
-// Campaign top 100 (by campaign points), or one map's top 100, in the same dialog as the player card
-async function openCampaign(ci, k = -1, mapIdx = null) {
-  playerRow = null;
-  const c = M.campaigns[ci];
-  if (!$("player").open) { $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2><div class="muted">Loading …</div>`; $("player").showModal(); }
+// Campaign page (in place of the tab content): campaign top 100 by campaign points, or one map's WR history and top 100.
+// push = add a browser history entry, so the back button returns to where the visitor came from.
+let campSeq = 0;
+async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
+  const c = M.campaigns[ci], seq = ++campSeq, body0 = $("campBody");
+  document.querySelectorAll("dialog[open]").forEach(dl => dl.close());
+  const wasOpen = !$("campview").classList.contains("hidden");
+  TABS.forEach(id => $(id).classList.add("hidden"));
+  $("campview").classList.remove("hidden");
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab === lastTab));
+  const back = `<button type="button" class="backlink">← ${$("tabs").querySelector(`[data-tab="${lastTab}"]`).textContent}</button>`;
+  if (!wasOpen) body0.innerHTML = `${back}<h2>${esc(c.name)}</h2><div class="muted">Loading …</div>`;
   let d;
-  try { d = await loadCamp(ci); } catch (e) { $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
+  try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${esc(c.name)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
+  if (seq !== campSeq) return;
   if (mapIdx != null) k = d.maps.indexOf(mapIdx);
+  const hash = `#campaign=${ci}${k >= 0 ? `&map=${d.maps[k]}` : ""}`;
+  if (location.hash !== hash) try { history[push && !wasOpen ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
   const P = d.players || {};
   const person = wr => { const p = P[wr]; if (!p) return `<span class="muted">world #${fmt(wr)}</span>`;
     const row = TOP.find(r => r[R.rank] === wr && r[R.name] === p[0]);
@@ -1187,10 +1223,13 @@ async function openCampaign(ci, k = -1, mapIdx = null) {
         ${timeCell(t, p === 1 ? (m.wrTime === t ? ytBtn(m) : "") : wrT == null ? "" : `<span class="behind">(+${((t - wrT) / 1000).toFixed(3)})</span>`)}
         <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`).join("")}</tbody></table></div>`;
   }
-  $("playerBody").innerHTML = `<h2>${esc(c.name)}</h2>${tabs}${body}`;
-  $("playerBody").querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
-  $("playerBody").querySelectorAll(".latest tr.click").forEach(tr => tr.onclick = () => openCampaign(ci, +tr.dataset.k));
-  $("playerBody").querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
+  const B = $("campBody"), top0 = B.getBoundingClientRect().top + scrollY;
+  B.innerHTML = `${back}<h2>${esc(c.name)}</h2>${tabs}${body}`;
+  if (!wasOpen || scrollY > top0) scrollTo({top: wasOpen ? Math.max(0, top0 - 120) : 0});
+  B.querySelector(".backlink").onclick = () => { try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); };
+  B.querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
+  B.querySelectorAll(".latest tr.click").forEach(tr => tr.onclick = () => openCampaign(ci, +tr.dataset.k));
+  B.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
     const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && r[R.name] === P[wr][0]); if (row) openPlayer(row); });
 }
 
