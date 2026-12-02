@@ -244,7 +244,7 @@
   .mapt .tcell .d { display: inline-block; margin-left: 8px; font-size: 13px; }
   .mapt .behind, .latest .behind { color: #e07b7b; font-variant-numeric: tabular-nums; }
   .mapt .c-date { width: 124px; } .mapt .c-pts { width: 80px; }
-  .mapt td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mapt td:nth-child(2), .mapt td:first-child:not(.num) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .latest .gain, .mapt .gain { color: var(--accent); font-variant-numeric: tabular-nums; }
   .campgrid .card.click { cursor: pointer; position: relative; isolation: isolate;
     transition: box-shadow .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
@@ -269,6 +269,14 @@
   .maptabs button { background: var(--panel2); border: 0; color: var(--muted); font: inherit; font-size: 12.5px; padding: 5px 9px; border-radius: 6px;
                     cursor: pointer; font-variant-numeric: tabular-nums; }
   .maptabs button:hover { color: var(--text); background: var(--hover); }
+  /* campaign page: two columns on wide screens (latest lists | campaign top 100, map top 100 | WR history) */
+  .cgrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0 40px; align-items: start; }
+  @media (max-width: 1050px) { .cgrid { grid-template-columns: minmax(0, 1fr); } }
+  .latest { table-layout: fixed; }
+  .latest td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .latest .c-day { width: 126px; } .latest .c-rk { width: 58px; } .latest .c-tm { width: 92px; } .latest .c-df { width: 96px; }
+  .ctop { table-layout: fixed; } .ctop .c-n { width: 52px; } .ctop .c-p { width: 110px; }
+  .maptitle { margin-bottom: 0; font-size: 18px; }
   .backlink { background: none; border: 0; padding: 4px 0; margin: 2px 0 10px; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; }
   .backlink:hover { color: var(--text); }
   #campBody h2 { margin: 0 0 4px; font-size: 26px; }
@@ -1190,6 +1198,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
       .filter(Boolean).sort((a, b) => b.t - a.t).slice(0, 5);
     const lday = w => wrWhen(w.t, w.kind);
     const latestHtml = latest.length ? `<h3 class="sub-h">Latest WRs</h3><div class="wrap"><table class="ptable latest">
+      <colgroup><col class="c-day"><col><col><col class="c-tm"><col class="c-df"></colgroup>
       <thead><tr><th>Date</th><th>Map</th><th>Player</th><th class="num">Time</th><th class="num">Improvement</th></tr></thead><tbody>${latest.map(w =>
         `<tr class="click" data-k="${w.j}"><td class="muted">${lday(w)}</td><td>${esc(M.maps[w.mi].name)}</td><td>${flag(w.code)}${esc(w.name)}</td>
          <td class="num">${fmtTime(w.score)}</td>
@@ -1197,8 +1206,9 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const l10 = d.maps.flatMap((mi, j) => (d.e[j] || []).filter(x => x[0] <= 10 && x[3])
         .map(x => ({mi, j, p: x[0], t: x[1], ts: x[3], name: P[x[2]]?.[0] ?? `world #${fmt(x[2])}`, code: P[x[2]]?.[1] ?? ""})))
       .sort((a, b) => b.ts - a.ts).slice(0, 5);
-    body = latestHtml + latest10Html(l10, x => `data-k="${x.j}"`) + `<h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable"><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
-      (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div>`;
+    body = `<div class="cgrid"><div>` + latestHtml + latest10Html(l10, x => `data-k="${x.j}"`) + `</div><div>`
+      + `<h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col><col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
+      (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div></div></div>`;
   } else {
     const m = M.maps[d.maps[k]], list = d.e[k].filter(x => x[0] <= 100);
     // WR history, newest first: when the change was seen, holder, time and the improvement on the previous WR
@@ -1211,17 +1221,19 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const timeCell = (t, diff, cls = "") => `<td class="tcell"><span class="t ${cls}">${fmtTime(t)}</span><span class="d">${diff}</span></td>`;
     const wrT = list[0]?.[1];
     const histHtml = hist.length ? `<h3 class="sub-h">WR history <span class="muted" style="font-weight:400;font-size:13px">· ${hist.length} record${hist.length === 1 ? "" : "s"}</span></h3>
-      <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th></th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Date</th><th></th></tr></thead><tbody>${
-        hist.map((h, j) => `<tr><td></td><td>${flag(h.code)}${esc(h.name)}</td>
+      <div class="wrap"><table class="ptable mapt"><colgroup><col><col class="c-time"><col class="c-date"></colgroup><thead><tr><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Date</th></tr></thead><tbody>${
+        hist.map((h, j) => `<tr><td>${flag(h.code)}${esc(h.name)}</td>
           ${timeCell(h.score, (h.gain != null ? `<span class="gain">(−${(h.gain / 1000).toFixed(3)})</span>` : "") + (j === 0 && m.wrTime === h.score ? ytBtn(m) : ""), j === 0 ? "r1" : "")}
-          <td class="num muted">${dateCell(h)}</td><td></td></tr>`).join("")}</tbody></table></div>
+          <td class="num muted">${dateCell(h)}</td></tr>`).join("")}</tbody></table></div>
       <p class="muted" style="font-size:12px;margin:6px 0 0">The history starts from the WR that stood when the site began tracking; older WRs aren't shown yet.</p>` : "";
-    body = `<h3 class="sub-h">${mapLink(m)} <span class="muted" style="font-weight:400;font-size:13px">· AT ${fmtTime(m.at)}</span></h3>${histHtml}
-      <h3 class="sub-h">Top 100</h3>
+    // two columns on wide screens: top 100 on the left, WR history on the right
+    body = `<h3 class="sub-h maptitle">${mapLink(m)} <span class="muted" style="font-weight:400;font-size:13px">· AT ${fmtTime(m.at)}</span></h3>
+      <div class="cgrid"><div><h3 class="sub-h">Top 100</h3>
       <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Date</th><th class="num">Points</th></tr></thead><tbody>${
       list.map(([p, t, wr, ts]) => `<tr><td class="num ${p <= 3 ? "r" + p : ""}">${p}</td><td>${person(wr)}</td>
         ${timeCell(t, p === 1 ? (m.wrTime === t ? ytBtn(m) : "") : wrT == null ? "" : `<span class="behind">(+${((t - wrT) / 1000).toFixed(3)})</span>`)}
-        <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`).join("")}</tbody></table></div>`;
+        <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`).join("")}</tbody></table></div></div>
+      <div>${histHtml}</div></div>`;
   }
   const B = $("campBody"), top0 = B.getBoundingClientRect().top + scrollY;
   B.innerHTML = `${back}<h2>${esc(c.name)}</h2>${tabs}${body}`;
@@ -1250,6 +1262,7 @@ let mapSort = null;
 function latest10Html(items, attr, title = "Latest top 10s") {
   if (!items.length) return "";
   return `<h3 class="sub-h">${title}</h3><div class="wrap"><table class="ptable latest">
+    <colgroup><col class="c-day"><col><col><col class="c-rk"><col class="c-tm"><col class="c-df"></colgroup>
     <thead><tr><th>Date</th><th>Map</th><th>Player</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th></tr></thead><tbody>${items.map(x => {
       const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : null;
       return `<tr class="click" ${attr(x)}><td class="muted">${wrWhen(x.ts, 0)}</td><td>${esc(m.name)}</td><td>${flag(x.code)}${esc(x.name)}</td>
