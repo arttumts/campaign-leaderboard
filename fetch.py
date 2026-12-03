@@ -903,6 +903,9 @@ def _title_names(map_name):
     if mm:
         base, n = mm.group(1), int(mm.group(2))
         names |= {f"{base} - {n:02d}", f"{base} - {n}", f"{base} #{n:02d}", f"{base} #{n}"}
+    mm = re.match(r"^(\D+?) (\d{4})$", name)          # "japan 2026" is "summer 2026 - japan" in the video titles
+    if mm:
+        names.add(f"{mm.group(2)} - {mm.group(1)}")
     return names
 
 
