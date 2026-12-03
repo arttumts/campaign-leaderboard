@@ -428,14 +428,14 @@ const countryCache = {};
 const countryName = code => M?.countries.find(c => c.code === code)?.name ?? code.toUpperCase();
 const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
 // the ×N slot is always there (empty for ×1) so every rank lines up in the same column
-const bestCamp = r => { const [b, n] = r[R.best]; return `<span class="bestrank">${b ? `#${fmt(b)}` : "–"}<span class="times${b >= 1 && b <= 3 ? " t" + b : ""}">${n > 1 ? `×${n}` : ""}</span></span>`; };
+const bestCamp = (r, bn = r[R.best]) => { const [b, n] = bn; return `<span class="bestrank">${b ? `#${fmt(b)}` : "–"}<span class="times${b >= 1 && b <= 3 ? " t" + b : ""}">${n > 1 ? `×${n}` : ""}</span></span>`; };
 // Avg rank sorting only ranks players with at least AVG_MIN campaigns played (others go below), so a player with one
 // good campaign doesn't top the list
 const AVG_MIN = 10;
 const campsPlayed = r => r[R.camp].reduce((n, v) => n + (v > 0), 0);
-const avgRank = r => { const a = r[R.best][2]; if (!a) return "–";
-  const txt = a < 100 ? a.toFixed(1) : fmt(a), n = campsPlayed(r);
-  return n < AVG_MIN ? `<span class="muted" title="Only ${n} campaign${n === 1 ? "" : "s"} played (${AVG_MIN} needed for the Avg rank ranking)">${txt}</span>` : txt; };
+const avgRank = (r, a = r[R.best][2], n = campsPlayed(r), need = AVG_MIN) => { if (!a) return "–";
+  const txt = a < 100 ? a.toFixed(1) : fmt(a);
+  return n < need ? `<span class="muted" title="Only ${n} campaign${n === 1 ? "" : "s"} played (${AVG_MIN} needed for the Avg rank ranking)">${txt}</span>` : txt; };
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
@@ -927,17 +927,33 @@ function renderRanking() {
       sel.push(i); });
   }
   const selN = sel ? sel.length : M.maps.length;
+  // with filters on, every column follows them: WRs / Top 3 / Top 10 from the matching maps,
+  // Best rank / Avg rank from the selected campaigns (campaign ranks don't split by style)
+  const selSet = sel && new Set(sel);
+  const camps = campOn ? M.campaigns.map((_, i) => cs.set.has(i) === (cs.mode === "include")) : null;
+  const nCamps = camps ? camps.filter(Boolean).length : M.campaigns.length;
+  const tops = r => { let w = 0, t3 = 0, t10 = 0;
+    for (const [mi, p] of (Array.isArray(r[R.top]) ? r[R.top] : [])) if (selSet.has(mi)) { w += p === 1; t3 += p <= 3; t10 += p <= 10; }
+    return [w, t3, t10]; };
+  const ranks = r => { let b = 0, n = 0, sum = 0, k = 0;
+    (r[R.cranks] || []).forEach((v, i) => { if (!v || !camps[i]) return; k++; sum += v;
+      if (!b || v < b) { b = v; n = 1; } else if (v === b) n++; });
+    return {bn: [b, n], avg: k ? sum / k : 0, k}; };
   let list = rows.map(r => { const c = sel ? countMaps(r, sel) : r[R.maps];
-    if (styleOn) { const [p, w] = styleSum(r); return {r, s: p, w, c}; }
-    return {r, s: campOn ? campSum(r) : r[R.total], w: r[R.wr], c}; });
+    const [w, t3, t10] = sel ? tops(r) : [r[R.wr], r[R.t3], r[R.t10]];
+    const rk = camps ? ranks(r) : {bn: r[R.best], avg: r[R.best][2], k: campsPlayed(r)};
+    const s = styleOn ? styleSum(r)[0] : campOn ? campSum(r) : r[R.total];
+    return {r, s, w, t3, t10, c, rk}; });
   if (campOn || styleOn) list = list.filter(x => x.s > 0);
   list.sort((a, b) => b.s - a.s);
   list.forEach((x, i) => x.pos = i + 1);
   if (sortKey !== "total") {
-    if (sortKey === "best") list.sort((a, b) => a.r[R.best][0] - b.r[R.best][0] || b.r[R.best][1] - a.r[R.best][1]);
-    else if (sortKey === "avg") { list.forEach(x => x.ok = campsPlayed(x.r) >= AVG_MIN);
-      list.sort((a, b) => (b.ok - a.ok) || (a.r[R.best][2] || 1e9) - (b.r[R.best][2] || 1e9)); }
-    else if (sortKey === "wr") list.sort((a, b) => b.w - a.w);
+    if (sortKey === "best") list.sort((a, b) => (a.rk.bn[0] || 1e9) - (b.rk.bn[0] || 1e9) || b.rk.bn[1] - a.rk.bn[1]);
+    else if (sortKey === "avg") { list.forEach(x => x.ok = x.rk.k >= Math.min(AVG_MIN, nCamps));
+      list.sort((a, b) => (b.ok - a.ok) || (a.rk.avg || 1e9) - (b.rk.avg || 1e9)); }
+    else if (sortKey === "wr") list.sort((a, b) => b.w - a.w || b.t3 - a.t3);
+    else if (sortKey === "t3") list.sort((a, b) => b.t3 - a.t3 || b.t10 - a.t10);
+    else if (sortKey === "t10") list.sort((a, b) => b.t10 - a.t10 || b.t3 - a.t3);
     else if (sortKey === "completion") list.sort((a, b) => b.c - a.c);
     else { const k = R[sortKey === "completion" ? "maps" : sortKey]; list.sort((a, b) => b.r[k] - a.r[k]); }
   }
@@ -947,10 +963,7 @@ function renderRanking() {
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
   if (!inCountries && (campOn || styleOn || ctry.set.size)) notes.push(`Based on the world top ${fmt(TOP.length)}.`);
-  if (styleOn) { const nm = M.groups.reduce((t, g, i) => t + (gsel[i] ? g.maps : 0), 0);
-    notes.push(`Points and WRs from ${nm} maps matching the style filter.`); }
-  else if (campOn) notes.push("Points from the selected campaigns.");
-  if (sel) notes.push(`Completion counts the ${fmt(selN)} map${selN === 1 ? "" : "s"} matching the filters; Top 3, Top 10 and ranks count all maps.`);
+  if (sel) notes.push(`All columns count the ${fmt(selN)} map${selN === 1 ? "" : "s"} matching the filters${styleOn ? ", except Best rank and Avg rank: those are campaign ranks, which don't split by style" : ""}.`);
   if (sortKey === "avg") notes.push(`Avg rank ranks players with at least ${AVG_MIN} campaigns played; players with fewer are listed after them.`);
   const INFO = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
@@ -958,7 +971,7 @@ function renderRanking() {
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
-      const lab = (styleOn && (k === "total" || k === "wr")) || (campOn && k === "total") || (sel && k === "completion") ? `${l} <span class="muted">· filtered</span>` : l;
+      const lab = l;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
       // country view: the world rank shows as a tooltip when hovering the rank,
@@ -969,8 +982,8 @@ function renderRanking() {
         <td class="num ${x.pos <= 3 ? "r" + x.pos : ""}"><span class="rk"${tip}>${x.pos}</span></td>
         <td>${who(r)}</td>
         <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
-        <td class="num">${x.w || dash}</td><td class="num">${r[R.t3] || dash}</td><td class="num">${r[R.t10] || dash}</td>
-        <td class="num">${bestCamp(r)}</td><td class="num">${avgRank(r)}</td>
+        <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
+        <td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, Math.min(AVG_MIN, nCamps))}</td>
         <td class="num">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN)}</td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
