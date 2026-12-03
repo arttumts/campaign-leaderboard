@@ -540,6 +540,10 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                              "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None,
                              "wrDate": wr_date(m["uid"], account_ids[wr[0]], wr[2], st["A"]["t"]) if wr else None,
                              "yt": match_video(videos, real or m["name"], wr[2]) if wr and videos else None})
+            if wr and videos and not maps_out[-1]["yt"]:
+                old = older_video(videos, real or m["name"])
+                if old and old[1] > wr[2]:          # a slower (older) WR's video
+                    maps_out[-1]["ytOld"] = old
 
     order = np.argsort(-total, kind="stable")
     order = order[total[order] > 0]
@@ -883,18 +887,40 @@ def fmt_ms(ms):
     return f"{m}:{sec}" if m else sec
 
 
-def match_video(videos, map_name, ms):
-    """Video whose title names this map and this exact time, or None."""
-    norm = lambda t: re.sub(r"\s+", " ", re.sub(r"[–—]", "-", t.lower()))
-    name, t = norm(map_name), fmt_ms(ms)
+_norm = lambda t: re.sub(r"\s+", " ", re.sub(r"[–—]", "-", t.lower()))
+
+
+def _title_names(map_name):
+    name = _norm(map_name)
     names = {name}
     mm = re.match(r"^(.*?) - 0?(\d+)$", name)          # "fall 2024 - 05" also as "- 5", "#05", "#5"
     if mm:
         base, n = mm.group(1), int(mm.group(2))
         names |= {f"{base} - {n:02d}", f"{base} - {n}", f"{base} #{n:02d}", f"{base} #{n}"}
+    return names
+
+
+def older_video(videos, map_name):
+    """No video of the current WR yet: the video of the newest older WR on this map, as [video id, time ms], or None."""
+    names, best = _title_names(map_name), None
+    for vid, title in videos.items():
+        tl = _norm(title)
+        if not any(re.search(re.escape(nm) + r"(?!\d)", tl) for nm in names):
+            continue
+        tm = re.search(r"(?<![\d:.])(?:(\d+):)?(\d{1,2})\.(\d{3})(?!\d)", tl)
+        if tm:
+            ms = int(tm.group(1) or 0) * 60000 + int(tm.group(2)) * 1000 + int(tm.group(3))
+            if best is None or ms < best[1]:
+                best = [vid, ms]
+    return best
+
+
+def match_video(videos, map_name, ms):
+    """Video whose title names this map and this exact time, or None."""
+    names, t = _title_names(map_name), fmt_ms(ms)
     alts = {t, "0:" + t, "00:" + t} if ":" not in t else {t, "0" + t}
     for vid, title in videos.items():
-        tl = norm(title)
+        tl = _norm(title)
         if any(re.search(re.escape(nm) + r"(?!\d)", tl) for nm in names) and any(re.search(r"(?<![\d:.])" + re.escape(a) + r"(?!\d)", tl) for a in alts):
             return vid
     return None

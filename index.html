@@ -233,6 +233,7 @@
   .ytb svg { width: 24px; height: 17px; display: block; }
   .ytb:hover, .ytb:focus-visible { color: var(--text); transform: scale(1.08); outline: none; }
   .mapt .tcell .d .ytb { margin: 0; }
+  .mapt .tcell .d .behind + .ytb { margin-left: 6px; }
   #mapTable td:first-child .ytb { margin: 0 0 0 10px; vertical-align: -3px; }
   .video-dlg { width: min(960px, 94vw); }
   .video-dlg a { color: var(--accent); }
@@ -278,6 +279,7 @@
   .latest .c-day { width: 126px; } .latest .c-rk { width: 58px; } .latest .c-tm { width: 92px; } .latest .c-df { width: 96px; }
   .ctop { table-layout: fixed; } .ctop .c-n { width: 52px; } .ctop .c-p { width: 110px; }
   .maptitle { margin-bottom: 0; font-size: 18px; }
+  .oldvid { font-weight: 400; font-size: 13px; } .oldvid .ytb { margin: 0 6px 0 2px; }
   .backlink { background: none; border: 0; padding: 4px 0; margin: 2px 0 10px; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; }
   .backlink:hover { color: var(--text); }
   #campBody h2 { margin: 0 0 4px; font-size: 26px; }
@@ -982,7 +984,8 @@ function renderRanking() {
 const mapPts = p => { if (p <= 10) return 40000 / p; const t = Math.ceil(Math.log10(p)), b = 4000 / 2 ** (t - 1);
   return b * (1 + (10 ** t - p) / (9 * 10 ** (t - 1))); };
 // WR video (YouTube, the Trackmania 2020 World Records channel): a ▶ button that plays it in a window on the page
-const ytBtn = m => m.yt ? `<button type="button" class="ytb" data-yt="${esc(m.yt)}" data-title="${esc(m.name)}" data-tip="Watch the WR" aria-label="Watch the WR video">
+// m.yt = video of the current WR; m.ytOld = [video, time] of an older WR when the current one has no video yet
+const ytBtn = (m, id = m.yt, tip = "Watch the WR") => id ? `<button type="button" class="ytb" data-yt="${esc(id)}" data-title="${esc(m.name)}" data-tip="${tip}" aria-label="${tip} video">
   <svg width="24" height="24" viewBox="1 4 22 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M21.58,7.19c-0.23-0.86-0.91-1.54-1.77-1.77C18.25,5,12,5,12,5S5.75,5,4.19,5.42C3.33,5.65,2.65,6.33,2.42,7.19C2,8.75,2,12,2,12s0,3.25,0.42,4.81c0.23,0.86,0.91,1.54,1.77,1.77C5.75,19,12,19,12,19s6.25,0,7.81-0.42c0.86-0.23,1.54-0.91,1.77-1.77C22,15.25,22,12,22,12S22,8.75,21.58,7.19z"/><polygon fill="currentColor" points="10,15 15,12 10,9"/></svg></button>` : "";
 function openVideo(id, title) {
   $("videoBody").innerHTML = `<h3 class="sub-h" style="margin-top:0">${esc(title)}</h3>
@@ -1012,12 +1015,13 @@ function openMapMenu(btn) {
   const m = M.maps[+btn.dataset.mi];
   const item = (href, label, icon, attrs = "") => href ? `<a role="menuitem" href="${href}" target="_blank" rel="noopener"${attrs}>${icon}${label}</a>` : "";
   const copy = (val, label) => val ? `<button type="button" role="menuitem" data-copy="${esc(String(val))}">${COPY_ICON}${label}</button>` : "";
-  mapMenu.innerHTML = (m.yt ? `<button type="button" role="menuitem" data-video>${PLAY_ICON}Watch the WR video</button>` : "")
+  const vid = m.yt || m.ytOld?.[0];
+  mapMenu.innerHTML = (vid ? `<button type="button" role="menuitem" data-video>${PLAY_ICON}${m.yt ? "Watch the WR video" : `Watch an older WR (${fmtTime(m.ytOld[1])})`}</button>` : "")
     + item(m.tmx ? `https://trackmania.exchange/mapshow/${m.tmx}` : null, "Open on TMX", ARROW_OUT)
     + item(mapUrl(m), "Open on trackmania.io", ARROW_OUT) + `<hr>` + copy(m.tmx, "Copy TMX ID") + copy(m.uid, "Copy UID");
   placeMenu(btn, false);
   const v = mapMenu.querySelector("[data-video]");
-  if (v) v.onclick = () => { mapMenu.hidden = true; openVideo(m.yt, m.name); };
+  if (v) v.onclick = () => { mapMenu.hidden = true; openVideo(vid, m.name); };
   mapMenu.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); } catch (e) {}
     b.innerHTML = `${COPY_ICON}Copied!`; setTimeout(() => { mapMenu.hidden = true; }, 600); });
@@ -1224,15 +1228,18 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const histHtml = hist.length ? `<h3 class="sub-h">WR history <span class="muted" style="font-weight:400;font-size:13px">· ${hist.length} record${hist.length === 1 ? "" : "s"}</span></h3>
       <div class="wrap"><table class="ptable mapt"><colgroup><col><col class="c-time"><col class="c-date"></colgroup><thead><tr><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Date</th></tr></thead><tbody>${
         hist.map((h, j) => `<tr><td>${flag(h.code)}${esc(h.name)}</td>
-          ${timeCell(h.score, (h.gain != null ? `<span class="gain">(−${(h.gain / 1000).toFixed(3)})</span>` : "") + (j === 0 && m.wrTime === h.score ? ytBtn(m) : ""), j === 0 ? "r1" : "")}
+          ${timeCell(h.score, (h.gain != null ? `<span class="gain">(−${(h.gain / 1000).toFixed(3)})</span>` : "") + (j === 0 && m.wrTime === h.score ? ytBtn(m) : m.ytOld && m.ytOld[1] === h.score ? ytBtn(m, m.ytOld[0], "Watch this WR") : ""), j === 0 ? "r1" : "")}
           <td class="num muted">${dateCell(h)}</td></tr>`).join("")}</tbody></table></div>
       <p class="muted" style="font-size:12px;margin:6px 0 0">The history starts from the WR that stood when the site began tracking; older WRs aren't shown yet.</p>` : "";
     // two columns on wide screens: top 100 on the left, WR history on the right
-    body = `<h3 class="sub-h maptitle">${mapLink(m)} <span class="muted" style="font-weight:400;font-size:13px">· AT ${fmtTime(m.at)}</span></h3>
+    const oldVid = m.ytOld && !hist.some(h => h.score === m.ytOld[1])
+      ? `<span class="muted oldvid">· ${ytBtn(m, m.ytOld[0], "Watch an older WR")}older WR video (${fmtTime(m.ytOld[1])})</span>` : "";
+    body = `<h3 class="sub-h maptitle">${mapLink(m)} <span class="muted" style="font-weight:400;font-size:13px">· AT ${fmtTime(m.at)}</span> ${oldVid}</h3>
       <div class="cgrid"><div><h3 class="sub-h">Top 100</h3>
       <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Date</th><th class="num">Points</th></tr></thead><tbody>${
       list.map(([p, t, wr, ts]) => `<tr><td class="num ${p <= 3 ? "r" + p : ""}">${p}</td><td>${person(wr)}</td>
-        ${timeCell(t, p === 1 ? (m.wrTime === t ? ytBtn(m) : "") : wrT == null ? "" : `<span class="behind">(+${((t - wrT) / 1000).toFixed(3)})</span>`)}
+        ${timeCell(t, p === 1 ? (m.wrTime === t ? ytBtn(m) : "") : (wrT == null ? "" : `<span class="behind">(+${((t - wrT) / 1000).toFixed(3)})</span>`)
+          + (m.ytOld && m.ytOld[1] === t ? ytBtn(m, m.ytOld[0], "Watch this former WR") : ""))}
         <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`).join("")}</tbody></table></div></div>
       <div>${histHtml}</div></div>`;
   }
