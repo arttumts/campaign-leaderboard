@@ -540,6 +540,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                              "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None,
                              "wrDate": wr_date(m["uid"], account_ids[wr[0]], wr[2], st["A"]["t"]) if wr else None,
                              "yt": match_video(videos, real or m["name"], wr[2]) if wr and videos else None})
+            man = MANUAL_VIDEOS.get(m["uid"])
+            if wr and man and man["time"] == wr[2]:          # a video added by hand (e.g. not in the channel's uploads list)
+                maps_out[-1]["yt"] = man["video"]
             if wr and videos and not maps_out[-1]["yt"]:
                 old = older_video(videos, real or m["name"])
                 if old and old[1] > wr[2]:          # a slower (older) WR's video
@@ -887,6 +890,9 @@ def fmt_ms(ms):
     return f"{m}:{sec}" if m else sec
 
 
+# videos added by hand: {map uid: {"video": id, "time": WR time in ms, "map": name}}; used only while that time is the WR
+MANUAL_VIDEOS = {k: v for k, v in load_json(ROOT / "videos-manual.json", {}).items() if not k.startswith("_")}
+_cheated = lambda title: "cheat" in title.lower()
 _norm = lambda t: re.sub(r"\s+", " ", re.sub(r"[–—]", "-", t.lower()))
 
 
@@ -905,7 +911,7 @@ def older_video(videos, map_name):
     names, best = _title_names(map_name), None
     for vid, title in videos.items():
         tl = _norm(title)
-        if not any(re.search(re.escape(nm) + r"(?!\d)", tl) for nm in names):
+        if _cheated(tl) or not any(re.search(re.escape(nm) + r"(?!\d)", tl) for nm in names):
             continue
         tm = re.search(r"(?<![\d:.])(?:(\d+):)?(\d{1,2})\.(\d{3})(?!\d)", tl)
         if tm:
@@ -921,7 +927,7 @@ def match_video(videos, map_name, ms):
     alts = {t, "0:" + t, "00:" + t} if ":" not in t else {t, "0" + t}
     for vid, title in videos.items():
         tl = _norm(title)
-        if any(re.search(re.escape(nm) + r"(?!\d)", tl) for nm in names) and any(re.search(r"(?<![\d:.])" + re.escape(a) + r"(?!\d)", tl) for a in alts):
+        if not _cheated(tl) and any(re.search(re.escape(nm) + r"(?!\d)", tl) for nm in names) and any(re.search(r"(?<![\d:.])" + re.escape(a) + r"(?!\d)", tl) for a in alts):
             return vid
     return None
 
