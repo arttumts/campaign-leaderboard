@@ -286,7 +286,7 @@
               padding: 7px 12px; border-radius: 8px; cursor: pointer; }
   .fullprof:hover { border-color: var(--accent); color: var(--accent); }
   .fmaps { table-layout: fixed; } .fmaps td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .fmaps .c-rk { width: 70px; } .fmaps .c-tm { width: 96px; } .fmaps .c-df { width: 90px; } .fmaps .c-pt { width: 84px; }
+  .fmaps .c-rk { width: 70px; } .fmaps .c-tm { width: 96px; } .fmaps .c-df { width: 90px; } .fmaps .c-pt { width: 84px; } .fmaps .c-dt { width: 130px; }
   .backlink { background: none; border: 0; padding: 4px 0; margin: 2px 0 10px; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; }
   .backlink:hover { color: var(--text); }
   #campBody h2 { margin: 0 0 4px; font-size: 26px; }
@@ -647,7 +647,10 @@ function init() {
     showTab(b.dataset.tab);
   });
   // the browser's back/forward buttons move between a campaign page and the tabs
-  addEventListener("popstate", () => { const h = campHash(); h ? openCampaign(h.ci, -1, h.mi, false) : showTab(lastTab); });
+  addEventListener("popstate", () => { const h = campHash();
+    if (h) openCampaign(h.ci, -1, h.mi, false);
+    else if (location.hash.startsWith("#player=") && lastPF) playerPage(lastPF.r, lastPF.f, false);
+    else showTab(lastTab); });
   $("q").oninput = () => { shown = 100; renderRanking(); };
   $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
@@ -1006,7 +1009,7 @@ function renderRanking() {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
   if (meterAnim) runMeterAnimation();
   meterAnim = null;
-  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openPlayer(view[tr.dataset.i].r, rankFilter && {...rankFilter, pts: view[tr.dataset.i].s}));
+  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => rankFilter ? playerPage(view[tr.dataset.i].r, {...rankFilter, pts: view[tr.dataset.i].s}) : openPlayer(view[tr.dataset.i].r));
 }
 
 // points for one map position (same formula as fetch.py)
@@ -1076,23 +1079,33 @@ const ARROW = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true
 let playerRow = null;
 
 let rankFilter = null;
-function openPlayer(r, filter = null) {
-  playerRow = r; filter ? playerFiltered(filter) : playerMain();
-  if (!$("player").open) $("player").showModal();
-}
+function openPlayer(r) { playerRow = r; playerMain(); if (!$("player").open) $("player").showModal(); }
 
-// the player's results on only the maps matching the ranking filters (style or campaign), with a way to the full profile
-async function playerFiltered(f) {
-  const r = playerRow, full = `<button type="button" class="fullprof">View full profile →</button>`;
-  const head = `<div class="fhead"><div>${playerHead(r)}</div>${full}</div>
+// the player's results on only the maps matching the ranking filters (style or campaign), as a page in place of the
+// tab content (like the campaign page), with a button for the full profile
+let lastPF = null;
+async function playerPage(r, f, push = true) {
+  lastPF = {r, f};
+  document.querySelectorAll("dialog[open]").forEach(dl => dl.close());
+  TABS.forEach(id => $(id).classList.add("hidden"));
+  $("campview").classList.remove("hidden"); $("campview").dataset.kind = "player";
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab === lastTab));
+  const hash = `#player=${r[R.rank]}`;
+  if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
+  scrollTo({top: 0});
+  const B = $("campBody");
+  const back = `<button type="button" class="backlink">← ${$("tabs").querySelector(`[data-tab="${lastTab}"]`).textContent}</button>`;
+  const head = `${back}<div class="fhead"><div>${playerHead(r)}</div><button type="button" class="fullprof">View full profile →</button></div>
     <h3 class="sub-h">${esc(f.label)} <span class="muted" style="font-weight:400;font-size:13px">· ${fmt(f.sel.length)} map${f.sel.length === 1 ? "" : "s"}</span></h3>`;
-  const wire = () => { $("playerBody").querySelector(".fullprof").onclick = playerMain; };
-  $("playerBody").innerHTML = head + `<div class="muted">Loading …</div>`; wire(); $("player").scrollTop = 0;
+  const wire = () => {
+    B.querySelector(".fullprof").onclick = () => openPlayer(r);
+    B.querySelector(".backlink").onclick = () => { try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); }; };
+  B.innerHTML = head + `<div class="muted">Loading …</div>`; wire();
   const cis = [...new Set(f.sel.map(mi => M.maps[mi].c))];
   let ds;
   try { ds = await Promise.all(cis.map(loadCamp)); } catch (e) {
-    if (playerRow === r) $("playerBody").querySelector(".muted:last-child").textContent = "Could not load the maps."; return; }
-  if (playerRow !== r) return;
+    if (lastPF?.r === r) B.querySelector(".muted:last-child").textContent = "Could not load the maps."; return; }
+  if (lastPF?.r !== r || $("campview").dataset.kind !== "player") return;
   const byC = new Map(cis.map((c, i) => [c, ds[i]]));
   const list = f.sel.map(mi => { const m = M.maps[mi], d = byC.get(m.c), k = d.maps.indexOf(mi);
     return {mi, m, e: k >= 0 ? d.e[k].find(x => x[2] === r[R.rank]) : null}; });
@@ -1101,7 +1114,7 @@ async function playerFiltered(f) {
   const avg = got.length ? got.reduce((t, x) => t + x.e[0], 0) / got.length : 0;
   // best results first, then the maps without a top 1000 time (newest campaign first)
   list.sort((a, b) => (a.e ? a.e[0] : 1e9) - (b.e ? b.e[0] : 1e9) || b.mi - a.mi);
-  $("playerBody").innerHTML = head + `
+  B.innerHTML = head + `
     <div class="stats">
       <div><b class="pts">${fmt(f.pts ?? Math.round(pts))}</b><small>points</small></div>
       <div><b>${got.filter(x => x.e[0] === 1).length}</b><small>world records</small></div>
@@ -1109,16 +1122,17 @@ async function playerFiltered(f) {
       <div><b>${got.length}/${list.length}</b><small>maps in top ${fmt(M.depth)}</small></div>
       <div><b>${got.length ? (avg < 100 ? avg.toFixed(1) : fmt(Math.round(avg))) : "–"}</b><small>average rank</small></div>
     </div>
-    <div class="wrap"><table class="ptable fmaps"><colgroup><col><col class="c-rk"><col class="c-tm"><col class="c-df"><col class="c-pt"></colgroup>
-    <thead><tr><th>Map</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th><th class="num">Points</th></tr></thead>
+    <div class="wrap"><table class="ptable fmaps"><colgroup><col><col class="c-rk"><col class="c-tm"><col class="c-df"><col class="c-dt"><col class="c-pt"></colgroup>
+    <thead><tr><th>Map</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th><th class="num">Date</th><th class="num">Points</th></tr></thead>
     <tbody>${list.map(({mi, m, e}) => { const gap = e && m.wrTime != null ? e[1] - m.wrTime : 0;
       return `<tr class="click" data-mi="${mi}"><td>${mapLink(m)}</td>
       <td class="num ${e && e[0] <= 3 ? "r" + e[0] : ""}">${e ? "#" + fmt(e[0]) : dash}</td>
       <td class="num">${e ? fmtTime(e[1]) : dash}</td>
       <td class="num">${gap > 0 ? `<span class="behind">+${(gap / 1000).toFixed(3)}</span>` : dash}</td>
+      <td class="num muted">${e && e[3] ? wrWhen(e[3], 0) : dash}</td>
       <td class="num">${e ? fmt(Math.round(mapPts(e[0]))) : dash}</td></tr>`; }).join("")}</tbody></table></div>`;
   wire();
-  $("playerBody").querySelectorAll("tr[data-mi]").forEach(tr => tr.onclick = () => openCampaign(M.maps[+tr.dataset.mi].c, -1, +tr.dataset.mi));
+  B.querySelectorAll("tr[data-mi]").forEach(tr => tr.onclick = () => openCampaign(M.maps[+tr.dataset.mi].c, -1, +tr.dataset.mi));
 }
 
 function playerHead(r, full = false) {
@@ -1249,7 +1263,8 @@ let campSeq = 0;
 async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const c = M.campaigns[ci], seq = ++campSeq, body0 = $("campBody");
   document.querySelectorAll("dialog[open]").forEach(dl => dl.close());
-  const wasOpen = !$("campview").classList.contains("hidden");
+  const wasOpen = !$("campview").classList.contains("hidden") && $("campview").dataset.kind === "camp";
+  $("campview").dataset.kind = "camp";
   TABS.forEach(id => $(id).classList.add("hidden"));
   $("campview").classList.remove("hidden");
   document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab === lastTab));
