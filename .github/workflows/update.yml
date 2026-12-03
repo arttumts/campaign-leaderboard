@@ -3,21 +3,24 @@ name: Update points
 # Fetches leaderboards from Nadeo, rebuilds the data and deploys the site.
 #   daily  (every night except Sun→Mon): ranks 1-100 of every map + record dates + WR videos, ~700-800 requests, ~20 min
 #   weekly (Sun→Mon night):              ranks 1-1000 of every map + the same, ~6,500-7,500 requests, ~3 h
+#   hourly (every hour but 00 UTC):      ranks 1-100 of the current campaign + record dates, ~25-50 requests
 # Times are UTC: 00:17 UTC = 02:17 Finnish winter time, 22:17 UTC Sunday = 00:17 Monday Finnish winter time.
 
 on:
   schedule:
     - cron: "17 0 * * 0,2-6"   # daily, every night except Monday's
     - cron: "17 22 * * 0"      # weekly, Sunday 22:17 UTC
+    - cron: "7 1-23 * * *"     # hourly, current campaign (not in the daily run's hour)
   workflow_dispatch:        # manual: Actions → Update points → Run workflow
     inputs:
       mode:
-        description: "daily = top 100 of every map, weekly = top 1000 of every map, full = mixed (current campaign top 1000 + rotation), club tags only, or record dates + WR videos only"
+        description: "hourly = top 100 of the current campaign, daily = top 100 of every map, weekly = top 1000 of every map, full = mixed (current campaign top 1000 + rotation), club tags only, or record dates + WR videos only"
         type: choice
         default: daily
         options:
           - daily
           - weekly
+          - hourly
           - full
           - club-tags
           - dates
@@ -67,7 +70,7 @@ jobs:
           ONLY_TAGS: ${{ inputs.mode == 'club-tags' && '1' || '0' }}
           ONLY_WR: ${{ inputs.mode == 'dates' && '1' || '0' }}
           # scheduled runs: the Sunday-night cron is the weekly one, the other is daily
-          RANKS: ${{ (inputs.mode == 'weekly' || github.event.schedule == '17 22 * * 0') && 'all' || ((inputs.mode == 'daily' || github.event.schedule == '17 0 * * 0,2-6') && 'top100' || '') }}
+          RANKS: ${{ (inputs.mode == 'weekly' || github.event.schedule == '17 22 * * 0') && 'all' || ((inputs.mode == 'daily' || github.event.schedule == '17 0 * * 0,2-6') && 'top100' || ((inputs.mode == 'hourly' || github.event.schedule == '7 1-23 * * *') && 'current' || '')) }}
         run: python fetch.py
 
       - name: Save state and site data

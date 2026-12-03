@@ -245,7 +245,8 @@ def fetch_segment(api: Nadeo, accounts: Accounts, uid: str, seg: str):
     return entries
 
 
-RANKS = os.getenv("RANKS", "")   # "top100" = only ranks 1-100 (daily run), "all" = ranks 1-1000 on every map (weekly run)
+RANKS = os.getenv("RANKS", "")   # "top100" = ranks 1-100 of every map (daily run), "all" = ranks 1-1000 on every map (weekly run),
+                                 # "current" = ranks 1-100 of the current campaign (hourly run)
 
 
 def plan(campaigns, now):
@@ -258,6 +259,8 @@ def plan(campaigns, now):
         st = load_json(MAPS_DIR / f"{m['uid']}.json.gz", {})
         ages[m["uid"]] = {s: (now - st[s]["t"]) / 86400 if s in st else 1e9 for s in SEGMENTS}
 
+    if RANKS == "current":                 # hourly run: ranks 1-100 of the current campaign only
+        return [(m, "A") for m in current["maps"] if ages[m["uid"]]["A"] > 0.02]
     jobs = []
     # A: every map, if older than ~a day (or missing)
     jobs += [(m, "A") for m in sorted(all_maps, key=lambda m: -ages[m["uid"]]["A"]) if ages[m["uid"]]["A"] > 0.8]
