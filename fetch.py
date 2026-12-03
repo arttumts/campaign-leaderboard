@@ -588,7 +588,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
              int(stats["maps"][i]), [int(camp_best[i]), int(camp_best_n[i]),
               round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0, int(camp_best_ci[i])],
              [int(round(x)) for x in camp[i]],
-             [[g, int(round(v[0])), int(v[1])] for g, v in sorted(gacc.get(i, {}).items())],
+             # [group, points, WRs, sum of positions, best position(, times at best if > 1)]; the number of maps comes from the map bitset
+             [[g, int(round(v[0])), int(v[1]), int(v[2]), int(v[4])] + ([v[5]] if v[5] > 1 else []) for g, v in sorted(gacc.get(i, {}).items())],
              crank or 0, (tags or {}).get(aid, ""), top100.get(i, []), camp_rank[i].tolist(),
              base64.b64encode(map_bits[i].tobytes()).decode(), int(stats["t3"][i])]
         return r
@@ -610,11 +611,17 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         mask = shown[idx]
         for i, p, ps in zip(idx[mask].tolist(), pts[mask].tolist(), pos[mask].tolist()):
             v = gacc.setdefault(i, {}).get(g)
-            if v is None:
-                gacc[i][g] = [p, 1 if ps == 1 else 0]
+            if v is None:     # [points, WRs, sum of positions, maps, best position, times at best]
+                gacc[i][g] = [p, 1 if ps == 1 else 0, ps, 1, ps, 1]
             else:
                 v[0] += p
                 v[1] += ps == 1
+                v[2] += ps
+                v[3] += 1
+                if ps < v[4]:
+                    v[4], v[5] = ps, 1
+                elif ps == v[4]:
+                    v[5] += 1
 
     # every top-100 time of a player shown on the site: [map index, position, time] (for the WR / top 10 / top 100 lists)
     # top 10 times also carry when they were driven (unix time), if known for that exact time: [map, pos, time, ts]

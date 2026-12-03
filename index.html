@@ -433,9 +433,9 @@ const bestCamp = (r, bn = r[R.best]) => { const [b, n] = bn; return `<span class
 // good campaign doesn't top the list
 const AVG_MIN = 10;
 const campsPlayed = r => r[R.camp].reduce((n, v) => n + (v > 0), 0);
-const avgRank = (r, a = r[R.best][2], n = campsPlayed(r), need = AVG_MIN) => { if (!a) return "–";
+const avgRank = (r, a = r[R.best][2], n = campsPlayed(r), need = AVG_MIN, unit = "campaign") => { if (!a) return "–";
   const txt = a < 100 ? a.toFixed(1) : fmt(a);
-  return n < need ? `<span class="muted" title="Only ${n} campaign${n === 1 ? "" : "s"} played (${AVG_MIN} needed for the Avg rank ranking)">${txt}</span>` : txt; };
+  return n < need ? `<span class="muted" title="Only ${n} ${unit}${n === 1 ? "" : "s"} (${need} needed for the Avg rank ranking)">${txt}</span>` : txt; };
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
@@ -939,9 +939,15 @@ function renderRanking() {
     (r[R.cranks] || []).forEach((v, i) => { if (!v || !camps[i]) return; k++; sum += v;
       if (!b || v < b) { b = v; n = 1; } else if (v === b) n++; });
     return {bn: [b, n], avg: k ? sum / k : 0, k}; };
+  // style filter: Best rank / Avg rank are map positions (best, and the average over the matching maps in the top 1000)
+  const mapRanks = (r, k) => { let b = 0, n = 0, sum = 0;
+    for (const [g, , , ps, best, bn = 1] of r[R.grp]) { if (!gsel[g] || !best) continue; sum += ps;
+      if (!b || best < b) { b = best; n = bn; } else if (best === b) n += bn; }
+    return {bn: [b, n], avg: k ? sum / k : 0, k}; };
+  const avgNeed = styleOn ? Math.ceil(selN / 2) : Math.min(AVG_MIN, nCamps), avgUnit = styleOn ? "map" : "campaign";
   let list = rows.map(r => { const c = sel ? countMaps(r, sel) : r[R.maps];
     const [w, t3, t10] = sel ? tops(r) : [r[R.wr], r[R.t3], r[R.t10]];
-    const rk = camps ? ranks(r) : {bn: r[R.best], avg: r[R.best][2], k: campsPlayed(r)};
+    const rk = styleOn ? mapRanks(r, c) : camps ? ranks(r) : {bn: r[R.best], avg: r[R.best][2], k: campsPlayed(r)};
     const s = styleOn ? styleSum(r)[0] : campOn ? campSum(r) : r[R.total];
     return {r, s, w, t3, t10, c, rk}; });
   if (campOn || styleOn) list = list.filter(x => x.s > 0);
@@ -949,7 +955,7 @@ function renderRanking() {
   list.forEach((x, i) => x.pos = i + 1);
   if (sortKey !== "total") {
     if (sortKey === "best") list.sort((a, b) => (a.rk.bn[0] || 1e9) - (b.rk.bn[0] || 1e9) || b.rk.bn[1] - a.rk.bn[1]);
-    else if (sortKey === "avg") { list.forEach(x => x.ok = x.rk.k >= Math.min(AVG_MIN, nCamps));
+    else if (sortKey === "avg") { list.forEach(x => x.ok = x.rk.k >= avgNeed);
       list.sort((a, b) => (b.ok - a.ok) || (a.rk.avg || 1e9) - (b.rk.avg || 1e9)); }
     else if (sortKey === "wr") list.sort((a, b) => b.w - a.w || b.t3 - a.t3);
     else if (sortKey === "t3") list.sort((a, b) => b.t3 - a.t3 || b.t10 - a.t10);
@@ -963,8 +969,8 @@ function renderRanking() {
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
   if (!inCountries && (campOn || styleOn || ctry.set.size)) notes.push(`Based on the world top ${fmt(TOP.length)}.`);
-  if (sel) notes.push(`All columns count the ${fmt(selN)} map${selN === 1 ? "" : "s"} matching the filters${styleOn ? ", except Best rank and Avg rank: those are campaign ranks, which don't split by style" : ""}.`);
-  if (sortKey === "avg") notes.push(`Avg rank ranks players with at least ${AVG_MIN} campaigns played; players with fewer are listed after them.`);
+  if (sel) notes.push(`All columns count the ${fmt(selN)} map${selN === 1 ? "" : "s"} matching the filters${styleOn ? "; Best rank and Avg rank are map positions (Avg = average over the matching maps the player is in the top 1,000 on)" : ""}.`);
+  if (sortKey === "avg") notes.push(`Avg rank ranks players with at least ${avgNeed} ${avgUnit}s${styleOn ? " in the top 1,000" : " played"}; players with fewer are listed after them.`);
   const INFO = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
 
@@ -983,7 +989,7 @@ function renderRanking() {
         <td>${who(r)}</td>
         <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
-        <td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, Math.min(AVG_MIN, nCamps))}</td>
+        <td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, avgNeed, avgUnit)}</td>
         <td class="num">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN)}</td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
