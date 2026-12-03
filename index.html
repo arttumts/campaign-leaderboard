@@ -243,7 +243,7 @@
   .mapt .tcell { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .mapt .tcell .t { display: inline-block; min-width: 76px; text-align: right; }
   .mapt .tcell .d { display: inline-block; margin-left: 8px; font-size: 13px; }
-  .mapt .behind, .latest .behind { color: #e07b7b; font-variant-numeric: tabular-nums; }
+  .mapt .behind, .latest .behind, .fmaps .behind { color: #e07b7b; font-variant-numeric: tabular-nums; }
   .mapt .c-date { width: 124px; } .mapt .c-pts { width: 80px; }
   .mapt td:nth-child(2), .mapt td:first-child:not(.num) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .latest .gain, .mapt .gain { color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -280,6 +280,13 @@
   .ctop { table-layout: fixed; } .ctop .c-n { width: 52px; } .ctop .c-p { width: 110px; }
   .maptitle { margin-bottom: 0; font-size: 18px; }
   .oldvid { font-weight: 400; font-size: 13px; } .oldvid .ytb { margin: 0 6px 0 2px; }
+  .fhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .fhead > div { min-width: 0; }
+  .fullprof { flex: none; margin-top: 4px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 13px;
+              padding: 7px 12px; border-radius: 8px; cursor: pointer; }
+  .fullprof:hover { border-color: var(--accent); color: var(--accent); }
+  .fmaps { table-layout: fixed; } .fmaps td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fmaps .c-rk { width: 70px; } .fmaps .c-tm { width: 96px; } .fmaps .c-df { width: 90px; } .fmaps .c-pt { width: 84px; }
   .backlink { background: none; border: 0; padding: 4px 0; margin: 2px 0 10px; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; }
   .backlink:hover { color: var(--text); }
   #campBody h2 { margin: 0 0 4px; font-size: 26px; }
@@ -965,6 +972,9 @@ function renderRanking() {
   }
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q) || tagText(x.r[R.tag]).toLowerCase().includes(q));
   view = list;
+  // with a filter on, clicking a player opens their results on just the matching maps
+  rankFilter = sel ? {sel, label: (styleOn ? (MS.style.state.mode === "exclude" ? "Not " : "") + $("styleMS").querySelector(".dd-btn").textContent.trim()
+    : (cs.mode === "exclude" ? "Not " : "") + $("campMS").querySelector(".dd-btn").textContent.trim())} : null;
 
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
@@ -996,7 +1006,7 @@ function renderRanking() {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
   if (meterAnim) runMeterAnimation();
   meterAnim = null;
-  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openPlayer(view[tr.dataset.i].r));
+  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => openPlayer(view[tr.dataset.i].r, rankFilter && {...rankFilter, pts: view[tr.dataset.i].s}));
 }
 
 // points for one map position (same formula as fetch.py)
@@ -1065,7 +1075,51 @@ const loadCamp = ci => campCache[ci] ??= fetch(`data/camp/${ci}.json`).then(x =>
 const ARROW = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let playerRow = null;
 
-function openPlayer(r) { playerRow = r; playerMain(); if (!$("player").open) $("player").showModal(); }
+let rankFilter = null;
+function openPlayer(r, filter = null) {
+  playerRow = r; filter ? playerFiltered(filter) : playerMain();
+  if (!$("player").open) $("player").showModal();
+}
+
+// the player's results on only the maps matching the ranking filters (style or campaign), with a way to the full profile
+async function playerFiltered(f) {
+  const r = playerRow, full = `<button type="button" class="fullprof">View full profile →</button>`;
+  const head = `<div class="fhead"><div>${playerHead(r)}</div>${full}</div>
+    <h3 class="sub-h">${esc(f.label)} <span class="muted" style="font-weight:400;font-size:13px">· ${fmt(f.sel.length)} map${f.sel.length === 1 ? "" : "s"}</span></h3>`;
+  const wire = () => { $("playerBody").querySelector(".fullprof").onclick = playerMain; };
+  $("playerBody").innerHTML = head + `<div class="muted">Loading …</div>`; wire(); $("player").scrollTop = 0;
+  const cis = [...new Set(f.sel.map(mi => M.maps[mi].c))];
+  let ds;
+  try { ds = await Promise.all(cis.map(loadCamp)); } catch (e) {
+    if (playerRow === r) $("playerBody").querySelector(".muted:last-child").textContent = "Could not load the maps."; return; }
+  if (playerRow !== r) return;
+  const byC = new Map(cis.map((c, i) => [c, ds[i]]));
+  const list = f.sel.map(mi => { const m = M.maps[mi], d = byC.get(m.c), k = d.maps.indexOf(mi);
+    return {mi, m, e: k >= 0 ? d.e[k].find(x => x[2] === r[R.rank]) : null}; });
+  const got = list.filter(x => x.e);
+  const pts = got.reduce((t, x) => t + mapPts(x.e[0]), 0);
+  const avg = got.length ? got.reduce((t, x) => t + x.e[0], 0) / got.length : 0;
+  // best results first, then the maps without a top 1000 time (newest campaign first)
+  list.sort((a, b) => (a.e ? a.e[0] : 1e9) - (b.e ? b.e[0] : 1e9) || b.mi - a.mi);
+  $("playerBody").innerHTML = head + `
+    <div class="stats">
+      <div><b class="pts">${fmt(f.pts ?? Math.round(pts))}</b><small>points</small></div>
+      <div><b>${got.filter(x => x.e[0] === 1).length}</b><small>world records</small></div>
+      <div><b>${got.filter(x => x.e[0] <= 10).length}</b><small>top 10 times</small></div>
+      <div><b>${got.length}/${list.length}</b><small>maps in top ${fmt(M.depth)}</small></div>
+      <div><b>${got.length ? (avg < 100 ? avg.toFixed(1) : fmt(Math.round(avg))) : "–"}</b><small>average rank</small></div>
+    </div>
+    <div class="wrap"><table class="ptable fmaps"><colgroup><col><col class="c-rk"><col class="c-tm"><col class="c-df"><col class="c-pt"></colgroup>
+    <thead><tr><th>Map</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th><th class="num">Points</th></tr></thead>
+    <tbody>${list.map(({mi, m, e}) => { const gap = e && m.wrTime != null ? e[1] - m.wrTime : 0;
+      return `<tr class="click" data-mi="${mi}"><td>${mapLink(m)}</td>
+      <td class="num ${e && e[0] <= 3 ? "r" + e[0] : ""}">${e ? "#" + fmt(e[0]) : dash}</td>
+      <td class="num">${e ? fmtTime(e[1]) : dash}</td>
+      <td class="num">${gap > 0 ? `<span class="behind">+${(gap / 1000).toFixed(3)}</span>` : dash}</td>
+      <td class="num">${e ? fmt(Math.round(mapPts(e[0]))) : dash}</td></tr>`; }).join("")}</tbody></table></div>`;
+  wire();
+  $("playerBody").querySelectorAll("tr[data-mi]").forEach(tr => tr.onclick = () => openCampaign(M.maps[+tr.dataset.mi].c, -1, +tr.dataset.mi));
+}
 
 function playerHead(r, full = false) {
   const p = pct(r);
