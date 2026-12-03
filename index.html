@@ -287,6 +287,8 @@
   .fullprof:hover { border-color: var(--accent); color: var(--accent); }
   .fmaps { table-layout: fixed; } .fmaps td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fmaps .c-rk { width: 70px; } .fmaps .c-tm { width: 96px; } .fmaps .c-df { width: 90px; } .fmaps .c-pt { width: 84px; } .fmaps .c-dt { width: 130px; }
+  .pcamps { table-layout: fixed; } .pcamps .c-rk { width: 76px; } .pcamps .c-pt { width: 100px; } .pcamps .c-n { width: 66px; } .pcamps .c-mp { width: 72px; }
+  .pstyles { display: flex; flex-wrap: wrap; gap: 6px; }
   .backlink { background: none; border: 0; padding: 4px 0; margin: 2px 0 10px; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; }
   .backlink:hover { color: var(--text); }
   #campBody h2 { margin: 0 0 4px; font-size: 26px; }
@@ -699,7 +701,7 @@ const listHash = () => { const st = MS.country.state, codes = [...st.set];
 
 async function loadCountry() {
   const st = MS.country.state, codes = [...st.set];
-  if (!campHash()) try { history.replaceState(null, "", listHash()); } catch (e) {}
+  if (!campHash() && !location.hash.startsWith("#player=")) try { history.replaceState(null, "", listHash()); } catch (e) {}
   if (!codes.length) rows = TOP;
   else if (st.mode === "exclude") rows = TOP.filter(r => !st.set.has(r[R.code]));
   else {
@@ -1175,6 +1177,21 @@ function playerMain() {
     ? `<button type="button" class="stat-link" data-view="${view}"><b class="${cls}">${val}</b><small>${label}</small><span class="go">${ARROW}</span></button>`
     : `<div><b class="${cls}">${val}</b><small>${label}</small></div>`;
   const hasTop = Array.isArray(r[R.top]);
+  // per campaign: rank, points, WRs, top 10 times and maps in the top 1000 (newest campaign first)
+  const per = M.campaigns.map(() => [0, 0, []]);
+  (hasTop ? r[R.top] : []).forEach(([mi, p]) => { const c = per[M.maps[mi].c]; c[0] += p === 1; c[1] += p <= 10; });
+  M.maps.forEach((m, i) => per[m.c][2].push(i));
+  const campTable = `<h3 class="sub-h">Campaigns</h3><div class="wrap"><table class="ptable pcamps">
+    <colgroup><col><col class="c-rk"><col class="c-pt"><col class="c-n"><col class="c-n"><col class="c-mp"></colgroup>
+    <thead><tr><th>Campaign</th><th class="num">Rank</th><th class="num">Points</th><th class="num">WRs</th><th class="num">Top 10</th><th class="num">Maps</th></tr></thead>
+    <tbody>${M.campaigns.map((c, i) => { const cr = r[R.cranks]?.[i] ?? 0, [w, t10, mis] = per[i];
+      return `<tr${camp[i] ? ` class="click" data-view="camp:${i}"` : ""}><td>${esc(c.name)}</td>
+        <td class="num ${cr && cr <= 3 ? "r" + cr : ""}">${cr ? "#" + fmt(cr) : dash}</td>
+        <td class="num">${camp[i] ? fmt(camp[i]) : dash}</td><td class="num">${w || dash}</td><td class="num">${t10 || dash}</td>
+        <td class="num muted">${countMaps(r, mis)}/${mis.length}</td></tr>`; }).reverse().join("")}</tbody></table></div>`;
+  const styles = M.styles.length ? `<h3 class="sub-h">Strongest styles</h3><div class="pstyles">${
+      Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5)
+        .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR${w > 1 ? "s" : ""}` : ""}`)).join("")}</div>` : "";
   $("playerBody").innerHTML = `${playerHead(r, true)}
     <div class="stats">
       ${box(r[R.wr], "world records", hasTop && r[R.wr] ? "list:1" : null)}
@@ -1185,15 +1202,7 @@ function playerMain() {
       ${box(avgRank(r), "average campaign rank")}
       ${box(esc(M.campaigns[topCamp]?.name ?? "–"), "most points in", camp[topCamp] > 0 ? `camp:${topCamp}` : null)}
     </div>
-    ${M.styles.length ? `<div style="margin:-4px 0 12px"><div class="muted" style="font-size:12px;margin-bottom:4px">Strongest styles</div>${
-      Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5)
-        .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR${w > 1 ? "s" : ""}` : ""}`)).join("")}</div>` : ""}
-    ${latestTop10(r)}
-    <div class="muted" style="font-size:12px;margin-bottom:4px">Campaigns <span style="opacity:.7">· click one to see its maps</span></div>
-    <div class="camps">${M.campaigns.map((c, i) => `<div class="camprow${camp[i] ? " click" : ""}" ${camp[i] ? `data-view="camp:${i}"` : ""}><span>${esc(c.name)}</span>
-      <span class="num crk ${(r[R.cranks]?.[i] ?? 0) <= 3 ? "r" + (r[R.cranks]?.[i] ?? 0) : ""}">${r[R.cranks]?.[i] ? "#" + fmt(r[R.cranks][i]) : ""}</span>
-      <div class="bar"><i style="width:${(camp[i] / max * 100).toFixed(1)}%"></i></div>
-      <span class="num">${camp[i] ? fmt(camp[i]) : "–"}</span></div>`).reverse().join("")}</div>`;
+    <div class="cgrid narrow-left"><div>${campTable}</div><div>${styles}${latestTop10(r)}</div></div>`;
   $("playerBody").querySelectorAll("[data-view]").forEach(el => el.onclick = () => {
     const [kind, v] = el.dataset.view.split(":");
     kind === "list" ? playerList(+v) : playerCampaign(+v); });
@@ -1203,14 +1212,9 @@ function playerMain() {
 
 // the player's newest top 10 times (dated ones only), same look as a campaign's Latest WRs
 function latestTop10(r) {
-  const list = (Array.isArray(r[R.top]) ? r[R.top] : []).filter(x => x[1] <= 10 && x[3]).sort((a, b) => b[3] - a[3]).slice(0, 5);
-  if (!list.length) return "";
-  return `<div class="muted" style="font-size:12px;margin-bottom:4px">Latest top 10s</div><div class="wrap" style="margin-bottom:12px"><table class="ptable latest">
-    <thead><tr><th>Date</th><th>Map</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th></tr></thead><tbody>${list.map(([mi, p, t, ts]) => {
-      const m = M.maps[mi], gap = m.wrTime != null ? t - m.wrTime : null;
-      return `<tr class="click" data-mi="${mi}"><td class="muted">${wrWhen(ts, 0)}</td><td>${esc(m.name)}</td>
-        <td class="num ${p <= 3 ? "r" + p : ""}">#${p}</td><td class="num">${fmtTime(t)}</td>
-        <td class="num">${gap > 0 ? `<span class="behind">+${(gap / 1000).toFixed(3)}</span>` : dash}</td></tr>`; }).join("")}</tbody></table></div>`;
+  const list = (Array.isArray(r[R.top]) ? r[R.top] : []).filter(x => x[1] <= 10 && x[3]).sort((a, b) => b[3] - a[3]).slice(0, 5)
+    .map(([mi, p, t, ts]) => ({mi, p, t, ts}));
+  return latest10Html(list, x => `data-mi="${x.mi}"`, "Latest top 10s", false);
 }
 
 const backBtn = `<button type="button" class="back">${ARROW}Back</button>`;
@@ -1372,13 +1376,13 @@ const wrDateCell = d => d ? wrWhen(d[0], d[1]) : dash;
 // Maps tab: click a heading to sort by it (again to reverse); default is campaign order
 let mapSort = null;
 // newest top 10 times: items {mi, p, t, ts, name, code}; attr(item) gives the row's click attribute
-function latest10Html(items, attr, title = "Latest top 10s") {
+function latest10Html(items, attr, title = "Latest top 10s", player = true) {
   if (!items.length) return "";
   return `<h3 class="sub-h">${title}</h3><div class="wrap"><table class="ptable latest">
-    <colgroup><col class="c-day"><col><col><col class="c-rk"><col class="c-tm"><col class="c-df"></colgroup>
-    <thead><tr><th>Date</th><th>Map</th><th>Player</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th></tr></thead><tbody>${items.map(x => {
+    <colgroup><col class="c-day"><col>${player ? "<col>" : ""}<col class="c-rk"><col class="c-tm"><col class="c-df"></colgroup>
+    <thead><tr><th>Date</th><th>Map</th>${player ? "<th>Player</th>" : ""}<th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th></tr></thead><tbody>${items.map(x => {
       const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : null;
-      return `<tr class="click" ${attr(x)}><td class="muted">${wrWhen(x.ts, 0)}</td><td>${esc(m.name)}</td><td>${flag(x.code)}${esc(x.name)}</td>
+      return `<tr class="click" ${attr(x)}><td class="muted">${wrWhen(x.ts, 0)}</td><td>${esc(m.name)}</td>${player ? `<td>${flag(x.code)}${esc(x.name)}</td>` : ""}
         <td class="num ${x.p <= 3 ? "r" + x.p : ""}">#${x.p}</td><td class="num">${fmtTime(x.t)}</td>
         <td class="num">${gap > 0 ? `<span class="behind">+${(gap / 1000).toFixed(3)}</span>` : dash}</td></tr>`; }).join("")}</tbody></table></div>`;
 }
