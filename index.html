@@ -111,8 +111,8 @@
   .count { color: var(--muted); font-size: 13px; margin-left: auto; }
   .note { color: var(--muted); font-size: 12px; margin: -4px 0 10px; }
   /* ranking notes as tinted boxes, so they're noticed */
-  #note { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-  #note:empty { display: none; }
+  #note, #campNote { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  #note:empty, #campNote:empty { display: none; }
   .notebox { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; font-size: 12.5px;
              background: rgba(143, 220, 198, .1); color: #cfeee4; box-shadow: inset 0 0 0 1px rgba(143, 220, 198, .22); }
   .notebox svg { color: var(--accent); flex: none; }
@@ -277,7 +277,7 @@
   .latest { table-layout: fixed; }
   .latest td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .latest .c-day { width: 126px; } .latest .c-rk { width: 58px; } .latest .c-tm { width: 92px; } .latest .c-df { width: 96px; }
-  .ctop { table-layout: fixed; } .ctop .c-n { width: 52px; } .ctop .c-p { width: 110px; }
+  .ctop { table-layout: fixed; } .ctop .c-n { width: 52px; } .ctop .c-p { width: 110px; } .ctop .c-w { width: 80px; }
   .maptitle { margin-bottom: 0; font-size: 18px; }
   .oldvid { font-weight: 400; font-size: 13px; } .oldvid .ytb { margin: 0 6px 0 2px; }
   .fhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
@@ -387,14 +387,17 @@
       <div id="styleMS"></div>
       <span class="qwrap push-right"><input type="search" id="q" aria-label="Search player">
         <span class="qph" aria-hidden="true"><span id="qphA">Search</span><span id="qphB"></span></span></span>
-      <div id="countryMS"></div>
+      <div id="rankCountrySlot"><div id="countryMS"></div></div>
     </div>
     <div class="note" id="note"></div>
     <div class="wrap"><table id="rankTable"></table></div>
     <button class="more" id="more">Show more</button>
   </section>
 
-  <section id="campaigns" class="hidden"><div class="campgrid" id="campGrid"></div></section>
+  <section id="campaigns" class="hidden">
+    <div class="tools"><span class="push-right"></span><div id="campCountrySlot"></div></div>
+    <div class="note" id="campNote"></div>
+    <div class="campgrid" id="campGrid"></div></section>
 
   <section id="maps" class="hidden">
     <div class="tools"><select id="mapCamp"><option value="all">All campaigns</option></select><select id="mapStyle"><option value="">All styles</option></select><span class="count" id="mapCount"></span></div>
@@ -665,6 +668,8 @@ const TABS = ["ranking", "campaigns", "maps", "countries", "stats"];
 let lastTab = "ranking";
 function showTab(tab) {
   lastTab = tab;
+  // one country filter, shared by Ranking and Campaigns: it moves to whichever of the two is shown
+  if (tab === "ranking" || tab === "campaigns") $(tab === "ranking" ? "rankCountrySlot" : "campCountrySlot").append($("countryMS"));
   document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
   TABS.forEach(id => $(id).classList.toggle("hidden", id !== tab));
   $("campview").classList.add("hidden");
@@ -1001,7 +1006,6 @@ function renderRanking() {
   if (!inCountries && (campOn || styleOn || ctry.set.size)) notes.push(`Based on the world top ${fmt(TOP.length)}.`);
   if (sel) notes.push(`All columns count the ${fmt(selN)} map${selN === 1 ? "" : "s"} matching the filters${styleOn ? "; Best rank and Avg rank are map positions (Avg = average over the matching maps the player is in the top 1,000 on)" : ""}.`);
   if (sortKey === "avg") notes.push(`Avg rank ranks players with at least ${avgNeed} ${avgUnit}s${styleOn ? " in the top 1,000" : " played"}; players with fewer are listed after them.`);
-  const INFO = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
   $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
 
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
@@ -1266,7 +1270,10 @@ async function playerCampaign(ci) {
   wireBack();
 }
 
+const INFO = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 function renderCampaigns() {
+  const cst = MS.country?.state, cn = cst?.set.size || 0;
+  $("campNote").innerHTML = cn ? `<span class="notebox">${INFO}${cst.mode === "exclude" ? "Players from the excluded countries are left out" : `Top 5 of ${cn === 1 ? esc(M.countries.find(c => cst.set.has(c.code))?.name ?? "") : `${cn} countries`} in each campaign`}; campaign pages show the same players.</span>` : "";
   const SEASONS = ["Fall", "Summer", "Spring", "Winter"];   // newest first within a year
   const card = i => { const c = M.campaigns[i];
     const top = rows.filter(r => r[R.camp][i] > 0).sort((a, b) => b[R.camp][i] - a[R.camp][i]);
@@ -1321,8 +1328,19 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
         .map(x => ({mi, j, p: x[0], t: x[1], ts: x[3], name: P[x[2]]?.[0] ?? `world #${fmt(x[2])}`, code: P[x[2]]?.[1] ?? ""})))
       .sort((a, b) => b.ts - a.ts).slice(0, 5);
     const latestCol = latestHtml + latest10Html(l10, x => `data-k="${x.j}"`);
-    body = `<div class="cgrid narrow-left"><div><h3 class="sub-h">Campaign top 100</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col><col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th><th class="num">Points</th></tr></thead><tbody>${
-      (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("")}</tbody></table></div></div><div>${latestCol}</div></div>`;
+    // with the country filter on: the selected countries' top 100 in this campaign, with each player's world campaign rank
+    const cst = MS.country.state, byCountry = cst.set.size > 0;
+    const ctop = byCountry ? rows.filter(r => r[R.camp][ci] > 0).sort((a, b) => b[R.camp][ci] - a[R.camp][ci]).slice(0, 100) : null;
+    const cname = cst.set.size === 1 && cst.mode === "include" ? M.countries.find(c => cst.set.has(c.code))?.name : null;
+    const topTitle = !byCountry ? "Campaign top 100" : cst.mode === "exclude" ? "Campaign top 100 <span class=\"muted\" style=\"font-weight:400;font-size:13px\">· countries excluded</span>"
+      : `${cname ? esc(cname) : `${cst.set.size} countries`} <span class="muted" style="font-weight:400;font-size:13px">· top 100 in this campaign</span>`;
+    const topRows = byCountry
+      ? ctop.map((r, i) => { const cr = r[R.cranks]?.[ci] ?? 0;
+          return `<tr><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td><a href="#" class="plink" data-wr="${r[R.rank]}">${who(r)}</a></td>
+            <td class="num muted">${cr ? "#" + fmt(cr) : dash}</td><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${fmt(r[R.camp][ci])}</td></tr>`; }).join("")
+      : (d.top || []).map(([wr, pts, cr]) => `<tr><td class="num ${cr <= 3 ? "r" + cr : ""}">${cr}</td><td>${person(wr)}</td><td class="num ${cr <= 3 ? "r" + cr : ""}">${fmt(pts)}</td></tr>`).join("");
+    body = `<div class="cgrid narrow-left"><div><h3 class="sub-h">${topTitle}</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col>${byCountry ? `<col class="c-w">` : ""}<col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th>${byCountry ? `<th class="num">World</th>` : ""}<th class="num">Points</th></tr></thead><tbody>${
+      topRows || `<tr><td colspan="4" class="muted">No players from the selected countries in this campaign.</td></tr>`}</tbody></table></div></div><div>${latestCol}</div></div>`;
   } else {
     const m = M.maps[d.maps[k]], list = d.e[k].filter(x => x[0] <= 100);
     // WR history, newest first: when the change was seen, holder, time and the improvement on the previous WR
@@ -1359,7 +1377,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   B.querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
   B.querySelectorAll(".latest tr.click").forEach(tr => tr.onclick = () => openCampaign(ci, +tr.dataset.k));
   B.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
-    const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && r[R.name] === P[wr][0]); if (row) openPlayer(row); });
+    const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr); if (row) openPlayer(row); });
 }
 
 // a WR's date: hovering shows the full date and time in the visitor's own time zone.
