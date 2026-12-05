@@ -6,6 +6,8 @@ import time
 
 import fetch
 
+fetch.WRITE_SNAPSHOT = False
+
 L = fetch.load_json
 campaigns = L(fetch.STATE / "campaigns.json", None)
 acc = L(fetch.STATE / "accounts.json.gz", None)

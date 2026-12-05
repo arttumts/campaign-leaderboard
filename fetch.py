@@ -583,6 +583,22 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
 
     zone_info = [countries.get(z, ("", "")) if z else ("", "") for z in account_zones]
 
+    # maps in the top 1000, a week ago: one snapshot per UTC day ({day: {account: maps}}), the change is shown on the site
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    week_ago = time.strftime("%Y-%m-%d", time.gmtime(now - 7 * 86400))
+    hist = load_json(STATE / "mapcount_hist.json.gz", {})
+    base_day = min((d for d in hist if week_ago <= d < day), default=None)
+    base = hist.get(base_day, {}) if base_day else None
+    maps_delta = np.zeros(n_acc, np.int32)
+    if base is not None:
+        for i, aid in enumerate(account_ids):
+            if stats["maps"][i] or aid in base:
+                maps_delta[i] = int(stats["maps"][i]) - base.get(aid, 0)
+    if WRITE_SNAPSHOT:
+        hist[day] = {aid: int(stats["maps"][i]) for i, aid in enumerate(account_ids) if stats["maps"][i]}
+        cutoff = time.strftime("%Y-%m-%d", time.gmtime(now - 9 * 86400))
+        save_json(STATE / "mapcount_hist.json.gz", {d: v for d, v in hist.items() if d >= cutoff}, compress=True)
+
     def row(i, crank=None):
         aid = account_ids[i]
         name, code = zone_info[i]
@@ -594,7 +610,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
              # [group, points, WRs, sum of positions, best position(, times at best if > 1)]; the number of maps comes from the map bitset
              [[g, int(round(v[0])), int(v[1]), int(v[2]), int(v[4])] + ([v[5]] if v[5] > 1 else []) for g, v in sorted(gacc.get(i, {}).items())],
              crank or 0, (tags or {}).get(aid, ""), top100.get(i, []), camp_rank[i].tolist(),
-             base64.b64encode(map_bits[i].tobytes()).decode(), int(stats["t3"][i])]
+             base64.b64encode(map_bits[i].tobytes()).decode(), int(stats["t3"][i]), int(maps_delta[i])]
         return r
 
     by_country = {}
@@ -902,6 +918,7 @@ def fmt_ms(ms):
 
 # videos added by hand: {map uid: {"video": id, "time": WR time in ms, "map": name}}; used only while that time is the WR
 MANUAL_VIDEOS = {k: v for k, v in load_json(ROOT / "videos-manual.json", {}).items() if not k.startswith("_")}
+WRITE_SNAPSHOT = True     # rebuild.py (no new data) turns this off
 _cheated = lambda title: "cheat" in title.lower()
 _norm = lambda t: re.sub(r"\s+", " ", re.sub(r"[–—]", "-", t.lower()))
 

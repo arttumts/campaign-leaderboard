@@ -150,9 +150,16 @@
   @keyframes shine { to { background-position: 200% 0; } }
   @media (prefers-reduced-motion: reduce) { .comp .bar i { transition: none; animation: none; } .campgrid .card.click:hover { transform: none; } }
   .comp { display: inline-flex; align-items: center; gap: 8px; }
-  #rankTable .comp { width: 150px; }
+  #rankTable .comp { width: 150px; } #rankTable .comp.cnt { width: 170px; }
   .comp .bar { flex: 1; min-width: 0; width: auto; }
   .comp .pct { width: 44px; text-align: right; flex: none; white-space: nowrap; }
+  .comp.cnt .pct { width: 64px; font-variant-numeric: tabular-nums; }
+  .compcell { display: inline-flex; align-items: center; gap: 6px; }
+  .wdelta { width: 34px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .wdelta.up { color: #7fd6a4; } .wdelta.down { color: #e07b7b; }
+  .cmode { display: inline-flex; margin-left: 8px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; vertical-align: 1px; }
+  .cmode button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 11px; padding: 1px 6px; cursor: pointer; }
+  .cmode button.on { background: var(--panel2); color: var(--text); }
   .more { display: block; margin: 14px auto; background: var(--hover); color: var(--text); border: 0;
           padding: 8px 18px; border-radius: 8px; cursor: pointer; font: inherit; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
@@ -426,7 +433,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -583,12 +590,17 @@ function meterColor(p) {
 }
 const paintMeter = (i, p) => { i.classList.toggle("full", p >= 100); i.style.backgroundColor = p >= 100 ? "" : meterColor(p); };
 // from = start value for the animation (null = no animation)
-const meter = (n, title, from = null, tot = M.maps.length) => { const p = pctOf(n, tot), f = from ?? p;
-  return `<span class="comp" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span><span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span></span>`; };
+// count = show "580/650" instead of the percentage
+const meter = (n, title, from = null, tot = M.maps.length, count = false) => { const p = pctOf(n, tot), f = from ?? p;
+  return `<span class="comp${count ? " cnt" : ""}" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span>${
+    count ? `<span class="pct n${p >= 100 ? " full" : ""}">${fmt(n)}/${fmt(tot)}</span>` : `<span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span>`}</span>`; };
+// Ranking's completion column: percentage or count, remembered in this browser
+let compMode = "pct";
+try { compMode = localStorage.getItem("compMode") === "count" ? "count" : "pct"; } catch (e) {}
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 let meterAnim = "zero";          // "zero" = bars grow from 0 (first load), null = no animation
 function runMeterAnimation() {
-  const bars = $("rankTable").querySelectorAll(".comp .bar i"), nums = $("rankTable").querySelectorAll(".comp .pct");
+  const bars = $("rankTable").querySelectorAll(".comp .bar i"), nums = $("rankTable").querySelectorAll(".comp .pct:not(.n)");
   if (reduceMotion()) { bars.forEach(i => { i.style.width = i.dataset.w + "%"; paintMeter(i, +i.dataset.w); }); nums.forEach(n => n.textContent = n.dataset.to + "%"); return; }
   requestAnimationFrame(() => requestAnimationFrame(() => {
     bars.forEach(i => { i.style.width = i.dataset.w + "%"; paintMeter(i, +i.dataset.w); });
@@ -1011,7 +1023,8 @@ function renderRanking() {
   $("rankTable").innerHTML = `<thead><tr>${cols.map(([k, l, c]) => {
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
-      const lab = l;
+      const lab = k === "completion" ? `${l}<span class="cmode" role="group" aria-label="Show completion as">${
+        [["pct", "%", "Percentage"], ["count", "#", "Number of maps"]].map(([m, t, a]) => `<button type="button" data-cmode="${m}" class="${compMode === m ? "on" : ""}" title="${a}" aria-label="${a}">${t}</button>`).join("")}</span>` : l;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
       // country view: the world rank shows as a tooltip when hovering the rank,
@@ -1024,8 +1037,11 @@ function renderRanking() {
         <td class="num pts-plain ${x.pos <= 3 ? "r" + x.pos : ""}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
         <td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, avgNeed, avgUnit)}</td>
-        <td class="num">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN)}</td></tr>`; }).join("")}</tbody>`;
+        <td class="num"><span class="compcell">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN, compMode === "count")}${
+          sel ? "" : weekDelta(r)}</span></td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
+  $("rankTable").querySelectorAll("[data-cmode]").forEach(b => b.onclick = e => { e.stopPropagation();
+    compMode = b.dataset.cmode; try { localStorage.setItem("compMode", compMode); } catch (e2) {} renderRanking(); });
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
   if (meterAnim) runMeterAnimation();
@@ -1033,6 +1049,9 @@ function renderRanking() {
   $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => rankFilter ? playerPage(view[tr.dataset.i].r, {...rankFilter, pts: view[tr.dataset.i].s}) : openPlayer(view[tr.dataset.i].r));
 }
 
+// change in maps in the top 1000 over the last week (green +, red −; nothing when unchanged)
+const weekDelta = r => { const d = r[R.dm] || 0;
+  return `<span class="wdelta ${d > 0 ? "up" : d < 0 ? "down" : ""}"${d ? ` data-tip="${d > 0 ? "+" : "−"}${Math.abs(d)} map${Math.abs(d) === 1 ? "" : "s"} in the top ${fmt(M.depth)} this week"` : ""}>${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</span>`; };
 // points for one map position (same formula as fetch.py)
 const mapPts = p => { if (p <= 10) return 40000 / p; const t = Math.ceil(Math.log10(p)), b = 4000 / 2 ** (t - 1);
   return b * (1 + (10 ** t - p) / (9 * 10 ** (t - 1))); };
