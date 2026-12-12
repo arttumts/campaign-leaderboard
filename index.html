@@ -1558,7 +1558,7 @@ function wireHome(h) {
 
 // the hero reel: cards sit at slots -2..+2 around the focused one and step one slot left every few seconds;
 // the card leaving on the left jumps (without animating) to the far right, hidden, and comes back in from there
-let reelTimer = null, reelPlace = null;
+let reelTimer = null, reelPlace = null, reelRO = null;
 addEventListener("resize", () => reelPlace?.(), {passive: true});
 function startReel(el) {
   clearInterval(reelTimer);
@@ -1631,6 +1631,10 @@ function startReel(el) {
   el.onmouseenter = () => paused = true; el.onmouseleave = () => paused = false;
   go(0);
   reelPlace = () => place();
+  // drawn while hidden or before the layout settled (zero width), every card would sit on top of the middle one:
+  // place them again as soon as the cards get their real size
+  reelRO?.disconnect();
+  if (window.ResizeObserver) { let w = cards[0].offsetWidth; reelRO = new ResizeObserver(() => { const w2 = cards[0].offsetWidth; if (w2 && w2 !== w) { w = w2; cards.forEach(c => c.classList.add("jump")); place(); void el.offsetWidth; requestAnimationFrame(() => cards.forEach(c => c.classList.remove("jump"))); } }); reelRO.observe(cards[0]); }
   restart();
 }
 
