@@ -2741,7 +2741,7 @@ function renderCountries() {
 let STATS = [];
 // Timeline tab: the game's history on one scrolling line. Events (hand-written, each with its source) above the axis,
 // the official campaigns as bars below it; hovering shows what it is, a click opens the details under the line.
-// kinds: game, car, physics, feature, esports
+// kinds: game, car, physics, feature, esports, incident; m: 1 = only the month is known
 const TIMELINE = [
   {d: "2020-07-01", k: "game", t: "Trackmania released",
    x: "Trackmania, a remake of TrackMania Nations, comes out on Windows. Its official campaigns change every season: 25 new maps four times a year.",
@@ -2803,11 +2803,20 @@ const TIMELINE = [
   {d: "2026-08-22", k: "esports", t: "Trackmania at EWC 2026",
    x: "The first Trackmania tournament at the Esports World Cup, moved from Riyadh to Paris. Gwen (AG.AL) wins the final in front of a home crowd, and the win also secures AG.AL the Club Championship.",
    src: "https://www.esportsworldcup.com/en/press-releases/agal-snatches-ewc-cc-glory"},
+  {d: "2021-05-22", m: 1, k: "incident", t: "Riolu cheating scandal",
+   x: "Wirtual and donadigo publish their investigation into several top players, among them riolu, the biggest Trackmania streamer. Their records turn out to have been driven with the game slowed down; riolu had cheated thousands of records over more than a decade, and Nadeo later removed the cheated records.",
+   src: "https://www.pcgamer.com/trackmania-dev-analyses-15-years-worth-of-records-to-root-out-the-cheaters"},
+  {d: "2022-07-15", m: 1, k: "incident", t: "The 34% steering controversy",
+   x: "Analog keyboards and steering tools let players lock their steering to a fixed value, such as 34%, which was faster on ice and water than keyboard tapping or a controller. Wirtual used one on his map Midori. The controversy led to the ice and water rework in October 2022, and in December 2023 Nadeo stated that using software to set specific steering values is not allowed.",
+   src: "https://www.hotspawn.com/?p=66672"},
+  {d: "2025-03-13", m: 1, k: "incident", t: "Riolu's aliases exposed",
+   x: "A second investigation by Wirtual shows that riolu had come back under several aliases, among them 92BOB and Eddy Reising. Nadeo then removed his records for a fair-play violation.",
+   src: "https://en.wikipedia.org/wiki/Wirtual"},
 ];
-const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"], esports: ["Esports", "230, 207, 140"]};
+const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"], esports: ["Esports", "230, 207, 140"], incident: ["Incidents", "236, 110, 180"]};
 const TL_SEASON = {winter: "78, 128, 206", spring: "196, 92, 116", summer: "191, 208, 60", fall: "232, 92, 23"};
 const tlState = {off: new Set(), sel: null, drawn: false};
-const tlDay = t => new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
+const tlDay = (t, m) => new Date(t).toLocaleDateString("en-GB", m ? {month: "long", year: "numeric"} : {day: "numeric", month: "long", year: "numeric"});
 function renderTimeline() {
   const box = $("tlScroll"); if (!box || !M) return;
   const t0 = Date.UTC(2020, 5, 1), now = Date.now(), t1 = now + 75 * 864e5, YW = 440;
@@ -2831,7 +2840,7 @@ function renderTimeline() {
   ev.filter(e => e.k === "physics").forEach(e => { h += `<i class="tl-phys" style="left:${e.x}px"></i>`; });
   ev.forEach(e => { const k = TL_KINDS[e.k], top = e.up ? AX - 40 - e.l * 30 : AX + 40 + e.l * 30;
     h += `<i class="tl-stem${e.up ? "" : " dn"}" style="left:${e.x}px;top:${Math.min(top, AX)}px;height:${Math.abs(AX - top)}px;--c:${k[1]}"></i>
-      <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts)}" aria-label="${esc(e.t)}, ${tlDay(e.ts)}"></button>`; });
+      <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts, e.m)}" aria-label="${esc(e.t)}, ${tlDay(e.ts, e.m)}"></button>`; });
   h += `<i class="tl-now" style="left:${px(now) + 20}px"></i>`;
   box.innerHTML = `<div class="tl" style="width:${W}px">${h}</div>`;
   $("tlLegend").innerHTML = [...Object.entries(TL_KINDS), ["campaign", ["Campaigns", TL_SEASON.fall]]].map(([k, [l, c]]) =>
@@ -2873,7 +2882,7 @@ function tlOpen(id, redraw = true) {
   let h;
   if (id[0] === "e") {
     const e = TIMELINE[+id.slice(1)], k = TL_KINDS[e.k];
-    h = `<div class="tl-card" style="--c:${k[1]}"><div class="tl-kick"><i></i>${k[0]} · ${tlDay(Date.parse(e.d + "T12:00:00Z"))}</div><h3>${esc(e.t)}</h3><p>${esc(e.x)}</p>
+    h = `<div class="tl-card" style="--c:${k[1]}"><div class="tl-kick"><i></i>${k[0]} · ${tlDay(Date.parse(e.d + "T12:00:00Z"), e.m)}</div><h3>${esc(e.t)}</h3><p>${esc(e.x)}</p>
       ${e.src ? `<div class="mi-links"><a class="mi-btn" href="${esc(e.src)}" target="_blank" rel="noopener">Source ${ARROW_OUT}</a></div>` : ""}</div>`;
   } else {
     const ci = +id.slice(1), c = M.campaigns[ci], col = TL_SEASON[seasonOf(ci)] || TL_SEASON.fall, run = ci === M.campaigns.length - 1;
