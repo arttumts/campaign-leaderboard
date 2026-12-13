@@ -230,6 +230,7 @@
   .tl-card h3 { margin: 6px 0 8px; font-size: 22px; color: var(--strong); letter-spacing: -.02em; }
   .tl-card p { margin: 0 0 14px; max-width: 72ch; line-height: 1.55; }
   .tl-card .mi-links { margin-top: 0; }
+  .tl-card .mi-links + .mi-links { margin-top: 10px; }
   .card th { background: var(--panel); }
   .card h3 { margin: 0 0 10px; font-size: 15px; }
   .card ol { margin: 0; padding-left: 24px; }
@@ -2752,6 +2753,9 @@ const TIMELINE = [
   {d: "2021-03-18", k: "feature", t: "Club items",
    x: "Custom items become available in clubs, so mappers can use their own 3D items in tracks.",
    src: "https://en.wikipedia.org/wiki/Trackmania_(2020_video_game)"},
+  {d: "2022-09-08", k: "physics", t: "One-day dirt physics patch",
+   x: "An update changed the dirt physics for about a day before it was reverted. WRs driven in that window are still on the leaderboards: four dirt maps got a WR between the evening of 8 September and the morning of 9 September, none of them with a WR video, and they still stand.",
+   maps: ["Spring 2022 - 02", "Spring 2022 - 06", "Summer 2022 - 03", "Summer 2022 - 06"]},
   {d: "2022-10-01", k: "physics", t: "Ice & water physics rework",
    x: "With the Fall 2022 campaign, ice and water physics are reworked to even out controller and keyboard. Smooth steering no longer beats tapping in bobsleigh corners, and ice and water wiggles no longer gain time. Bobsleigh corners became slower than before, so some older WRs can no longer be matched.",
    src: "https://blog.trackmania.com/?p=7126"},
@@ -2883,6 +2887,8 @@ function tlOpen(id, redraw = true) {
   if (id[0] === "e") {
     const e = TIMELINE[+id.slice(1)], k = TL_KINDS[e.k];
     h = `<div class="tl-card" style="--c:${k[1]}"><div class="tl-kick"><i></i>${k[0]} · ${tlDay(Date.parse(e.d + "T12:00:00Z"), e.m)}</div><h3>${esc(e.t)}</h3><p>${esc(e.x)}</p>
+      ${e.maps ? `<div class="mi-links">${e.maps.map(n => M.maps.findIndex(m => m.name === n)).filter(i => i >= 0)
+        .map(i => `<button type="button" class="mi-btn" data-tlmap="${i}">${esc(M.maps[i].name)} ${ARROW}</button>`).join("")}</div>` : ""}
       ${e.src ? `<div class="mi-links"><a class="mi-btn" href="${esc(e.src)}" target="_blank" rel="noopener">Source ${ARROW_OUT}</a></div>` : ""}</div>`;
   } else {
     const ci = +id.slice(1), c = M.campaigns[ci], col = TL_SEASON[seasonOf(ci)] || TL_SEASON.fall, run = ci === M.campaigns.length - 1;
@@ -2896,6 +2902,7 @@ function tlOpen(id, redraw = true) {
   x.type = "button"; x.className = "tl-x"; x.setAttribute("aria-label", "Close"); x.textContent = "×"; card.prepend(x);
   $("tlDetail").querySelector(".tl-x").onclick = tlClose;
   $("tlDetail").querySelector("[data-tlopen]")?.addEventListener("click", ev => openCampaign(+ev.currentTarget.dataset.tlopen, -1, null, true));
+  $("tlDetail").querySelectorAll("[data-tlmap]").forEach(b => b.onclick = () => { const mi = +b.dataset.tlmap; openCampaign(M.maps[mi].c, -1, mi, true); });
 }
 function renderStats() {
   const ctry = MS.country.state, codes = [...ctry.set];
