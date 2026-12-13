@@ -1166,9 +1166,19 @@ def speedrun_records(force=False):
             return r.json()["data"]
         raise requests.RequestException("rate limited")
     try:
-        games = get("/games", name="Trackmania", max=50)
-        game = next((g for g in games if g["names"]["international"].strip().lower() == "trackmania"
-                     and str(g.get("released", "")).startswith("2020")), None)
+        game = None
+        for abbr in ("trackmania", "tm2020", "tm", "tm20"):          # the 2020 game's page on speedrun.com
+            try:
+                g = get(f"/games/{abbr}")
+            except requests.RequestException:
+                continue
+            if str(g.get("released", "")).startswith("2020"):
+                game = g; break
+        if not game:
+            games = get("/games", name="Trackmania", max=200)
+            print("  speedrun.com games:", [(g["abbreviation"], g["names"]["international"], g.get("released")) for g in games][:20], flush=True)
+            game = next((g for g in games if str(g.get("released", "")).startswith("2020")
+                         and g["names"]["international"].strip().lower().startswith("trackmania")), None)
         if not game:
             raise KeyError("Trackmania (2020) not found")
         cats = get(f"/games/{game['id']}/categories", embed="variables")
@@ -1200,7 +1210,7 @@ def speedrun_records(force=False):
         print(f"Speedrun records: {len(recs)} campaigns.", flush=True)
     except (requests.RequestException, KeyError, ValueError, TypeError) as e:
         print(f"Speedrun records: skipped ({e})", flush=True)
-        data["fetched"] = int(time.time()) - (SPEEDRUN_DAYS - 1) * 86400      # try again tomorrow
+        data["fetched"] = int(time.time()) - SPEEDRUN_DAYS * 86400 + 3600     # try again in an hour
     save_json(path, data)
     return data["records"]
 
