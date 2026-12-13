@@ -2755,6 +2755,12 @@ let STATS = [];
 // the official campaigns as bars below it; hovering shows what it is, a click opens the details under the line.
 // kinds: game, car, physics, feature, esports, incident; m: 1 = only the month is known
 const TIMELINE = [
+  {d: "2020-02-28", k: "game", t: "Trackmania revealed",
+   x: "Ubisoft Nadeo reveals a remake of TrackMania Nations, simply called Trackmania, at the Trackmania Grand League Winter 2020 finals in Lyon, with a release planned for 5 May 2020.",
+   src: "https://news.ubisoft.com/en-ca/article/2TT6868Gzx9cZpbqOVXCJn/trackmania-nations-remake-revealed"},
+  {d: "2020-04-22", k: "game", t: "Release delayed to 1 July",
+   x: "With the ZrT Trackmania Cup already postponed because of COVID-19 and the team adapting to working from home, Nadeo moves the release from 5 May to 1 July and shows a new gameplay trailer.",
+   src: "https://www.ubisoft.com/en-us/studio/nadeo/news/13ttzVsDBLRo7I2I2fp2bA/trackmania-will-come-out-on-july-1st"},
   {d: "2020-05-27", k: "game", t: "Starter, Standard & Club Access",
    x: "Nadeo reveals the access model before release: free Starter Access with the 25 campaign tracks, and yearly Standard and Club Access for the editor, Track of the Day, live competitions and clubs. The model was widely criticised as a subscription.",
    src: "https://news.ubisoft.com/en-us/article/zV5Kaxw11cMtMM8zyZboS/trackmania-unveils-starter-standard-and-club-access-experiences"},
@@ -2906,7 +2912,7 @@ const tlState = {off: new Set(), sel: null, drawn: false, zoom: 1};
 const tlDay = (t, m) => new Date(t).toLocaleDateString("en-GB", m ? {month: "long", year: "numeric"} : {day: "numeric", month: "long", year: "numeric"});
 function renderTimeline() {
   const box = $("tlScroll"); if (!box || !M) return;
-  const t0 = Date.UTC(2020, 4, 1), now = Date.now(), t1 = now + 75 * 864e5, YW = 440 * tlState.zoom;
+  const t0 = Date.UTC(2020, 1, 1), now = Date.now(), t1 = now + 75 * 864e5, YW = 440 * tlState.zoom;
   const px = t => (t - t0) / (365.25 * 864e5) * YW, W = Math.ceil(px(t1)) + 40;
   const ev = TIMELINE.map((e, i) => ({...e, i, ts: Date.parse(e.d + "T12:00:00Z")})).filter(e => !tlState.off.has(e.k)).sort((a, b) => a.ts - b.ts);
   // stems of different heights so that markers close together don't overlap
