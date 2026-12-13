@@ -2846,6 +2846,13 @@ function renderTimeline() {
       if (drag.moved) { box.scrollLeft = drag.s - dx; box.classList.add("dragging"); } });
     addEventListener("pointerup", () => { if (drag?.moved) box.addEventListener("click", ev => { ev.stopPropagation(); ev.preventDefault(); }, {capture: true, once: true});
       drag = null; box.classList.remove("dragging"); });
+    // the mouse wheel scrolls the line sideways (the page scrolls on once the line is at either end)
+    box.addEventListener("wheel", e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? box.clientWidth : 1), max = box.scrollWidth - box.clientWidth;
+      if ((d < 0 && box.scrollLeft <= 0) || (d > 0 && box.scrollLeft >= max - 1)) return;
+      e.preventDefault(); box.scrollLeft += d * 1.5;
+    }, {passive: false});
     requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; });
     if (!tlState.sel) { const latest = [...TIMELINE].map((e, i) => [e, i]).sort((a, b) => b[0].d.localeCompare(a[0].d))[0]; tlOpen("e" + latest[1], false); }
   }
