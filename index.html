@@ -221,7 +221,10 @@
   .tl-camp:hover, .tl-camp:focus-visible { top: 113px; height: 22px; background: rgb(var(--c)); box-shadow: 0 0 12px rgba(var(--c), .6); outline: none; z-index: 3; }
   .tl-camp:hover span, .tl-camp:focus-visible span { opacity: 1; }
   .tl-camp.on { background: rgb(var(--c)); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
-  .tl-card { margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 20px 22px; border-left: 3px solid rgb(var(--c)); }
+  .tl-card { position: relative; margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 20px 22px; border-left: 3px solid rgb(var(--c)); }
+  .tl-x { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--muted);
+    font-size: 22px; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
+  .tl-x:hover, .tl-x:focus-visible { background: var(--panel2); color: var(--strong); outline: none; }
   .tl-kick { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
   .tl-kick i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c), .7); }
   .tl-card h3 { margin: 6px 0 8px; font-size: 22px; color: var(--strong); letter-spacing: -.02em; }
@@ -2837,6 +2840,7 @@ function renderTimeline() {
     tlState.off.has(k) ? tlState.off.delete(k) : tlState.off.add(k); const sl = box.scrollLeft; renderTimeline(); box.scrollLeft = sl; });
   box.querySelectorAll("[data-tle]").forEach(b => b.onclick = () => tlOpen("e" + b.dataset.tle));
   box.querySelectorAll("[data-tlc]").forEach(b => b.onclick = () => tlOpen("c" + b.dataset.tlc));
+  box.querySelector(".tl").onclick = e => { if (!e.target.closest("button")) tlClose(); };   // a click on an empty part closes the details
   if (!tlState.drawn) {
     tlState.drawn = true;
     // drag the line sideways with the mouse
@@ -2857,6 +2861,11 @@ function renderTimeline() {
     if (!tlState.sel) { const latest = [...TIMELINE].map((e, i) => [e, i]).sort((a, b) => b[0].d.localeCompare(a[0].d))[0]; tlOpen("e" + latest[1], false); }
   }
 }
+function tlClose() {
+  tlState.sel = null;
+  $("tlScroll")?.querySelectorAll(".tl-ev.on, .tl-camp.on").forEach(b => b.classList.remove("on"));
+  $("tlDetail").innerHTML = "";
+}
 function tlOpen(id, redraw = true) {
   tlState.sel = id;
   const box = $("tlScroll");
@@ -2874,6 +2883,9 @@ function tlOpen(id, redraw = true) {
       ${c.cv && !run ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(c.cv)}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}</div></div>`;
   }
   $("tlDetail").innerHTML = h;
+  const card = $("tlDetail").querySelector(".tl-card"), x = document.createElement("button");
+  x.type = "button"; x.className = "tl-x"; x.setAttribute("aria-label", "Close"); x.textContent = "×"; card.prepend(x);
+  $("tlDetail").querySelector(".tl-x").onclick = tlClose;
   $("tlDetail").querySelector("[data-tlopen]")?.addEventListener("click", ev => openCampaign(+ev.currentTarget.dataset.tlopen, -1, null, true));
 }
 function renderStats() {
