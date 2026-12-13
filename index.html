@@ -207,7 +207,7 @@
   .tl-zoom button:disabled { opacity: .4; cursor: default; }
   .tl-scroll { position: relative; overflow-x: auto; overflow-y: hidden; background: var(--panel); border-radius: 14px; cursor: grab; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
   .tl-scroll.dragging { cursor: grabbing; user-select: none; }
-  .tl { position: relative; height: 214px; }
+  .tl { position: relative; height: 232px; }
   .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 123px; height: 2px; background: rgba(255, 255, 255, .16); }
   .tl-yr { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(255, 255, 255, .22); pointer-events: none; }
   .tl-mo { position: absolute; top: 132px; width: 1px; height: 7px; background: rgba(255, 255, 255, .14); }
@@ -2755,6 +2755,9 @@ let STATS = [];
 // the official campaigns as bars below it; hovering shows what it is, a click opens the details under the line.
 // kinds: game, car, physics, feature, esports, incident; m: 1 = only the month is known
 const TIMELINE = [
+  {d: "2020-05-27", k: "game", t: "Starter, Standard & Club Access",
+   x: "Nadeo reveals the access model before release: free Starter Access with the 25 campaign tracks, and yearly Standard and Club Access for the editor, Track of the Day, live competitions and clubs. The model was widely criticised as a subscription.",
+   src: "https://news.ubisoft.com/en-us/article/zV5Kaxw11cMtMM8zyZboS/trackmania-unveils-starter-standard-and-club-access-experiences"},
   {d: "2020-07-01", k: "game", t: "Trackmania released",
    x: "Trackmania, a remake of TrackMania Nations, comes out on Windows. Its official campaigns change every season: 25 new maps four times a year.",
    src: "https://en.wikipedia.org/wiki/Trackmania_(2020_video_game)"},
@@ -2770,12 +2773,21 @@ const TIMELINE = [
   {d: "2022-09-08", k: "physics", t: "One-day dirt physics patch",
    x: "An update changed the dirt physics for about a day before it was reverted. WRs driven in that window are still on the leaderboards: four dirt maps got a WR between the evening of 8 September and the morning of 9 September, none of them with a WR video, and they still stand.",
    maps: ["Spring 2022 - 02", "Spring 2022 - 06", "Summer 2022 - 03", "Summer 2022 - 06"]},
+  {d: "2022-11-10", m: 1, k: "community", t: "Deep Dip",
+   x: "Fourteen mappers release Deep Dip, a tower map with no checkpoints and a $1,000 prize pool for the first finishers. Bren is the first to reach the top, after six days.",
+   src: "https://en.wikipedia.org/wiki/Deep_Dip"},
   {d: "2022-10-01", k: "physics", t: "Ice & water physics rework",
    x: "With the Fall 2022 campaign, ice and water physics are reworked to even out controller and keyboard. Smooth steering no longer beats tapping in bobsleigh corners, and ice and water wiggles no longer gain time. Bobsleigh corners became slower than before, so some older WRs can no longer be matched.",
    src: "https://blog.trackmania.com/?p=7126"},
+  {d: "2023-02-02", k: "game", t: "Steam release",
+   x: "Trackmania comes to Steam, still running through Ubisoft Connect.",
+   src: "https://www.pcgamer.com/three-years-after-its-original-release-the-latest-trackmania-is-finally-coming-to-steam"},
   {d: "2023-05-15", k: "game", t: "Consoles & cloud",
    x: "Trackmania is released on consoles and cloud platforms.",
    src: "https://en.wikipedia.org/wiki/Trackmania_(2020_video_game)"},
+  {d: "2023-10-10", k: "game", t: "New access model",
+   x: "Nadeo announces that Standard and Club Access merge into one Club Access for 19.99 a year, and that Starter Access is limited to the first 10 tracks of each seasonal campaign, from the Winter 2024 update.",
+   src: "https://blog.trackmania.com/?p=7739"},
   {d: "2023-11-15", k: "esports", t: "Nadeo steps back from esports",
    x: "Announcing the 2023 World Championship final stage, Nadeo says it will be the last World Championship it produces, leaving competition more to the community in favour of development. Nadeo still came back with its own World Cups at Paris Games Week in 2024 and 2025, organised with Webedia.",
    src: "https://mmobomb.com/news/trackmania-world-championship-final-stage-takes-place-november-24"},
@@ -2788,6 +2800,9 @@ const TIMELINE = [
   {d: "2024-02-27", k: "car", t: "Rally car",
    x: "The second Original Trilogy episode brings the Rally car and more than 240 new blocks and items, with a Discovery campaign.",
    src: "https://blog.trackmania.com/?p=7948"},
+  {d: "2024-06-08", k: "community", t: "Deep Dip 2",
+   x: "Deep Dip 2, a 16-floor tower released on 3 May 2024 with a community-funded $30,000 prize pool, is finally beaten after 36 days: Bren finishes first after 220 hours of play, with eLconn21 second the same day.",
+   src: "https://en.wikipedia.org/wiki/Deep_Dip"},
   {d: "2024-05-22", k: "car", t: "Desert car",
    x: "The third Original Trilogy episode brings the Desert car, with its two-wheel driving style from 2003, 70 new blocks and items and a Discovery campaign.",
    src: "https://blog.trackmania.com/?p=8076"},
@@ -2842,9 +2857,15 @@ const TIMELINE = [
   {d: "2024-10-13", k: "esports", t: "XPEvo 2024",
    x: "XPEvo becomes the European Major of the Trackmania World Tour, with the last World Cup slot for the best European not yet qualified. Pac takes it by finishing second.",
    src: "https://blog.trackmania.com/?p=8281"},
+  {d: "2025-03-01", k: "esports", t: "Red Bull Faster",
+   x: "Red Bull's first Trackmania tournament, hosted by Wirtual at Red Bull Racing's Milton Keynes HQ with a €50,000 prize pool. CarlJr overtakes GranaDy right at the end of the final.",
+   src: "https://esports-news.co.uk/?p=80272"},
   {d: "2025-07-01", m: 1, k: "feature", t: "Royal matchmaking removed",
    x: "The Summer 2025 update removes Royal matchmaking and replaces the 3v3 matchmaking mode with the Trackmania World Tour 2v2 mode.",
    src: "https://blog.trackmania.com/?p=8717"},
+  {d: "2025-07-16", k: "community", t: "Deep Slip",
+   x: "Deep Slip, an ice tower in the style of Deep Dip led by BurlyPog, is released on 4 July 2025. Wirtual is the first to finish, after 12 days and 92 hours of play.",
+   src: "https://en.wikipedia.org/wiki/Deep_Dip"},
   {d: "2025-09-28", k: "esports", t: "XPEvo 2025",
    x: "The 2025 edition in Cologne with a €10,000 prize pool. CarlJr finishes second.",
    src: "https://liquipedia.net/trackmania/Carl_Jr./Results"},
@@ -2860,6 +2881,9 @@ const TIMELINE = [
   {d: "2026-01-26", k: "esports", t: "Trackmania joins the ENC",
    x: "Trackmania is announced for the first Esports Nations Cup: 32 national representatives, invites from the Trackmania Elite Cup Ranking, planned for Riyadh on 19-22 November 2026.",
    src: "https://blog.trackmania.com/2026/01/26/trackmania-takes-the-esports-nations-cup-stage/"},
+  {d: "2026-05-16", k: "esports", t: "Red Bull Faster 2026",
+   x: "The second Red Bull Faster, with its world final at AMAZE in Amsterdam and a €50,000 prize pool, after a month of online qualifiers.",
+   src: "https://www.invenglobal.com/articles/20489/red-bull-faster-2026-returns-with-trackmania-finals-in-amsterdam"},
   {d: "2026-08-18", k: "esports", t: "ENC postponed to 2027",
    x: "The Esports Foundation postpones the first Esports Nations Cup from November 2026 to November 2027, citing the regional situation.",
    src: "https://esports.gg/news/esports/esports-nations-cup-postponed/"},
@@ -2876,19 +2900,19 @@ const TIMELINE = [
    x: "A second investigation by Wirtual shows that riolu had come back under several aliases, among them 92BOB and Eddy Reising. Nadeo then removed his records for a fair-play violation.",
    src: "https://en.wikipedia.org/wiki/Wirtual"},
 ];
-const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"], esports: ["Esports", "230, 207, 140"], incident: ["Incidents", "236, 110, 180"]};
+const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"], esports: ["Esports", "230, 207, 140"], community: ["Community", "170, 150, 255"], incident: ["Incidents", "236, 110, 180"]};
 const TL_SEASON = {winter: "78, 128, 206", spring: "196, 92, 116", summer: "191, 208, 60", fall: "232, 92, 23"};
 const tlState = {off: new Set(), sel: null, drawn: false, zoom: 1};
 const tlDay = (t, m) => new Date(t).toLocaleDateString("en-GB", m ? {month: "long", year: "numeric"} : {day: "numeric", month: "long", year: "numeric"});
 function renderTimeline() {
   const box = $("tlScroll"); if (!box || !M) return;
-  const t0 = Date.UTC(2020, 5, 1), now = Date.now(), t1 = now + 75 * 864e5, YW = 440 * tlState.zoom;
+  const t0 = Date.UTC(2020, 4, 1), now = Date.now(), t1 = now + 75 * 864e5, YW = 440 * tlState.zoom;
   const px = t => (t - t0) / (365.25 * 864e5) * YW, W = Math.ceil(px(t1)) + 40;
   const ev = TIMELINE.map((e, i) => ({...e, i, ts: Date.parse(e.d + "T12:00:00Z")})).filter(e => !tlState.off.has(e.k)).sort((a, b) => a.ts - b.ts);
   // stems of different heights so that markers close together don't overlap
   // markers close together alternate above and below the line, then step further out
   const last = [];
-  ev.forEach(e => { e.x = px(e.ts) + 20; let l = 0; while (last[l] != null && e.x - last[l] < 36) l++; last[l] = e.x; l = Math.min(l, 3);
+  ev.forEach(e => { e.x = px(e.ts) + 20; let l = 0; while (last[l] != null && e.x - last[l] < 36) l++; last[l] = e.x; l = Math.min(l, 5);
     e.up = l % 2 === 0; e.l = Math.floor(l / 2); });
   const AX = 124;
   let h = "";
@@ -2901,7 +2925,7 @@ function renderTimeline() {
     h += `<button type="button" class="tl-camp${tlState.sel === "c" + ci ? " on" : ""}" data-tlc="${ci}" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[s] || TL_SEASON.fall}"
       data-tip="${tlDay(c.start * 1000)} – ${tlDay(c.end * 1000)}" aria-label="${esc(c.name)}"><span>${esc(c.name)}</span></button>`; });
   ev.filter(e => e.k === "physics").forEach(e => { h += `<i class="tl-phys" style="left:${e.x}px"></i>`; });
-  ev.forEach(e => { const k = TL_KINDS[e.k], top = e.up ? AX - 40 - e.l * 30 : AX + 40 + e.l * 30;
+  ev.forEach(e => { const k = TL_KINDS[e.k], top = e.up ? AX - 40 - e.l * 27 : AX + 40 + e.l * 27;
     h += `<i class="tl-stem${e.up ? "" : " dn"}" style="left:${e.x}px;top:${Math.min(top, AX)}px;height:${Math.abs(AX - top)}px;--c:${k[1]}"></i>
       <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts, e.m)}" aria-label="${esc(e.t)}, ${tlDay(e.ts, e.m)}"></button>`; });
   h += `<i class="tl-now" style="left:${px(now) + 20}px"></i>`;
