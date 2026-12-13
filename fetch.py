@@ -1152,7 +1152,8 @@ def speedrun_records(force=False):
     t = time in ms, p = runner(s), u = the leaderboard's page. Checked every SPEEDRUN_DAYS days, ~30 requests."""
     path = STATE / "speedrun.json"
     data = load_json(path, {"fetched": 0, "records": {}})
-    if not force and time.time() - data.get("fetched", 0) < SPEEDRUN_DAYS * 86400:
+    age = time.time() - data.get("fetched", 0)
+    if not force and age < SPEEDRUN_DAYS * 86400 and (data["records"] or age < 3600):
         return data["records"]
     api = "https://www.speedrun.com/api/v1"
     s = requests.Session()
