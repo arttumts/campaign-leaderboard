@@ -199,6 +199,12 @@
   .tl-key i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c), .6); }
   .tl-key:hover { border-color: rgba(255, 255, 255, .25); }
   .tl-key.off { opacity: .45; } .tl-key.off i { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(var(--c)); }
+  .tl-box { position: relative; }
+  .tl-zoom { position: absolute; right: 12px; bottom: 14px; display: flex; gap: 6px; z-index: 4; }
+  .tl-zoom button { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
+    font: 600 18px/1 inherit; cursor: pointer; transition: border-color .15s, color .15s; }
+  .tl-zoom button:hover:not(:disabled) { border-color: rgba(255, 255, 255, .3); color: var(--strong); }
+  .tl-zoom button:disabled { opacity: .4; cursor: default; }
   .tl-scroll { position: relative; overflow-x: auto; overflow-y: hidden; background: var(--panel); border-radius: 14px; cursor: grab; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
   .tl-scroll.dragging { cursor: grabbing; user-select: none; }
   .tl { position: relative; height: 214px; }
@@ -976,7 +982,8 @@
   </section>
   <section id="timeline" class="hidden">
     <div class="tl-legend" id="tlLegend"></div>
-    <div class="tl-scroll" id="tlScroll"></div>
+    <div class="tl-box"><div class="tl-scroll" id="tlScroll"></div>
+      <div class="tl-zoom"><button type="button" id="tlZoomOut" aria-label="Zoom out">−</button><button type="button" id="tlZoomIn" aria-label="Zoom in">+</button></div></div>
     <div id="tlDetail"></div>
   </section>
 </main>
@@ -2823,11 +2830,11 @@ const TIMELINE = [
 ];
 const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"], esports: ["Esports", "230, 207, 140"], incident: ["Incidents", "236, 110, 180"]};
 const TL_SEASON = {winter: "78, 128, 206", spring: "196, 92, 116", summer: "191, 208, 60", fall: "232, 92, 23"};
-const tlState = {off: new Set(), sel: null, drawn: false};
+const tlState = {off: new Set(), sel: null, drawn: false, zoom: 1};
 const tlDay = (t, m) => new Date(t).toLocaleDateString("en-GB", m ? {month: "long", year: "numeric"} : {day: "numeric", month: "long", year: "numeric"});
 function renderTimeline() {
   const box = $("tlScroll"); if (!box || !M) return;
-  const t0 = Date.UTC(2020, 5, 1), now = Date.now(), t1 = now + 75 * 864e5, YW = 440;
+  const t0 = Date.UTC(2020, 5, 1), now = Date.now(), t1 = now + 75 * 864e5, YW = 440 * tlState.zoom;
   const px = t => (t - t0) / (365.25 * 864e5) * YW, W = Math.ceil(px(t1)) + 40;
   const ev = TIMELINE.map((e, i) => ({...e, i, ts: Date.parse(e.d + "T12:00:00Z")})).filter(e => !tlState.off.has(e.k)).sort((a, b) => a.ts - b.ts);
   // stems of different heights so that markers close together don't overlap
@@ -2875,6 +2882,12 @@ function renderTimeline() {
       e.preventDefault(); box.scrollLeft += d * 1.5;
     }, {passive: false});
     requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; });
+    // zoom in and out around the middle of what is shown
+    const zoom = f => { const z = Math.min(6, Math.max(.35, tlState.zoom * f)); if (z === tlState.zoom) return;
+      const mid = (box.scrollLeft + box.clientWidth / 2 - 20) / tlState.zoom;
+      tlState.zoom = z; renderTimeline(); box.scrollLeft = mid * z + 20 - box.clientWidth / 2;
+      $("tlZoomIn").disabled = z >= 6; $("tlZoomOut").disabled = z <= .35; };
+    $("tlZoomIn").onclick = () => zoom(1.5); $("tlZoomOut").onclick = () => zoom(1 / 1.5);
     if (!tlState.sel) { const latest = [...TIMELINE].map((e, i) => [e, i]).sort((a, b) => b[0].d.localeCompare(a[0].d))[0]; tlOpen("e" + latest[1], false); }
   }
 }
