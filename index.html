@@ -205,7 +205,7 @@
   .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 123px; height: 2px; background: rgba(255, 255, 255, .16); }
   .tl-yr { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(255, 255, 255, .22); pointer-events: none; }
   .tl-mo { position: absolute; top: 132px; width: 1px; height: 7px; background: rgba(255, 255, 255, .14); }
-  .tl-yl { position: absolute; top: 12px; transform: translateX(8px); font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, .16); letter-spacing: -.02em; pointer-events: none; }
+  .tl-yl { position: absolute; top: 12px; transform: translateX(-50%); font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, .16); letter-spacing: -.02em; pointer-events: none; }
   .tl-stem { position: absolute; width: 2px; margin-left: -1px; background: linear-gradient(rgba(var(--c), .8), rgba(var(--c), .15)); pointer-events: none; }
   .tl-stem.dn { background: linear-gradient(rgba(var(--c), .15), rgba(var(--c), .8)); }
   .tl-ev { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; padding: 0; border-radius: 50%; border: 2px solid rgb(var(--c)); background: var(--panel);
@@ -2819,7 +2819,8 @@ function renderTimeline() {
   let h = "";
   for (let y = 2020; y <= new Date(t1).getUTCFullYear(); y++)
     for (let mo = 0; mo < 12; mo++) { const t = Date.UTC(y, mo, 1); if (t < t0 || t > t1) continue; const x = px(t) + 20;
-      h += mo === 0 ? `<i class="tl-yr" style="left:${x}px"></i><span class="tl-yl" style="left:${x}px">${y}</span>` : `<i class="tl-mo" style="left:${x}px"></i>`; }
+      h += mo === 0 ? `<i class="tl-yr" style="left:${x}px"></i>` : `<i class="tl-mo" style="left:${x}px"></i>`;
+      if (mo === 6) h += `<span class="tl-yl" style="left:${x}px">${y}</span>`; }
   if (!tlState.off.has("campaign")) M.campaigns.forEach((c, ci) => { if (!c.start) return;
     const a = px(c.start * 1000) + 20, b = px(Math.min(c.end ? c.end * 1000 : t1, t1)) + 20, s = seasonOf(ci);
     h += `<button type="button" class="tl-camp${tlState.sel === "c" + ci ? " on" : ""}" data-tlc="${ci}" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[s] || TL_SEASON.fall}"
