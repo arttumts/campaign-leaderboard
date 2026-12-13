@@ -201,23 +201,23 @@
   .tl-key.off { opacity: .45; } .tl-key.off i { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(var(--c)); }
   .tl-scroll { position: relative; overflow-x: auto; overflow-y: hidden; background: var(--panel); border-radius: 14px; cursor: grab; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
   .tl-scroll.dragging { cursor: grabbing; user-select: none; }
-  .tl { position: relative; height: 222px; }
-  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 150px; height: 2px; background: rgba(255, 255, 255, .16); }
-  .tl-yr { position: absolute; top: 140px; width: 2px; height: 22px; margin-left: -1px; background: rgba(255, 255, 255, .35); }
-  .tl-mo { position: absolute; top: 146px; width: 1px; height: 10px; background: rgba(255, 255, 255, .14); }
-  .tl-yl { position: absolute; top: 16px; transform: translateX(8px); font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, .16); letter-spacing: -.02em; pointer-events: none; }
+  .tl { position: relative; height: 214px; }
+  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 123px; height: 2px; background: rgba(255, 255, 255, .16); }
+  .tl-yr { position: absolute; top: 108px; width: 2px; height: 32px; margin-left: -1px; background: rgba(255, 255, 255, .35); }
+  .tl-mo { position: absolute; top: 132px; width: 1px; height: 7px; background: rgba(255, 255, 255, .14); }
+  .tl-yl { position: absolute; top: 12px; transform: translateX(8px); font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, .16); letter-spacing: -.02em; pointer-events: none; }
   .tl-stem { position: absolute; width: 2px; margin-left: -1px; background: linear-gradient(rgba(var(--c), .8), rgba(var(--c), .15)); pointer-events: none; }
+  .tl-stem.dn { background: linear-gradient(rgba(var(--c), .15), rgba(var(--c), .8)); }
   .tl-ev { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; padding: 0; border-radius: 50%; border: 2px solid rgb(var(--c)); background: var(--panel);
     box-shadow: 0 0 10px rgba(var(--c), .55); cursor: pointer; transition: transform .15s, background .15s; z-index: 2; }
   .tl-ev:hover, .tl-ev:focus-visible { transform: scale(1.25); outline: none; }
   .tl-ev.on { background: rgb(var(--c)); transform: scale(1.3); }
   .tl-phys { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(232, 84, 84, .45); pointer-events: none; }
-  .tl-now { position: absolute; top: 130px; bottom: 6px; width: 2px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .7); pointer-events: none; }
-  .tl-camp { position: absolute; top: 170px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(var(--c), .45); background: rgba(var(--c), .16);
-    color: rgb(var(--c)); font: inherit; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer; transition: background .15s, border-color .15s; }
-  .tl-camp span { display: block; overflow: hidden; text-overflow: ellipsis; filter: brightness(1.25); }
-  .tl-camp:hover, .tl-camp:focus-visible { background: rgba(var(--c), .28); border-color: rgba(var(--c), .8); outline: none; }
-  .tl-camp.on { background: rgba(var(--c), .4); border-color: rgb(var(--c)); }
+  .tl-now { position: absolute; top: 96px; height: 56px; width: 2px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .7); pointer-events: none; }
+  .tl-camp { position: absolute; top: 119px; height: 10px; padding: 0; border: 0; border-radius: 5px; background: rgba(var(--c), .75); cursor: pointer;
+    transition: height .15s, top .15s, background .15s, box-shadow .15s; z-index: 1; }
+  .tl-camp:hover, .tl-camp:focus-visible { top: 116px; height: 16px; background: rgb(var(--c)); box-shadow: 0 0 12px rgba(var(--c), .6); outline: none; }
+  .tl-camp.on { background: rgb(var(--c)); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
   .tl-card { margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 20px 22px; border-left: 3px solid rgb(var(--c)); }
   .tl-kick { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
   .tl-kick i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c), .7); }
@@ -2808,20 +2808,22 @@ function renderTimeline() {
   const px = t => (t - t0) / (365.25 * 864e5) * YW, W = Math.ceil(px(t1)) + 40;
   const ev = TIMELINE.map((e, i) => ({...e, i, ts: Date.parse(e.d + "T12:00:00Z")})).filter(e => !tlState.off.has(e.k)).sort((a, b) => a.ts - b.ts);
   // stems of different heights so that markers close together don't overlap
+  // markers close together alternate above and below the line, then step further out
   const last = [];
-  ev.forEach(e => { e.x = px(e.ts) + 20; let l = 0; while (last[l] != null && e.x - last[l] < 36) l++; last[l] = e.x; e.l = Math.min(l, 3); });
-  const AX = 150;
+  ev.forEach(e => { e.x = px(e.ts) + 20; let l = 0; while (last[l] != null && e.x - last[l] < 36) l++; last[l] = e.x; l = Math.min(l, 3);
+    e.up = l % 2 === 0; e.l = Math.floor(l / 2); });
+  const AX = 124;
   let h = "";
   for (let y = 2020; y <= new Date(t1).getUTCFullYear(); y++)
     for (let mo = 0; mo < 12; mo++) { const t = Date.UTC(y, mo, 1); if (t < t0 || t > t1) continue; const x = px(t) + 20;
       h += mo === 0 ? `<i class="tl-yr" style="left:${x}px"></i><span class="tl-yl" style="left:${x}px">${y}</span>` : `<i class="tl-mo" style="left:${x}px"></i>`; }
   if (!tlState.off.has("campaign")) M.campaigns.forEach((c, ci) => { if (!c.start) return;
     const a = px(c.start * 1000) + 20, b = px(Math.min(c.end ? c.end * 1000 : t1, t1)) + 20, s = seasonOf(ci);
-    h += `<button type="button" class="tl-camp${tlState.sel === "c" + ci ? " on" : ""}" data-tlc="${ci}" style="left:${a}px;width:${Math.max(8, b - a - 3)}px;--c:${TL_SEASON[s] || TL_SEASON.fall}"
-      data-tip="${esc(c.name)} · ${tlDay(c.start * 1000)}"><span>${esc(c.name)}</span></button>`; });
+    h += `<button type="button" class="tl-camp${tlState.sel === "c" + ci ? " on" : ""}" data-tlc="${ci}" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[s] || TL_SEASON.fall}"
+      data-tip="${esc(c.name)} · ${tlDay(c.start * 1000)} – ${tlDay(c.end * 1000)}" aria-label="${esc(c.name)}"></button>`; });
   ev.filter(e => e.k === "physics").forEach(e => { h += `<i class="tl-phys" style="left:${e.x}px"></i>`; });
-  ev.forEach(e => { const k = TL_KINDS[e.k], top = AX - 46 - e.l * 30;
-    h += `<i class="tl-stem" style="left:${e.x}px;top:${top}px;height:${AX - top}px;--c:${k[1]}"></i>
+  ev.forEach(e => { const k = TL_KINDS[e.k], top = e.up ? AX - 40 - e.l * 30 : AX + 40 + e.l * 30;
+    h += `<i class="tl-stem${e.up ? "" : " dn"}" style="left:${e.x}px;top:${Math.min(top, AX)}px;height:${Math.abs(AX - top)}px;--c:${k[1]}"></i>
       <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts)}" aria-label="${esc(e.t)}, ${tlDay(e.ts)}"></button>`; });
   h += `<i class="tl-now" style="left:${px(now) + 20}px"></i>`;
   box.innerHTML = `<div class="tl" style="width:${W}px">${h}</div>`;
