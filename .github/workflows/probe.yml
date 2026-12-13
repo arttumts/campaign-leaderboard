@@ -1,0 +1,33 @@
+name: Probe map
+
+# Manual one-off: prints the top records of one map with their dates (Actions → Probe map → Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      uid:
+        description: "Map UID"
+        required: true
+      n:
+        description: "How many records"
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pillow
+      - run: python tools/probe_map.py "${{ inputs.uid }}" "${{ inputs.n }}"
+        env:
+          NADEO_LOGIN: ${{ secrets.NADEO_LOGIN }}
+          NADEO_PASSWORD: ${{ secrets.NADEO_PASSWORD }}
+          UBI_EMAIL: ${{ secrets.UBI_EMAIL }}
+          UBI_PASSWORD: ${{ secrets.UBI_PASSWORD }}
+          NADEO_USER_AGENT: ${{ secrets.NADEO_USER_AGENT }}
