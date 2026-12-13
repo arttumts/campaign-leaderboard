@@ -2735,7 +2735,7 @@ function renderCountries() {
 let STATS = [];
 // Timeline tab: the game's history on one scrolling line. Events (hand-written, each with its source) above the axis,
 // the official campaigns as bars below it; hovering shows what it is, a click opens the details under the line.
-// kinds: game, car, physics, feature
+// kinds: game, car, physics, feature, esports
 const TIMELINE = [
   {d: "2020-07-01", k: "game", t: "Trackmania released",
    x: "Trackmania, a remake of TrackMania Nations, comes out on Windows. Its official campaigns change every season: 25 new maps four times a year.",
@@ -2770,8 +2770,35 @@ const TIMELINE = [
   {d: "2024-12-17", k: "feature", t: "Weekly Shorts",
    x: "The Winter 2025 update adds Weekly Shorts and in-game like/dislike voting on tracks.",
    src: "https://trackmania.com/news/8442"},
+  {d: "2021-07-04", k: "esports", t: "TMGL World Cup 2021",
+   x: "CarlJr wins the Trackmania Grand League World Cup 2021, his fourth world title, after winning all three competitions of the 2020-2021 Grand League circuit.",
+   src: "https://www.trackmania.com/news/3796"},
+  {d: "2022-07-03", k: "esports", t: "TMGL World Cup 2022",
+   x: "The first offline Grand League event in over two years, with the final played at the Stade de France near Paris. CarlJr wins ahead of mime.",
+   src: "https://www.trackmania.com/news/6874"},
+  {d: "2023-11-26", k: "esports", t: "World Championship 2023",
+   x: "bren and Otaaaq of Karmine Corp win the Trackmania World Tour 2023 World Championship, the first one played in duos.",
+   src: "https://blog.trackmania.com/tag/tmwt"},
+  {d: "2024-10-25", k: "esports", t: "World Cup 2024",
+   x: "CarlJr wins his sixth world title at the Trackmania World Cup 2024 on the Paris Games Week stage.",
+   src: "https://blog.trackmania.com/tag/tmwc"},
+  {d: "2025-11-01", k: "esports", t: "World Cup 2025",
+   x: "The four best duos of the 2025 World Tour meet at the Dôme de Paris during Paris Games Week. CarlJr and Pac (Puffbros) take the title again.",
+   src: "https://blog.trackmania.com/?p=8863"},
+  {d: "2026-01-19", k: "esports", t: "Trackmania joins the EWC",
+   x: "The Esports World Cup Foundation and Ubisoft Nadeo announce a multi-year partnership: Trackmania joins the Esports World Cup from 2026, with 32 players and a $500,000 prize pool.",
+   src: "https://esportsworldcup.com/en/press-releases/ewc-welcomes-trackmania-in-the-2026-games-line-up"},
+  {d: "2026-01-26", k: "esports", t: "Trackmania joins the ENC",
+   x: "Trackmania is announced for the first Esports Nations Cup: 32 national representatives, invites from the Trackmania Elite Cup Ranking, planned for Riyadh on 19-22 November 2026.",
+   src: "https://blog.trackmania.com/2026/01/26/trackmania-takes-the-esports-nations-cup-stage/"},
+  {d: "2026-08-18", k: "esports", t: "ENC postponed to 2027",
+   x: "The Esports Foundation postpones the first Esports Nations Cup from November 2026 to November 2027, citing the regional situation.",
+   src: "https://esports.gg/news/esports/esports-nations-cup-postponed/"},
+  {d: "2026-08-22", k: "esports", t: "Trackmania at EWC 2026",
+   x: "The first Trackmania tournament at the Esports World Cup, moved from Riyadh to Paris. Gwen (AG.AL) wins the final in front of a home crowd, and the win also secures AG.AL the Club Championship.",
+   src: "https://www.esportsworldcup.com/en/press-releases/agal-snatches-ewc-cc-glory"},
 ];
-const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"]};
+const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"], esports: ["Esports", "230, 207, 140"]};
 const TL_SEASON = {winter: "78, 128, 206", spring: "196, 92, 116", summer: "191, 208, 60", fall: "232, 92, 23"};
 const tlState = {off: new Set(), sel: null, drawn: false};
 const tlDay = t => new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
