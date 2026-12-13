@@ -192,6 +192,38 @@
           padding: 8px 18px; border-radius: 8px; cursor: pointer; font: inherit; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
   .card { background: var(--panel); border-radius: 14px; padding: 16px 18px; }
+  /* timeline */
+  .tl-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+  .tl-key { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: opacity .15s, border-color .15s; }
+  .tl-key i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c), .6); }
+  .tl-key:hover { border-color: rgba(255, 255, 255, .25); }
+  .tl-key.off { opacity: .45; } .tl-key.off i { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(var(--c)); }
+  .tl-scroll { position: relative; overflow-x: auto; overflow-y: hidden; background: var(--panel); border-radius: 14px; cursor: grab; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+  .tl-scroll.dragging { cursor: grabbing; user-select: none; }
+  .tl { position: relative; height: 222px; }
+  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 150px; height: 2px; background: rgba(255, 255, 255, .16); }
+  .tl-yr { position: absolute; top: 140px; width: 2px; height: 22px; margin-left: -1px; background: rgba(255, 255, 255, .35); }
+  .tl-mo { position: absolute; top: 146px; width: 1px; height: 10px; background: rgba(255, 255, 255, .14); }
+  .tl-yl { position: absolute; top: 16px; transform: translateX(8px); font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, .16); letter-spacing: -.02em; pointer-events: none; }
+  .tl-stem { position: absolute; width: 2px; margin-left: -1px; background: linear-gradient(rgba(var(--c), .8), rgba(var(--c), .15)); pointer-events: none; }
+  .tl-ev { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; padding: 0; border-radius: 50%; border: 2px solid rgb(var(--c)); background: var(--panel);
+    box-shadow: 0 0 10px rgba(var(--c), .55); cursor: pointer; transition: transform .15s, background .15s; z-index: 2; }
+  .tl-ev:hover, .tl-ev:focus-visible { transform: scale(1.25); outline: none; }
+  .tl-ev.on { background: rgb(var(--c)); transform: scale(1.3); }
+  .tl-phys { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(232, 84, 84, .45); pointer-events: none; }
+  .tl-now { position: absolute; top: 130px; bottom: 6px; width: 2px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .7); pointer-events: none; }
+  .tl-camp { position: absolute; top: 170px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid rgba(var(--c), .45); background: rgba(var(--c), .16);
+    color: rgb(var(--c)); font: inherit; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; overflow: hidden; cursor: pointer; transition: background .15s, border-color .15s; }
+  .tl-camp span { display: block; overflow: hidden; text-overflow: ellipsis; filter: brightness(1.25); }
+  .tl-camp:hover, .tl-camp:focus-visible { background: rgba(var(--c), .28); border-color: rgba(var(--c), .8); outline: none; }
+  .tl-camp.on { background: rgba(var(--c), .4); border-color: rgb(var(--c)); }
+  .tl-card { margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 20px 22px; border-left: 3px solid rgb(var(--c)); }
+  .tl-kick { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .tl-kick i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c), .7); }
+  .tl-card h3 { margin: 6px 0 8px; font-size: 22px; color: var(--strong); letter-spacing: -.02em; }
+  .tl-card p { margin: 0 0 14px; max-width: 72ch; line-height: 1.55; }
+  .tl-card .mi-links { margin-top: 0; }
   .card th { background: var(--panel); }
   .card h3 { margin: 0 0 10px; font-size: 15px; }
   .card ol { margin: 0; padding-left: 24px; }
@@ -884,6 +916,7 @@
     <button data-tab="maps">Maps</button>
     <button data-tab="countries">Countries</button>
     <button data-tab="stats">Stats</button>
+    <button data-tab="timeline">Timeline</button>
     <span class="tabsep" aria-hidden="true"></span>
     <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training</a>
   </nav>
@@ -930,6 +963,11 @@
     <div class="tools"><span class="push-right"></span><div id="statsCountrySlot"></div></div>
     <div class="note" id="statsNote"></div>
     <div class="grid" id="statGrid"></div>
+  </section>
+  <section id="timeline" class="hidden">
+    <div class="tl-legend" id="tlLegend"></div>
+    <div class="tl-scroll" id="tlScroll"></div>
+    <div id="tlDetail"></div>
   </section>
 </main>
 
@@ -1167,7 +1205,7 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   $("statGrid").innerHTML = Array.from({length: 6}, () => `<div class="card sk-card">${skBar("50%", "big")}${skBar("90%")}${skBar("84%")}${skBar("88%")}${skBar("76%")}</div>`).join("");
   let tab = SET ? "ranking" : null; try { if (!SET) tab = sessionStorage.getItem("openTab"); } catch (e) {}
   if (tab && tab !== "home" && document.getElementById(tab) && !(location.hash && location.hash !== "#")) {
-    ["home", "ranking", "campaigns", "maps", "countries", "stats"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
+    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
     if (!SET) document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   }
 })();
@@ -1242,7 +1280,7 @@ function init() {
 }
 
 // tabs, and the campaign page that takes the place of the tab content
-const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats"];
+const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"];
 let lastTab = "home";
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
@@ -1254,6 +1292,7 @@ function showTab(tab) {
   TABS.forEach(id => $(id).classList.toggle("hidden", id !== tab));
   $("campview").classList.add("hidden");
   if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
+  if (tab === "timeline") whenReady(renderTimeline);
 }
 // pages that take the place of the tab content: "camp" (campaign), "pf" (filtered player), "player" (player profile)
 const backLabel = () => `← ${$("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? "Ranking"}`;
@@ -2694,6 +2733,109 @@ function renderCountries() {
 
 // Stats tab: lists of the world top 10,000 (or the country filter); each card shows its top 25, "View all" opens the top 100
 let STATS = [];
+// Timeline tab: the game's history on one scrolling line. Events (hand-written, each with its source) above the axis,
+// the official campaigns as bars below it; hovering shows what it is, a click opens the details under the line.
+// kinds: game, car, physics, feature
+const TIMELINE = [
+  {d: "2020-07-01", k: "game", t: "Trackmania released",
+   x: "Trackmania, a remake of TrackMania Nations, comes out on Windows. Its official campaigns change every season: 25 new maps four times a year.",
+   src: "https://en.wikipedia.org/wiki/Trackmania_(2020_video_game)"},
+  {d: "2020-12-12", k: "feature", t: "Cup of the Day",
+   x: "The daily Cup of the Day competition on the Track of the Day is fully released.",
+   src: "https://en.wikipedia.org/wiki/Trackmania_(2020_video_game)"},
+  {d: "2021-03-18", k: "feature", t: "Club items",
+   x: "Custom items become available in clubs, so mappers can use their own 3D items in tracks.",
+   src: "https://en.wikipedia.org/wiki/Trackmania_(2020_video_game)"},
+  {d: "2022-10-01", k: "physics", t: "Ice & water physics rework",
+   x: "With the Fall 2022 campaign, ice and water physics are reworked to even out controller and keyboard. Smooth steering no longer beats tapping in bobsleigh corners, and ice and water wiggles no longer gain time. Bobsleigh corners became slower than before, so some older WRs can no longer be matched.",
+   src: "https://blog.trackmania.com/?p=7126"},
+  {d: "2023-05-15", k: "game", t: "Consoles & cloud",
+   x: "Trackmania is released on consoles and cloud platforms.",
+   src: "https://en.wikipedia.org/wiki/Trackmania_(2020_video_game)"},
+  {d: "2023-11-21", k: "car", t: "Snow car & wood",
+   x: "For the series' 20th anniversary, the first Original Trilogy episode turns the Stadium car into the Snow car, adds the wood surface and 100 new blocks and items, with a 15-track Snow campaign.",
+   src: "https://news.ubisoft.com/en-ca/article/77oYKXanKT1IWy4kb9lvl9/trackmania-celebrates-20th-anniversary-with-new-content-and-events"},
+  {d: "2024-01-09", k: "physics", t: "Wood acceleration change",
+   x: "The Winter 2024 update makes the Stadium car accelerate faster on wood below 100 km/h, and updates the wood surface on tracks made before 9 January.",
+   src: "https://blog.trackmania.com/?p=7901"},
+  {d: "2024-02-27", k: "car", t: "Rally car",
+   x: "The second Original Trilogy episode brings the Rally car and more than 240 new blocks and items, with a Discovery campaign.",
+   src: "https://blog.trackmania.com/?p=7948"},
+  {d: "2024-05-22", k: "car", t: "Desert car",
+   x: "The third Original Trilogy episode brings the Desert car, with its two-wheel driving style from 2003, 70 new blocks and items and a Discovery campaign.",
+   src: "https://blog.trackmania.com/?p=8076"},
+  {d: "2024-10-01", k: "feature", t: "Platform mode & online Stunt",
+   x: "The Fall 2024 update adds the Platform game mode and an online version of the Stunt mode.",
+   src: "https://www.trackmania.com/news/8256"},
+  {d: "2024-12-17", k: "feature", t: "Weekly Shorts",
+   x: "The Winter 2025 update adds Weekly Shorts and in-game like/dislike voting on tracks.",
+   src: "https://trackmania.com/news/8442"},
+];
+const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"]};
+const TL_SEASON = {winter: "78, 128, 206", spring: "196, 92, 116", summer: "191, 208, 60", fall: "232, 92, 23"};
+const tlState = {off: new Set(), sel: null, drawn: false};
+const tlDay = t => new Date(t).toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
+function renderTimeline() {
+  const box = $("tlScroll"); if (!box || !M) return;
+  const t0 = Date.UTC(2020, 5, 1), now = Date.now(), t1 = now + 75 * 864e5, YW = 440;
+  const px = t => (t - t0) / (365.25 * 864e5) * YW, W = Math.ceil(px(t1)) + 40;
+  const ev = TIMELINE.map((e, i) => ({...e, i, ts: Date.parse(e.d + "T12:00:00Z")})).filter(e => !tlState.off.has(e.k)).sort((a, b) => a.ts - b.ts);
+  // stems of different heights so that markers close together don't overlap
+  const last = [];
+  ev.forEach(e => { e.x = px(e.ts) + 20; let l = 0; while (last[l] != null && e.x - last[l] < 36) l++; last[l] = e.x; e.l = Math.min(l, 3); });
+  const AX = 150;
+  let h = "";
+  for (let y = 2020; y <= new Date(t1).getUTCFullYear(); y++)
+    for (let mo = 0; mo < 12; mo++) { const t = Date.UTC(y, mo, 1); if (t < t0 || t > t1) continue; const x = px(t) + 20;
+      h += mo === 0 ? `<i class="tl-yr" style="left:${x}px"></i><span class="tl-yl" style="left:${x}px">${y}</span>` : `<i class="tl-mo" style="left:${x}px"></i>`; }
+  if (!tlState.off.has("campaign")) M.campaigns.forEach((c, ci) => { if (!c.start) return;
+    const a = px(c.start * 1000) + 20, b = px(Math.min(c.end ? c.end * 1000 : t1, t1)) + 20, s = seasonOf(ci);
+    h += `<button type="button" class="tl-camp${tlState.sel === "c" + ci ? " on" : ""}" data-tlc="${ci}" style="left:${a}px;width:${Math.max(8, b - a - 3)}px;--c:${TL_SEASON[s] || TL_SEASON.fall}"
+      data-tip="${esc(c.name)} · ${tlDay(c.start * 1000)}"><span>${esc(c.name)}</span></button>`; });
+  ev.filter(e => e.k === "physics").forEach(e => { h += `<i class="tl-phys" style="left:${e.x}px"></i>`; });
+  ev.forEach(e => { const k = TL_KINDS[e.k], top = AX - 46 - e.l * 30;
+    h += `<i class="tl-stem" style="left:${e.x}px;top:${top}px;height:${AX - top}px;--c:${k[1]}"></i>
+      <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts)}" aria-label="${esc(e.t)}, ${tlDay(e.ts)}"></button>`; });
+  h += `<i class="tl-now" style="left:${px(now) + 20}px"></i>`;
+  box.innerHTML = `<div class="tl" style="width:${W}px">${h}</div>`;
+  $("tlLegend").innerHTML = [...Object.entries(TL_KINDS), ["campaign", ["Campaigns", TL_SEASON.fall]]].map(([k, [l, c]]) =>
+    `<button type="button" class="tl-key${tlState.off.has(k) ? " off" : ""}" data-tlk="${k}" style="--c:${c}" aria-pressed="${!tlState.off.has(k)}"><i></i>${l}</button>`).join("");
+  $("tlLegend").querySelectorAll("[data-tlk]").forEach(b => b.onclick = () => { const k = b.dataset.tlk;
+    tlState.off.has(k) ? tlState.off.delete(k) : tlState.off.add(k); const sl = box.scrollLeft; renderTimeline(); box.scrollLeft = sl; });
+  box.querySelectorAll("[data-tle]").forEach(b => b.onclick = () => tlOpen("e" + b.dataset.tle));
+  box.querySelectorAll("[data-tlc]").forEach(b => b.onclick = () => tlOpen("c" + b.dataset.tlc));
+  if (!tlState.drawn) {
+    tlState.drawn = true;
+    // drag the line sideways with the mouse
+    let drag = null;
+    box.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button !== 0) return; drag = {x: e.clientX, s: box.scrollLeft, moved: false}; });
+    addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 4) drag.moved = true;
+      if (drag.moved) { box.scrollLeft = drag.s - dx; box.classList.add("dragging"); } });
+    addEventListener("pointerup", () => { if (drag?.moved) box.addEventListener("click", ev => { ev.stopPropagation(); ev.preventDefault(); }, {capture: true, once: true});
+      drag = null; box.classList.remove("dragging"); });
+    requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; });
+    if (!tlState.sel) { const latest = [...TIMELINE].map((e, i) => [e, i]).sort((a, b) => b[0].d.localeCompare(a[0].d))[0]; tlOpen("e" + latest[1], false); }
+  }
+}
+function tlOpen(id, redraw = true) {
+  tlState.sel = id;
+  const box = $("tlScroll");
+  box?.querySelectorAll(".tl-ev, .tl-camp").forEach(b => b.classList.toggle("on", (b.dataset.tle != null ? "e" + b.dataset.tle : "c" + b.dataset.tlc) === id));
+  let h;
+  if (id[0] === "e") {
+    const e = TIMELINE[+id.slice(1)], k = TL_KINDS[e.k];
+    h = `<div class="tl-card" style="--c:${k[1]}"><div class="tl-kick"><i></i>${k[0]} · ${tlDay(Date.parse(e.d + "T12:00:00Z"))}</div><h3>${esc(e.t)}</h3><p>${esc(e.x)}</p>
+      ${e.src ? `<div class="mi-links"><a class="mi-btn" href="${esc(e.src)}" target="_blank" rel="noopener">Source ${ARROW_OUT}</a></div>` : ""}</div>`;
+  } else {
+    const ci = +id.slice(1), c = M.campaigns[ci], col = TL_SEASON[seasonOf(ci)] || TL_SEASON.fall, run = ci === M.campaigns.length - 1;
+    h = `<div class="tl-card" style="--c:${col}"><div class="tl-kick"><i></i>Official campaign · ${tlDay(c.start * 1000)}${c.end && !run ? ` – ${tlDay(c.end * 1000)}` : ""}</div><h3>${esc(c.name)}</h3>
+      <div class="mi-links"><button type="button" class="mi-btn" data-tlopen="${ci}">Campaign page ${ARROW}</button>
+      ${c.id ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/seasonal/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
+      ${c.cv && !run ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(c.cv)}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}</div></div>`;
+  }
+  $("tlDetail").innerHTML = h;
+  $("tlDetail").querySelector("[data-tlopen]")?.addEventListener("click", ev => openCampaign(+ev.currentTarget.dataset.tlopen, -1, null, true));
+}
 function renderStats() {
   const ctry = MS.country.state, codes = [...ctry.set];
   $("statsNote").textContent = !codes.length ? ""
