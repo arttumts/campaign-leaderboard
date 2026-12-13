@@ -2780,8 +2780,8 @@ const TIMELINE = [
    x: "Custom items become available in clubs, so mappers can use their own 3D items in tracks.",
    src: "https://en.wikipedia.org/wiki/Trackmania_(2020_video_game)"},
   {d: "2022-09-08", k: "physics", t: "One-day dirt physics patch",
-   x: "An update changed the dirt physics for about a day before it was reverted. WRs driven in that window are still on the leaderboards: four dirt maps got a WR between the evening of 8 September and the morning of 9 September, none of them with a WR video, and they still stand.",
-   maps: ["Spring 2022 - 02", "Spring 2022 - 06", "Summer 2022 - 03", "Summer 2022 - 06"]},
+   x: "An update changed the dirt physics for about a day before it was reverted. WRs driven in that window are still on the leaderboards: four campaign dirt maps got a WR between the evening of 8 September and the morning of 9 September, none of them with a WR video, and they still stand. On Training - 02 the whole top 10, WR 6.890 included, was driven in the same window.",
+   maps: ["Spring 2022 - 02", "Spring 2022 - 06", "Summer 2022 - 03", "Summer 2022 - 06", {n: "Training - 02", u: "https://trackmania.exchange/mapshow/1985"}]},
   {d: "2022-11-10", m: 1, k: "community", t: "Deep Dip",
    x: "Fourteen mappers release Deep Dip, a tower map with no checkpoints and a $1,000 prize pool for the first finishers. Bren is the first to reach the top, after six days.",
    src: "https://en.wikipedia.org/wiki/Deep_Dip"},
@@ -2991,8 +2991,9 @@ function tlOpen(id, redraw = true) {
   if (id[0] === "e") {
     const e = TIMELINE[+id.slice(1)], k = TL_KINDS[e.k];
     h = `<div class="tl-card" style="--c:${k[1]}"><div class="tl-kick"><i></i>${k[0]} · ${tlDay(Date.parse(e.d + "T12:00:00Z"), e.m)}</div><h3>${esc(e.t)}</h3><p>${esc(e.x)}</p>
-      ${e.maps ? `<div class="mi-links">${e.maps.map(n => M.maps.findIndex(m => m.name === n)).filter(i => i >= 0)
-        .map(i => `<button type="button" class="mi-btn" data-tlmap="${i}">${esc(M.maps[i].name)} ${ARROW}</button>`).join("")}</div>` : ""}
+      ${e.maps ? `<div class="mi-links">${e.maps.map(n => n.u
+          ? `<a class="mi-btn" href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.n)} ${ARROW_OUT}</a>`
+          : (i => i >= 0 ? `<button type="button" class="mi-btn" data-tlmap="${i}">${esc(M.maps[i].name)} ${ARROW}</button>` : "")(M.maps.findIndex(m => m.name === n))).join("")}</div>` : ""}
       ${e.src ? `<div class="mi-links"><a class="mi-btn" href="${esc(e.src)}" target="_blank" rel="noopener">Source ${ARROW_OUT}</a></div>` : ""}</div>`;
   } else {
     const ci = +id.slice(1), c = M.campaigns[ci], col = TL_SEASON[seasonOf(ci)] || TL_SEASON.fall, run = ci === M.campaigns.length - 1;
