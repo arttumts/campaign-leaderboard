@@ -991,7 +991,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     meta = {
         "generated": generated, "depth": SCORE_DEPTH, "deep": DEPTH if "C" in SEGMENTS else 0, "players": int(len(order)),
         "campaigns": [{"name": c["name"], "start": c["start"], "end": c["end"], "id": c.get("id"),
-                       "cv": CAMP_VIDEOS.get(c["name"])} for c in campaigns],
+                       "cv": CAMP_VIDEOS.get(c["name"]),
+                       "sr": load_json(STATE / "speedrun.json", {}).get("records", {}).get(c["name"])} for c in campaigns],
         "maps": maps_out, "countries": country_meta,
         "styles": [{"id": t, "name": tmx["tags"].get(str(t), {}).get("name", str(t)),
                     "color": tmx["tags"].get(str(t), {}).get("color", ""), "maps": tag_count[t]} for t in style_ids],
@@ -1140,6 +1141,68 @@ def comparison_videos():
         print(f"Comparison videos: skipped ({e})", flush=True)
     save_json(path, data)
     return data
+
+
+SPEEDRUN_DAYS = 30          # speedrun.com records are checked about once a month
+
+
+def speedrun_records(force=False):
+    """Full-campaign speedrun WRs from speedrun.com (Trackmania 2020, category "Seasonal Campaign", one leaderboard per
+    campaign), cached in state/speedrun.json as {"fetched": unix time, "records": {campaign name: {t, p, u}}}:
+    t = time in ms, p = runner(s), u = the leaderboard's page. Checked every SPEEDRUN_DAYS days, ~30 requests."""
+    path = STATE / "speedrun.json"
+    data = load_json(path, {"fetched": 0, "records": {}})
+    if not force and time.time() - data.get("fetched", 0) < SPEEDRUN_DAYS * 86400:
+        return data["records"]
+    api = "https://www.speedrun.com/api/v1"
+    s = requests.Session()
+    s.headers["User-Agent"] = "campaign-leaderboard (github.com/arttumts/campaign-leaderboard-src)"
+    def get(url, **params):
+        for _ in range(3):
+            r = s.get(api + url, params=params, timeout=30)
+            if r.status_code == 420 or r.status_code == 429:       # speedrun.com's rate limit
+                time.sleep(30); continue
+            r.raise_for_status(); time.sleep(0.8)
+            return r.json()["data"]
+        raise requests.RequestException("rate limited")
+    try:
+        games = get("/games", name="Trackmania", max=50)
+        game = next((g for g in games if g["names"]["international"].strip().lower() == "trackmania"
+                     and str(g.get("released", "")).startswith("2020")), None)
+        if not game:
+            raise KeyError("Trackmania (2020) not found")
+        cats = get(f"/games/{game['id']}/categories", embed="variables")
+        cat = next((c for c in cats if c["type"] == "per-game" and "seasonal" in c["name"].lower()), None)
+        if not cat:
+            raise KeyError("no Seasonal Campaign category")
+        var = next((v for v in cat["variables"]["data"] if v.get("is-subcategory")), None)
+        if not var:
+            raise KeyError("no campaign subcategory")
+        recs = {}
+        for vid, val in var["values"]["values"].items():
+            name = val["label"].strip()
+            if not re.fullmatch(r"(Winter|Spring|Summer|Fall) \d{4}", name):
+                continue
+            lb = get(f"/leaderboards/{game['id']}/category/{cat['id']}", top=1, embed="players", **{f"var-{var['id']}": vid})
+            runs = [x["run"] for x in lb.get("runs", []) if x.get("place") == 1]
+            if not runs:
+                continue
+            run = runs[0]
+            pl = {p["id"]: p for p in lb.get("players", {}).get("data", []) if p.get("rel") == "user"}
+            who = []
+            for p in run["players"]:
+                if p.get("rel") == "user":
+                    u = pl.get(p["id"], {}); who.append(u.get("names", {}).get("international") or "?")
+                else:
+                    who.append(p.get("name") or "?")
+            recs[name] = {"t": round(run["times"]["primary_t"] * 1000), "p": ", ".join(who), "u": lb.get("weblink")}
+        data = {"fetched": int(time.time()), "records": recs}
+        print(f"Speedrun records: {len(recs)} campaigns.", flush=True)
+    except (requests.RequestException, KeyError, ValueError, TypeError) as e:
+        print(f"Speedrun records: skipped ({e})", flush=True)
+        data["fetched"] = int(time.time()) - (SPEEDRUN_DAYS - 1) * 86400      # try again tomorrow
+    save_json(path, data)
+    return data["records"]
 
 
 def youtube_videos():
@@ -1293,6 +1356,7 @@ def wr_only():
     update_record_dates(api, every, map_states, acc["ids"], mapinfo)
     youtube_videos()
     comparison_videos()
+    speedrun_records(os.getenv("SPEEDRUN_FORCE") == "1")
     names = load_json(STATE / "names.json.gz", {})
     countries, tmx = zone_countries(None), load_json(STATE / "tmx.json", {})
     tags = load_json(STATE / "clubtags.json.gz", {"tags": {}})["tags"]
@@ -1375,6 +1439,7 @@ def main():
     update_record_dates(api, every, map_states, accounts.ids, mapinfo)
     youtube_videos()
     comparison_videos()
+    speedrun_records(os.getenv("SPEEDRUN_FORCE") == "1")
     names = load_json(STATE / "names.json.gz", {})
     acc = {"ids": accounts.ids, "zones": accounts.zones}
     _, wanted = build_all(campaigns, extra, map_states, acc, countries, names, "", now, mapinfo, tmx)

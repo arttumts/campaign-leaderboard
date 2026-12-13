@@ -230,6 +230,9 @@
   .tl-card h3 { margin: 6px 0 8px; font-size: 22px; color: var(--strong); letter-spacing: -.02em; }
   .tl-card p { margin: 0 0 14px; max-width: 72ch; line-height: 1.55; }
   .tl-card .mi-links { margin-top: 0; }
+  .mi-sr { color: inherit; text-decoration: none; }
+  .mi-sr b .muted { font-weight: 500; }
+  .mi-sr:hover b, .mi-sr:focus-visible b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .tl-card .mi-links + .mi-links { margin-top: 10px; }
   .card th { background: var(--panel); }
   .card h3 { margin: 0 0 10px; font-size: 15px; }
@@ -1957,6 +1960,7 @@ function campInfoCard(ci, d, person) {
       <div class="mi-stats">
         <div><small>Released</small><b>${up ? relBtn(up) : dash}</b></div>
         <div><small>All WRs combined</small><b>${wrSum ? `<span data-tip="All ${n} maps back to back at WR pace">${fmtTime(wrSum)}</span>` : dash}</b></div>
+        ${c.sr && /^https:\/\//.test(c.sr.u || "") ? `<a class="mi-sr" href="${esc(c.sr.u)}" target="_blank" rel="noopener" data-tip="Full-campaign speedrun record on speedrun.com"><small>Speedrun WR</small><b>${fmtTime(c.sr.t)} <span class="muted">· ${esc(c.sr.p)}</span></b></a>` : ""}
       </div>
       <div class="mi-links">
         ${yt ? `<a class="mi-btn brand ytlink" href="${yt}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}
