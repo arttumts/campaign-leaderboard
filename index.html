@@ -2753,8 +2753,11 @@ function renderCountries() {
 let STATS = [];
 // Timeline tab: the game's history on one scrolling line. Events (hand-written, each with its source) above the axis,
 // the official campaigns as bars below it; hovering shows what it is, a click opens the details under the line.
-// kinds: game, car, physics, feature, esports, incident; m: 1 = only the month is known
+// kinds: game, car, physics, feature, esports, community, incident, staff; m: 1 = only the month is known
 const TIMELINE = [
+  {d: "2020-02-24", k: "staff", t: "Tona joins Nadeo",
+   x: "Tona (Ayrton Lemaire), a long-time player, joins Ubisoft Nadeo as content manager, the role that picks and prepares official content such as campaign and Track of the Day maps.",
+   src: "https://twitter.com/tona_trackmania/status/1232001404610412544"},
   {d: "2020-02-28", k: "game", t: "Trackmania revealed",
    x: "Ubisoft Nadeo reveals a remake of TrackMania Nations, simply called Trackmania, at the Trackmania Grand League Winter 2020 finals in Lyon, with a release planned for 5 May 2020.",
    src: "https://news.ubisoft.com/en-ca/article/2TT6868Gzx9cZpbqOVXCJn/trackmania-nations-remake-revealed"},
@@ -2812,6 +2815,9 @@ const TIMELINE = [
   {d: "2024-05-22", k: "car", t: "Desert car",
    x: "The third Original Trilogy episode brings the Desert car, with its two-wheel driving style from 2003, 70 new blocks and items and a Discovery campaign.",
    src: "https://blog.trackmania.com/?p=8076"},
+  {d: "2024-08-31", m: 1, k: "staff", t: "Tona leaves Nadeo",
+   x: "Content manager Tona leaves Ubisoft Nadeo at the end of August 2024 after about four and a half years in the role; his own oldschool tech map is played as a farewell Cup of the Day.",
+   src: "https://liquipedia.net/trackmania/Tona"},
   {d: "2024-10-01", k: "feature", t: "Platform mode & online Stunt",
    x: "The Fall 2024 update adds the Platform game mode and an online version of the Stunt mode.",
    src: "https://www.trackmania.com/news/8256"},
@@ -2906,7 +2912,7 @@ const TIMELINE = [
    x: "A second investigation by Wirtual shows that riolu had come back under several aliases, among them 92BOB and Eddy Reising. Nadeo then removed his records for a fair-play violation.",
    src: "https://en.wikipedia.org/wiki/Wirtual"},
 ];
-const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"], esports: ["Esports", "230, 207, 140"], community: ["Community", "170, 150, 255"], incident: ["Incidents", "236, 110, 180"]};
+const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"], esports: ["Esports", "230, 207, 140"], community: ["Community", "170, 150, 255"], incident: ["Incidents", "236, 110, 180"], staff: ["Nadeo staff", "120, 205, 225"]};
 const TL_SEASON = {winter: "78, 128, 206", spring: "196, 92, 116", summer: "191, 208, 60", fall: "232, 92, 23"};
 const tlState = {off: new Set(), sel: null, drawn: false, zoom: 1};
 const tlDay = (t, m) => new Date(t).toLocaleDateString("en-GB", m ? {month: "long", year: "numeric"} : {day: "numeric", month: "long", year: "numeric"});
