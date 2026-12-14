@@ -1019,7 +1019,7 @@
   <section id="campview" class="hidden"><div id="campBody"></div>
     <div id="playerPage" hidden><button type="button" class="backlink" id="playerBackLink"></button><div id="playerBody"></div></div></section>
   <section id="countries" class="hidden">
-    <div class="tools"><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select><select id="ctryMin" aria-label="Minimum players"><option value="0">Any size</option><option value="10">10+ players</option><option value="50">50+ players</option><option value="100">100+ players</option></select></div>
+    <div class="tools"><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select></div>
     <div class="wrap"><table id="countryTable"></table></div></section>
 
   <section id="stats" class="hidden">
@@ -1330,7 +1330,6 @@ function init() {
   fancySelect($("mapCamp"));
   fancySelect($("mapStyle"), {deco: styleDeco});
   fancySelect($("ctryRegion"));
-  fancySelect($("ctryMin"));
 
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
     if (SET) {                                   // Discovery / Training: back to the seasonal site, on this tab
@@ -2808,7 +2807,7 @@ function renderMaps() {
 }
 
 // Countries tab: click a column heading to sort by it (again to reverse). Regions are Nadeo's own continent zones.
-let ctrySort = {k: "points", dir: -1}, ctryRegion = "", ctryMin = 0;
+let ctrySort = {k: "points", dir: -1}, ctryRegion = "";
 const REGIONS = {"Europe": "ad al at ba be bg by ch cy cz de dk ee es fi fr gb gr hr hu ie is it li lt lu lv mc md me mk mt nl no pl pt ro rs ru se si sk sm tr ua",
   "North America": "ag bb bs bz ca cr cu dm do gd gt hn ht jm kn lc mx ni pa sv tt us vc",
   "South America": "ar bo br cl co ec gy pe py sr uy ve",
@@ -2819,13 +2818,12 @@ const REGIONS = {"Europe": "ad al at ba be bg by ch cy cz de dk ee es fi fr gb g
 const REGION_OF = Object.fromEntries(Object.entries(REGIONS).flatMap(([r, cs]) => cs.split(" ").map(c => [c, r])));
 $("ctryRegion").innerHTML += Object.keys(REGIONS).map(r => `<option value="${r}">${r}</option>`).join("");
 $("ctryRegion").oninput = e => { ctryRegion = e.target.value; renderCountries(); };
-$("ctryMin").oninput = e => { ctryMin = +e.target.value; renderCountries(); };
 function renderCountries() {
   const COLS = [["name", "Country", "", 1], ["points", "Points", "num", -1], ["players", "Players", "num", -1],
                 ["ppp", "Points / player", "num", -1], ["wr", "WRs", "num", -1], ["cwins", "Campaign #1s", "num", -1]];
   if (!COLS.some(c => c[0] === ctrySort.k)) ctrySort = {k: "points", dir: -1};
   const val = (c, k) => k === "ppp" ? c.points / c.players : k === "name" ? c.name : (c[k] || 0);
-  const list = M.countries.filter(c => (!ctryRegion || REGION_OF[c.code] === ctryRegion) && c.players >= ctryMin).sort((a, b) => { const x = val(a, ctrySort.k), y = val(b, ctrySort.k);
+  const list = M.countries.filter(c => (!ctryRegion || REGION_OF[c.code] === ctryRegion)).sort((a, b) => { const x = val(a, ctrySort.k), y = val(b, ctrySort.k);
     const d = typeof x === "string" ? x.localeCompare(y, "en") : x - y;
     return d * ctrySort.dir || b.points - a.points; });
   $("countryTable").innerHTML = `<thead><tr><th class="num">#</th>${COLS.map(([k, lab, cls]) =>
