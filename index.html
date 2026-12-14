@@ -207,11 +207,11 @@
   .tl-zoom button:disabled { opacity: .4; cursor: default; }
   .tl-scroll { position: relative; overflow-x: auto; overflow-y: hidden; background: var(--panel); border-radius: 14px; cursor: grab; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
   .tl-scroll.dragging { cursor: grabbing; user-select: none; }
-  .tl { position: relative; height: 232px; }
-  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 123px; height: 2px; background: rgba(255, 255, 255, .16); }
+  .tl { position: relative; height: 290px; }
+  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 150px; height: 2px; background: rgba(255, 255, 255, .16); }
   .tl-yr { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(255, 255, 255, .22); pointer-events: none; }
-  .tl-mo { position: absolute; top: 132px; width: 1px; height: 7px; background: rgba(255, 255, 255, .14); }
-  .tl-yl { position: absolute; top: 12px; transform: translateX(-50%); font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, .16); letter-spacing: -.02em; pointer-events: none; }
+  .tl-mo { position: absolute; top: 159px; width: 1px; height: 7px; background: rgba(255, 255, 255, .14); }
+  .tl-yl { position: absolute; top: 4px; transform: translateX(-50%); font-size: 18px; font-weight: 700; color: rgba(255, 255, 255, .16); letter-spacing: -.02em; pointer-events: none; }
   .tl-stem { position: absolute; width: 2px; margin-left: -1px; background: linear-gradient(rgba(var(--c), .8), rgba(var(--c), .15)); pointer-events: none; }
   .tl-stem.dn { background: linear-gradient(rgba(var(--c), .15), rgba(var(--c), .8)); }
   .tl-ev { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; padding: 0; border-radius: 50%; border: 2px solid rgb(var(--c)); background: var(--panel);
@@ -219,12 +219,12 @@
   .tl-ev:hover, .tl-ev:focus-visible { transform: scale(1.25); outline: none; }
   .tl-ev.on { background: rgb(var(--c)); transform: scale(1.3); }
   .tl-phys { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(232, 84, 84, .7); pointer-events: none; }
-  .tl-now { position: absolute; top: 96px; height: 56px; width: 2px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .7); pointer-events: none; }
-  .tl-camp { position: absolute; top: 122px; height: 4px; padding: 0; border: 0; border-radius: 3px; background: rgba(var(--c), .8); cursor: pointer;
+  .tl-now { position: absolute; top: 123px; height: 56px; width: 2px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .7); pointer-events: none; }
+  .tl-camp { position: absolute; top: 149px; height: 4px; padding: 0; border: 0; border-radius: 3px; background: rgba(var(--c), .8); cursor: pointer;
     transition: height .18s, top .18s, background .18s, box-shadow .18s; z-index: 1; }
   .tl-camp::before { content: ""; position: absolute; left: 0; right: 0; top: -9px; bottom: -9px; }
   .tl-camp span { display: block; padding: 0 8px; font-size: 12px; font-weight: 700; line-height: 22px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .15s; }
-  .tl-camp:hover, .tl-camp:focus-visible { top: 113px; height: 22px; background: rgb(var(--c)); box-shadow: 0 0 12px rgba(var(--c), .6); outline: none; z-index: 3; }
+  .tl-camp:hover, .tl-camp:focus-visible { top: 140px; height: 22px; background: rgb(var(--c)); box-shadow: 0 0 12px rgba(var(--c), .6); outline: none; z-index: 3; }
   .tl-camp:hover span, .tl-camp:focus-visible span { opacity: 1; }
   .tl-camp.on { background: rgb(var(--c)); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
   .tl-card { position: relative; margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 20px 22px; border-left: 3px solid rgb(var(--c)); }
@@ -2774,7 +2774,7 @@ const TIMELINE = [
    x: "After a call for testimonies by the Solidaires Informatique union, an investigation by Numerama describes a toxic culture at Nadeo: pressure to work outside working hours, including weekends, and public humiliation, with studio head Florent Castelnérac (Hylis) at the centre of the accusations. The union called for him to be dismissed; he stayed in his role.",
    src: "https://www.actugaming.net/?p=357267"},
   {d: "2020-12-12", k: "feature", t: "Cup of the Day",
-   x: "The daily Cup of the Day competition on the Track of the Day is fully released.",
+   x: "The daily Cup of the Day competition on the Track of the Day is fully released, after a beta that started with the first cup on 2 November 2020.",
    src: "https://en.wikipedia.org/wiki/Trackmania_(2020_video_game)"},
   {d: "2021-02-04", k: "feature", t: "Matchmaking beta (3v3)",
    x: "Matchmaking arrives in beta: two teams of three race on a random map of the current seasonal campaign, each finishing position scores points for its team, and the first team to win five rounds wins. Wins and losses move players up and down a ranking ladder.",
@@ -2815,8 +2815,11 @@ const TIMELINE = [
   {d: "2024-02-27", k: "car", t: "Rally car",
    x: "The second Original Trilogy episode brings the Rally car and more than 240 new blocks and items, with a Discovery campaign.",
    src: "https://blog.trackmania.com/?p=7948"},
-  {d: "2024-06-08", k: "community", t: "Deep Dip 2",
-   x: "Deep Dip 2, a 16-floor tower released on 3 May 2024 with a community-funded $30,000 prize pool, is finally beaten after 36 days: Bren finishes first after 220 hours of play, with eLconn21 second the same day.",
+  {d: "2024-05-03", k: "community", t: "Deep Dip 2 begins",
+   x: "Deep Dip 2, a 16-floor tower with no checkpoints built by 16 mappers over 18 months, goes live at 8 PM CEST with a community-funded prize pool of over $30,000 for the first three finishers. Close to 25,000 players climb it during the event.",
+   src: "https://liquipedia.net/trackmania/Deep_Dip/2"},
+  {d: "2024-06-08", k: "community", t: "Deep Dip 2 beaten",
+   x: "After 36 days and 220 hours of play, Bren is the first to finish Deep Dip 2, winning $16,178, with eLconn21 second the same day. A few weeks earlier Wirtual, the biggest Trackmania streamer, had dropped out of the race after a month of near-daily ten-hour sessions.",
    src: "https://en.wikipedia.org/wiki/Deep_Dip"},
   {d: "2024-05-22", k: "car", t: "Desert car",
    x: "The third Original Trilogy episode brings the Desert car, with its two-wheel driving style from 2003, 70 new blocks and items and a Discovery campaign.",
@@ -2887,8 +2890,11 @@ const TIMELINE = [
   {d: "2025-07-01", k: "feature", t: "Royal matchmaking removed",
    x: "The same Summer 2025 update removes Royal matchmaking, ending the team Royal mode in matchmaking four years after its launch.",
    src: "https://blog.trackmania.com/?p=8717"},
-  {d: "2025-07-16", k: "community", t: "Deep Slip",
-   x: "Deep Slip, an ice tower in the style of Deep Dip led by BurlyPog, is released on 4 July 2025. Wirtual is the first to finish, after 12 days and 92 hours of play.",
+  {d: "2025-07-04", k: "community", t: "Deep Slip begins",
+   x: "Deep Slip, an 18-floor ice tower in the style of Deep Dip led by BurlyPog, is released with a $3,820 prize pool for the first three finishers.",
+   src: "https://www.esportsearnings.com/tournaments/73021-deepslip"},
+  {d: "2025-07-16", k: "community", t: "Deep Slip beaten",
+   x: "After a 12-day race with eLconn21, Wirtual is the first to finish Deep Slip, after 92 hours and 264 attempts. eLconn21 had found a big skip on floor 18 but went to bed with only a few jumps left.",
    src: "https://en.wikipedia.org/wiki/Deep_Dip"},
   {d: "2025-09-28", k: "esports", t: "XPEvo 2025",
    x: "The 2025 edition in Cologne with a €10,000 prize pool. CarlJr finishes second.",
@@ -2920,6 +2926,66 @@ const TIMELINE = [
   {d: "2026-10-01", k: "feature", t: "Campaign built for ranked",
    x: "Nadeo says many of the Fall 2026 campaign maps were designed with Ranked matchmaking in mind, so campaign practice carries over to 2v2 matches.",
    src: "https://idcgames.com/en/trackmania/news/twenty-five-new-tracks-push-trackmania-into-a-more-competitive-fall-2026-10-02-08-25-14004"},
+  {d: "2020-09-01", k: "community", t: "Kacky Reloaded 1",
+   x: "The Kackiest Kacky series moves from Nations Forever to the new game: 682 players try to finish as many of the 75 short but brutally hard maps as they can within the month.",
+   src: "https://liquipedia.net/trackmania/Kacky/Reloaded/1"},
+  {d: "2021-08-31", m: 1, k: "community", t: "Kacky Reloaded 2",
+   x: "The second Kacky Reloaded runs through August 2021.",
+   src: "https://liquipedia.net/trackmania/Tekky"},
+  {d: "2022-05-01", m: 1, k: "community", t: "Kacky Remixed 2",
+   x: "Kacky Remixed, the spin-off series of reworked Kacky maps, holds its second edition.",
+   src: "https://kacky.gg/events"},
+  {d: "2022-08-19", k: "community", t: "Kacky Reloaded 3",
+   x: "Kacky Reloaded 3 runs for a month from 19 August with 3,561 players and a €2,320 prize pool. Tekky wins.",
+   src: "https://liquipedia.net/trackmania/Kacky/Reloaded/3"},
+  {d: "2023-08-18", k: "community", t: "Kacky Reloaded 4",
+   x: "Kacky Reloaded 4 opens with Kacky taking over the Cup of the Day, then runs until 17 September with 3,437 players and a €5,214 prize pool. Tekky wins again.",
+   src: "https://liquipedia.net/trackmania/Kacky/Reloaded/4"},
+  {d: "2024-11-01", k: "community", t: "Kacky Reloaded 5",
+   x: "Kacky Reloaded 5 runs through November 2024 with 3,487 players and a €3,500 prize pool. simo wins.",
+   src: "https://liquipedia.net/trackmania/Kacky/Reloaded/5"},
+  {d: "2025-11-02", k: "community", t: "Kacky Reloaded 6",
+   x: "Kacky Reloaded 6 runs until 1 December 2025 with 1,678 players and a €7,500 prize pool.",
+   src: "https://liquipedia.net/trackmania/Kacky/Reloaded/6"},
+  {d: "2026-05-01", m: 1, k: "community", t: "Kacky Remixed 4",
+   x: "The fourth Kacky Remixed is held in May 2026.",
+   src: "https://kacky.gg/events"},
+  {d: "2026-10-30", k: "community", t: "Kacky Reloaded 7",
+   x: "Kacky Reloaded 7, the biggest edition so far, runs until 29 November 2026 with 4,583 players and an €8,545 prize pool.",
+   src: "https://liquipedia.net/trackmania/Kacky/Reloaded/7"},
+  {d: "2020-12-10", k: "physics", t: "Acceleration penalty patch",
+   x: "The December 2020 update changes the acceleration penalty that follows a wall hit, after Hylis had announced in September that the anti-wallhit penalty would be adapted once the Grand League season was over. The same month Nadeo releases the Nadeo Importer for custom items.",
+   src: "https://www.trackmania.wiki/wiki/Trackmania_2020"},
+  {d: "2021-08-11", k: "feature", t: "Cup of the Day three times a day",
+   x: "Cup of the Day reruns arrive: besides the 7 PM CET cup, the Track of the Day is now also played at 3 AM and 11 AM CET, eight hours apart, so players in every time zone can take part.",
+   src: "https://www.trackmania.com/news/1814"},
+  {d: "2023-05-24", k: "game", t: "5 million players",
+   x: "Ubisoft announces that Trackmania has passed 5 million players, three months after the Steam release and nine days after the console launch.",
+   src: "https://www.pcgamer.com/the-only-racing-game-series-ive-ever-cared-about-has-hit-the-5-million-player-milestone-now-bring-on-the-dubstep"},
+  {d: "2020-10-14", k: "esports", t: "Twitch Rivals: Trackmania Showdown",
+   x: "The first Twitch Rivals event for Trackmania: four teams led by the streamers ZeratoR, Sardoche, Trilluxe and Spammiej, each with pro players such as CarlJr, Gwen and Pac, race on community tracks for $25,000. Team Sardoche wins.",
+   src: "https://liquipedia.net/trackmania/Twitch_rivals"},
+  {d: "2022-11-29", k: "esports", t: "Trackmania World Tour announced",
+   x: "Nadeo announces the Trackmania World Tour, an annual circuit that brings the Grand League and Challenger League together and moves esports to a 2v2 team format, with eight Grand League teams of two players and a streamer.",
+   src: "https://blog.trackmania.com/?p=7250"},
+  {d: "2022-12-17", k: "esports", t: "World Tour Showdown",
+   x: "The first World Tour event: over 17 and 18 December all eight Grand League teams play the new 2v2 format and the new TMWT Teams mode for the first time.",
+   src: "https://blog.trackmania.com/?p=7269"},
+  {d: "2026-01-18", k: "esports", t: "CarlJr leaves Solary",
+   x: "Solary announces the departure of CarlJr after seven years, the longest player-team partnership in Trackmania. He becomes a free agent just as Trackmania joins the Esports World Cup, and later signs with Team Falcons.",
+   src: "https://actustream.fr/articles/carljr-quitte-solary-en-2026"},
+  {d: "2026-12-19", k: "esports", t: "BIG Trackmania Cup 2026",
+   x: "The second BIG Trackmania Cup, an entertainment tournament by Granady and BIG co-organised with Gear Five, is played online on 19 and 20 December with €20,000 in prize money. Granady builds the maps live on stream beforehand.",
+   src: "https://www.trackmania.com/news/9368"},
+  {d: "2022-07-23", k: "community", t: "Midori bounty",
+   x: "Wirtual's map Midori is Track of the Day, and he offers $1,000 in total to the first five players to beat his author time of 44.455. The author time, driven with custom action keys, becomes controversial once Nadeo bans that kind of steering tool shortly after.",
+   src: "https://medium.com/@Chris92de/competitive-integrity-in-trackmania-c2fa641623e4"},
+  {d: "2023-04-12", m: 1, k: "community", t: "The Midori Incident video",
+   x: "Wirtual releases a video telling how he almost got banned from Trackmania over the Midori author time. It reaches a million views in eight days.",
+   src: "https://kjossul.github.io/trackmania/cotd-analysis-part1"},
+  {d: "2026-12-15", k: "game", t: "December 2026 update",
+   x: "Nadeo announces a new Trackmania update for Tuesday 15 December at 5 PM CET, with details shared when it goes live.",
+   src: "https://x.com/Trackmania/status/2131418733432176643"},
   {d: "2021-05-22", m: 1, k: "incident", t: "Riolu cheating scandal",
    x: "Wirtual and donadigo publish their investigation into several top players, among them riolu, the biggest Trackmania streamer. Their records turn out to have been driven with the game slowed down; riolu had cheated thousands of records over more than a decade, and Nadeo later removed the cheated records.",
    src: "https://www.pcgamer.com/trackmania-dev-analyses-15-years-worth-of-records-to-root-out-the-cheaters"},
@@ -2942,9 +3008,9 @@ function renderTimeline() {
   // stems of different heights so that markers close together don't overlap
   // markers close together alternate above and below the line, then step further out
   const last = [];
-  ev.forEach(e => { e.x = px(e.ts) + 20; let l = 0; while (last[l] != null && e.x - last[l] < 36) l++; last[l] = e.x; l = Math.min(l, 5);
+  ev.forEach(e => { e.x = px(e.ts) + 20; let l = 0; while (last[l] != null && e.x - last[l] < 36) l++; last[l] = e.x; l = Math.min(l, 7);
     e.up = l % 2 === 0; e.l = Math.floor(l / 2); });
-  const AX = 124;
+  const AX = 151;
   let h = "";
   for (let y = 2020; y <= new Date(t1).getUTCFullYear(); y++)
     for (let mo = 0; mo < 12; mo++) { const t = Date.UTC(y, mo, 1); if (t < t0 || t > t1) continue; const x = px(t) + 20;
