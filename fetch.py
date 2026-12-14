@@ -791,7 +791,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
              # [group, points, WRs, sum of positions, best position(, times at best if > 1)]; the number of maps comes from the map bitset
              [[g, int(round(v[0])), int(v[1]), int(v[2]), int(v[4])] + ([v[5]] if v[5] > 1 else []) for g, v in sorted(gacc.get(i, {}).items())],
              crank or 0, (tags or {}).get(aid, ""), top100.get(i, []), camp_rank[i].tolist(),
-             base64.b64encode(map_bits[i].tobytes()).decode(), int(stats["t3"][i]), int(maps_delta[i])]
+             base64.b64encode(map_bits[i].tobytes()).decode(), int(stats["t3"][i]), int(maps_delta[i]),
+             # short, stable player id for links (first 10 hex digits of the account id), so a link survives rank and name changes
+             aid.replace("-", "")[:10]]
         return r
 
     by_country = {}
