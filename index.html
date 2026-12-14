@@ -1019,7 +1019,7 @@
   <section id="campview" class="hidden"><div id="campBody"></div>
     <div id="playerPage" hidden><button type="button" class="backlink" id="playerBackLink"></button><div id="playerBody"></div></div></section>
   <section id="countries" class="hidden">
-    <div class="tools"><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select></div>
+    <div class="tools"><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select><select id="ctryCamp" aria-label="Campaign"><option value="">All campaigns</option></select><select id="ctryStyle" aria-label="Style"><option value="">All styles</option></select><select id="ctryTop" aria-label="Players counted"><option value="0">All players</option><option value="10">Top 10 players</option><option value="50">Top 50 players</option></select></div>
     <div class="wrap"><table id="countryTable"></table></div></section>
 
   <section id="stats" class="hidden">
@@ -1329,7 +1329,12 @@ function init() {
     onChange: () => loadCountry()});
   fancySelect($("mapCamp"));
   fancySelect($("mapStyle"), {deco: styleDeco});
+  $("ctryCamp").innerHTML += campOpts;
+  $("ctryStyle").innerHTML += M.styles.map(st => `<option value="${st.id}">${esc(st.name)} (${st.maps} maps)</option>`).join("");
   fancySelect($("ctryRegion"));
+  fancySelect($("ctryCamp"));
+  fancySelect($("ctryStyle"), {deco: v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles.find(st => String(st.id) === v))}"></span>`});
+  fancySelect($("ctryTop"));
 
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
     if (SET) {                                   // Discovery / Training: back to the seasonal site, on this tab
@@ -1445,7 +1450,7 @@ function fancySelect(sel, {search = false, deco = () => ""} = {}) {
   const open = () => { document.querySelectorAll(".dd.open").forEach(d => d._close()); pop.hidden = false; wrap.classList.add("open");
     btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; render(); (input || list).focus(); };
   const pick = o => { if (!o) return; close(); btn.focus(); if (o.value !== sel.value) { sel.value = o.value; label(); sel.dispatchEvent(new Event("input")); } };
-  wrap._close = close;
+  wrap._close = close; sel._label = label;
   btn.onclick = () => pop.hidden ? open() : close();
   btn.onkeydown = e => { if (["ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); open(); } };
   list.onclick = e => { const el = e.target.closest(".dd-opt"); if (el) pick(items[+el.dataset.i]); };
@@ -2807,7 +2812,7 @@ function renderMaps() {
 }
 
 // Countries tab: click a column heading to sort by it (again to reverse). Regions are Nadeo's own continent zones.
-let ctrySort = {k: "points", dir: -1}, ctryRegion = "";
+let ctrySort = {k: "points", dir: -1}, ctryRegion = "", ctryCamp = "", ctryStyle = "", ctryTop = 0, CX = null;
 const REGIONS = {"Europe": "ad al at ba be bg by ch cy cz de dk ee es fi fr gb gr hr hu ie is it li lt lu lv mc md me mk mt nl no pl pt ro rs ru se si sk sm tr ua",
   "North America": "ag bb bs bz ca cr cu dm do gd gt hn ht jm kn lc mx ni pa sv tt us vc",
   "South America": "ar bo br cl co ec gy pe py sr uy ve",
@@ -2818,24 +2823,49 @@ const REGIONS = {"Europe": "ad al at ba be bg by ch cy cz de dk ee es fi fr gb g
 const REGION_OF = Object.fromEntries(Object.entries(REGIONS).flatMap(([r, cs]) => cs.split(" ").map(c => [c, r])));
 $("ctryRegion").innerHTML += Object.keys(REGIONS).map(r => `<option value="${r}">${r}</option>`).join("");
 $("ctryRegion").oninput = e => { ctryRegion = e.target.value; renderCountries(); };
+// campaign and style can't be combined (the filter data has one style over every campaign): choosing one clears the other
+$("ctryCamp").oninput = e => { ctryCamp = e.target.value; if (ctryCamp !== "") { ctryStyle = $("ctryStyle").value = ""; $("ctryStyle")._label?.(); } renderCountries(); };
+$("ctryStyle").oninput = e => { ctryStyle = e.target.value; if (ctryStyle !== "") { ctryCamp = $("ctryCamp").value = ""; $("ctryCamp")._label?.(); } renderCountries(); };
+$("ctryTop").oninput = e => { ctryTop = +e.target.value; renderCountries(); };
+let cxLoad = null;     // country totals per campaign / per style (data/cx.json), loaded the first time a filter needs them
+const loadCX = () => cxLoad ??= fetch(`${DATA}cx.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); })
+  .then(d => { CX = {}; for (const [k, rows] of Object.entries(d.s)) CX[k] = new Map(rows.map(r => [d.codes[r[0]], r])); })
+  .catch(e => { cxLoad = null; throw e; });
 function renderCountries() {
   const COLS = [["name", "Country", "", 1], ["points", "Points", "num", -1], ["players", "Players", "num", -1],
                 ["ppp", "Points / player", "num", -1], ["wr", "WRs", "num", -1], ["cwins", "Campaign #1s", "num", -1]];
   if (!COLS.some(c => c[0] === ctrySort.k)) ctrySort = {k: "points", dir: -1};
+  const scope = ctryCamp !== "" ? "c" + ctryCamp : ctryStyle !== "" ? "s" + ctryStyle : ctryTop ? "a" : "";
+  let src = M.countries;
+  if (scope) {
+    if (!CX) {
+      $("countryTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i + 4))}`], [skBar("60px"), "num"], [skBar("80px"), "num"], [skBar("70px"), "num"]])}</tbody>`;
+      loadCX().then(renderCountries, () => { $("countryTable").innerHTML = `<tbody><tr><td></td><td class="muted" colspan="6">Couldn't load the filter data</td></tr></tbody>`; });
+      return;
+    }
+    const rows = CX[scope] || new Map();
+    src = M.countries.map(c => { const r = rows.get(c.code); if (!r) return null;
+      const n = ctryTop ? Math.min(ctryTop, r[2]) : r[2];
+      return {...c, points: ctryTop === 10 ? r[4] : ctryTop === 50 ? r[5] : r[1], players: n, wr: r[3], cwins: scope === "a" ? c.cwins : 0}; }).filter(c => c && c.players);
+  }
+  const showWins = !scope || (scope === "a");
+  const cols = showWins ? COLS : COLS.filter(c => c[0] !== "cwins");
+  if (!cols.some(c => c[0] === ctrySort.k)) ctrySort = {k: "points", dir: -1};
   const val = (c, k) => k === "ppp" ? c.points / c.players : k === "name" ? c.name : (c[k] || 0);
-  const list = M.countries.filter(c => (!ctryRegion || REGION_OF[c.code] === ctryRegion)).sort((a, b) => { const x = val(a, ctrySort.k), y = val(b, ctrySort.k);
+  const list = src.filter(c => (!ctryRegion || REGION_OF[c.code] === ctryRegion)).sort((a, b) => { const x = val(a, ctrySort.k), y = val(b, ctrySort.k);
     const d = typeof x === "string" ? x.localeCompare(y, "en") : x - y;
     return d * ctrySort.dir || b.points - a.points; });
-  $("countryTable").innerHTML = `<thead><tr><th class="num">#</th>${COLS.map(([k, lab, cls]) =>
+  $("countryTable").innerHTML = `<thead><tr><th class="num">#</th>${cols.map(([k, lab, cls]) =>
       `<th data-k="${k}" class="${cls} sortable ${ctrySort.k === k ? "sorted" + (ctrySort.dir > 0 ? " asc" : "") : ""}"${k === "cwins" ? ' title="Campaigns where a player from this country is #1 right now (live leaderboard, not the final standings)"' : ""}>${lab}</th>`).join("")}</tr></thead>
     <tbody>${list.length ? "" : `<tr><td></td><td class="muted" colspan="6">No countries match</td></tr>`}${list.map((c, i) => `<tr class="click" data-c="${c.code}"><td class="num">${i + 1}</td><td>${flag(c.code)}${esc(c.name)}</td>
       <td class="num pts">${fmt(c.points)}</td><td class="num">${fmt(c.players)}</td>
-      <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td><td class="num">${c.cwins || dash}</td></tr>`).join("")}</tbody>`;
+      <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td>${showWins ? `<td class="num">${c.cwins || dash}</td>` : ""}</tr>`).join("")}</tbody>`;
   $("countryTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
     const k = th.dataset.k, first = COLS.find(c => c[0] === k)[3];
     ctrySort = ctrySort.k === k ? {k, dir: -ctrySort.dir} : {k, dir: first};
     renderCountries(); });
   $("countryTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => {
+    if (ctryCamp !== "") { MS.style.clear(); MS.camp.set([+ctryCamp]); } else if (ctryStyle !== "") { MS.camp.clear(); MS.style.set([+ctryStyle]); }
     MS.country.set([tr.dataset.c]); document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
 }
 
