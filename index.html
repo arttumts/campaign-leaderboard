@@ -226,6 +226,8 @@
   .tl-camp:hover, .tl-camp:focus-visible { top: 140px; height: 22px; background: rgb(var(--c)); box-shadow: 0 0 12px rgba(var(--c), .6); outline: none; z-index: 3; }
   .tl-camp:hover span, .tl-camp:focus-visible span { opacity: 1; }
   .tl-camp.on { background: rgb(var(--c)); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
+  .tl-camp.fut { background: repeating-linear-gradient(90deg, rgba(var(--c), .55) 0 6px, transparent 6px 10px); cursor: default; }
+  .tl-camp.fut:hover { background: rgba(var(--c), .55); }
   .tl-card { position: relative; margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 20px 22px; border-left: 3px solid rgb(var(--c)); }
   .tl-x { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--muted);
     font-size: 22px; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
@@ -3026,6 +3028,15 @@ function renderTimeline() {
     const a = px(c.start * 1000) + 20, b = px(Math.min(c.end ? c.end * 1000 : t1, t1)) + 20, s = seasonOf(ci);
     h += `<button type="button" class="tl-camp${tlState.sel === "c" + ci ? " on" : ""}" data-tlc="${ci}" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[s] || TL_SEASON.fall}"
       data-tip="${tlDay(c.start * 1000)} – ${tlDay(c.end * 1000)}" aria-label="${esc(c.name)}"><span>${esc(c.name)}</span></button>`; });
+  // campaigns not out yet: a new one every three months, starting when the current one ends
+  if (!tlState.off.has("campaign")) { const lastC = M.campaigns[M.campaigns.length - 1], seasons = ["Winter", "Spring", "Summer", "Fall"];
+    let st = lastC?.end ? lastC.end * 1000 : 0, si = seasons.indexOf(lastC?.name.split(" ")[0]), yr = +(lastC?.name.split(" ")[1] || 0);
+    while (st && st < t1) { si = (si + 1) % 4; if (si === 0) yr++;
+      const d = new Date(st), en = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 3, 1, d.getUTCHours()), nm = `${seasons[si]} ${yr}`;
+      const a = px(st) + 20, b = px(Math.min(en, t1)) + 20;
+      h += `<button type="button" class="tl-camp fut" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[seasons[si].toLowerCase()]}"
+        data-tip="${tlDay(st)} – ${tlDay(en, true)} (expected)" aria-label="${nm}"><span>${nm}</span></button>`;
+      st = en; } }
   ev.forEach(e => { const k = TL_KINDS[e.k], top = e.up ? AX - 40 - e.l * 27 : AX + 40 + e.l * 27;
     h += `<i class="tl-stem${e.up ? "" : " dn"}" style="left:${e.x}px;top:${Math.min(top, AX)}px;height:${Math.abs(AX - top)}px;--c:${k[1]}"></i>
       <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts, e.m)}" aria-label="${esc(e.t)}, ${tlDay(e.ts, e.m)}"></button>`; });
