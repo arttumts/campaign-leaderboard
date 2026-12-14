@@ -139,7 +139,8 @@
   .tools > .note:empty, #statsNote { display: none; }   /* the Stats note only feeds the "View all" page subtitle now; the filter shows the country */
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  #rankTable td:nth-child(2), #rankTable th:nth-child(2) { min-width: 230px; padding-left: 20px; }
+  #rankTable td:nth-child(2), #rankTable th:nth-child(2), #countryTable td:nth-child(2), #countryTable th:nth-child(2) { min-width: 230px; padding-left: 20px; }
+  #rankTable td:first-child, #rankTable th:first-child, #countryTable td:first-child, #countryTable th:first-child { width: 72px; min-width: 72px; }   /* # and name columns line up on Ranking and Countries */
   th { color: var(--muted); font-weight: 500; font-size: 13px; position: sticky; top: 0; background: var(--bg); }
   th.sortable { cursor: pointer; user-select: none; }
   th.num, td.num { text-align: right; }
