@@ -3075,7 +3075,7 @@ function renderTimeline() {
       st = en; } }
   ev.forEach(e => { const k = TL_KINDS[e.k], top = e.up ? AX - 46 - e.l * 33 : AX + 46 + e.l * 33;
     h += `<i class="tl-stem${e.up ? "" : " dn"}" style="left:${e.x}px;top:${Math.min(top, AX)}px;height:${Math.abs(AX - top)}px;--c:${k[1]}"></i>
-      <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts, e.m)}" aria-label="${esc(e.t)}, ${tlDay(e.ts, e.m)}"></button>`; });
+      <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" data-k="${e.k}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts, e.m)}" aria-label="${esc(e.t)}, ${tlDay(e.ts, e.m)}"></button>`; });
   h += `<i class="tl-now" style="left:${px(now)}px"></i>`;
   box.innerHTML = `<div class="tl" style="width:${W}px;--k:${Math.min(1, Math.max(.6, .55 + .45 * tlState.zoom))}">${h}</div>`;
   // the categories with the most entries come first
@@ -3086,7 +3086,12 @@ function renderTimeline() {
   $("tlLegend").querySelectorAll("[data-tlall]").forEach(b => b.onclick = () => { tlState.off = b.dataset.tlall === "1" ? new Set() : new Set([...Object.keys(TL_KINDS), "campaign"]);
     const sl = box.scrollLeft; renderTimeline(); box.scrollLeft = sl; });
   $("tlLegend").querySelectorAll("[data-tlk]").forEach(b => b.onclick = () => { const k = b.dataset.tlk;
-    tlState.off.has(k) ? tlState.off.delete(k) : tlState.off.add(k); const sl = box.scrollLeft; renderTimeline(); box.scrollLeft = sl; });
+    const on = tlState.off.has(k); on ? tlState.off.delete(k) : tlState.off.add(k); const sl = box.scrollLeft; renderTimeline(); box.scrollLeft = sl;
+    // turning a category on with none of it in view slides the line to its nearest entry
+    if (on) { const els = [...box.querySelectorAll(k === "campaign" ? ".tl-camp:not(.fut)" : `.tl-ev[data-k="${k}"]`)], l = box.scrollLeft, r = l + box.clientWidth, mid = (l + r) / 2;
+      const xs = els.map(el => el.offsetLeft + (k === "campaign" ? el.offsetWidth / 2 : 0));
+      if (xs.length && !xs.some(x => x >= l + 20 && x <= r - 20)) { const x = xs.reduce((a, b) => Math.abs(b - mid) < Math.abs(a - mid) ? b : a);
+        box.scrollTo({left: x - box.clientWidth / 2, behavior: "smooth"}); } } });
   box.querySelectorAll("[data-tle]").forEach(b => b.onclick = () => tlOpen("e" + b.dataset.tle, "row"));
   box.querySelectorAll("[data-tlc]").forEach(b => b.onclick = () => tlOpen("c" + b.dataset.tlc, "row"));
   box.querySelector(".tl").onclick = e => { if (!e.target.closest("button")) tlClose(); };   // a click on an empty part closes the details
