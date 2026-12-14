@@ -1029,7 +1029,7 @@
   <section id="campview" class="hidden"><div id="campBody"></div>
     <div id="playerPage" hidden><button type="button" class="backlink" id="playerBackLink"></button><div id="playerBody"></div></div></section>
   <section id="countries" class="hidden">
-    <div class="tools"><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select><div id="ctryCampMS"></div><div id="ctryStyleMS"></div><select id="ctryTop" aria-label="Players counted"><option value="0">All players</option><option value="10">Top 10 players</option><option value="50">Top 50 players</option></select></div>
+    <div class="tools"><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select><div id="ctryCampMS"></div><div id="ctryStyleMS"></div><select id="ctryTop" aria-label="Players counted"><option value="0">All players</option><option value="5">Top 5 players</option><option value="10">Top 10 players</option><option value="25">Top 25 players</option><option value="50">Top 50 players</option><option value="100">Top 100 players</option></select></div>
     <div class="wrap"><table id="countryTable"></table></div></section>
 
   <section id="stats" class="hidden">
@@ -2843,7 +2843,7 @@ const CXD = {}, cxLoad = {};
 const loadCXD = f => cxLoad[f] ??= fetch(`${DATA}${f}.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); })
   .then(d => { CXD[f] = d; }).catch(e => { delete cxLoad[f]; throw e; });
 // desktop: the top-10 / top-50 choice sits in the Players heading (the dropdown in the filter row is for phones)
-const TOP_OPTS = [[0, "All"], [10, "Top 10"], [50, "Top 50"]];
+const TOP_OPTS = [[0, "All"], [5, "Top 5"], [10, "Top 10"], [25, "Top 25"], [50, "Top 50"], [100, "Top 100"]];
 const topPick = () => `<span class="thpick"><button type="button" class="thpick-btn" aria-haspopup="listbox" title="Players counted per country">${TOP_OPTS.find(o => o[0] === ctryTop)[1]}${CHEVRON}</button>
   <div class="dd-pop right" hidden><div class="dd-list" role="listbox">${TOP_OPTS.map(([v, l]) => `<div role="option" class="dd-opt${v === ctryTop ? " sel" : ""}" data-v="${v}">${l}</div>`).join("")}</div></div></span>`;
 document.addEventListener("click", () => document.querySelectorAll(".thpick.open").forEach(t => { t.classList.remove("open"); t.querySelector(".dd-pop").hidden = true; }));
