@@ -757,6 +757,7 @@
   @keyframes fadein { from { opacity: 0; } }
   .preview img[src*="data/tm/"], .preview img[src*="data/th/"], .preview img.mthumb:not(.cthumb) { display: none; }
   .preview .rc-img, .preview .mi-img { animation: none; background: linear-gradient(135deg, #262626, #1c1c1c); }
+  .preview img.flag[data-cc] { visibility: hidden; }
   .rc-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25), transparent 30%, transparent 72%, rgba(24,24,24,.85)); }
   /* the rank medal: WR gold, 2nd silver, 3rd bronze, 4th-5th lit, the rest glass */
   .rc-rank { position: absolute; left: 12px; top: 12px; z-index: 1; min-width: 38px; height: 26px; padding: 0 10px; border-radius: 999px;
@@ -1048,7 +1049,14 @@ const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 
   return m ? m + ":" + s.padStart(6, "0") : s; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
-const flag = code => code ? `<img class="flag" src="flags/${code}.svg" alt="${code.toUpperCase()}" title="${esc(countryName(code))}" loading="lazy">` : `<span class="flag noflag" title="No country set" role="img" aria-label="No country"></span>`;
+const PREVIEW = !/github\.io$|^localhost$|^127\./.test(location.hostname);
+// in the preview copy inside Claude the flags come from one bundled file (flags.json, code -> SVG) set as data: URIs
+let FLAGS = null;
+if (PREVIEW) { fetch("flags.json").then(r => r.json()).then(j => { FLAGS = j; fillFlags(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && fillFlags(n))))
+  .observe(document.body, {childList: true, subtree: true}); }).catch(() => {}); }
+function fillFlags(root) { (root.matches?.("img.flag[data-cc]") ? [root] : root.querySelectorAll("img.flag[data-cc]")).forEach(i => {
+  const svg = FLAGS?.[i.dataset.cc]; if (svg) { i.src = "data:image/svg+xml," + encodeURIComponent(svg); i.removeAttribute("data-cc"); } }); }
+const flag = code => code ? `<img class="flag" ${PREVIEW ? `data-cc="${code}"` : `src="flags/${code}.svg"`} alt="${code.toUpperCase()}" title="${esc(countryName(code))}" loading="lazy">` : `<span class="flag noflag" title="No country set" role="img" aria-label="No country"></span>`;
 
 let M, TOP, rows = [], view = [], shown = 100, sortKey = "total";
 const countryCache = {};
@@ -1230,7 +1238,7 @@ const SETS = {"": "Every official seasonal campaign, combined", discovery: "Snow
 const SET = (k => k in SETS ? k : "")(new URLSearchParams(location.search).get("set") || "");
 const DATA = SET ? `data/x/${SET}/` : "data/";
 // the private preview copy inside Claude carries the data but not the ~40 MB of map pictures: there they are left out
-if (!/github\.io$|^localhost$|^127\./.test(location.hostname)) document.documentElement.classList.add("preview");
+if (PREVIEW) document.documentElement.classList.add("preview");
 // Discovery and Training are tabs after Stats (and Seasonal next to them while one of those is open);
 // switching fades the page out, then the other set loads and fades in
 // the tab row stays the same everywhere: in Discovery / Training the seasonal tabs lead back to the seasonal site
