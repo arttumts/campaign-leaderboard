@@ -3010,7 +3010,8 @@ const tlDay = (t, m) => new Date(t).toLocaleDateString("en-GB", m ? {month: "lon
 function renderTimeline() {
   const box = $("tlScroll"); if (!box || !M) return;
   const t0 = Date.UTC(2020, 1, 1), now = Date.now(), YW = 440 * tlState.zoom,
-    t1 = Math.max(now + 75 * 864e5, ...TIMELINE.map(e => Date.parse(e.d + "T12:00:00Z") + 60 * 864e5));
+    t1raw = Math.max(now + 75 * 864e5, ...TIMELINE.map(e => Date.parse(e.d + "T12:00:00Z") + 60 * 864e5)),
+    t1 = Date.UTC(new Date(t1raw).getUTCFullYear() + 1, 0, 20); // runs past the next new-year line
   const px = t => (t - t0) / (365.25 * 864e5) * YW, W = Math.ceil(px(t1)) + 40;
   const ev = TIMELINE.map((e, i) => ({...e, i, ts: Date.parse(e.d + "T12:00:00Z")})).filter(e => !tlState.off.has(e.k)).sort((a, b) => a.ts - b.ts);
   // stems of different heights so that markers close together don't overlap
@@ -3031,7 +3032,7 @@ function renderTimeline() {
   // campaigns not out yet: a new one every three months, starting when the current one ends
   if (!tlState.off.has("campaign")) { const lastC = M.campaigns[M.campaigns.length - 1], seasons = ["Winter", "Spring", "Summer", "Fall"];
     let st = lastC?.end ? lastC.end * 1000 : 0, si = seasons.indexOf(lastC?.name.split(" ")[0]), yr = +(lastC?.name.split(" ")[1] || 0);
-    while (st && st < t1) { si = (si + 1) % 4; if (si === 0) yr++;
+    while (st && st < t1 - 30 * 864e5) { si = (si + 1) % 4; if (si === 0) yr++;
       const d = new Date(st), en = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 3, 1, d.getUTCHours()), nm = `${seasons[si]} ${yr}`;
       const a = px(st) + 20, b = px(Math.min(en, t1)) + 20;
       h += `<button type="button" class="tl-camp fut" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[seasons[si].toLowerCase()]}"
