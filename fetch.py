@@ -607,6 +607,10 @@ def club_tags(api, account_ids, now):
             if code in (401, 403) and not login:
                 print("  (the endpoint refused this account; skipping club tags for 30 days)", flush=True)
                 data["off_until"], data["off_via"] = now + 30 * 86400, via
+            elif code == 403 and login:
+                # Ubisoft refuses this scripted login for every account (tested from a home computer too, Dec 2026)
+                print("  (Ubisoft refused the login; skipping club tags for 30 days, a manual club-tags run retries)", flush=True)
+                data["off_until"], data["off_via"] = now + 30 * 86400, via
             break
         for a in chunk:
             checked[a] = now
