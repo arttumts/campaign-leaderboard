@@ -2986,6 +2986,12 @@ const TIMELINE = [
   {d: "2026-12-15", k: "game", t: "December 2026 update",
    x: "Nadeo announces a new Trackmania update for Tuesday 15 December at 5 PM CET, with details shared when it goes live.",
    src: "https://x.com/Trackmania/status/2131418733432176643"},
+  {d: "2027-07-01", m: 1, k: "esports", t: "Esports World Cup 2027",
+   x: "Trackmania returns to the Esports World Cup in Riyadh in July–August 2027, the second year of its three-year deal with the event. The Trackmania dates are not out yet. The 20 Black Tracks of 2027 will be played in the seasonal campaigns, the EWC and the ENC, and their identities come from a community contest held in October 2026.",
+   src: "https://liquipedia.net/esports/Esports_World_Cup/2027"},
+  {d: "2027-11-01", m: 1, k: "esports", t: "Esports Nations Cup 2027",
+   x: "The first Esports Nations Cup, postponed from November 2026, is now set for November 2027 in Riyadh. 32 Trackmania players will race for their countries for a $250,000 prize pool. Exact dates are still to be announced.",
+   src: "https://esportsnationscup.com/en/competitions/2026/trackmania"},
   {d: "2021-05-22", m: 1, k: "incident", t: "Riolu cheating scandal",
    x: "Wirtual and donadigo publish their investigation into several top players, among them riolu, the biggest Trackmania streamer. Their records turn out to have been driven with the game slowed down; riolu had cheated thousands of records over more than a decade, and Nadeo later removed the cheated records.",
    src: "https://www.pcgamer.com/trackmania-dev-analyses-15-years-worth-of-records-to-root-out-the-cheaters"},
@@ -3002,7 +3008,8 @@ const tlState = {off: new Set(), sel: null, drawn: false, zoom: 1};
 const tlDay = (t, m) => new Date(t).toLocaleDateString("en-GB", m ? {month: "long", year: "numeric"} : {day: "numeric", month: "long", year: "numeric"});
 function renderTimeline() {
   const box = $("tlScroll"); if (!box || !M) return;
-  const t0 = Date.UTC(2020, 1, 1), now = Date.now(), t1 = now + 75 * 864e5, YW = 440 * tlState.zoom;
+  const t0 = Date.UTC(2020, 1, 1), now = Date.now(), YW = 440 * tlState.zoom,
+    t1 = Math.max(now + 75 * 864e5, ...TIMELINE.map(e => Date.parse(e.d + "T12:00:00Z") + 60 * 864e5));
   const px = t => (t - t0) / (365.25 * 864e5) * YW, W = Math.ceil(px(t1)) + 40;
   const ev = TIMELINE.map((e, i) => ({...e, i, ts: Date.parse(e.d + "T12:00:00Z")})).filter(e => !tlState.off.has(e.k)).sort((a, b) => a.ts - b.ts);
   // stems of different heights so that markers close together don't overlap
@@ -3049,14 +3056,15 @@ function renderTimeline() {
       if ((d < 0 && box.scrollLeft <= 0) || (d > 0 && box.scrollLeft >= max - 1)) return;
       e.preventDefault(); box.scrollLeft += d * 1.5;
     }, {passive: false});
-    requestAnimationFrame(() => { box.scrollLeft = box.scrollWidth; });
+    // opens with today three quarters of the way across, so the coming events show too
+    requestAnimationFrame(() => { box.scrollLeft = px(now) + 20 - box.clientWidth * .75; });
     // zoom in and out around the middle of what is shown
     const zoom = f => { const z = Math.min(6, Math.max(.35, tlState.zoom * f)); if (z === tlState.zoom) return;
       const mid = (box.scrollLeft + box.clientWidth / 2 - 20) / tlState.zoom;
       tlState.zoom = z; renderTimeline(); box.scrollLeft = mid * z + 20 - box.clientWidth / 2;
       $("tlZoomIn").disabled = z >= 6; $("tlZoomOut").disabled = z <= .35; };
     $("tlZoomIn").onclick = () => zoom(1.5); $("tlZoomOut").onclick = () => zoom(1 / 1.5);
-    if (!tlState.sel) { const latest = [...TIMELINE].map((e, i) => [e, i]).sort((a, b) => b[0].d.localeCompare(a[0].d))[0]; tlOpen("e" + latest[1], false); }
+    if (!tlState.sel) { const today = new Date().toISOString().slice(0, 10), latest = [...TIMELINE].map((e, i) => [e, i]).filter(a => a[0].d <= today).sort((a, b) => b[0].d.localeCompare(a[0].d))[0]; tlOpen("e" + latest[1], false); }
   }
 }
 function tlClose() {
