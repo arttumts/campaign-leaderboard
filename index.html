@@ -242,8 +242,9 @@
   .mi-sr b .muted { font-weight: 500; }
   .mi-sr:hover b, .mi-sr:focus-visible b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .tl-card .mi-links + .mi-links { margin-top: 10px; }
-  .tl-list { margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 6px 0 10px; }
-  .tl-list h4 { margin: 0; padding: 16px 22px 6px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+  .tl-list { position: relative; margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 0 0 10px; max-height: 62vh; overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+  .tl-list h4 { position: sticky; top: 0; z-index: 1; background: var(--panel); margin: 0; padding: 16px 22px 6px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
   .tl-row { display: grid; grid-template-columns: 118px 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 9px 22px; border: 0; background: none;
     color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .12s; }
   .tl-row:hover, .tl-row:focus-visible { background: var(--panel2); outline: none; }
@@ -253,6 +254,13 @@
   .tl-row b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tl-row small { color: var(--muted); font-size: 12px; }
   .tl-row.fut b, .tl-row.fut time { opacity: .6; }
+  .tl-row.on { background: var(--panel2); }
+  .tl-row.on b span { white-space: normal; }
+  .tl-exp { margin: 0 22px 10px; padding: 4px 0 14px 132px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .06)); }
+  .tl-exp p { margin: 0 0 12px; max-width: 72ch; line-height: 1.55; }
+  .tl-exp .mi-links { margin-top: 0; }
+  .tl-exp .mi-links + .mi-links { margin-top: 10px; }
+  @media (max-width: 640px) { .tl-exp { padding-left: 0; } }
   @media (max-width: 640px) { .tl-row { grid-template-columns: 84px 1fr; } .tl-row small { display: none; } }
   .card th { background: var(--panel); }
   .card h3 { margin: 0 0 10px; font-size: 15px; }
@@ -3069,8 +3077,8 @@ function renderTimeline() {
     `<button type="button" class="tl-key${tlState.off.has(k) ? " off" : ""}" data-tlk="${k}" style="--c:${c}" aria-pressed="${!tlState.off.has(k)}"><i></i>${l}</button>`).join("");
   $("tlLegend").querySelectorAll("[data-tlk]").forEach(b => b.onclick = () => { const k = b.dataset.tlk;
     tlState.off.has(k) ? tlState.off.delete(k) : tlState.off.add(k); const sl = box.scrollLeft; renderTimeline(); box.scrollLeft = sl; });
-  box.querySelectorAll("[data-tle]").forEach(b => b.onclick = () => tlOpen("e" + b.dataset.tle));
-  box.querySelectorAll("[data-tlc]").forEach(b => b.onclick = () => tlOpen("c" + b.dataset.tlc));
+  box.querySelectorAll("[data-tle]").forEach(b => b.onclick = () => tlOpen("e" + b.dataset.tle, "row"));
+  box.querySelectorAll("[data-tlc]").forEach(b => b.onclick = () => tlOpen("c" + b.dataset.tlc, "row"));
   box.querySelector(".tl").onclick = e => { if (!e.target.closest("button")) tlClose(); };   // a click on an empty part closes the details
   if (!tlState.drawn) {
     tlState.drawn = true;
@@ -3097,9 +3105,9 @@ function renderTimeline() {
       $("tlZoomIn").disabled = z >= 6; $("tlZoomOut").disabled = z <= .35; };
     $("tlZoomIn").onclick = () => zoom(1.5); $("tlZoomOut").onclick = () => zoom(1 / 1.5);
   }
-  if (!tlState.sel) tlList();
+  tlList();
 }
-// with nothing picked, every entry that is shown on the line, newest first and grouped by year
+// every entry shown on the line, newest first and grouped by year; the picked one opens in place inside the list
 function tlList() {
   const today = new Date().toISOString().slice(0, 10), rows = [];
   TIMELINE.forEach((e, i) => { if (!tlState.off.has(e.k)) rows.push({d: e.d, m: e.m, id: "e" + i, t: e.t, c: TL_KINDS[e.k][1], k: TL_KINDS[e.k][0]}); });
@@ -3108,47 +3116,43 @@ function tlList() {
   rows.sort((a, b) => b.d.localeCompare(a.d));
   let h = "", yr = "";
   rows.forEach(r => { if (r.d.slice(0, 4) !== yr) { yr = r.d.slice(0, 4); h += `<h4>${yr}</h4>`; }
-    const t = Date.parse(r.d + "T12:00:00Z");
-    h += `<button type="button" class="tl-row${r.d > today ? " fut" : ""}" data-tlrow="${r.id}" style="--c:${r.c}"><time>${new Date(t).toLocaleDateString("en-GB", r.m ? {month: "short", year: "numeric"} : {day: "numeric", month: "short", year: "numeric"})}</time>
-      <b><i></i><span>${esc(r.t)}</span></b><small>${r.k}</small></button>`; });
-  $("tlDetail").innerHTML = rows.length ? `<div class="tl-list">${h}</div>` : "";
-  $("tlDetail").querySelectorAll("[data-tlrow]").forEach(b => b.onclick = () => {
-    const id = b.dataset.tlrow; tlOpen(id);
-    // bring the picked marker into view on the line
-    const box = $("tlScroll"), el = box?.querySelector(id[0] === "e" ? `[data-tle="${id.slice(1)}"]` : `[data-tlc="${id.slice(1)}"]`);
-    if (el) box.scrollTo({left: el.offsetLeft - box.clientWidth / 2, behavior: "smooth"});
-    $("timeline").scrollIntoView({behavior: "smooth", block: "start"}); });
+    const t = Date.parse(r.d + "T12:00:00Z"), on = tlState.sel === r.id;
+    h += `<button type="button" class="tl-row${r.d > today ? " fut" : ""}${on ? " on" : ""}" data-tlrow="${r.id}" aria-expanded="${on}" style="--c:${r.c}"><time>${new Date(t).toLocaleDateString("en-GB", r.m ? {month: "short", year: "numeric"} : {day: "numeric", month: "short", year: "numeric"})}</time>
+      <b><i></i><span>${esc(r.t)}</span></b><small>${r.k}</small></button>${on ? tlCard(r.id) : ""}`; });
+  const det = $("tlDetail"), keep = det.querySelector(".tl-list")?.scrollTop || 0;
+  det.innerHTML = rows.length ? `<div class="tl-list">${h}</div>` : "";
+  if (det.firstChild) det.firstChild.scrollTop = keep;
+  det.querySelectorAll("[data-tlrow]").forEach(b => b.onclick = () => { const id = b.dataset.tlrow; tlState.sel === id ? tlClose() : tlOpen(id, "line"); });
+  det.querySelector("[data-tlopen]")?.addEventListener("click", ev => openCampaign(+ev.currentTarget.dataset.tlopen, -1, null, true));
+  det.querySelectorAll("[data-tlmap]").forEach(b => b.onclick = () => { const mi = +b.dataset.tlmap; openCampaign(M.maps[mi].c, -1, mi, true); });
 }
-function tlClose() {
-  tlState.sel = null;
-  $("tlScroll")?.querySelectorAll(".tl-ev.on, .tl-camp.on").forEach(b => b.classList.remove("on"));
-  tlList();
-}
-function tlOpen(id, redraw = true) {
-  tlState.sel = id;
-  const box = $("tlScroll");
-  box?.querySelectorAll(".tl-ev, .tl-camp").forEach(b => b.classList.toggle("on", (b.dataset.tle != null ? "e" + b.dataset.tle : "c" + b.dataset.tlc) === id));
-  let h;
+function tlCard(id) {
   if (id[0] === "e") {
-    const e = TIMELINE[+id.slice(1)], k = TL_KINDS[e.k];
-    h = `<div class="tl-card" style="--c:${k[1]}"><div class="tl-kick"><i></i>${k[0]} · ${tlDay(Date.parse(e.d + "T12:00:00Z"), e.m)}</div><h3>${esc(e.t)}</h3><p>${esc(e.x)}</p>
+    const e = TIMELINE[+id.slice(1)];
+    return `<div class="tl-exp" style="--c:${TL_KINDS[e.k][1]}"><p>${esc(e.x)}</p>
       ${e.maps ? `<div class="mi-links">${e.maps.map(n => n.u
           ? `<a class="mi-btn" href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.n)} ${ARROW_OUT}</a>`
           : (i => i >= 0 ? `<button type="button" class="mi-btn" data-tlmap="${i}">${esc(M.maps[i].name)} ${ARROW}</button>` : "")(M.maps.findIndex(m => m.name === n))).join("")}</div>` : ""}
       ${e.src ? `<div class="mi-links"><a class="mi-btn" href="${esc(e.src)}" target="_blank" rel="noopener">Source ${ARROW_OUT}</a></div>` : ""}</div>`;
-  } else {
-    const ci = +id.slice(1), c = M.campaigns[ci], col = TL_SEASON[seasonOf(ci)] || TL_SEASON.fall, run = ci === M.campaigns.length - 1;
-    h = `<div class="tl-card" style="--c:${col}"><div class="tl-kick"><i></i>Official campaign · ${tlDay(c.start * 1000)}${c.end && !run ? ` – ${tlDay(c.end * 1000)}` : ""}</div><h3>${esc(c.name)}</h3>
-      <div class="mi-links"><button type="button" class="mi-btn" data-tlopen="${ci}">Campaign page ${ARROW}</button>
-      ${c.id ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/seasonal/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
-      ${c.cv && !run ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(c.cv)}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}</div></div>`;
   }
-  $("tlDetail").innerHTML = h;
-  const card = $("tlDetail").querySelector(".tl-card"), x = document.createElement("button");
-  x.type = "button"; x.className = "tl-x"; x.setAttribute("aria-label", "Close"); x.textContent = "×"; card.prepend(x);
-  $("tlDetail").querySelector(".tl-x").onclick = tlClose;
-  $("tlDetail").querySelector("[data-tlopen]")?.addEventListener("click", ev => openCampaign(+ev.currentTarget.dataset.tlopen, -1, null, true));
-  $("tlDetail").querySelectorAll("[data-tlmap]").forEach(b => b.onclick = () => { const mi = +b.dataset.tlmap; openCampaign(M.maps[mi].c, -1, mi, true); });
+  const ci = +id.slice(1), c = M.campaigns[ci], col = TL_SEASON[seasonOf(ci)] || TL_SEASON.fall, run = ci === M.campaigns.length - 1;
+  return `<div class="tl-exp" style="--c:${col}"><p>Official campaign · ${tlDay(c.start * 1000)}${c.end && !run ? ` – ${tlDay(c.end * 1000)}` : ""}</p>
+    <div class="mi-links"><button type="button" class="mi-btn" data-tlopen="${ci}">Campaign page ${ARROW}</button>
+    ${c.id ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/seasonal/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
+    ${c.cv && !run ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(c.cv)}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}</div></div>`;
+}
+function tlMark() {
+  $("tlScroll")?.querySelectorAll(".tl-ev, .tl-camp").forEach(b => b.classList.toggle("on", (b.dataset.tle != null ? "e" + b.dataset.tle : "c" + b.dataset.tlc) === tlState.sel));
+}
+function tlClose() { tlState.sel = null; tlMark(); tlList(); }
+// scroll: "row" brings the opened entry in the list into view (picked on the line), "line" centres its marker on the line (picked in the list)
+function tlOpen(id, scroll) {
+  tlState.sel = id; tlMark(); tlList();
+  // the list scrolls inside its own box, so the line stays in view
+  if (scroll === "row") { const list = $("tlDetail").querySelector(".tl-list"), row = list?.querySelector(`[data-tlrow="${id}"]`);
+    if (row) list.scrollTo({top: row.offsetTop - 44, behavior: "smooth"}); }
+  if (scroll === "line") { const box = $("tlScroll"), el = box?.querySelector(id[0] === "e" ? `[data-tle="${id.slice(1)}"]` : `[data-tlc="${id.slice(1)}"]`);
+    if (el) box.scrollTo({left: el.offsetLeft - box.clientWidth / 2, behavior: "smooth"}); }
 }
 function renderStats() {
   const ctry = MS.country.state, codes = [...ctry.set];
