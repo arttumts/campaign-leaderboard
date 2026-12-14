@@ -1288,10 +1288,10 @@ if (SET === "training") ["campMS", "styleMS"].forEach(id => { const el = documen
     setTimeout(() => { location.href = a.href; }, 220); });
   addEventListener("pageshow", e => { if (e.persisted) document.body.classList.remove("leaving"); });
 })();
-document.querySelector("h1 a.home").href = setHref(SET);
+document.querySelector("h1 a.home").href = setHref("");          // the title always leads to the seasonal front page
 document.querySelectorAll("#tabs .settab").forEach(a => a.href = setHref(a.dataset.set));
 document.querySelector("h1 a.home").addEventListener("click", e => {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || !M) return;
+  if (e.ctrlKey || e.metaKey || e.shiftKey || !M || SET) return;
   e.preventDefault(); showTab("home"); try { history.pushState(null, "", listHash()); } catch (e2) {} scrollTo({top: 0, behavior: "smooth"}); });
 if (SET) document.title = `${SET[0].toUpperCase() + SET.slice(1)} · ${document.title}`;
 // skeleton screens while the data loads: grey rows and cards in the shape of each tab, replaced when it renders;
