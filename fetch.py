@@ -669,7 +669,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     map_entries = []          # per site map: (account idx, position, time) arrays, for the player and campaign views
     deep_entries = []         # per site map: (account idx, position, time) of ranks below SCORE_DEPTH
     map_uids = []             # per site map: its uid
-    map_scope = []            # per site map: (campaign index, tag ids), for the Countries tab filters
+    map_scope = []            # per site map: (campaign index, tag group), for the Countries tab filters
     for ci, c in enumerate(campaigns):
         for m in c["maps"]:
             st = map_states.get(m["uid"], {})
@@ -710,7 +710,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             tm = tmx["maps"].get(m["uid"], {})
             real = mapinfo.get(m["uid"], {}).get("name")
             map_uids.append(m["uid"])
-            map_scope.append((ci, key))
+            map_scope.append((ci, g))
             mi_ = mapinfo.get(m["uid"], {})
             maps_out.append({"name": real or m["name"], "uid": m["uid"], "c": ci, "n": len(entries), "at": mi_.get("at"),
                              "med": [mi_.get("gold"), mi_.get("silver"), mi_.get("bronze")] if mi_.get("gold") else None,
@@ -980,41 +980,47 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                              "cwins": int(camp_wins[ids].sum())})
     country_meta.sort(key=lambda c: -c["points"])
 
-    # Countries tab filters, loaded only when one is used: per scope (a = every campaign, c<i> = one campaign,
-    # s<tag> = one style over every campaign) and country: [country, points, players, WRs, top-10 points, top-50 points]
-    cx_codes = sorted(by_country)
-    n_cx = len(cx_codes)
-    cidx = np.full(n_acc, -1, np.int64)
-    for k, code in enumerate(cx_codes):
-        cidx[by_country[code]["ids"]] = k
-    def cx_rows(v, wr):
-        m = (cidx >= 0) & (v > 0)
-        c, x = cidx[m], v[m].astype(np.float64)
-        pts, pl = np.bincount(c, x, n_cx), np.bincount(c, None, n_cx)
-        o = np.lexsort((-x, c))
-        cs, xs = c[o], x[o]
-        rk = np.arange(len(cs)) - np.searchsorted(cs, cs, "left")      # rank within the country
-        t10 = np.bincount(cs[rk < 10], xs[rk < 10], n_cx)
-        t50 = np.bincount(cs[rk < 50], xs[rk < 50], n_cx)
-        return [[k, round(float(pts[k])), int(pl[k]), int(wr[k]), round(float(t10[k])), round(float(t50[k]))]
-                for k in range(n_cx) if pl[k] or wr[k]]
-    map_pts = [None if me is None else np.array([map_points(p) for p in me[1].tolist()], np.float32) for me in map_entries]
-    map_wr = [None if me is None else cidx[me[0][me[1] == 1]] for me in map_entries]
-    wr_camp = np.zeros((n_camp, n_cx), np.int32)
-    for mi, (ci, key) in enumerate(map_scope):
-        if map_wr[mi] is not None:
-            np.add.at(wr_camp[ci], map_wr[mi][map_wr[mi] >= 0], 1)
-    cx = {"a": cx_rows(camp.sum(axis=1, dtype=np.float64), wr_camp.sum(axis=0))}
-    for ci in range(n_camp):
-        cx[f"c{ci}"] = cx_rows(camp[:, ci], wr_camp[ci])
-    for t in style_ids:
-        v, wr = np.zeros(n_acc, np.float64), np.zeros(n_cx, np.int32)
-        for mi, (ci, key) in enumerate(map_scope):
-            if t in key and map_pts[mi] is not None:
-                np.add.at(v, map_entries[mi][0], map_pts[mi])
-                np.add.at(wr, map_wr[mi][map_wr[mi] >= 0], 1)
-        cx[f"s{t}"] = cx_rows(v, wr)
-    save_json(out / "cx.json", {"codes": cx_codes, "s": cx})
+    # Countries tab filters (any campaigns or styles, included or excluded, and top 10 / top 50 per country), loaded only
+    # when one is used: per country, every scoring player as [points, WRs], each a flat [index, value, index, value, ...]
+    # list; cxc.json per campaign, cxg.json per tag group (in the same player order, so the two line up)
+    n_grp = len(groups)
+    keys, vals, wkeys = [], [], []
+    wr_c = []
+    for mi, (ci, g) in enumerate(map_scope):
+        me = map_entries[mi]
+        if me is None:
+            continue
+        pts = np.array([map_points(p) for p in me[1].tolist()], np.float64)
+        keys.append(me[0] * n_grp + g)
+        vals.append(pts)
+        w = me[0][me[1] == 1]
+        wkeys.append(w * n_grp + g)
+        wr_c.append(w * n_camp + ci)
+    def sparse(k, v, width):
+        if not k:
+            return {}
+        k = np.concatenate(k)
+        v = np.ones(len(k)) if v is None else np.concatenate(v)
+        u, inv = np.unique(k, return_inverse=True)
+        tot = np.bincount(inv, v)
+        out = {}
+        for key, t in zip(u.tolist(), tot.tolist()):
+            out.setdefault(key // width, []).extend([key % width, round(t)])
+        return out
+    gp, gw, cw = sparse(keys, vals, n_grp), sparse(wkeys, None, n_grp), sparse(wr_c, None, n_camp)
+    cxc, cxg = {}, {}
+    for code, v in by_country.items():
+        rc, rg = [], []
+        for i in v["ids"]:
+            cp = [x for ci in np.nonzero(camp[i] > 0)[0].tolist() for x in (ci, round(float(camp[i, ci])))]
+            if not cp:
+                continue
+            rc.append([cp, cw[i]] if i in cw else [cp])
+            rg.append([gp.get(i, []), gw[i]] if i in gw else [gp.get(i, [])])
+        if rc:
+            cxc[code], cxg[code] = rc, rg
+    save_json(out / "cxc.json", cxc)
+    save_json(out / "cxg.json", cxg)
 
     id_name = lambda a: names.get(a) or (a[:8] if a else None)
     acc_index = {a: i for i, a in enumerate(account_ids)}

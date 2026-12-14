@@ -1029,7 +1029,7 @@
   <section id="campview" class="hidden"><div id="campBody"></div>
     <div id="playerPage" hidden><button type="button" class="backlink" id="playerBackLink"></button><div id="playerBody"></div></div></section>
   <section id="countries" class="hidden">
-    <div class="tools"><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select><select id="ctryCamp" aria-label="Campaign"><option value="">All campaigns</option></select><select id="ctryStyle" aria-label="Style"><option value="">All styles</option></select><select id="ctryTop" aria-label="Players counted"><option value="0">All players</option><option value="10">Top 10 players</option><option value="50">Top 50 players</option></select></div>
+    <div class="tools"><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select><div id="ctryCampMS"></div><div id="ctryStyleMS"></div><select id="ctryTop" aria-label="Players counted"><option value="0">All players</option><option value="10">Top 10 players</option><option value="50">Top 50 players</option></select></div>
     <div class="wrap"><table id="countryTable"></table></div></section>
 
   <section id="stats" class="hidden">
@@ -1339,12 +1339,14 @@ function init() {
     onChange: () => loadCountry()});
   fancySelect($("mapCamp"));
   fancySelect($("mapStyle"), {deco: styleDeco, count: v => v === "" ? null : M.styles[v].maps});
-  $("ctryCamp").innerHTML += campOpts;
-  $("ctryStyle").innerHTML += M.styles.map(st => `<option value="${st.id}">${esc(st.name)}</option>`).join("");
   fancySelect($("ctryRegion"));
-  fancySelect($("ctryCamp"));
-  fancySelect($("ctryStyle"), {deco: v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles.find(st => String(st.id) === v))}"></span>`,
-    count: v => v === "" ? null : M.styles.find(st => String(st.id) === v).maps});
+  // the same campaign / style pickers as Ranking (include or exclude); one clears the other there too
+  MS.ccamp = multiSelect($("ctryCampMS"), {allLabel: "All campaigns", noun: "campaigns",
+    items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
+    onChange: st => { if (st.set.size) MS.cstyle.clear(); renderCountries(); }});
+  MS.cstyle = multiSelect($("ctryStyleMS"), {allLabel: "All styles", noun: "styles",
+    items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
+    onChange: st => { if (st.set.size) MS.ccamp.clear(); renderCountries(); }});
   fancySelect($("ctryTop"));
 
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
@@ -2823,7 +2825,7 @@ function renderMaps() {
 }
 
 // Countries tab: click a column heading to sort by it (again to reverse). Regions are Nadeo's own continent zones.
-let ctrySort = {k: "points", dir: -1}, ctryRegion = "", ctryCamp = "", ctryStyle = "", ctryTop = 0, CX = null;
+let ctrySort = {k: "points", dir: -1}, ctryRegion = "", ctryTop = 0;
 const REGIONS = {"Europe": "ad al at ba be bg by ch cy cz de dk ee es fi fr gb gr hr hu ie is it li lt lu lv mc md me mk mt nl no pl pt ro rs ru se si sk sm tr ua",
   "North America": "ag bb bs bz ca cr cu dm do gd gt hn ht jm kn lc mx ni pa sv tt us vc",
   "South America": "ar bo br cl co ec gy pe py sr uy ve",
@@ -2834,14 +2836,12 @@ const REGIONS = {"Europe": "ad al at ba be bg by ch cy cz de dk ee es fi fr gb g
 const REGION_OF = Object.fromEntries(Object.entries(REGIONS).flatMap(([r, cs]) => cs.split(" ").map(c => [c, r])));
 $("ctryRegion").innerHTML += Object.keys(REGIONS).map(r => `<option value="${r}">${r}</option>`).join("");
 $("ctryRegion").oninput = e => { ctryRegion = e.target.value; renderCountries(); };
-// campaign and style can't be combined (the filter data has one style over every campaign): choosing one clears the other
-$("ctryCamp").oninput = e => { ctryCamp = e.target.value; if (ctryCamp !== "") { ctryStyle = $("ctryStyle").value = ""; $("ctryStyle")._label?.(); } renderCountries(); };
-$("ctryStyle").oninput = e => { ctryStyle = e.target.value; if (ctryStyle !== "") { ctryCamp = $("ctryCamp").value = ""; $("ctryCamp")._label?.(); } renderCountries(); };
 $("ctryTop").oninput = e => { ctryTop = +e.target.value; renderCountries(); };
-let cxLoad = null;     // country totals per campaign / per style (data/cx.json), loaded the first time a filter needs them
-const loadCX = () => cxLoad ??= fetch(`${DATA}cx.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); })
-  .then(d => { CX = {}; for (const [k, rows] of Object.entries(d.s)) CX[k] = new Map(rows.map(r => [d.codes[r[0]], r])); })
-  .catch(e => { cxLoad = null; throw e; });
+// every scoring player per country, per campaign (cxc.json) or per tag group (cxg.json): [[index, points, ...], [index, WRs, ...]];
+// loaded the first time a filter needs them
+const CXD = {}, cxLoad = {};
+const loadCXD = f => cxLoad[f] ??= fetch(`${DATA}${f}.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); })
+  .then(d => { CXD[f] = d; }).catch(e => { delete cxLoad[f]; throw e; });
 // desktop: the top-10 / top-50 choice sits in the Players heading (the dropdown in the filter row is for phones)
 const TOP_OPTS = [[0, "All"], [10, "Top 10"], [50, "Top 50"]];
 const topPick = () => `<span class="thpick"><button type="button" class="thpick-btn" aria-haspopup="listbox" title="Players counted per country">${TOP_OPTS.find(o => o[0] === ctryTop)[1]}${CHEVRON}</button>
@@ -2851,20 +2851,29 @@ function renderCountries() {
   const COLS = [["name", "Country", "", 1], ["points", "Points", "num", -1], ["players", "Players", "num", -1],
                 ["ppp", "Points / player", "num", -1], ["wr", "WRs", "num", -1], ["cwins", "Campaign #1s", "num", -1]];
   if (!COLS.some(c => c[0] === ctrySort.k)) ctrySort = {k: "points", dir: -1};
-  const scope = ctryCamp !== "" ? "c" + ctryCamp : ctryStyle !== "" ? "s" + ctryStyle : ctryTop ? "a" : "";
+  const cs = MS.ccamp.state, gsel = groupSel(MS.cstyle.state), campOn = cs.set.size > 0, styleOn = !!gsel;
+  const scope = campOn || styleOn || ctryTop > 0;
   let src = M.countries;
   if (scope) {
-    if (!CX) {
+    const f = styleOn ? "cxg" : "cxc", d = CXD[f];
+    if (!d) {
       $("countryTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i + 4))}`], [skBar("60px"), "num"], [skBar("80px"), "num"], [skBar("70px"), "num"]])}</tbody>`;
-      loadCX().then(renderCountries, () => { $("countryTable").innerHTML = `<tbody><tr><td></td><td class="muted" colspan="6">Couldn't load the filter data</td></tr></tbody>`; });
+      loadCXD(f).then(renderCountries, () => { $("countryTable").innerHTML = `<tbody><tr><td></td><td class="muted" colspan="6">Couldn't load the filter data</td></tr></tbody>`; });
       return;
     }
-    const rows = CX[scope] || new Map();
-    src = M.countries.map(c => { const r = rows.get(c.code); if (!r) return null;
-      const n = ctryTop ? Math.min(ctryTop, r[2]) : r[2];
-      return {...c, points: ctryTop === 10 ? r[4] : ctryTop === 50 ? r[5] : r[1], players: n, wr: r[3], cwins: scope === "a" ? c.cwins : 0}; }).filter(c => c && c.players);
+    const on = styleOn ? g => gsel[g] : campOn ? ci => cs.set.has(ci) === (cs.mode === "include") : () => true;
+    src = M.countries.map(c => {
+      const rows = d[c.code]; if (!rows) return null;
+      const pts = []; let wr = 0;
+      for (const [p, w] of rows) {
+        let t = 0; for (let k = 0; k < p.length; k += 2) if (on(p[k])) t += p[k + 1];
+        if (w) for (let k = 0; k < w.length; k += 2) if (on(w[k])) wr += w[k + 1];
+        if (t > 0) pts.push(t); }
+      if (!pts.length) return null;
+      if (ctryTop) pts.sort((a, b) => b - a).length = Math.min(ctryTop, pts.length);
+      return {...c, points: pts.reduce((a, b) => a + b, 0), players: pts.length, wr, cwins: campOn || styleOn ? 0 : c.cwins}; }).filter(Boolean);
   }
-  const showWins = !scope || (scope === "a");
+  const showWins = !(campOn || styleOn);
   const cols = showWins ? COLS : COLS.filter(c => c[0] !== "cwins");
   if (!cols.some(c => c[0] === ctrySort.k)) ctrySort = {k: "points", dir: -1};
   const val = (c, k) => k === "ppp" ? c.points / c.players : k === "name" ? c.name : (c[k] || 0);
@@ -2885,7 +2894,7 @@ function renderCountries() {
     ctrySort = ctrySort.k === k ? {k, dir: -ctrySort.dir} : {k, dir: first};
     renderCountries(); });
   $("countryTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => {
-    if (ctryCamp !== "") { MS.style.clear(); MS.camp.set([+ctryCamp]); } else if (ctryStyle !== "") { MS.camp.clear(); MS.style.set([+ctryStyle]); }
+    if (campOn) { MS.style.clear(); MS.camp.set([...cs.set], cs.mode); } else if (styleOn) { MS.camp.clear(); MS.style.set([...MS.cstyle.state.set], MS.cstyle.state.mode); }
     MS.country.set([tr.dataset.c]); document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
 }
 
