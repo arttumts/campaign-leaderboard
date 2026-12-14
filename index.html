@@ -755,6 +755,8 @@
   .rc-img:has(img:not(.ok)) { background: linear-gradient(90deg, #202020 25%, #2a2a2a 50%, #202020 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
   .rc-img img:not(.ok) { opacity: 0; } .rc-img img.ok { animation: fadein .35s ease-out; }
   @keyframes fadein { from { opacity: 0; } }
+  .preview img[src*="data/tm/"], .preview img[src*="data/th/"], .preview img.mthumb:not(.cthumb) { display: none; }
+  .preview .rc-img, .preview .mi-img { animation: none; background: linear-gradient(135deg, #262626, #1c1c1c); }
   .rc-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25), transparent 30%, transparent 72%, rgba(24,24,24,.85)); }
   /* the rank medal: WR gold, 2nd silver, 3rd bronze, 4th-5th lit, the rest glass */
   .rc-rank { position: absolute; left: 12px; top: 12px; z-index: 1; min-width: 38px; height: 26px; padding: 0 10px; border-radius: 999px;
@@ -1227,6 +1229,8 @@ const ago = d => d == null ? "–" : d < 1 ? `${Math.max(1, Math.round(d * 24))}
 const SETS = {"": "Every official seasonal campaign, combined", discovery: "Snow, Rally and Desert Discovery, combined", training: "The 25 Training maps"};
 const SET = (k => k in SETS ? k : "")(new URLSearchParams(location.search).get("set") || "");
 const DATA = SET ? `data/x/${SET}/` : "data/";
+// the private preview copy inside Claude carries the data but not the ~40 MB of map pictures: there they are left out
+if (!/github\.io$|^localhost$|^127\./.test(location.hostname)) document.documentElement.classList.add("preview");
 // Discovery and Training are tabs after Stats (and Seasonal next to them while one of those is open);
 // switching fades the page out, then the other set loads and fades in
 // the tab row stays the same everywhere: in Discovery / Training the seasonal tabs lead back to the seasonal site
