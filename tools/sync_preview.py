@@ -2,7 +2,7 @@
 Usage: python tools/sync_preview.py <site clone> <preview dir>. Map pictures (data/tm, data/th) are left out on purpose."""
 import sys, shutil, hashlib, pathlib
 src, dst = map(pathlib.Path, sys.argv[1:3])
-parts = ["data/meta.json", "data/top.json", "data/top-grp.json", "data/camp", "data/c", "data/pd", "data/ph", "data/x", "flags", "img"]
+parts = ["data/meta.json", "data/top.json", "data/top-grp.json", "data/cx.json", "data/camp", "data/c", "data/pd", "data/ph", "data/x", "flags", "img"]
 h = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 changed = []
 for part in parts:
