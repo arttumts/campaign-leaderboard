@@ -200,6 +200,11 @@
   .tl-key i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c), .6); }
   .tl-key:hover { border-color: rgba(255, 255, 255, .25); }
   .tl-key.off { opacity: .45; } .tl-key.off i { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(var(--c)); }
+  .tl-all { display: inline-flex; margin-left: auto; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .tl-all button { padding: 6px 14px; border: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
+  .tl-all button + button { border-left: 1px solid var(--line); }
+  .tl-all button:hover:not(:disabled) { background: var(--panel2); color: var(--strong); }
+  .tl-all button:disabled { color: var(--muted); opacity: .5; cursor: default; }
   .tl-box { position: relative; }
   .tl-zoom { position: absolute; right: 12px; bottom: 14px; display: flex; gap: 6px; z-index: 4; }
   .tl-zoom button { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel2); color: var(--text);
@@ -3074,7 +3079,10 @@ function renderTimeline() {
   // the categories with the most entries come first
   const kc = k => k === "campaign" ? M.campaigns.length : TIMELINE.filter(e => e.k === k).length;
   $("tlLegend").innerHTML = [...Object.entries(TL_KINDS), ["campaign", ["Campaigns", TL_SEASON.fall]]].sort((a, b) => kc(b[0]) - kc(a[0])).map(([k, [l, c]]) =>
-    `<button type="button" class="tl-key${tlState.off.has(k) ? " off" : ""}" data-tlk="${k}" style="--c:${c}" aria-pressed="${!tlState.off.has(k)}"><i></i>${l}</button>`).join("");
+    `<button type="button" class="tl-key${tlState.off.has(k) ? " off" : ""}" data-tlk="${k}" style="--c:${c}" aria-pressed="${!tlState.off.has(k)}"><i></i>${l}</button>`).join("")
+    + `<span class="tl-all"><button type="button" data-tlall="1"${tlState.off.size ? "" : " disabled"}>All</button><button type="button" data-tlall="0"${tlState.off.size === Object.keys(TL_KINDS).length + 1 ? " disabled" : ""}>None</button></span>`;
+  $("tlLegend").querySelectorAll("[data-tlall]").forEach(b => b.onclick = () => { tlState.off = b.dataset.tlall === "1" ? new Set() : new Set([...Object.keys(TL_KINDS), "campaign"]);
+    const sl = box.scrollLeft; renderTimeline(); box.scrollLeft = sl; });
   $("tlLegend").querySelectorAll("[data-tlk]").forEach(b => b.onclick = () => { const k = b.dataset.tlk;
     tlState.off.has(k) ? tlState.off.delete(k) : tlState.off.add(k); const sl = box.scrollLeft; renderTimeline(); box.scrollLeft = sl; });
   box.querySelectorAll("[data-tle]").forEach(b => b.onclick = () => tlOpen("e" + b.dataset.tle, "row"));
