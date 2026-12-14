@@ -1233,7 +1233,7 @@ const meter = (n, title, from = null, tot = M.maps.length, count = false) => { c
   return `<span class="comp${count ? " cnt" : ""}" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span>${
     count ? `<span class="pct n${p >= 100 ? " full" : ""}">${fmt(n)}/${fmt(tot)}</span>` : `<span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span>`}</span>`; };
 // "?" next to Completion: what it means (hover, or tap / focus on touch screens)
-const compHelp = () => { const t = `Share of the ${fmt(M.maps.length)} official campaign maps where the player has a time in the top ${fmt(M.depth)}. With a campaign or style filter, only the matching maps count.`;
+const compHelp = () => { const t = `Share of the ${fmt(M.maps.length)} official campaign maps where the player has a time in the top ${fmt(M.depth)}`;
   return `<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(t)}" aria-label="${esc(t)}" onclick="event.stopPropagation()">${QMARK}</span>`; };
 // Ranking's completion column: percentage or count, remembered in this browser
 let compMode = "pct";
