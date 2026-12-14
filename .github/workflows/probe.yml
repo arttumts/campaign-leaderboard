@@ -28,6 +28,4 @@ jobs:
         env:
           NADEO_LOGIN: ${{ secrets.NADEO_LOGIN }}
           NADEO_PASSWORD: ${{ secrets.NADEO_PASSWORD }}
-          UBI_EMAIL: ${{ secrets.UBI_EMAIL }}
-          UBI_PASSWORD: ${{ secrets.UBI_PASSWORD }}
           NADEO_USER_AGENT: ${{ secrets.NADEO_USER_AGENT }}

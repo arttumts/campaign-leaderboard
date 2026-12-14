@@ -57,8 +57,6 @@ SCORE_DEPTH = 1000              # ranks that count for points and completion; ra
                                 # only to show a player's rank and time on the maps where they're outside the top 1000
 C_PER_RUN = int(os.getenv("C_PER_RUN", "90"))   # most maps whose ranks 1001-DEPTH are fetched in one run (90 requests each)
 NAME_REQUESTS = int(os.getenv("NAME_REQUESTS", "1000"))
-TAG_REQUESTS = int(os.getenv("TAG_REQUESTS", "300"))     # club-tag requests per run (150 players each), 0 = off
-TAG_DAYS = float(os.getenv("TAG_DAYS", "7"))              # how often a player's club tag is re-checked
 USER_AGENT = os.getenv("NADEO_USER_AGENT", "")
 TOP_ROWS = 10000          # rows in the world list
 COUNTRY_ROWS = 25000      # max rows per country file
@@ -92,10 +90,7 @@ def map_points(position: int) -> float:
 
 # --------------------------------------------------------------------------- Nadeo client
 class Nadeo:
-    def __init__(self, prefer_ubi=False):
-        # prefer_ubi: log in with the Ubisoft account (UBI_EMAIL) even when a server account is set too;
-        # some endpoints (club tags) refuse server accounts
-        self.prefer_ubi = prefer_ubi and bool(os.getenv("UBI_EMAIL"))
+    def __init__(self):
         if not USER_AGENT:
             sys.exit("Set NADEO_USER_AGENT (project / contact), Nadeo requires it.")
         self.s = requests.Session()
@@ -118,7 +113,7 @@ class Nadeo:
     def token(self, audience: str, force=False) -> str:
         if not force and audience in self.tokens:
             return self.tokens[audience]
-        if os.getenv("NADEO_LOGIN") and not self.prefer_ubi:
+        if os.getenv("NADEO_LOGIN"):
             # strip: a secret pasted with a trailing space or newline would otherwise fail with 401
             login, pw = os.environ["NADEO_LOGIN"].strip(), os.environ.get("NADEO_PASSWORD", "").strip()
             if not pw:
@@ -573,53 +568,6 @@ def display_names(account_ids):
         time.sleep(1.5)
     save_json(path, names, compress=True)
     return names
-
-
-def club_tags(api, account_ids, now):
-    """accountId -> club tag (with Trackmania $-formatting). Each player is re-checked every TAG_DAYS days,
-    best world rank first, at most TAG_REQUESTS requests of 150 players per run. Openplanet notes that this
-    endpoint may need a Ubisoft-account token: if the server account is refused, tags are skipped for 30 days."""
-    path = STATE / "clubtags.json.gz"
-    data = load_json(path, {"tags": {}, "checked": {}, "off_until": 0})
-    tags, checked = data["tags"], data["checked"]
-    # club tags refuse server accounts: with a Ubisoft account set (UBI_EMAIL / UBI_PASSWORD) they're asked with that one
-    via = "ubi" if os.getenv("UBI_EMAIL") else "server"
-    if data.get("off_via") != via or os.getenv("TAGS_RETRY") == "1":
-        data["off_until"] = 0                 # a refusal of the other account type doesn't count
-    if not api or TAG_REQUESTS <= 0 or data.get("off_until", 0) > now:
-        return tags
-    if via == "ubi":
-        api = Nadeo(prefer_ubi=True)
-    due = [a for a in account_ids if now - checked.get(a, 0) > TAG_DAYS * 86400][: TAG_REQUESTS * 150]
-    if due:
-        print(f"Checking club tags for {len(due)} players …", flush=True)
-    for i in range(0, len(due), 150):
-        chunk = due[i:i + 150]
-        try:
-            res = api.get(f"{CORE}/accounts/clubTags/", audience="NadeoServices",
-                          params={"accountIdList": ",".join(chunk)}, reauth=False)
-        except requests.HTTPError as e:
-            r = e.response
-            code = r.status_code if r is not None else "?"
-            url = r.url.split("?")[0] if r is not None else "?"
-            login = "clubTags" not in url              # the login itself failed, not the club tag request
-            print(f"  club tags failed: HTTP {code} from {url}: {(r.text if r is not None else '')[:300]!r}", flush=True)
-            if code in (401, 403) and not login:
-                print("  (the endpoint refused this account; skipping club tags for 30 days)", flush=True)
-                data["off_until"], data["off_via"] = now + 30 * 86400, via
-            elif code == 403 and login:
-                # Ubisoft refuses this scripted login for every account (tested from a home computer too, Dec 2026)
-                print("  (Ubisoft refused the login; skipping club tags for 30 days, a manual club-tags run retries)", flush=True)
-                data["off_until"], data["off_via"] = now + 30 * 86400, via
-            break
-        for a in chunk:
-            checked[a] = now
-            tags.pop(a, None)
-        for t in res if isinstance(res, list) else []:
-            if t.get("accountId") and t.get("clubTag"):
-                tags[t["accountId"]] = t["clubTag"]
-    save_json(path, data, compress=True)
-    return tags
 
 
 # --------------------------------------------------------------------------- building the site data
@@ -1420,39 +1368,15 @@ def wr_only():
     speedrun_records(os.getenv("SPEEDRUN_FORCE") == "1")
     names = load_json(STATE / "names.json.gz", {})
     countries, tmx = zone_countries(None), load_json(STATE / "tmx.json", {})
-    tags = load_json(STATE / "clubtags.json.gz", {"tags": {}})["tags"]
-    _, wanted = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags)
+    _, wanted = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx)
     names = display_names(wanted)          # names for WR holders that aren't on the site yet
-    build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags)
+    build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx)
     meta = load_json(OUT / "meta.json", {})
     print(f"WR videos matched: {sum(1 for m in meta.get('maps', []) if m.get('yt'))}/{len(meta.get('maps', []))} maps.", flush=True)
     print(f"Done ({api.requests} Nadeo requests).", flush=True)
 
 
-def tags_only():
-    """ONLY_TAGS=1: fetch club tags only (~270 requests the first time), using the saved leaderboards.
-    No leaderboard, name, map or TMX requests; "Last updated" keeps the time of the last leaderboard fetch."""
-    campaigns = load_json(STATE / "campaigns.json", None)
-    acc = load_json(STATE / "accounts.json.gz", None)
-    if not campaigns or not acc:
-        raise SystemExit("No saved state: run a normal update first.")
-    api, now = Nadeo(), time.time()
-    generated = load_json(OUT / "meta.json", {}).get("generated", "")
-    countries = zone_countries(None)
-    mapinfo, tmx = load_json(STATE / "mapinfo.json", {}), load_json(STATE / "tmx.json", {})
-    names = load_json(STATE / "names.json.gz", {})
-    extra = load_json(STATE / "extra_sets.json", {})
-    map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {})
-                  for c in campaigns + [c for cs in extra.values() for c in cs] for m in c["maps"]}
-    _, wanted = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx)
-    tags = club_tags(api, wanted, now)
-    print(f"Club tags: {len(tags)} players have one ({api.requests} requests).", flush=True)
-    build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags)
-
-
 def main():
-    if os.getenv("ONLY_TAGS") == "1":
-        return tags_only()
     if os.getenv("ONLY_WR") == "1":
         return wr_only()
     MAPS_DIR.mkdir(parents=True, exist_ok=True)
@@ -1505,9 +1429,8 @@ def main():
     acc = {"ids": accounts.ids, "zones": accounts.zones}
     _, wanted = build_all(campaigns, extra, map_states, acc, countries, names, "", now, mapinfo, tmx)
     names = display_names(wanted)
-    tags = club_tags(api, wanted, now)
     generated = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    meta, _ = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags)
+    meta, _ = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx)
     print(f"Done: {meta['players']} players with points, {len(meta['countries'])} countries.", flush=True)
 
 

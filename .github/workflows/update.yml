@@ -16,7 +16,7 @@ on:
   workflow_dispatch:        # manual: Actions → Update points → Run workflow
     inputs:
       mode:
-        description: "hourly = top 100 of the current campaign, daily = top 100 of every map, weekly = top 1000 of every map, full = mixed (current campaign top 1000 + rotation), club tags only, or record dates + WR videos only"
+        description: "hourly = top 100 of the current campaign, daily = top 100 of every map, weekly = top 1000 of every map, full = mixed (current campaign top 1000 + rotation), or record dates + WR videos only"
         type: choice
         default: daily
         options:
@@ -24,7 +24,6 @@ on:
           - weekly
           - hourly
           - full
-          - club-tags
           - dates
 
 permissions:
@@ -56,7 +55,7 @@ jobs:
           STATE_KEY: ${{ secrets.STATE_KEY }}
         run: |
           if bash .github/state.sh get state.tar.gz; then tar xzf state.tar.gz; rm state.tar.gz; else echo "No saved state yet"; fi
-          # partial runs (club tags or WR history only) keep the previous "Last updated" time, which is in the saved site data
+          # partial runs (WR history only) keep the previous "Last updated" time, which is in the saved site data
           if [ "${{ inputs.mode }}" != "" ] && [ "${{ inputs.mode }}" != "full" ] && bash .github/state.sh get site-data.tar.gz; then rm -rf data; tar xzf site-data.tar.gz; rm site-data.tar.gz; fi
 
       - name: Fetch and build
@@ -64,8 +63,6 @@ jobs:
         env:
           NADEO_LOGIN: ${{ secrets.NADEO_LOGIN }}
           NADEO_PASSWORD: ${{ secrets.NADEO_PASSWORD }}
-          UBI_EMAIL: ${{ secrets.UBI_EMAIL }}
-          UBI_PASSWORD: ${{ secrets.UBI_PASSWORD }}
           TM_OAUTH_ID: ${{ secrets.TM_OAUTH_ID }}
           TM_OAUTH_SECRET: ${{ secrets.TM_OAUTH_SECRET }}
           NADEO_USER_AGENT: ${{ secrets.NADEO_USER_AGENT }}
@@ -74,8 +71,6 @@ jobs:
           DEPTH: "10000"             # ranks 1001-10,000 are fetched for the profile's Missing list; points still count the top 1000
           REQUEST_DELAY: "1.5"
           NAME_REQUESTS: "1000"
-          ONLY_TAGS: ${{ inputs.mode == 'club-tags' && '1' || '0' }}
-          TAGS_RETRY: ${{ inputs.mode == 'club-tags' && '1' || '0' }}   # a manual club-tags run tries again even after a refusal
           ONLY_WR: ${{ inputs.mode == 'dates' && '1' || '0' }}
           # scheduled runs: the Sunday-night cron is the weekly one, the other is daily
           RANKS: ${{ (inputs.mode == 'weekly' || github.event.schedule == '17 22 * * 0') && 'all' || ((inputs.mode == 'daily' || github.event.schedule == '17 0 * * 0,2-6') && 'top100' || ((inputs.mode == 'hourly' || github.event.schedule == '7 * * * *') && 'current' || '')) }}
