@@ -972,7 +972,7 @@
   // the grey reel placeholders are for the front page only: decided before the page is drawn, so they never flash
   // in Discovery / Training or when a link or a tab switch opens another page first
   (() => { let tab = null; try { tab = sessionStorage.getItem("openTab"); } catch (e) {}
-    const q = new URLSearchParams(location.search).get("set");
+    const q = new URLSearchParams(location.search).get("set") || /\/(discovery|training)\/?$/.test(location.pathname);
     if (q || (location.hash && location.hash !== "#") || (tab && tab !== "home")) document.documentElement.classList.add("no-sk"); })();
 </script>
 <style>.no-sk .home-sk { display: none; }</style>
@@ -1256,7 +1256,18 @@ const ago = d => d == null ? "–" : d < 1 ? `${Math.max(1, Math.round(d * 24))}
 
 // which set of campaigns this page shows: seasonal (data/), or ?set=discovery / ?set=training (data/x/<set>/)
 const SETS = {"": "Every official seasonal campaign, combined", discovery: "Snow, Rally and Desert Discovery, combined", training: "The 25 Training maps"};
-const SET = (k => k in SETS ? k : "")(new URLSearchParams(location.search).get("set") || "");
+// on the site itself the sets have their own folders (…/discovery/, …/training/: a copy of this page with <base href="../">);
+// ?set=… still works (local copies, the preview) and on the site moves to the folder
+const SET_PATH = (location.pathname.match(/\/(discovery|training)\/?$/) || [])[1] || "";
+const SET = SET_PATH || (k => k in SETS ? k : "")(new URLSearchParams(location.search).get("set") || "");
+const SET_DIRS = /github\.io$/.test(location.hostname);
+if (SET && !SET_PATH && SET_DIRS) location.replace(location.pathname.replace(/[^/]*$/, "") + SET + "/" + location.hash);
+const setHref = k => !k ? "./" : SET_DIRS ? k + "/" : "?set=" + k;
+// links and history entries that are only a #hash stay on this page (with <base href="../"> they would point at the seasonal page)
+for (const k of ["pushState", "replaceState"]) { const f = history[k].bind(history);
+  history[k] = (st, t, u) => f(st, t, typeof u === "string" && u.startsWith("#") ? location.pathname + location.search + u : u); }
+document.addEventListener("click", e => { const a = e.target.closest?.("a[href^='#']");
+  if (a && !e.defaultPrevented && !e.ctrlKey && !e.metaKey) { e.preventDefault(); location.hash = a.getAttribute("href"); } });
 const DATA = SET ? `data/x/${SET}/` : "data/";
 // the private preview copy inside Claude carries the data but not the ~40 MB of map pictures: there they are left out
 if (PREVIEW) document.documentElement.classList.add("preview");
@@ -1277,10 +1288,11 @@ if (SET === "training") ["campMS", "styleMS"].forEach(id => { const el = documen
     setTimeout(() => { location.href = a.href; }, 220); });
   addEventListener("pageshow", e => { if (e.persisted) document.body.classList.remove("leaving"); });
 })();
-document.querySelector("h1 a.home").href = SET ? `?set=${SET}` : "./";
+document.querySelector("h1 a.home").href = setHref(SET);
+document.querySelectorAll("#tabs .settab").forEach(a => a.href = setHref(a.dataset.set));
 document.querySelector("h1 a.home").addEventListener("click", e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || !M) return;
-  e.preventDefault(); try { history.pushState(null, "", listHash()); } catch (e2) {} showTab("home"); scrollTo({top: 0, behavior: "smooth"}); });
+  e.preventDefault(); showTab("home"); try { history.pushState(null, "", listHash()); } catch (e2) {} scrollTo({top: 0, behavior: "smooth"}); });
 if (SET) document.title = `${SET[0].toUpperCase() + SET.slice(1)} · ${document.title}`;
 // skeleton screens while the data loads: grey rows and cards in the shape of each tab, replaced when it renders;
 // the tab that will open (a set's ranking, or the tab chosen in a set) is shown right away
@@ -1296,7 +1308,9 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   $("countryTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i + 4))}`], [skBar("60px"), "num"], [skBar("80px"), "num"], [skBar("70px"), "num"]])}</tbody>`;
   $("statGrid").innerHTML = Array.from({length: 6}, () => `<div class="card sk-card">${skBar("50%", "big")}${skBar("90%")}${skBar("84%")}${skBar("88%")}${skBar("76%")}</div>`).join("");
   let tab = SET ? "ranking" : null; try { if (!SET) tab = sessionStorage.getItem("openTab"); } catch (e) {}
-  if (tab && tab !== "home" && document.getElementById(tab) && !(location.hash && location.hash !== "#")) {
+  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline"].includes(hk);
+  if (byHash) tab = hk;
+  if (tab && tab !== "home" && document.getElementById(tab) && (byHash || !(location.hash && location.hash !== "#"))) {
     ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
     if (!SET) document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   }
@@ -1360,25 +1374,27 @@ function init() {
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
     if (SET) {                                   // Discovery / Training: back to the seasonal site, on this tab
       try { sessionStorage.setItem("openTab", b.dataset.tab); sessionStorage.setItem("setSwitch", "1"); } catch (e) {}
-      document.body.classList.add("leaving"); setTimeout(() => { location.href = "./"; }, 220); return;
+      document.body.classList.add("leaving"); setTimeout(() => { location.href = setHref("") + "#" + b.dataset.tab; }, 220); return;
     }
-    if (!$("campview").classList.contains("hidden")) try { history.pushState(null, "", listHash()); } catch (e) {}
     showTab(b.dataset.tab);
+    const to = listHash();
+    if (to !== (location.hash || location.pathname + location.search)) try { history.pushState(null, "", to); } catch (e) {}
   });
   // the browser's back/forward buttons move between a campaign page and the tabs
-  addEventListener("popstate", () => { if (!routeHash()) showTab(lastTab); });
+  addEventListener("popstate", () => { if (!routeHash()) showTab(hashTab() || "home"); });
   $("q").oninput = () => { shown = 100; renderRanking(); };
   $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
   $("mapCamp").oninput = renderMaps;
   $("mapQ").oninput = renderMaps;
 
-  const params = new URLSearchParams(location.hash.slice(1));
+  const params = new URLSearchParams(location.hash.slice(1)), firstTab = SET ? null : hashTab();
+  if (firstTab) lastTab = firstTab;          // before loadCountry, which writes the address from lastTab
   if (params.get("country")) MS.country.set(params.get("country").split(",").filter(c => M.countries.some(x => x.code === c)));
   loadCountry();
   renderMaps(); renderCountries(); renderHome();
   let openTab = null; try { openTab = sessionStorage.getItem("openTab"); sessionStorage.removeItem("openTab"); } catch (e) {}
-  if (!routeHash()) { if (SET) showTab("ranking"); else if (TABS.includes(openTab)) showTab(openTab); }
+  if (!routeHash()) { if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); }
 }
 
 // tabs, and the campaign page that takes the place of the tab content
@@ -1430,8 +1446,13 @@ function campHash() {
   const mi = p.get("map");
   return {ci: +c, mi: mi != null && M.maps[+mi]?.c === +c ? +mi : null};
 }
-const listHash = () => { const st = MS.country.state, codes = [...st.set];
-  return codes.length && st.mode === "include" ? `#country=${codes.join(",")}` : location.pathname + location.search; };
+// every tab has its own address: #ranking, #maps … (the front page has none), plus &country=… when that filter is on
+const hashTab = () => { const p = new URLSearchParams(location.hash.slice(1)), k = [...p.keys()][0];
+  return TABS.includes(k) && k !== "home" ? k : p.has("country") && !p.has("player") ? "ranking" : null; };
+const listHash = () => { const st = MS.country.state, codes = [...st.set], parts = [];
+  if (!SET && lastTab !== "home") parts.push(lastTab);
+  if (codes.length && st.mode === "include" && lastTab !== "home") parts.push(`country=${codes.join(",")}`);
+  return parts.length ? "#" + parts.join("&") : location.pathname + location.search; };
 
 async function loadCountry() {
   const st = MS.country.state, codes = [...st.set];
