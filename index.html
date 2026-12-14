@@ -673,6 +673,16 @@
   .dd-search { width: 100%; margin-bottom: 6px; background: var(--panel2); }
   .dd-list { max-height: 340px; overflow-y: auto; outline: none; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
   .dd-opt { padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
+  .thpick { position: relative; display: inline-block; margin-left: 8px; vertical-align: middle; }
+  .thpick-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 10px; border: 0; border-radius: 999px; background: var(--panel2);
+                color: var(--text); font: inherit; font-size: 12px; cursor: pointer; transition: color .15s, background .15s; }
+  .thpick-btn:hover, .thpick.open .thpick-btn { color: var(--strong); background: rgba(255, 255, 255, .1); }
+  .thpick-btn svg { width: 12px; height: 12px; transition: transform .15s; }
+  .thpick.open .thpick-btn svg { transform: rotate(180deg); }
+  .thpick .dd-pop { text-align: left; font-weight: 400; font-size: 14px; color: var(--text); min-width: 120px; }
+  @media (min-width: 701px) { #ctryTop + .dd { display: none; } }
+  @media (max-width: 700px) { .thpick { display: none; } }
+  .dd-opt:has(.ms-count) { display: flex; align-items: center; }
   .dd-opt.act { background: rgba(143, 220, 198, .12); }
   .dd-opt.sel { color: var(--accent); font-weight: 600; }
   .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; margin: 2px 6px 2px 0; border-radius: 999px;
@@ -1312,7 +1322,7 @@ function init() {
   const campOpts = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
   $("mapCamp").innerHTML += campOpts;
   $("mapCamp").value = "all";                 // Maps tab opens on every campaign and every style
-  const styleOpts = M.styles.map((st, i) => `<option value="${i}">${esc(st.name)} (${st.maps} maps)</option>`).join("");
+  const styleOpts = M.styles.map((st, i) => `<option value="${i}">${esc(st.name)}</option>`).join("");
   $("mapStyle").innerHTML += styleOpts;
   const styleDeco = v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles[v])}"></span>`;
   // a campaign filter and a style filter can't be combined (the data has style points per tag group, not per campaign):
@@ -1328,12 +1338,13 @@ function init() {
       .map(c => ({value: c.code, label: c.name, deco: flag(c.code), aliases: [c.code, ...(COUNTRY_ALIASES[c.code] || [])]})),
     onChange: () => loadCountry()});
   fancySelect($("mapCamp"));
-  fancySelect($("mapStyle"), {deco: styleDeco});
+  fancySelect($("mapStyle"), {deco: styleDeco, count: v => v === "" ? null : M.styles[v].maps});
   $("ctryCamp").innerHTML += campOpts;
-  $("ctryStyle").innerHTML += M.styles.map(st => `<option value="${st.id}">${esc(st.name)} (${st.maps} maps)</option>`).join("");
+  $("ctryStyle").innerHTML += M.styles.map(st => `<option value="${st.id}">${esc(st.name)}</option>`).join("");
   fancySelect($("ctryRegion"));
   fancySelect($("ctryCamp"));
-  fancySelect($("ctryStyle"), {deco: v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles.find(st => String(st.id) === v))}"></span>`});
+  fancySelect($("ctryStyle"), {deco: v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles.find(st => String(st.id) === v))}"></span>`,
+    count: v => v === "" ? null : M.styles.find(st => String(st.id) === v).maps});
   fancySelect($("ctryTop"));
 
   document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
@@ -1426,7 +1437,7 @@ async function loadCountry() {
 }
 
 const CHEVRON = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function fancySelect(sel, {search = false, deco = () => ""} = {}) {
+function fancySelect(sel, {search = false, deco = () => "", count = () => null} = {}) {
   sel.classList.add("native-hidden");
   const wrap = document.createElement("div"); wrap.className = "dd";
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "dd-btn";
@@ -1442,7 +1453,7 @@ function fancySelect(sel, {search = false, deco = () => ""} = {}) {
     if (scroll) list.children[active]?.scrollIntoView({block: "nearest"}); };
   const render = (q = "") => {
     items = [...sel.options].filter(o => o.textContent.toLowerCase().includes(q.toLowerCase()));
-    list.innerHTML = items.length ? items.map((o, i) => `<div role="option" class="dd-opt${o.value === sel.value ? " sel" : ""}" data-i="${i}">${deco(o.value)}${esc(o.textContent)}</div>`).join("")
+    list.innerHTML = items.length ? items.map((o, i) => `<div role="option" class="dd-opt${o.value === sel.value ? " sel" : ""}" data-i="${i}">${deco(o.value)}${esc(o.textContent)}${count(o.value) != null ? `<span class="ms-count">${count(o.value)}</span>` : ""}</div>`).join("")
       : `<div class="dd-empty">No matches</div>`;
     active = q ? 0 : Math.max(0, items.findIndex(o => o.value === sel.value)); mark(true);
   };
@@ -2831,6 +2842,11 @@ let cxLoad = null;     // country totals per campaign / per style (data/cx.json)
 const loadCX = () => cxLoad ??= fetch(`${DATA}cx.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); })
   .then(d => { CX = {}; for (const [k, rows] of Object.entries(d.s)) CX[k] = new Map(rows.map(r => [d.codes[r[0]], r])); })
   .catch(e => { cxLoad = null; throw e; });
+// desktop: the top-10 / top-50 choice sits in the Players heading (the dropdown in the filter row is for phones)
+const TOP_OPTS = [[0, "All"], [10, "Top 10"], [50, "Top 50"]];
+const topPick = () => `<span class="thpick"><button type="button" class="thpick-btn" aria-haspopup="listbox" title="Players counted per country">${TOP_OPTS.find(o => o[0] === ctryTop)[1]}${CHEVRON}</button>
+  <div class="dd-pop right" hidden><div class="dd-list" role="listbox">${TOP_OPTS.map(([v, l]) => `<div role="option" class="dd-opt${v === ctryTop ? " sel" : ""}" data-v="${v}">${l}</div>`).join("")}</div></div></span>`;
+document.addEventListener("click", () => document.querySelectorAll(".thpick.open").forEach(t => { t.classList.remove("open"); t.querySelector(".dd-pop").hidden = true; }));
 function renderCountries() {
   const COLS = [["name", "Country", "", 1], ["points", "Points", "num", -1], ["players", "Players", "num", -1],
                 ["ppp", "Points / player", "num", -1], ["wr", "WRs", "num", -1], ["cwins", "Campaign #1s", "num", -1]];
@@ -2856,10 +2872,14 @@ function renderCountries() {
     const d = typeof x === "string" ? x.localeCompare(y, "en") : x - y;
     return d * ctrySort.dir || b.points - a.points; });
   $("countryTable").innerHTML = `<thead><tr><th class="num">#</th>${cols.map(([k, lab, cls]) =>
-      `<th data-k="${k}" class="${cls} sortable ${ctrySort.k === k ? "sorted" + (ctrySort.dir > 0 ? " asc" : "") : ""}"${k === "cwins" ? ' title="Campaigns where a player from this country is #1 right now (live leaderboard, not the final standings)"' : ""}>${lab}</th>`).join("")}</tr></thead>
+      `<th data-k="${k}" class="${cls} sortable ${ctrySort.k === k ? "sorted" + (ctrySort.dir > 0 ? " asc" : "") : ""}"${k === "cwins" ? ' title="Campaigns where a player from this country is #1 right now (live leaderboard, not the final standings)"' : ""}>${lab}${k === "players" ? topPick() : ""}</th>`).join("")}</tr></thead>
     <tbody>${list.length ? "" : `<tr><td></td><td class="muted" colspan="6">No countries match</td></tr>`}${list.map((c, i) => `<tr class="click" data-c="${c.code}"><td class="num">${i + 1}</td><td>${flag(c.code)}${esc(c.name)}</td>
       <td class="num pts">${fmt(c.points)}</td><td class="num">${fmt(c.players)}</td>
       <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td>${showWins ? `<td class="num">${c.cwins || dash}</td>` : ""}</tr>`).join("")}</tbody>`;
+  const tp = $("countryTable").querySelector(".thpick");
+  if (tp) { tp.onclick = e => e.stopPropagation();
+    tp.querySelector(".thpick-btn").onclick = () => { const pop = tp.querySelector(".dd-pop"); pop.hidden = !pop.hidden; tp.classList.toggle("open", !pop.hidden); };
+    tp.querySelectorAll(".dd-opt").forEach(o => o.onclick = () => { ctryTop = +o.dataset.v; $("ctryTop").value = String(ctryTop); $("ctryTop")._label?.(); renderCountries(); }); }
   $("countryTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
     const k = th.dataset.k, first = COLS.find(c => c[0] === k)[3];
     ctrySort = ctrySort.k === k ? {k, dir: -ctrySort.dir} : {k, dir: first};
