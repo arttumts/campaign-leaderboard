@@ -9,9 +9,9 @@
 <title>NADEO CAMPAIGN POINTS</title>
 <style>
   :root {
-    /* neutral dark palette (after finnmarten.com): near-black ground, soft grey panels, no blue tint */
-    --bg: #101010; --panel: #1b1b1b; --panel2: #262626; --hover: #2e2e2e; --line: rgba(255, 255, 255, .11); --field-line: rgba(255, 255, 255, .16);
-    --text: #e8e8e8; --strong: #ffffff; --muted: #949494; --idle: #868686; --accent: #8fdcc6;
+    /* zinc palette (after passes.com): grey ground, cards a shade darker than it, faint lines */
+    --bg: #18181b; --panel: #141417; --panel2: #222226; --hover: #2a2a2f; --line: rgba(255, 255, 255, .07); --field-line: #3f3f46;
+    --text: #e4e4e7; --strong: #fafafa; --muted: #a1a1aa; --idle: #8b8b94; --accent: #8fdcc6;
     --gold: #e6cf8c; --silver: #b3bfcc; --bronze: #d6a582;
   }
   * { box-sizing: border-box; }
@@ -75,7 +75,7 @@
   .fact .fs { color: var(--muted); font-size: 14px; }
   .fact .fs b { color: var(--text); font-weight: 600; }
   .fact-dots { display: flex; gap: 6px; }
-  .fact-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #3a3a3a; cursor: pointer; transition: background .3s, width .3s; }
+  .fact-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: #3f3f46; cursor: pointer; transition: background .3s, width .3s; }
   .fact-dots button.on { width: 22px; border-radius: 4px; background: linear-gradient(90deg, #9ee6cf, #8cc9e3); }
   @media (max-width: 600px) { .banner-img { opacity: .45; } .fact .fb { font-size: 26px; } }
   @media (prefers-reduced-motion: reduce) { .fact { transition: none; } }
@@ -212,7 +212,7 @@
     font: 600 18px/1 inherit; cursor: pointer; transition: border-color .15s, color .15s; }
   .tl-zoom button:hover:not(:disabled) { border-color: rgba(255, 255, 255, .3); color: var(--strong); }
   .tl-zoom button:disabled { opacity: .4; cursor: default; }
-  .tl-scroll { position: relative; overflow-x: auto; overflow-y: hidden; background: var(--panel); border-radius: 14px; cursor: grab; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+  .tl-scroll { position: relative; overflow-x: auto; overflow-y: hidden; background: var(--panel); border-radius: 14px; cursor: grab; scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; }
   .tl-scroll.dragging { cursor: grabbing; user-select: none; }
   .tl { position: relative; height: 372px; }
   .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 185px; height: 2px; background: rgba(255, 255, 255, .16); }
@@ -251,7 +251,7 @@
   .mi-sr:hover b, .mi-sr:focus-visible b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .tl-card .mi-links + .mi-links { margin-top: 10px; }
   .tl-list { position: relative; margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 0 0 10px; max-height: 62vh; overflow-y: auto; overscroll-behavior: contain;
-    scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+    scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; }
   .tl-list h4 { position: sticky; top: 0; z-index: 1; background: var(--panel); margin: 0; padding: 16px 22px 6px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
   .tl-row { display: grid; grid-template-columns: 118px 1fr auto; align-items: center; gap: 14px; width: 100%; padding: 9px 22px; border: 0; background: none;
     color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .12s; }
@@ -671,7 +671,7 @@
             background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px;
             box-shadow: 0 14px 36px rgba(0,0,0,.5); }
   .dd-search { width: 100%; margin-bottom: 6px; background: var(--panel2); }
-  .dd-list { max-height: 340px; overflow-y: auto; outline: none; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+  .dd-list { max-height: 340px; overflow-y: auto; outline: none; scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; }
   .dd-opt { padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
   .thpick { position: relative; display: inline-block; margin-left: 8px; vertical-align: middle; }
   .thpick-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 10px; border: 0; border-radius: 999px; background: var(--panel2);
@@ -739,7 +739,7 @@
                   mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
   .rc { --sc: 143, 220, 198; position: absolute; width: var(--rw, 340px); left: calc(50% - var(--rw, 340px) / 2); top: 50%; translate: 0 -50%;
         margin: 0; padding: 0; border-radius: 16px; overflow: hidden; cursor: pointer; text-align: left; font: inherit; color: inherit;
-        background: linear-gradient(180deg, #1a1a1a, #141414); border: 1px solid rgba(255, 255, 255, .07);
+        background: linear-gradient(180deg, #17171a, #141417); border: 1px solid rgba(255, 255, 255, .07);
         box-shadow: 0 16px 44px rgba(0, 0, 0, .5);
         transition: transform 1.4s cubic-bezier(.65, 0, .35, 1), opacity 1.4s cubic-bezier(.65, 0, .35, 1), filter 1.4s, box-shadow .4s, border-color .4s, translate .4s cubic-bezier(.2, .8, .2, 1); will-change: transform, opacity; }
   /* map difficulty colours: 01-05 white, 06-10 green, 11-15 blue, 16-20 red, 21-25 and country maps black */
@@ -764,11 +764,11 @@
   .rc-img { position: relative; display: block; aspect-ratio: 560 / 270; background: #222; overflow: hidden; }
   .rc-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
   /* until its picture has loaded, a card's image area shimmers like the skeleton */
-  .rc-img:has(img:not(.ok)) { background: linear-gradient(90deg, #202020 25%, #2a2a2a 50%, #202020 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
+  .rc-img:has(img:not(.ok)) { background: linear-gradient(90deg, #1c1c20 25%, #26262b 50%, #1c1c20 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
   .rc-img img:not(.ok) { opacity: 0; } .rc-img img.ok { animation: fadein .35s ease-out; }
   @keyframes fadein { from { opacity: 0; } }
   .preview img[src*="data/tm/"], .preview img[src*="data/th/"], .preview img.mthumb:not(.cthumb) { display: none; }
-  .preview .rc-img, .preview .mi-img { animation: none; background: linear-gradient(135deg, #262626, #1c1c1c); }
+  .preview .rc-img, .preview .mi-img { animation: none; background: linear-gradient(135deg, #222226, #1a1a1e); }
   .preview img.flag[data-cc] { visibility: hidden; }
   .rc-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25), transparent 30%, transparent 72%, rgba(24,24,24,.85)); }
   /* the rank medal: WR gold, 2nd silver, 3rd bronze, 4th-5th lit, the rest glass */
@@ -798,7 +798,7 @@
   /* grey placeholder cards in the reel's places until the data has loaded */
   .reel-sk { cursor: default; }
   .rc.sk { transition: none; cursor: default; box-shadow: none; }
-  .rc.sk .rc-img, .rc.sk .skb { background: linear-gradient(90deg, #202020 25%, #2a2a2a 50%, #202020 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
+  .rc.sk .rc-img, .rc.sk .skb { background: linear-gradient(90deg, #1c1c20 25%, #26262b 50%, #1c1c20 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
   .rc.sk .rc-img::after { display: none; }
   .rc.sk .skb { display: block; height: 17px; border-radius: 6px; }
   .rc.sk .rc-t { width: 70px; }
@@ -812,14 +812,14 @@
   @keyframes skel { to { background-position: -200% 0; } }
   /* skeleton screens (tables, cards and the campaign page while their data loads) */
   .skb { display: block; height: 12px; border-radius: 6px; }
-  .skb, .sk-flag, .sk-thumb, .sk-img { background: linear-gradient(90deg, #1e1e1e 25%, #282828 50%, #1e1e1e 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
+  .skb, .sk-flag, .sk-thumb, .sk-img { background: linear-gradient(90deg, #1b1b1f 25%, #25252a 50%, #1b1b1f 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
   td.num .skb { margin-left: auto; }
   .sk-row td { height: 21px; }
   .sk-row td > .sk-flag + .skb, .sk-row td > .sk-thumb + .skb { display: inline-block; vertical-align: middle; }
   .sk-flag { display: inline-block; width: 22px; height: 15px; border-radius: 3px; margin-right: 10px; vertical-align: middle; }
   .sk-thumb { display: inline-block; width: 54px; height: 32px; border-radius: 5px; margin: -6px 12px -6px 0; vertical-align: middle; }
   .sk-pill { display: inline-block; height: 26px; border-radius: 999px; border: 1px solid var(--line);
-             background: linear-gradient(90deg, #1e1e1e 25%, #282828 50%, #1e1e1e 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
+             background: linear-gradient(90deg, #1b1b1f 25%, #25252a 50%, #1b1b1f 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
   .sk-li { display: flex; align-items: center; gap: 0; padding: 7px 0; list-style: none; }
   .sk-li .skb:last-child { margin-left: auto; }
   .sk-card { display: flex; flex-direction: column; gap: 12px; min-height: 150px; }
@@ -875,9 +875,9 @@
   .hstandcard .hs-name { cursor: pointer; }
   .hstandcard .hs-name:hover { text-decoration: underline; text-underline-offset: 3px; }
   .hs-scroll { scrollbar-color: transparent transparent !important; transition: scrollbar-color .2s ease; }   /* the scrollbar shows only on hover */
-  .hcard:hover .hs-scroll, .hs-scroll:focus-within { scrollbar-color: #3a3a3a transparent !important; }
+  .hcard:hover .hs-scroll, .hs-scroll:focus-within { scrollbar-color: #3f3f46 transparent !important; }
   .hs-box { position: relative; flex: none; height: 350px; margin: 4px -8px 0 0; }
-  .hs-scroll { position: absolute; inset: 0; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent;
+  .hs-scroll { position: absolute; inset: 0; overflow-y: auto; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #3f3f46 transparent;
                --ft: 0px; --fb: 44px; -webkit-mask-image: linear-gradient(transparent, #000 var(--ft), #000 calc(100% - var(--fb)), transparent);
                mask-image: linear-gradient(transparent, #000 var(--ft), #000 calc(100% - var(--fb)), transparent); }
   .hs-scroll.scrolled { --ft: 36px; } .hs-scroll.end { --fb: 0px; }
@@ -897,7 +897,7 @@
   .st-q.hq { top: 12px; right: 12px; }
   .st-q.qin { position: relative; display: inline-block; top: auto; right: auto; width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px; }
   .st-q.qin svg { width: 14px; height: 14px; }
-  .hstats button.hstat:hover { background: #2a2a2a; border-color: rgba(255, 255, 255, .14); }
+  .hstats button.hstat:hover { background: #26262b; border-color: rgba(255, 255, 255, .14); }
   /* back to top: appears once a long page has been scrolled well down */
   #toTop { position: fixed; right: 24px; bottom: 24px; z-index: 50; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0;
            background: var(--panel2); color: var(--strong); border: 1px solid var(--field-line); box-shadow: 0 10px 28px rgba(0, 0, 0, .5); cursor: pointer;
@@ -929,11 +929,11 @@
   }
 
   /* ---- browser surfaces in the site's palette ---- */
-  html { scrollbar-color: #3a3a3a var(--bg); color-scheme: dark; }
+  html { scrollbar-color: #3f3f46 var(--bg); color-scheme: dark; }
   input, textarea { caret-color: var(--accent); }
   a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  .wrap { scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+  .wrap { scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; }
 
   /* ---- phones and narrow windows ---- */
   @media (max-width: 760px) {
