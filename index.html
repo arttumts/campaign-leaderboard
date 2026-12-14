@@ -213,11 +213,11 @@
   .tl-zoom button:disabled { opacity: .4; cursor: default; }
   .tl-scroll { position: relative; overflow-x: auto; overflow-y: hidden; background: var(--panel); border-radius: 14px; cursor: grab; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
   .tl-scroll.dragging { cursor: grabbing; user-select: none; }
-  .tl { position: relative; height: 290px; }
-  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 150px; height: 2px; background: rgba(255, 255, 255, .16); }
+  .tl { position: relative; height: 372px; }
+  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 185px; height: 2px; background: rgba(255, 255, 255, .16); }
   .tl-yr { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed rgba(255, 255, 255, .22); pointer-events: none; }
-  .tl-mo { position: absolute; top: 159px; width: 1px; height: 7px; background: rgba(255, 255, 255, .14); }
-  .tl-yl { position: absolute; top: 4px; transform: translateX(-50%); font-size: 18px; font-weight: 700; color: rgba(255, 255, 255, .16); letter-spacing: -.02em; pointer-events: none; }
+  .tl-mo { position: absolute; top: 194px; width: 1px; height: 7px; background: rgba(255, 255, 255, .14); }
+  .tl-yl { position: absolute; top: 14px; transform: translateX(-50%); font-size: 18px; font-weight: 700; color: rgba(255, 255, 255, .16); letter-spacing: -.02em; pointer-events: none; }
   .tl-stem { position: absolute; width: calc(2px * var(--k, 1)); margin-left: calc(-1px * var(--k, 1)); background: linear-gradient(rgba(var(--c), .8), rgba(var(--c), .15)); pointer-events: none; }
   .tl-stem.dn { background: linear-gradient(rgba(var(--c), .15), rgba(var(--c), .8)); }
   /* --k shrinks markers and stems when zoomed out, so a crowded line stays readable */
@@ -226,12 +226,12 @@
     box-shadow: 0 0 calc(10px * var(--k, 1)) rgba(var(--c), .55); cursor: pointer; transition: transform .15s, background .15s; z-index: 2; }
   .tl-ev:hover, .tl-ev:focus-visible { transform: scale(1.25); outline: none; }
   .tl-ev.on { background: rgb(var(--c)); transform: scale(1.3); }
-  .tl-now { position: absolute; top: 123px; height: 56px; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, .6); pointer-events: none; }
-  .tl-camp { position: absolute; top: 149px; height: 4px; padding: 0; border: 0; border-radius: 3px; background: rgba(var(--c), .8); cursor: pointer;
+  .tl-now { position: absolute; top: 158px; height: 56px; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, .6); pointer-events: none; }
+  .tl-camp { position: absolute; top: 184px; height: 4px; padding: 0; border: 0; border-radius: 3px; background: rgba(var(--c), .8); cursor: pointer;
     transition: height .18s, top .18s, background .18s, box-shadow .18s; z-index: 1; }
   .tl-camp::before { content: ""; position: absolute; left: 0; right: 0; top: -9px; bottom: -9px; }
   .tl-camp span { display: block; padding: 0 8px; font-size: 12px; font-weight: 700; line-height: 22px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .15s; }
-  .tl-camp:hover, .tl-camp:focus-visible { top: 140px; height: 22px; background: rgb(var(--c)); box-shadow: 0 0 12px rgba(var(--c), .6); outline: none; z-index: 3; }
+  .tl-camp:hover, .tl-camp:focus-visible { top: 175px; height: 22px; background: rgb(var(--c)); box-shadow: 0 0 12px rgba(var(--c), .6); outline: none; z-index: 3; }
   .tl-camp:hover span, .tl-camp:focus-visible span { opacity: 1; }
   .tl-camp.on { background: rgb(var(--c)); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
   .tl-camp.fut { background: repeating-linear-gradient(90deg, rgba(var(--c), .55) 0 6px, transparent 6px 10px); cursor: default; }
@@ -3047,21 +3047,21 @@ function renderTimeline() {
   const t0 = Date.UTC(2020, 1, 1), now = Date.now(), YW = 440 * tlState.zoom,
     t1raw = Math.max(now + 75 * 864e5, ...TIMELINE.map(e => Date.parse(e.d + "T12:00:00Z") + 60 * 864e5)),
     t1 = Date.UTC(new Date(t1raw).getUTCFullYear() + 1, 0, 20); // runs past the next new-year line
-  const px = t => (t - t0) / (365.25 * 864e5) * YW, W = Math.ceil(px(t1)) + 40;
+  const px = t => 44 + (t - t0) / (365.25 * 864e5) * YW, W = Math.ceil(px(t1)) + 44;   // 44px of air at each end
   const ev = TIMELINE.map((e, i) => ({...e, i, ts: Date.parse(e.d + "T12:00:00Z")})).filter(e => !tlState.off.has(e.k)).sort((a, b) => a.ts - b.ts);
   // stems of different heights so that markers close together don't overlap
   // markers close together alternate above and below the line, then step further out
   const last = [];
-  ev.forEach(e => { e.x = px(e.ts) + 20; let l = 0; while (last[l] != null && e.x - last[l] < 36) l++; last[l] = e.x; l = Math.min(l, 7);
+  ev.forEach(e => { e.x = px(e.ts); let l = 0; while (last[l] != null && e.x - last[l] < 36) l++; last[l] = e.x; l = Math.min(l, 7);
     e.up = l % 2 === 0; e.l = Math.floor(l / 2); });
-  const AX = 151;
+  const AX = 186;
   let h = "";
   for (let y = 2020; y <= new Date(t1).getUTCFullYear(); y++)
-    for (let mo = 0; mo < 12; mo++) { const t = Date.UTC(y, mo, 1); if (t < t0 || t > t1) continue; const x = px(t) + 20;
+    for (let mo = 0; mo < 12; mo++) { const t = Date.UTC(y, mo, 1); if (t < t0 || t > t1) continue; const x = px(t);
       h += mo === 0 ? `<i class="tl-yr" style="left:${x}px"></i>` : `<i class="tl-mo" style="left:${x}px"></i>`;
       if (mo === 6) h += `<span class="tl-yl" style="left:${x}px">${y}</span>`; }
   if (!tlState.off.has("campaign")) M.campaigns.forEach((c, ci) => { if (!c.start) return;
-    const a = px(c.start * 1000) + 20, b = px(Math.min(c.end ? c.end * 1000 : t1, t1)) + 20, s = seasonOf(ci);
+    const a = px(c.start * 1000), b = px(Math.min(c.end ? c.end * 1000 : t1, t1)), s = seasonOf(ci);
     h += `<button type="button" class="tl-camp${tlState.sel === "c" + ci ? " on" : ""}" data-tlc="${ci}" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[s] || TL_SEASON.fall}"
       data-tip="${tlDay(c.start * 1000)} – ${tlDay(c.end * 1000)}" aria-label="${esc(c.name)}"><span>${esc(c.name)}</span></button>`; });
   // campaigns not out yet: a new one every three months, starting when the current one ends
@@ -3069,14 +3069,14 @@ function renderTimeline() {
     let st = lastC?.end ? lastC.end * 1000 : 0, si = seasons.indexOf(lastC?.name.split(" ")[0]), yr = +(lastC?.name.split(" ")[1] || 0);
     while (st && st < t1 - 30 * 864e5) { si = (si + 1) % 4; if (si === 0) yr++;
       const d = new Date(st), en = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 3, 1, d.getUTCHours()), nm = `${seasons[si]} ${yr}`;
-      const a = px(st) + 20, b = px(Math.min(en, t1)) + 20;
+      const a = px(st), b = px(Math.min(en, t1));
       h += `<button type="button" class="tl-camp fut" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[seasons[si].toLowerCase()]}"
         data-tip="${tlDay(st)} – ${tlDay(en, true)} (expected)" aria-label="${nm}"><span>${nm}</span></button>`;
       st = en; } }
-  ev.forEach(e => { const k = TL_KINDS[e.k], top = e.up ? AX - 40 - e.l * 27 : AX + 40 + e.l * 27;
+  ev.forEach(e => { const k = TL_KINDS[e.k], top = e.up ? AX - 46 - e.l * 33 : AX + 46 + e.l * 33;
     h += `<i class="tl-stem${e.up ? "" : " dn"}" style="left:${e.x}px;top:${Math.min(top, AX)}px;height:${Math.abs(AX - top)}px;--c:${k[1]}"></i>
       <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts, e.m)}" aria-label="${esc(e.t)}, ${tlDay(e.ts, e.m)}"></button>`; });
-  h += `<i class="tl-now" style="left:${px(now) + 20}px"></i>`;
+  h += `<i class="tl-now" style="left:${px(now)}px"></i>`;
   box.innerHTML = `<div class="tl" style="width:${W}px;--k:${Math.min(1, Math.max(.6, .55 + .45 * tlState.zoom))}">${h}</div>`;
   // the categories with the most entries come first
   const kc = k => k === "campaign" ? M.campaigns.length : TIMELINE.filter(e => e.k === k).length;
@@ -3107,11 +3107,11 @@ function renderTimeline() {
       e.preventDefault(); box.scrollLeft += d * 1.5;
     }, {passive: false});
     // opens with today three quarters of the way across, so the coming events show too
-    requestAnimationFrame(() => { box.scrollLeft = px(now) + 20 - box.clientWidth * .75; });
+    requestAnimationFrame(() => { box.scrollLeft = px(now) - box.clientWidth * .75; });
     // zoom in and out around the middle of what is shown
     const zoom = f => { const z = Math.min(6, Math.max(.35, tlState.zoom * f)); if (z === tlState.zoom) return;
-      const mid = (box.scrollLeft + box.clientWidth / 2 - 20) / tlState.zoom;
-      tlState.zoom = z; renderTimeline(); box.scrollLeft = mid * z + 20 - box.clientWidth / 2;
+      const mid = (box.scrollLeft + box.clientWidth / 2 - 44) / tlState.zoom;
+      tlState.zoom = z; renderTimeline(); box.scrollLeft = mid * z + 44 - box.clientWidth / 2;
       $("tlZoomIn").disabled = z >= 6; $("tlZoomOut").disabled = z <= .35; };
     $("tlZoomIn").onclick = () => zoom(1.5); $("tlZoomOut").onclick = () => zoom(1 / 1.5);
   }
