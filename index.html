@@ -121,11 +121,12 @@
   #qphB { opacity: 0; transform: translateY(calc(-50% + 14px)); }
   .qph.gone { display: none; }
   @media (prefers-reduced-motion: reduce) { .qph span { transition: none; } }
-  #q::-webkit-search-cancel-button { -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer; opacity: .7;
+  #q::-webkit-search-cancel-button, #mapQ::-webkit-search-cancel-button { -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer; opacity: .7;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23a0a0a0' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m3.5 3.5 7 7m0-7-7 7'/%3E%3C/svg%3E") center no-repeat; }
-  #q::-webkit-search-cancel-button:hover { opacity: 1; }
-  #q { min-width: 0; width: 180px; padding-left: 32px;
+  #q::-webkit-search-cancel-button:hover, #mapQ::-webkit-search-cancel-button:hover { opacity: 1; }
+  #q, #mapQ { min-width: 0; width: 180px; padding-left: 32px;
        background: var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 10px center; }
+  #mapQ { width: 240px; }
   .count { color: var(--muted); font-size: 13px; margin-left: auto; }
   .note { color: var(--muted); font-size: 12px; margin: -4px 0 10px; }
   /* ranking notes as tinted boxes, so they're noticed */
@@ -909,7 +910,7 @@
     .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .tools > *, .tools .dd, .tools .dd-btn, .tools .qwrap, .tools input { width: 100%; min-width: 0; }
     .tools > span.push-right:empty { display: none; }
-    .tools > .qwrap { margin-left: 0; } .tools #q { width: 100%; }
+    .tools > .qwrap { margin-left: 0; } .tools #q, .tools #mapQ { width: 100%; }
     .tools > .qwrap, #rankCountrySlot, .tools > #note { grid-column: 1 / -1; }
     #mapCountrySlot, #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
@@ -979,7 +980,7 @@
     <div class="campgrid" id="campGrid"></div></section>
 
   <section id="maps" class="hidden">
-    <div class="tools"><select id="mapCamp"><option value="all">All campaigns</option></select><select id="mapStyle"><option value="">All styles</option></select><span class="push-right"></span><div id="mapCountrySlot"></div></div>
+    <div class="tools"><select id="mapCamp"><option value="all">All campaigns</option></select><select id="mapStyle"><option value="">All styles</option></select><input type="search" id="mapQ" placeholder="Search map or WR holder" aria-label="Search maps by name or world record holder"><span class="push-right"></span><div id="mapCountrySlot"></div></div>
     <div id="mapLatest"></div>
     <div class="wrap"><table id="mapTable"></table></div>
   </section>
@@ -1300,6 +1301,7 @@ function init() {
   $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
   $("mapCamp").oninput = renderMaps;
+  $("mapQ").oninput = renderMaps;
 
   const params = new URLSearchParams(location.hash.slice(1));
   if (params.get("country")) MS.country.set(params.get("country").split(",").filter(c => M.countries.some(x => x.code === c)));
@@ -2690,7 +2692,10 @@ function stylesCell(tags) {
 function renderMaps() {
   const cv = $("mapCamp").value, sv = $("mapStyle").value;
   const sid = sv === "" ? null : M.styles[sv].id;
-  const maps = M.maps.filter(m => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)));
+  // the search box matches the map name or the world record holder ("spring 2024 5" finds Spring 2024 - 05)
+  const q = ($("mapQ").value || "").trim().toLowerCase(), qn = q.replace(/\b0+(\d)/g, "$1").replace(/\s*-\s*/g, " ");
+  const hit = m => !q || [m.name, m.wrName || ""].some(s => { const l = s.toLowerCase(); return l.includes(q) || l.replace(/\b0+(\d)/g, "$1").replace(/\s*-\s*/g, " ").includes(qn); });
+  const maps = M.maps.filter(m => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)) && hit(m));
   const shown = new Set(maps.map(m => M.maps.indexOf(m)));
   // with the country filter on: each map shows the best player from those countries (within the top 100, which
   // is what the player rows carry), and Latest top 10s only lists those countries' players
