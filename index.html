@@ -701,6 +701,7 @@
   #tip { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; white-space: nowrap;
          background: var(--panel2); color: var(--text); font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: 6px;
          box-shadow: 0 4px 14px rgba(0, 0, 0, .45); transform: translate(-50%, 22px); }
+  #tip.long { white-space: normal; width: max-content; max-width: 320px; line-height: 1.45; padding: 7px 10px; }
   #tip.above { transform: translate(-50%, calc(-100% - 12px)); }
   .ms-mode { display: inline-flex; background: var(--panel2); border: 0; border-radius: 999px; padding: 2px; }
   .ms-mode button { display: grid; place-items: center; width: 34px; height: 26px; background: none; border: 0; color: var(--muted); padding: 0;
@@ -894,6 +895,8 @@
   .hstats .hfact { background: var(--panel2); border-color: transparent; padding: 14px 16px; border-radius: 12px; position: relative; }
   .hstats .hfact .fk { padding-right: 22px; }
   .st-q.hq { top: 12px; right: 12px; }
+  .st-q.qin { position: relative; display: inline-block; top: auto; right: auto; width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px; }
+  .st-q.qin svg { width: 14px; height: 14px; }
   .hstats button.hstat:hover { background: #2a2a2a; border-color: rgba(255, 255, 255, .14); }
   /* back to top: appears once a long page has been scrolled well down */
   #toTop { position: fixed; right: 24px; bottom: 24px; z-index: 50; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0;
@@ -1106,9 +1109,11 @@ if (window.ResizeObserver) {
     const host = el.closest("dialog[open]") || document.body;
     if (tip.parentElement !== host) host.append(tip);
     tip.textContent = el.dataset.tip; tip.hidden = false;
+    tip.classList.toggle("long", el.dataset.tip.length > 70);      // long explanations wrap instead of running off the screen
     // below the pointer (like the browser's own tooltips); above it near the bottom of the window
     tip.classList.toggle("above", e.clientY + tip.offsetHeight + 34 > innerHeight);
-    tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px";
+    const half = tip.offsetWidth / 2 + 8;                          // keep the whole tip inside the window
+    tip.style.left = Math.min(Math.max(e.clientX, half), innerWidth - half) + "px"; tip.style.top = e.clientY + "px";
   });
   document.addEventListener("scroll", () => tip.hidden = true, true);
   document.addEventListener("click", () => tip.hidden = true, true);     // the element may be replaced by the click
@@ -1227,6 +1232,9 @@ const paintMeter = (i, p) => { i.classList.toggle("full", p >= 100); i.style.bac
 const meter = (n, title, from = null, tot = M.maps.length, count = false) => { const p = pctOf(n, tot), f = from ?? p;
   return `<span class="comp${count ? " cnt" : ""}" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span>${
     count ? `<span class="pct n${p >= 100 ? " full" : ""}">${fmt(n)}/${fmt(tot)}</span>` : `<span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span>`}</span>`; };
+// "?" next to Completion: what it means (hover, or tap / focus on touch screens)
+const compHelp = () => { const t = `Share of the ${fmt(M.maps.length)} official campaign maps where the player has a time in the top ${fmt(M.depth)}. With a campaign or style filter, only the matching maps count.`;
+  return `<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(t)}" aria-label="${esc(t)}" onclick="event.stopPropagation()">${QMARK}</span>`; };
 // Ranking's completion column: percentage or count, remembered in this browser
 let compMode = "pct";
 try { compMode = localStorage.getItem("compMode") === "count" ? "count" : "pct"; } catch (e) {}
@@ -1956,7 +1964,7 @@ function renderRanking() {
       if (single && k === "best") [k, l] = ["t25", "Top 25"];
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
-      const lab = k === "completion" ? `${l}<span class="cmode" role="group" aria-label="Show completion as">${
+      const lab = k === "completion" ? `${l}${compHelp()}<span class="cmode" role="group" aria-label="Show completion as">${
         [["pct", "%", "Percentage"], ["count", "#", "Number of maps"]].map(([m, t, a]) => `<button type="button" data-cmode="${m}" class="${compMode === m ? "on" : ""}" title="${a}" aria-label="${a}">${t}</button>`).join("")}</span>` : l;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
@@ -2261,7 +2269,7 @@ function playerHead(r, full = false, badges = "") {
       <${mapBits(r) ? 'button type="button" data-view="comp:1"' : "span"} class="ph-comp" data-tip="${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}${mapBits(r) ? " · click for the maps" : ""}">
         <b style="color:${p >= 100 ? "var(--accent)" : meterColor(p)}">${p}%</b>
         <span class="bar"><i class="${p >= 100 ? "full" : ""}" style="width:${p}%;background-color:${p >= 100 ? "" : meterColor(p)}"></i></span>
-        <small>completion</small>${mapBits(r) ? `<span class="go">${ARROW}</span></button>` : "</span>"}</div>` : "";
+        <small>completion</small>${compHelp()}${mapBits(r) ? `<span class="go">${ARROW}</span></button>` : "</span>"}</div>` : "";
   const ranks = `<div class="muted">World #${fmt(r[R.rank])}${r[R.code] ? ` · ${esc(countryName(r[R.code]))}${r[R.crank] ? ` #${fmt(r[R.crank])}` : ""}` : ""}</div>`;
   if (full) return `<div class="phead"><div class="ph-left"><h2>${who(r)}</h2>${ranks}${side}</div><div class="badges">${badges}</div></div>`;
   return `<div class="ph"><h2>${who(r)}</h2>${side}</div>${ranks}`;
