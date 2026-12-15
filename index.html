@@ -43,6 +43,8 @@
     background: rgba(30, 30, 34, .45); border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 12px 32px -14px rgba(0, 0, 0, .7);
     -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
   /* front page: the header is see-through and the bar floats over the page while it scrolls underneath, blurred */
+  #ranking { scroll-margin-top: calc(var(--hdrH, 90px) - 14px); }
+  body[data-tab="home"] #ranking:not(.hidden) { margin-top: 56px; }
   body[data-tab="home"] header { position: sticky; top: -14px; z-index: 30; background: transparent; }
   .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
   .topbar h1 a.home { white-space: pre; }
@@ -1455,6 +1457,7 @@ function init() {
       document.body.classList.add("leaving"); setTimeout(() => { location.href = setHref("") + "#" + b.dataset.tab; }, 220); return;
     }
     showTab(b.dataset.tab);
+    if (b.dataset.tab !== "ranking") scrollTo({top: 0});
     const to = listHash();
     if (to !== (location.hash || location.pathname + location.search)) try { history.pushState(null, "", to); } catch (e) {}
   });
@@ -1472,7 +1475,7 @@ function init() {
   loadCountry();
   renderMaps(); renderCountries(); renderHome();
   let openTab = null; try { openTab = sessionStorage.getItem("openTab"); sessionStorage.removeItem("openTab"); } catch (e) {}
-  if (!routeHash()) { if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); }
+  if (!routeHash()) { if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); else showTab("home"); }
 }
 
 // tabs, and the campaign page that takes the place of the tab content
@@ -1508,14 +1511,17 @@ document.fonts?.ready.then(() => moveTabInd(true));
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
   lastTab = tab;
-  document.body.dataset.tab = tab;
+  // the ranking is part of the front page, below the recent records: "Ranking" shows the front page and scrolls down to it
+  const front = !SET && (tab === "home" || tab === "ranking");
+  document.body.dataset.tab = front ? "home" : tab;
   // one country filter, shared by Ranking, Campaigns, Maps and Stats: it moves to whichever of them is shown
-  const slot = {ranking: "rankCountrySlot", campaigns: "campCountrySlot", maps: "mapCountrySlot", stats: "statsCountrySlot"}[tab];
+  const slot = {ranking: "rankCountrySlot", home: "rankCountrySlot", campaigns: "campCountrySlot", maps: "mapCountrySlot", stats: "statsCountrySlot"}[tab];
   if (slot) $(slot).append($("countryMS"));
   document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === tab)); lbMenuOn();
   moveTabInd();
-  TABS.forEach(id => $(id).classList.toggle("hidden", id !== tab));
+  TABS.forEach(id => $(id).classList.toggle("hidden", !(id === tab || front && (id === "home" || id === "ranking"))));
   $("campview").classList.add("hidden");
+  if (front && tab === "ranking") requestAnimationFrame(() => $("ranking").scrollIntoView({behavior: "smooth", block: "start"}));
   if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
   if (tab === "timeline") whenReady(renderTimeline);
 }
@@ -1795,12 +1801,7 @@ function renderHome() {
       ${early && !single ? `<div class="card hcard"><h3>${cname} standings</h3><div class="hs-box"><div class="hs-scroll">${skList(9)}</div></div></div>`
         : standings && !single ? `<div class="card hcard hstandcard" data-cur="${cur}"><h3>${cname} standings</h3><div class="hs-box"><div class="hs-scroll"><ol class="hstand">${standings}</ol></div></div></div>` : ""}
       ${oldList ? `<div class="card hcard"><h3>Latest TOP 10s</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${oldList}</ul></div></div></div>` : ""}
-    </div>
-    <div class="card hcard hstats"><h3>Stats</h3>
-    <div class="facts-grid">${early ? Array.from({length: 6}, () => `<div class="hfact sk-card">${skBar("40%")}${skBar("56%", "big")}${skBar("80%")}</div>`).join("")
-      : statPeek.map(p => `<button type="button" class="hfact hstat" ${p.stat ? `data-stat="${p.stat}"` : p.camp != null ? `data-pcamp="${p.camp}"` : `data-prank="${p.r[R.rank]}"`}><div class="fk">${esc(p.k)}</div>${p.info ? `<span class="st-q hq" data-tip="${esc(p.info)}" aria-label="${esc(p.info)}">${QMARK}</span>` : ""}
-          <div class="fb">${p.v}</div><div class="fs">${who(p.r)}${p.x ? ` · ${p.x}` : ""}</div></button>`).join("")
-        + `<button type="button" class="hfact hstat hall" data-go="stats"><div class="fk">Stats</div><div class="fb">More stats ${ARROW}</div></button>`}</div></div>`;
+    </div>`;
   // the second call (top.json has arrived) keeps the reel that is already running and only redraws the rest
   if (!early && $("homeRest") && $("home").querySelector(".reel:not(.reel-sk)")) { $("homeRest").innerHTML = rest; wireHome($("homeRest")); return; }
   $("home").innerHTML = `
@@ -1811,7 +1812,7 @@ function renderHome() {
   startReel(h.querySelector(".reel"));
   h.querySelectorAll(".rc[data-mi]").forEach(li => li.onclick = () => { const mi = +li.dataset.mi; whenReady(() => openCampaign(M.maps[mi].c, -1, mi, true)); });
   wireHome($("homeRest"));
-  h.querySelector(".lhero-btn").onclick = () => { showTab("ranking"); try { history.pushState(null, "", listHash()); } catch (e) {} scrollTo({top: 0}); };
+  h.querySelector(".lhero-btn").onclick = () => { showTab("ranking"); try { history.pushState(null, "", listHash()); } catch (e) {} };
 }
 // a click on the front page before top.json has arrived waits for it (the pages it opens need the full data)
 let readyQueue = [];
