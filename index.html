@@ -40,7 +40,10 @@
   h1 span { color: var(--accent); }
   /* new look (after passes.com): the title and tabs in one floating bar, a big headline on the front page */
   .topbar { display: flex; align-items: center; gap: 12px 24px; padding: 7px 8px 7px 18px; border-radius: 999px;
-    background: rgba(20, 20, 23, .82); border: 1px solid rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    background: rgba(30, 30, 34, .45); border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 12px 32px -14px rgba(0, 0, 0, .7);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+  /* front page: the header is see-through and the bar floats over the page while it scrolls underneath, blurred */
+  body[data-tab="home"] header { position: sticky; top: -14px; z-index: 30; background: transparent; }
   .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
   .topbar h1 a.home { white-space: pre; }
   .topbar h1 .beta { vertical-align: 1px; margin-left: 6px; padding: 2px 6px; font-size: 9.5px; }
