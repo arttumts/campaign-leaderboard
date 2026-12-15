@@ -409,6 +409,9 @@
   .tl-futbtn b { font-weight: 700; letter-spacing: .02em; } .tl-futbtn small { font-size: 12px; padding: 1px 7px; border-radius: 99px; background: var(--panel2); }
   .tl-futbtn svg { width: 10px; height: 6px; margin-left: auto; transition: transform .2s; } .tl-futbtn.open svg { transform: rotate(180deg); }
   .tl-futbtn:hover, .tl-futbtn.open { color: var(--strong); }
+  .tl-futgrp { background: rgba(0, 0, 0, .18); border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .tl-futgrp h4 { background: #121215; }
+  .tl-row.fut b, .tl-row.fut time { opacity: .55; }
   .tl-row.on { background: var(--panel2); }
   .tl-row.on b span { white-space: normal; }
   .tl-exp { margin: 0 22px 10px; padding: 4px 0 14px 132px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .06)); }
@@ -2850,7 +2853,7 @@ function renderCampaigns() {
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
     // after the very first campaigns: ways to the separate Training and Discovery campaigns
-    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/training.jpg);--cx:.38;--cy:.48"></span></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}"></span></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
+    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/training.jpg);--cx:.38;--cy:.48"></span></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for<br>the Training<br>campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}"></span></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for<br>the Discovery<br>campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
@@ -3525,10 +3528,13 @@ function tlList() {
   if (fut.some(r => r.id === tlState.sel)) tlState.fut = true;
   let h = "", yr = "";
   if (fut.length) h += `<button type="button" class="tl-futbtn${tlState.fut ? " open" : ""}" aria-expanded="${tlState.fut}"><b>Upcoming</b><small>${fut.length}</small><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-  (tlState.fut ? rows : past).forEach(r => { if (r.d.slice(0, 4) !== yr) { yr = r.d.slice(0, 4); h += `<h4>${yr}</h4>`; }
+  // opened, the coming events stay dimmed in a group of their own, and the past starts below it with its own year heading
+  const row = r => { if (r.d.slice(0, 4) !== yr) { yr = r.d.slice(0, 4); h += `<h4>${yr}</h4>`; }
     const t = Date.parse(r.d + "T12:00:00Z"), on = tlState.sel === r.id;
-    h += `<button type="button" class="tl-row${on ? " on" : ""}" data-tlrow="${r.id}" aria-expanded="${on}" style="--c:${r.c}"><time>${new Date(t).toLocaleDateString("en-GB", r.m ? {month: "short", year: "numeric"} : {day: "numeric", month: "short", year: "numeric"})}</time>
-      <b><i></i><span>${esc(r.t)}</span></b><small>${r.k}</small></button>${on ? tlCard(r.id) : ""}`; });
+    h += `<button type="button" class="tl-row${r.d > today ? " fut" : ""}${on ? " on" : ""}" data-tlrow="${r.id}" aria-expanded="${on}" style="--c:${r.c}"><time>${new Date(t).toLocaleDateString("en-GB", r.m ? {month: "short", year: "numeric"} : {day: "numeric", month: "short", year: "numeric"})}</time>
+      <b><i></i><span>${esc(r.t)}</span></b><small>${r.k}</small></button>${on ? tlCard(r.id) : ""}`; };
+  if (tlState.fut && fut.length) { h += `<div class="tl-futgrp">`; fut.forEach(row); h += `</div>`; yr = ""; }
+  past.forEach(row);
   const det = $("tlDetail"), keep = det.querySelector(".tl-list")?.scrollTop || 0;
   det.innerHTML = rows.length ? `<div class="tl-list">${h}</div>` : "";
   if (det.firstChild) det.firstChild.scrollTop = keep;
