@@ -96,7 +96,12 @@
   .lhero-btn:hover { transform: translateY(-2px); box-shadow: inset 0 -2px 0 rgba(143, 220, 198, .9), 0 16px 36px -12px rgba(143, 220, 198, .7); }
   .lhero-btn:hover b { transform: translateX(3px); }
   .lhero-btn:active { transform: translateY(0) scale(.98); }
-  body[data-tab="home"] #infobar { display: none; }
+  .sitefoot { max-width: 1272px; margin: 24px auto 0; padding: 26px 0 34px; display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap;
+    border-top: 1px solid rgba(255, 255, 255, .07); font-size: 13px; color: var(--muted); text-align: left; line-height: 1.5; }
+  .sitefoot:empty { display: none; }
+  .sf-name { font-weight: 700; color: var(--strong); letter-spacing: -.01em; } .sf-name span { color: var(--accent); }
+  @media (max-width: 1320px) { .sitefoot { margin-left: 24px; margin-right: 24px; } }
+  @media (max-width: 640px) { .sitefoot { margin-left: 16px; margin-right: 16px; flex-direction: column; align-items: flex-start; } }
   @media (max-width: 760px) {
     .topbar { flex-wrap: wrap; border-radius: 22px; padding: 10px 10px 8px 16px; }
     header nav#tabs { margin: 0 -10px 0 -16px; padding: 0 10px 0 12px; width: calc(100% + 26px); overflow-x: auto; }
@@ -144,7 +149,6 @@
   .fact-dots button.on { width: 22px; border-radius: 4px; background: linear-gradient(90deg, #9ee6cf, #8cc9e3); }
   @media (max-width: 600px) { .banner-img { opacity: .45; } .fact .fb { font-size: 26px; } }
   @media (prefers-reduced-motion: reduce) { .fact { transition: none; } }
-  .infobar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 29px; }
   .infobox { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 12.5px;
              background: var(--panel); border: 0; color: var(--muted); }
   .infobox svg { color: var(--accent); flex: none; }
@@ -1007,9 +1011,7 @@
     .sets { display: flex; width: 100%; }
     .sets a { flex: 1; text-align: center; padding: 8px 6px; }
     /* the info chips and the tabs stay one row each and scroll sideways instead of stacking */
-    .infobar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
-    .infobar::-webkit-scrollbar, #tabs::-webkit-scrollbar { display: none; }
-    .infobar > * { flex: none; }
+    #tabs::-webkit-scrollbar { display: none; }
     #tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; }
     #tabs button { flex: none; padding: 10px 12px; }
     /* filters: two side by side, search and country across the full width */
@@ -1061,7 +1063,6 @@
     <span class="tab-ind" aria-hidden="true"></span>
   </nav>
   </div>
-  <div class="infobar" id="infobar"></div>
 </header>
 <main>
   <section class="banner" id="banner" aria-label="Facts" hidden>
@@ -1115,6 +1116,7 @@
     <div id="tlDetail"></div>
   </section>
 </main>
+<footer id="siteFoot" class="sitefoot"></footer>
 <button type="button" id="toTop" aria-label="Back to top" data-tip="Back to top"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <dialog id="video" class="video-dlg">
@@ -1402,14 +1404,9 @@ Promise.all([metaP, getJson(DATA + "top.json")])
 
 function init() {
   const date = new Date(M.generated);
-  $("infobar").innerHTML = `
-    <span class="infobox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 13.5V2.5M3.5 3h8l-1.8 2.6L11.5 8.2h-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      ${SETS[SET]}</span>
-    <span class="infobox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      Only the top ${fmt(M.depth)} times on each map count</span>
-    <span class="infobox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M12.5 1.8v2.8H9.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
-  // (the footer with the formula and refresh notes was removed on request)
+  // footer: last update time
+  $("siteFoot").innerHTML = `<span class="sf-name">NADEO <span>CAMPAIGN POINTS</span></span>
+    <span class="sf-upd">Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
 
   if (SHOW_BANNER) { $("banner").hidden = false; startBanner(); }
 
