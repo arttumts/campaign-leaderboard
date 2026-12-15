@@ -38,6 +38,39 @@
   @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
   h1 a.home:hover { opacity: .85; }
   h1 span { color: var(--accent); }
+  /* new look (after passes.com): faint column lines behind everything, the title and tabs in one floating bar, a big headline on the front page */
+  body::before { content: ""; position: fixed; inset: 0 max(0px, calc(50% - 640px)); z-index: -1; pointer-events: none;
+    border-left: 1px solid rgba(255, 255, 255, .045); border-right: 1px solid rgba(255, 255, 255, .045);
+    background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / 6 - 1px), rgba(255, 255, 255, .03) calc(100% / 6 - 1px), rgba(255, 255, 255, .03) calc(100% / 6)); }
+  .topbar { display: flex; align-items: center; gap: 12px 24px; padding: 7px 8px 7px 18px; border-radius: 999px;
+    background: rgba(20, 20, 23, .82); border: 1px solid rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
+  .topbar h1 a.home { display: inline-flex; align-items: center; white-space: pre; }
+  .topbar .mark { position: relative; width: 18px; height: 18px; margin-right: 12px; border-radius: 6px; background: var(--strong); flex: none; }
+  .topbar .mark::after { content: ""; position: absolute; left: -6px; bottom: -6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .topbar h1 .beta { vertical-align: 1px; margin-left: 6px; padding: 2px 6px; font-size: 9.5px; }
+  header nav#tabs { margin: 0 0 0 auto; border: 0; gap: 2px; flex-wrap: nowrap; }
+  #tabs button, #tabs .settab { padding: 8px 14px; border: 0; margin: 0; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color .15s, background .15s; white-space: nowrap; }
+  #tabs button:hover, #tabs .settab:hover { color: var(--strong); }
+  #tabs button.on, #tabs .settab.on { color: #101012; background: var(--strong); font-weight: 600; }
+  .lhero { text-align: center; padding: 64px 0 8px; }
+  .lhero-h { margin: 0 auto; font-size: clamp(44px, 7.4vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -.045em; }
+  .lhero-h span { background: linear-gradient(90deg, #2e6b5f, var(--accent) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+  .lhero-btn { margin-top: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 17px 54px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--strong); color: #101012; font-size: 15px; font-weight: 600; line-height: 1;
+    box-shadow: inset 0 -2px 0 rgba(var(--acc-rgb, 143, 220, 198), .9), 0 10px 30px -12px rgba(143, 220, 198, .55); transition: transform .2s, box-shadow .2s; }
+  .lhero-btn b { font-weight: 600; transition: transform .2s; }
+  .lhero-btn:hover { transform: translateY(-2px); box-shadow: inset 0 -2px 0 rgba(143, 220, 198, .9), 0 16px 36px -12px rgba(143, 220, 198, .7); }
+  .lhero-btn:hover b { transform: translateX(3px); }
+  .lhero-btn:active { transform: translateY(0) scale(.98); }
+  body[data-tab="home"] #infobar { display: none; }
+  @media (max-width: 760px) {
+    body::before { display: none; }
+    .topbar { flex-wrap: wrap; border-radius: 22px; padding: 10px 10px 8px 16px; }
+    header nav#tabs { margin: 0 -10px 0 -16px; padding: 0 10px 0 12px; width: calc(100% + 26px); overflow-x: auto; }
+    #tabs button, #tabs .settab { padding: 7px 12px; font-size: 13.5px; }
+    .lhero { padding: 40px 0 0; } .lhero-btn { margin-top: 28px; padding: 15px 36px; }
+  }
   h1 .beta { display: inline-block; margin-left: 8px; padding: 3px 8px; vertical-align: 6px; border-radius: 6px; font-style: normal;
              font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #e6cf8c; background: rgba(230, 207, 140, .1);
              border: 1px solid rgba(230, 207, 140, .35); cursor: help; }
@@ -977,12 +1010,10 @@
 </script>
 <style>.no-sk .home-sk { display: none; }</style>
 </head>
-<body>
+<body data-tab="home">
 <header>
-  <div class="toprow">
-    <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
-  </div>
-  <div class="infobar" id="infobar"></div>
+  <div class="topbar">
+    <h1><a class="home" href="./" title="Front page"><i class="mark" aria-hidden="true"></i>NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
   <nav id="tabs">
     <button data-tab="home" class="on">Home</button>
     <button data-tab="ranking">Ranking</button>
@@ -994,6 +1025,8 @@
     <span class="tabsep" aria-hidden="true"></span>
     <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training</a>
   </nav>
+  </div>
+  <div class="infobar" id="infobar"></div>
 </header>
 <main>
   <section class="banner" id="banner" aria-label="Facts" hidden>
@@ -1003,7 +1036,7 @@
     </div>
   </section>
 
-  <section id="home"><div class="home-sk"><div class="reel reel-sk" aria-hidden="true"><div class="rc sk km2"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk km1"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk k0"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk kp1"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk kp2"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div></div></div></section>
+  <section id="home"><div class="home-sk"><div class="lhero"><h2 class="lhero-h">Every Campaign.<br><span>One Leaderboard.</span></h2><button type="button" class="lhero-btn" data-go="ranking">Open the ranking <b aria-hidden="true">&rarr;</b></button></div><div class="reel reel-sk" aria-hidden="true"><div class="rc sk km2"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk km1"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk k0"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk kp1"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk kp2"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div></div></div></section>
 
   <section id="ranking" class="hidden">
     <div class="tools">
@@ -1310,6 +1343,7 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   let tab = SET ? "ranking" : null; try { if (!SET) tab = sessionStorage.getItem("openTab"); } catch (e) {}
   const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline"].includes(hk);
   if (byHash) tab = hk;
+  if (tab && tab !== "home") document.body.dataset.tab = tab;
   if (tab && tab !== "home" && document.getElementById(tab) && (byHash || !(location.hash && location.hash !== "#"))) {
     ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
     if (!SET) document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
@@ -1403,6 +1437,7 @@ let lastTab = "home";
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
   lastTab = tab;
+  document.body.dataset.tab = tab;
   // one country filter, shared by Ranking, Campaigns, Maps and Stats: it moves to whichever of them is shown
   const slot = {ranking: "rankCountrySlot", campaigns: "campCountrySlot", maps: "mapCountrySlot", stats: "statsCountrySlot"}[tab];
   if (slot) $(slot).append($("countryMS"));
@@ -1696,12 +1731,14 @@ function renderHome() {
   // the second call (top.json has arrived) keeps the reel that is already running and only redraws the rest
   if (!early && $("homeRest") && $("home").querySelector(".reel:not(.reel-sk)")) { $("homeRest").innerHTML = rest; wireHome($("homeRest")); return; }
   $("home").innerHTML = `
+    <div class="lhero"><h2 class="lhero-h">Every Campaign.<br><span>One Leaderboard.</span></h2><button type="button" class="lhero-btn" data-go="ranking">Open the ranking <b aria-hidden="true">&rarr;</b></button></div>
     ${reelCards.length >= 3 ? `<div class="reel" aria-label="Recent world records and top 10 times">${reelCards.join("")}</div>` : ""}
     <div id="homeRest">${rest}</div>`;
   const h = $("home");
   startReel(h.querySelector(".reel"));
   h.querySelectorAll(".rc[data-mi]").forEach(li => li.onclick = () => { const mi = +li.dataset.mi; whenReady(() => openCampaign(M.maps[mi].c, -1, mi, true)); });
   wireHome($("homeRest"));
+  h.querySelector(".lhero-btn").onclick = () => { showTab("ranking"); try { history.pushState(null, "", listHash()); } catch (e) {} scrollTo({top: 0}); };
 }
 // a click on the front page before top.json has arrived waits for it (the pages it opens need the full data)
 let readyQueue = [];
