@@ -1552,7 +1552,14 @@ const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "tim
 let lastTab = "home";
 // "Leaderboards" menu in the top bar: Maps, Countries, Discovery, Training. Opens on hover or click (on phones its items sit in the row)
 const DISC_POS = { "desert.jpg": "--cx:.30;--cy:.53", "rally.jpg": "--cx:.38;--cy:.53", "snow.jpg": "--cx:.31;--cy:.49" };   // where the car sits in each picture
-const DISC_BG = ["desert", "rally", "snow"][Math.floor(Math.random() * 3)] + ".jpg";   // Discovery card picture, picked once per page load
+let DISC_BG = ["desert", "rally", "snow"][Math.floor(Math.random() * 3)] + ".jpg";   // Discovery card picture: a random car, a different one each time Campaigns is opened
+function nextDiscCar() {
+  const cars = ["desert.jpg", "rally.jpg", "snow.jpg"].filter(c => c !== DISC_BG);
+  DISC_BG = cars[Math.floor(Math.random() * cars.length)];
+  const a = document.querySelector(".trainlink.disc"); if (!a) return;
+  a.classList.remove("disc-desert", "disc-rally", "disc-snow"); a.classList.add("disc-" + DISC_BG.split(".")[0]);
+  const bg = a.querySelector(".tl-bg"); if (bg) bg.setAttribute("style", `background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}`);
+}
 function lbMenuOn() { const m = document.getElementById("lbMenu"); if (m) m.classList.toggle("on", !!m.querySelector(".tabmenu-pop .on")); }
 function closeLbMenu() { const m = document.getElementById("lbMenu"); if (!m) return; m.classList.remove("open"); m.querySelector(".tabmenu-btn").setAttribute("aria-expanded", "false"); }
 (() => {
@@ -1627,6 +1634,7 @@ addEventListener("resize", () => moveTabInd(true), {passive: true});
 document.fonts?.ready.then(() => moveTabInd(true));
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
+  if (tab === "campaigns" && lastTab !== "campaigns" && lastTab !== undefined) nextDiscCar();
   lastTab = tab;
   // the ranking is part of the front page, below the recent records: "Ranking" shows the front page and scrolls down to it
   const front = !SET && (tab === "home" || tab === "ranking");
