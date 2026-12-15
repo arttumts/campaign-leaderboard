@@ -861,8 +861,12 @@
   .ms-mode button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .ms-mode button.on[data-mode="include"] { background: rgba(143, 220, 198, .18); color: var(--accent); }
   .ms-mode button.on[data-mode="exclude"] { background: rgba(222, 134, 134, .16); color: #e6a3a3; }
-  .ms-match button { width: auto; padding: 0 11px; font: inherit; font-size: 12px; font-weight: 600; }
+  .ms-match { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0 2px 8px; padding: 2px; border-radius: 10px; background: var(--panel2); }
+  .ms-match button { min-width: 0; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: inherit; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s, background .15s; }
+  .ms-match button:hover { color: var(--text); }
   .ms-match button.on { background: rgba(255, 255, 255, .1); color: var(--strong); }
+  .ms-opt.zero { opacity: .4; }
   .ms-hint { flex: 1; color: var(--muted); font-size: 12px; white-space: nowrap; }
   .ms-clear { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 6px; }
   .ms-clear:hover { color: var(--text); }
@@ -1370,6 +1374,28 @@ const mapBits = r => { let b = bitCache.get(r);
   return b; };
 const countMaps = (r, sel) => { const b = mapBits(r); if (!b) return r[R.maps];
   let n = 0; for (const i of sel) n += (b[i >> 3] >> (i & 7)) & 1; return n; };
+// each player's position on the maps of their bits, in the same order (top-pos.json, c/<code>p.json): loaded only when
+// a campaign filter and a style filter are on together, and points have to be added up map by map
+const posCache = new WeakMap(), posCountry = {};
+let posTop = null;
+const setPos = (r, str) => { const b = str ? Uint8Array.from(atob(str), c => c.charCodeAt(0)) : new Uint8Array(0);
+  posCache.set(r, new Uint16Array(b.buffer, 0, b.length >> 1)); };
+function ensurePos(codes) {
+  const load = (url, list) => fetch(url).then(x => x.ok ? x.json() : []).catch(() => []).then(a => list.forEach((r, i) => setPos(r, a[i])));
+  const jobs = [posTop ??= load(`${DATA}top-pos.json`, TOP)];
+  codes.forEach(c => { if (countryCache[c]) jobs.push(posCountry[c] ??= load(`${DATA}c/${c}p.json`, countryCache[c])); });
+  return Promise.all(jobs);
+}
+// points, best position (and how often) and the sum / number of positions over the maps in selSet
+const posStats = (r, selSet) => { const b = mapBits(r), ps = posCache.get(r), o = {pts: 0, best: 0, bn: 0, sum: 0, n: 0};
+  if (!b || !ps) return o;
+  let k = 0;
+  for (let byte = 0; byte < b.length; byte++) for (let v = b[byte]; v; v &= v - 1) {
+    const mi = byte * 8 + 31 - Math.clz32(v & -v), p = ps[k++];
+    if (!selSet.has(mi) || !p) continue;
+    o.pts += mapPts(p); o.sum += p; o.n++;
+    if (!o.best || p < o.best) { o.best = p; o.bn = 1; } else if (p === o.best) o.bn++; }
+  return o; };
 // bar colour bands (roughly): 0–25 % grey, 25–40 % red, 50–70 % orange, 70–90 % yellow, 90 %+ green, 100 % its own animated style.
 // Pairs of stops hold a colour across a band; the gaps between bands blend smoothly.
 // softened, near-pastel tones
@@ -1505,14 +1531,13 @@ function init() {
   const styleOpts = M.styles.map((st, i) => `<option value="${i}">${esc(st.name)}</option>`).join("");
   $("mapStyle").innerHTML += styleOpts;
   const styleDeco = v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles[v])}"></span>`;
-  // a campaign filter and a style filter can't be combined (the data has style points per tag group, not per campaign):
-  // choosing one clears the other
+  // a campaign filter and a style filter work together (points from the maps matching both, added up from positions)
   MS.camp = multiSelect($("campMS"), {allLabel: "All campaigns", noun: "campaigns",
     items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
-    onChange: st => { if (st.set.size) MS.style.clear(); shown = 100; renderRanking(); }});
-  MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles", matchAll: true,
+    onChange: () => { shown = 100; renderRanking(); }});
+  MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount,
     items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
-    onChange: st => { if (st.set.size) MS.camp.clear(); shown = 100; renderRanking(); }});
+    onChange: () => { shown = 100; renderRanking(); }});
   MS.country = multiSelect($("countryMS"), {allLabel: "All countries", noun: "countries", search: true, right: true, pinSelected: true,
     items: [...M.countries].sort((a, b) => a.name.localeCompare(b.name, "en"))
       .map(c => ({value: c.code, label: c.name, deco: flag(c.code), aliases: [c.code, ...(COUNTRY_ALIASES[c.code] || [])]})),
@@ -1524,7 +1549,7 @@ function init() {
   MS.ccamp = multiSelect($("ctryCampMS"), {allLabel: "All campaigns", noun: "campaigns",
     items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
     onChange: st => { if (st.set.size) MS.cstyle.clear(); renderCountries(); }});
-  MS.cstyle = multiSelect($("ctryStyleMS"), {allLabel: "All styles", noun: "styles", matchAll: true,
+  MS.cstyle = multiSelect($("ctryStyleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount,
     items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
     onChange: st => { if (st.set.size) MS.ccamp.clear(); renderCountries(); }});
   fancySelect($("ctryTop"));
@@ -1762,15 +1787,15 @@ function fancySelect(sel, {search = false, deco = () => "", count = () => null} 
 const ICON_INCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_EXCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.2 11.8 11.8 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 // Multi-select with include / exclude: state = {mode: "include" | "exclude", set: Set of values}
-function multiSelect(host, {items, allLabel, noun, search = false, right = false, pinSelected = false, matchAll = false, onChange}) {
+function multiSelect(host, {items, allLabel, noun, search = false, right = false, pinSelected = false, matchAll = false, liveCount = null, onChange}) {
   const state = {mode: "include", set: new Set(), match: "any"};
   const wrap = document.createElement("div"); wrap.className = "dd";
   wrap.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"></button>
     <div class="dd-pop${right ? " right" : ""}" hidden>
       <div class="ms-head"><span class="ms-mode" role="group" aria-label="Include or exclude">
         <button type="button" data-mode="include" title="Show only the selected" aria-label="Show only the selected">${ICON_INCLUDE}</button><button type="button" data-mode="exclude" title="Hide the selected" aria-label="Hide the selected">${ICON_EXCLUDE}</button></span>
-        ${matchAll ? `<span class="ms-mode ms-match" role="group" aria-label="Any or all"><button type="button" data-match="any" title="Maps with any of the selected styles">Any</button><button type="button" data-match="all" title="Only maps that have all of the selected styles">All</button></span>` : ""}
         <span class="ms-hint"></span><button type="button" class="ms-clear">Clear</button></div>
+      ${matchAll ? `<div class="ms-match" role="group" aria-label="Any or all of the selected"><button type="button" data-match="any"></button><button type="button" data-match="all"></button></div>` : ""}
       ${search ? `<input type="search" class="dd-search" placeholder="Filter …">` : ""}
       <div class="dd-list" role="listbox" aria-multiselectable="true" tabindex="-1"></div></div>`;
   host.append(wrap);
@@ -1790,9 +1815,14 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
     btn.innerHTML = `<span>${n && state.mode === "exclude" ? `<span class="excl">Not:</span> ` : ""}${text}</span><span class="dd-end">${n ? `<span class="dd-x" title="Clear" aria-label="Clear selection"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>` : ""}${CHEVRON}</span>`;
     wrap.querySelectorAll(".ms-mode button[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
     pop.classList.toggle("ms-excl", state.mode === "exclude");
-    wrap.querySelectorAll(".ms-match button").forEach(b => b.classList.toggle("on", b.dataset.match === state.match));
-    wrap.querySelector(".ms-hint").textContent = matchAll ? "" : state.mode === "include" ? "Only selected" : "All except selected";
+    // the two ways to combine, worded from the picks: "Ice or Plastic" / "Ice and Plastic"
+    if (matchAll) { const names = items.filter(it => state.set.has(it.value)).map(it => esc(it.label));
+      const [any, all] = !names.length ? ["Any selected", "All selected"] : names.length === 1 ? [`${names[0]} or …`, `${names[0]} and …`]
+        : names.length === 2 ? [`${names[0]} or ${names[1]}`, `${names[0]} and ${names[1]}`] : [`Any of the ${names.length}`, `All ${names.length} together`];
+      wrap.querySelectorAll(".ms-match button").forEach(b => { b.innerHTML = b.dataset.match === "any" ? any : all; b.classList.toggle("on", b.dataset.match === state.match); }); }
+    wrap.querySelector(".ms-hint").textContent = state.mode === "include" ? "Only selected" : "All except selected";
   };
+  const cnt = it => liveCount ? liveCount(it.value, state) ?? it.count : it.count;
   const render = () => {
     const q = (input?.value || "").toLowerCase();
     // matches on the label, or exactly on one of the item's aliases (e.g. "uk" → United Kingdom); alias hits first
@@ -1801,7 +1831,7 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
     if (q) shownItems.sort((a, b) => hitAlias(b) - hitAlias(a));
     const lastPin = pinned ? shownItems.findLastIndex(it => order.indexOf(it) < pinned) : -1;
     list.innerHTML = shownItems.length ? shownItems.map((it, i) => `<div role="option" aria-selected="${state.set.has(it.value)}"
-        class="dd-opt ms-opt${state.set.has(it.value) ? " sel" : ""}${i === active ? " act" : ""}${i === lastPin && i < shownItems.length - 1 ? " pin-end" : ""}" data-i="${i}"><span class="ms-box"></span>${it.deco ?? ""}${esc(it.label)}${it.count != null ? `<span class="ms-count">${it.count}</span>` : ""}</div>`).join("")
+        class="dd-opt ms-opt${state.set.has(it.value) ? " sel" : ""}${i === active ? " act" : ""}${i === lastPin && i < shownItems.length - 1 ? " pin-end" : ""}${cnt(it) === 0 && !state.set.has(it.value) ? " zero" : ""}" data-i="${i}"><span class="ms-box"></span>${it.deco ?? ""}${esc(it.label)}${cnt(it) != null ? `<span class="ms-count">${cnt(it)}</span>` : ""}</div>`).join("")
       : `<div class="dd-empty">No matches</div>`;
   };
   const changed = () => { label(); render(); onChange(state); };
@@ -1858,6 +1888,9 @@ let mapGroupIdx = null;
 const mapGroup = i => { if (!mapGroupIdx) { const key = t => [...t].sort((a, b) => a - b).join(",");
     const gi = new Map(M.groups.map((g, k) => [key(g.tags), k])); mapGroupIdx = M.maps.map(m => gi.get(key(m.tags || [])) ?? -1); }
   return mapGroupIdx[i]; };
+// "all" mode: next to each style, how many maps have it together with every style already picked (null = the usual count)
+const styleLiveCount = (v, st) => { if (st.match !== "all" || !st.set.size) return null;
+  const want = [...st.set, v]; return M.maps.filter(m => want.every(t => (m.tags || []).includes(t))).length; };
 const groupSel = st => {        // which tag groups count under the style filter
   if (!st.set.size) return null;
   // "any": a map with at least one of the picked styles; "all": only maps that have every picked style (Ice + Plastic)
@@ -2172,6 +2205,9 @@ function renderRanking() {
   const campSum = r => { let t = 0; cs.set.forEach(i => t += r[R.camp][i]); return cs.mode === "include" ? t : r[R.total] - t; };
   if (styleOn && !groupsReady()) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
     ensureGroups().then(renderRanking); return; }
+  const both = campOn && styleOn, posCodes = inCountries ? [...ctry.set] : [];
+  if (both && rows.some(r => !posCache.has(r))) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
+    ensurePos(posCodes).then(() => { if (rows.every(r => posCache.has(r))) renderRanking(); }); return; }
   const styleSum = r => { let p = 0, w = 0; for (const [g, pts, wr] of grpOf(r)) if (gsel[g]) { p += pts; w += wr; } return [p, w]; };
   // maps that count for completion under the current campaign and style filters
   let sel = null;
@@ -2207,8 +2243,9 @@ function renderRanking() {
   const top25 = r => { let n = 0; for (const [mi, p] of (Array.isArray(r[R.top]) ? r[R.top] : [])) n += p <= 25 && (!selSet || selSet.has(mi)); return n; };
   let list = rows.map(r => { const c = sel ? countMaps(r, sel) : r[R.maps];
     const [w, t3, t10] = sel ? tops(r) : [r[R.wr], r[R.t3], r[R.t10]];
-    const rk = styleOn ? mapRanks(r, c) : camps ? ranks(r) : {bn: r[R.best], avg: r[R.best][2], k: campsPlayed(r)};
-    const s = styleOn ? styleSum(r)[0] : campOn ? campSum(r) : r[R.total];
+    const ps = both ? posStats(r, selSet) : null;
+    const rk = both ? {bn: [ps.best, ps.bn], avg: ps.n ? ps.sum / ps.n : 0, k: ps.n} : styleOn ? mapRanks(r, c) : camps ? ranks(r) : {bn: r[R.best], avg: r[R.best][2], k: campsPlayed(r)};
+    const s = both ? Math.round(ps.pts) : styleOn ? styleSum(r)[0] : campOn ? campSum(r) : r[R.total];
     return {r, s, w, t3, t10, c, rk, t25: single ? top25(r) : 0}; });
   if (campOn || styleOn) list = list.filter(x => x.s > 0);
   list.sort((a, b) => b.s - a.s);
@@ -2228,8 +2265,9 @@ function renderRanking() {
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q) || tagText(x.r[R.tag]).toLowerCase().includes(q));
   view = list;
   // with a filter on, clicking a player opens their results on just the matching maps
-  rankFilter = sel ? {sel, label: (styleOn ? (MS.style.state.mode === "exclude" ? "Not " : "") + $("styleMS").querySelector(".dd-btn").textContent.trim()
-    : (cs.mode === "exclude" ? "Not " : "") + $("campMS").querySelector(".dd-btn").textContent.trim())} : null;
+  const campLbl = () => (cs.mode === "exclude" ? "Not " : "") + $("campMS").querySelector(".dd-btn").textContent.replace(/^Not:\s*/, "").trim();
+  const styleLbl = () => (MS.style.state.mode === "exclude" ? "Not " : "") + $("styleMS").querySelector(".dd-btn").textContent.replace(/^Not:\s*/, "").trim();
+  rankFilter = sel ? {sel, label: both ? `${campLbl()} · ${styleLbl()}` : styleOn ? styleLbl() : campLbl()} : null;
 
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
