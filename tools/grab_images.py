@@ -38,3 +38,26 @@ for fn, u in cands:
             print("-- ", r.status_code, u)
     except Exception as e:
         print("ERR", u, e)
+
+# the blog's whole media library (WordPress): every upload whose name mentions a key art or one of the cars
+for q in ("keyart", "snow", "rally", "desert"):
+    for page in range(1, 6):
+        try:
+            r = requests.get("https://blog.trackmania.com/wp-json/wp/v2/media", params={"search": q, "per_page": 100, "page": page}, headers=UA, timeout=30)
+        except Exception as e:
+            print("ERR media", q, e); break
+        if not r.ok:
+            print("-- media", q, page, r.status_code); break
+        items = r.json()
+        for it in items:
+            u = it.get("source_url", "")
+            print("MEDIA", q, it.get("date", "")[:10], it.get("media_details", {}).get("width"), "x", it.get("media_details", {}).get("height"), u)
+            name = u.rsplit("/", 1)[-1]
+            if any(k in name.upper() for k in ("KEYART", "SNOW", "RALLY", "DESERT")) and not (out / f"wp_{name}").exists():
+                try:
+                    rr = requests.get(u, headers=UA, timeout=60)
+                    if rr.ok: (out / f"wp_{name}").write_bytes(rr.content)
+                except Exception as e:
+                    print("ERR", u, e)
+        if len(items) < 100:
+            break
