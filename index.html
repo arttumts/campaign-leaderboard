@@ -1508,6 +1508,14 @@ addEventListener("scroll", () => {
   const r = $("ranking"), on = document.body.dataset.tab === "home" && !r.classList.contains("hidden")
     && r.getBoundingClientRect().top <= document.querySelector("header").getBoundingClientRect().bottom + 1;
   document.body.classList.toggle("rank-on", on);
+  // the top bar follows: at the ranking, "Ranking" is the chosen tab (and the address says #ranking), above it the front page
+  const want = on || (document.body.dataset.tab === "home" && !r.classList.contains("hidden")
+    && r.getBoundingClientRect().top <= document.querySelector("header").getBoundingClientRect().bottom + 60) ? "ranking" : "home";
+  if (!SET && document.body.dataset.tab === "home" && $("campview").classList.contains("hidden") && want !== lastTab) {
+    lastTab = want;
+    document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === want)); lbMenuOn();
+    try { history.replaceState(null, "", listHash()); } catch (e) {}
+  }
 }, {passive: true});
 // slide the pill behind the chosen tab (instantly when the page opens or the window is resized)
 function moveTabInd(still) {
