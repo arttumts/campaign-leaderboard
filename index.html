@@ -1055,10 +1055,10 @@
     <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
   <nav id="tabs">
     <button data-tab="home" class="on" hidden>Home</button>
+    <button data-tab="ranking">Ranking</button>
     <div class="tabmenu" id="lbMenu">
       <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">Leaderboards<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabmenu-pop" role="menu">
-        <button data-tab="ranking">Ranking</button>
         <button data-tab="maps">Maps</button>
         <button data-tab="countries">Countries</button>
         <span class="tabmenu-sep" aria-hidden="true"></span>
@@ -1478,7 +1478,7 @@ function init() {
 // tabs, and the campaign page that takes the place of the tab content
 const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"];
 let lastTab = "home";
-// "Leaderboards" menu in the top bar: Ranking, Maps, Countries, Discovery, Training. Opens on hover or click (on phones its items sit in the row)
+// "Leaderboards" menu in the top bar: Maps, Countries, Discovery, Training. Opens on hover or click (on phones its items sit in the row)
 function lbMenuOn() { const m = document.getElementById("lbMenu"); if (m) m.classList.toggle("on", !!m.querySelector(".tabmenu-pop .on")); }
 function closeLbMenu() { const m = document.getElementById("lbMenu"); if (!m) return; m.classList.remove("open"); m.querySelector(".tabmenu-btn").setAttribute("aria-expanded", "false"); }
 (() => {
