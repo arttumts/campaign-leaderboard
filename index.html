@@ -20,7 +20,7 @@
          -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { color: var(--strong); letter-spacing: -0.02em; }
   button, input, select { font-family: inherit; }
-  header { padding: 28px 24px 8px; max-width: 1320px; margin: 0 auto; }
+  header { padding: 28px 24px 16px; max-width: 1320px; margin: 0 auto; position: relative; z-index: 30; }   /* the menus that open from the bar stay above the page on every screen size */
   h1 { margin: 0 0 4px; font-size: 26px; font-weight: 600; }
   h1 a.home { color: inherit; text-decoration: none; }
   .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -38,6 +38,153 @@
   @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
   h1 a.home:hover { opacity: .85; }
   h1 span { color: var(--accent); }
+  /* new look (after passes.com): the title and tabs in one floating bar, a big headline on the front page */
+  .topbar { display: flex; align-items: center; gap: 12px 24px; padding: 7px 8px 7px 18px; border-radius: 999px;
+    position: relative; isolation: isolate; border: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 12px 32px -14px rgba(0, 0, 0, .7); }
+  /* the bar's glass sits in a layer of its own, so the menus that open from the bar can be the same glass (blur doesn't nest) */
+  .topbar::before, .tabmenu-pop { background: rgba(30, 30, 34, .45); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+  .topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+  /* front page: the header is see-through and the bar floats over the page while it scrolls underneath, blurred */
+  #ranking { scroll-margin-top: calc(var(--hdrH, 90px) - 14px); }
+  body[data-tab="home"] #ranking:not(.hidden) { margin-top: 96px; }
+  /* front page: once the ranking reaches the bar, the header turns solid, so the table scrolls away under it instead of showing through */
+  body.rank-on[data-tab="home"] header { background: var(--bg); }
+  @media (min-width: 900px) and (min-height: 560px) {
+    body[data-tab="home"] #ranking .tools { top: calc(var(--hdrH, 0px) - 14px); }
+    body[data-tab="home"] #rankTable th { top: calc(var(--hdrH, 0px) - 14px + var(--toolsH, 0px)); }
+  }
+  body[data-tab="home"] header { position: sticky; top: -14px; z-index: 30; background: transparent; }
+  .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
+  .topbar h1 a.home { white-space: pre; }
+  .topbar h1 .beta { vertical-align: 1px; margin-left: 6px; padding: 2px 6px; font-size: 9.5px; }
+  header nav#tabs { margin: 0 0 0 auto; border: 0; gap: 2px; flex-wrap: nowrap; }
+  #tabs button, #tabs .settab { padding: 8px 14px; text-decoration: none; line-height: 1.46; border: 0; margin: 0; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color .15s, background .15s; white-space: nowrap; }
+  #tabs button:hover, #tabs .settab:hover { color: var(--strong); }
+  #tabs button.on, #tabs .settab.on { color: var(--strong); }
+  /* the chosen tab: a glassy pill with a thin lit edge and a small accent glow, sliding from tab to tab */
+  header nav#tabs { position: relative; }
+  #tabs button, #tabs .settab { position: relative; z-index: 1; background: none; }
+  #tabs .tab-ind { position: absolute; z-index: 0; top: 0; bottom: 0; left: 0; width: 0; border-radius: 999px; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .035));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 8px 20px -8px rgba(0, 0, 0, .8);
+    transition: transform .35s cubic-bezier(.3, .7, .2, 1), width .35s cubic-bezier(.3, .7, .2, 1), opacity .2s; }
+  #tabs .tab-ind::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 16px; height: 2px; margin-left: -8px; border-radius: 2px;
+    background: var(--accent); box-shadow: 0 0 10px 1px rgba(143, 220, 198, .7); }
+  #tabs .tab-ind.still { transition: none; }
+  #tabs .tab-ind { display: none; }
+  /* the Leaderboard menu */
+  .tabmenu { position: relative; display: flex; }
+  .tabmenu-btn { display: inline-flex; align-items: center; gap: 5px; }
+  .tabmenu-btn svg { opacity: .7; transition: transform .2s; }
+  .tabmenu.open .tabmenu-btn svg { transform: rotate(180deg); }
+  #tabs .tabmenu.on .tabmenu-btn, #tabs .tabmenu.open .tabmenu-btn { color: var(--strong); }
+  #tabs .tabmenu.on .tabmenu-btn { font-weight: 600; }
+  .tabmenu-pop { position: absolute; top: calc(100% + 12px); right: -8px; z-index: 50; min-width: 210px; padding: 6px; display: flex; flex-direction: column;
+    border: 1px solid rgba(255, 255, 255, .1); border-radius: 16px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8);
+    opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
+  .tabmenu-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }      /* keeps the menu open while the pointer crosses the gap */
+  .tabmenu.open .tabmenu-pop { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity .18s, transform .18s; }
+  #tabs .tabmenu-pop button, #tabs .tabmenu-pop .settab { display: flex; align-items: center; width: 100%; text-align: left; padding: 10px 14px; border-radius: 10px; }
+  #tabs .tabmenu-pop button:hover, #tabs .tabmenu-pop .settab:hover { background: rgba(255, 255, 255, .05); }
+  #tabs .tabmenu-pop .on { font-weight: 600; }
+  #tabs .tabmenu-pop .on::after { content: ""; width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .8); }
+  .tabmenu-sep { height: 1px; margin: 6px 8px; background: rgba(255, 255, 255, .07); }
+  .tabmenu-sep.mob-only { display: none; }
+  .tabmenu-label { display: none; }
+  @media (max-width: 760px) {
+    .tabmenu, .tabmenu-pop { display: contents; visibility: visible; }
+  }          /* trying the chosen tab as plain white text */
+  #tabs button.on, #tabs .settab.on { font-weight: 600; }
+  .lhero { text-align: center; padding: 42px 0 8px; }
+  .lhero-h { margin: 0 auto; font-size: clamp(36px, 6vw, 78px); line-height: 1; font-weight: 700; letter-spacing: -.045em; }
+  .lhero-h span { background: linear-gradient(90deg, #2e6b5f, var(--accent) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+  .lhero-btn { margin-top: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 17px 54px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--strong); color: #101012; font-size: 15px; font-weight: 600; line-height: 1;
+    box-shadow: inset 0 -2px 0 rgba(var(--acc-rgb, 143, 220, 198), .9), 0 10px 30px -12px rgba(143, 220, 198, .55); transition: transform .2s, box-shadow .2s; }
+  .lhero-btn b { font-weight: 600; transition: transform .2s; }
+  .lhero-btn:hover { transform: translateY(-2px); box-shadow: inset 0 -2px 0 rgba(143, 220, 198, .9), 0 16px 36px -12px rgba(143, 220, 198, .7); }
+  .lhero-btn:hover b { transform: translateX(3px); }
+  .lhero-btn:active { transform: translateY(0) scale(.98); }
+  .sitefoot { max-width: 1272px; margin: 24px auto 0; padding: 26px 0 34px; display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap;
+    border-top: 1px solid rgba(255, 255, 255, .07); font-size: 13px; color: var(--muted); text-align: left; line-height: 1.5; }
+  .sitefoot:empty { display: none; }
+  .sf-link { color: var(--text); text-decoration: none; } .sf-link:hover { color: var(--accent); }
+  .st-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 18px; }
+  .st-h h2 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .stat-part { padding: 20px 22px; min-height: 150px; display: flex; flex-direction: column; }
+  .stat-part .sp-bar { margin-top: auto; }
+  .stat-part.sk { background: linear-gradient(90deg, #17171a, #1d1d21, #17171a); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
+  .sp-top { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
+  .sp-top h3 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--strong); }
+  .sp-every { font-size: 13px; color: var(--muted); }
+  .sp-bar { height: 6px; margin: 18px 0 12px; border-radius: 3px; background: rgba(255, 255, 255, .06); overflow: hidden; }
+  .sp-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px rgba(143, 220, 198, .5); }
+  .sp-nums { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .sp-nums b { color: var(--strong); font-weight: 600; }
+  .sub-h.st-runs-h { margin: 40px 0 14px; }
+  .st-runs { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .st-runs th { text-align: left; font-weight: 500; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .st-runs td { padding: 11px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .st-runs tr:last-child td { border-bottom: 0; }
+  .st-runs .num { text-align: right; }
+  .sp-ok { color: var(--muted); } .sp-warn { color: #e6cf8c; }
+  .card.trainlink { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 22px 24px; text-decoration: none; color: var(--text);
+    --tc: 143, 220, 198; --tbg: #16201d; border: 1px solid rgba(var(--tc), .25);
+    background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
+  .card.trainlink.disc { --tc: 232, 166, 93; --tbg: #211b15; }      /* Discovery: the colour of the car in the picture (Rally orange) */
+  .card.trainlink.disc-desert { --tc: 236, 202, 62; --tbg: #201e12; }    /* Desert: yellow */
+  .card.trainlink.disc-snow { --tc: 232, 78, 88; --tbg: #221416; }       /* Snow: red */
+  /* a dim, blurred key art behind the text (Discovery: one of the three cars at random on each load) */
+  .card.trainlink { position: relative; overflow: hidden; isolation: isolate; }
+  /* the picture is framed on its car: --cx/--cy = where the car sits in the picture, placed at --tx/--ty of the card, never leaving a gap */
+  .trainlink .tl-bgw { position: absolute; inset: -10px; z-index: -2; container-type: size; pointer-events: none; }
+  .trainlink .tl-bg { --s: 1; --tx: .62; --ty: .6; --w: max(calc(var(--s) * 100cqw), calc(100cqh * 1.7778)); --h: calc(var(--w) * .5625);
+    position: absolute; width: var(--w); height: var(--h);
+    left: clamp(calc(100cqw - var(--w)), calc(var(--tx) * 100cqw - var(--cx) * var(--w)), 0px);
+    top: clamp(calc(100cqh - var(--h)), calc(var(--ty) * 100cqh - var(--cy) * var(--h)), 0px);
+    background: center / cover no-repeat; filter: blur(3px) saturate(1.2); opacity: .62; transform-origin: calc(var(--cx) * 100%) calc(var(--cy) * 100%); transition: opacity .3s, transform .5s; }
+  .card.trainlink::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(100deg, rgba(20, 20, 23, .85) 0%, rgba(20, 20, 23, .45) 45%, rgba(20, 20, 23, 0) 80%), linear-gradient(0deg, rgba(20, 20, 23, .5), transparent 35%); }
+  .card.trainlink:hover .tl-bg { opacity: .8; }
+  .card.trainlink { transition: border-color .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .card.trainlink:hover, .card.trainlink:focus-visible { border-color: rgba(var(--tc), .55); transform: translateY(-2px); outline: none; }   /* same as the campaign cards: lit edge and a small lift, no outer glow */
+  .trainlink .tl-k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; color: rgb(var(--tc)); }
+  .trainlink .tl-q { display: block; margin-top: 8px; font-size: 24px; line-height: 1.15; font-weight: 700; color: var(--strong); letter-spacing: -.02em; }
+  .trainlink .tl-go { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--strong); }
+  .trainlink .tl-go svg { transition: transform .2s; } .trainlink:hover .tl-go svg { transform: translateX(3px); }
+  .sf-name { font-weight: 700; color: var(--strong); letter-spacing: -.01em; } .sf-name span { color: var(--accent); }
+  @media (max-width: 1320px) { .sitefoot { margin-left: 24px; margin-right: 24px; } }
+  @media (max-width: 640px) { .sitefoot { margin-left: 16px; margin-right: 16px; flex-direction: column; align-items: flex-start; } }
+  /* phones: the title and a menu button in the bar; every page opens from the menu */
+  .burger { display: none; }
+  @media (max-width: 760px) {
+    header { position: relative; z-index: 40; }
+    body[data-tab="home"] header { z-index: 40; }
+    .topbar { position: relative; padding: 6px 6px 6px 18px; }
+    .burger { display: grid; place-items: center; margin-left: auto; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+      background: rgba(255, 255, 255, .06); color: var(--strong); }
+    .burger i { position: relative; display: block; width: 16px; height: 1.6px; border-radius: 2px; background: currentColor; transition: background .2s; }
+    .burger i::before, .burger i::after { content: ""; position: absolute; left: 0; width: 16px; height: 1.6px; border-radius: 2px; background: currentColor; transition: transform .25s; }
+    .burger i::before { transform: translateY(-5px); } .burger i::after { transform: translateY(5px); }
+    .topbar.menu-open .burger i { background: transparent; }
+    .topbar.menu-open .burger i::before { transform: rotate(45deg); } .topbar.menu-open .burger i::after { transform: rotate(-45deg); }
+    header nav#tabs { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 60; margin: 0; padding: 8px; flex-direction: column; gap: 2px;
+      background: rgba(30, 30, 34, .45); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+      border: 1px solid rgba(255, 255, 255, .1); border-radius: 20px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8);
+      opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
+    .topbar.menu-open nav#tabs { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .18s; }
+    #tabs button, #tabs .settab { width: 100%; text-align: left; padding: 11px 14px; font-size: 16px; font-weight: 500; color: var(--text); border-radius: 12px; }
+    #tabs button:active, #tabs .settab:active { background: rgba(255, 255, 255, .05); }
+    #tabs button.on::after, #tabs .settab.on::after { content: ""; float: right; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .8); }
+    .tabmenu, .tabmenu-pop { display: contents; visibility: visible; }
+    .tabmenu-btn { display: none !important; }
+    .tabmenu-sep.mob-only { display: block; }
+    /* the Leaderboards group: a small heading, its pages set in under it */
+    .tabmenu-label { display: block; padding: 10px 14px 4px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--idle); }
+    #tabs .tabmenu-pop button, #tabs .tabmenu-pop .settab { padding-left: 26px; }
+    .lhero { padding: 40px 0 0; } .lhero-btn { margin-top: 28px; padding: 15px 36px; }
+  }
   h1 .beta { display: inline-block; margin-left: 8px; padding: 3px 8px; vertical-align: 6px; border-radius: 6px; font-style: normal;
              font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #e6cf8c; background: rgba(230, 207, 140, .1);
              border: 1px solid rgba(230, 207, 140, .35); cursor: help; }
@@ -79,7 +226,6 @@
   .fact-dots button.on { width: 22px; border-radius: 4px; background: linear-gradient(90deg, #9ee6cf, #8cc9e3); }
   @media (max-width: 600px) { .banner-img { opacity: .45; } .fact .fb { font-size: 26px; } }
   @media (prefers-reduced-motion: reduce) { .fact { transition: none; } }
-  .infobar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 29px; }
   .infobox { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 12.5px;
              background: var(--panel); border: 0; color: var(--muted); }
   .infobox svg { color: var(--accent); flex: none; }
@@ -87,7 +233,7 @@
   header nav { margin: 14px 0 0; }
   /* wide screens: title, tabs, the ranking filters and the table header stay at the top while scrolling */
   @media (min-width: 900px) and (min-height: 560px) {
-    header { position: sticky; top: 0; z-index: 30; background: var(--bg); padding-bottom: 0; }
+    header { position: sticky; top: 0; z-index: 30; background: var(--bg); padding-bottom: 16px; }
     #ranking .tools { position: sticky; top: var(--hdrH, 0px); z-index: 20; background: var(--bg); padding: 14px 0 12px; margin: -14px 0 0; }
     #ranking .wrap { overflow: visible; }
     #rankTable th { top: calc(var(--hdrH, 0px) + var(--toolsH, 0px)); z-index: 10; }
@@ -105,9 +251,6 @@
   nav button.on { color: var(--strong); border-color: var(--strong); }
   .ms-count { margin-left: auto; padding-left: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
   #tabs .tabsep { width: 1px; align-self: center; height: 18px; margin: 0 6px; background: var(--line); }
-  #tabs .settab { color: var(--idle); padding: 10px 14px; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s; }
-  #tabs .settab:hover { color: var(--text); }
-  #tabs .settab.on { color: var(--strong); border-bottom-color: var(--strong); }
   .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
   input, select { background: var(--panel2); border: 1px solid transparent; color: var(--text);
                   padding: 8px 10px; border-radius: 8px; font: inherit; }
@@ -734,9 +877,9 @@
           border: 1px solid var(--line); }
   .hero-body { padding: 44px 48px; max-width: 820px; color: #fff; flex: 1 1 auto; min-width: 0; }
   /* recent WRs and top 10 times as cards gliding right to left: one large in focus, smaller ones either side */
-  .reel { position: relative; height: 360px; margin: 0 0 22px; overflow: hidden;
-          -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-                  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .reel { position: relative; height: 460px; margin: 21px 0 33px;   /* tall enough that the focused card's shadow isn't cut off */ overflow: hidden; --rw: 460px;
+          -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+                  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
   .rc { --sc: 143, 220, 198; position: absolute; width: var(--rw, 340px); left: calc(50% - var(--rw, 340px) / 2); top: 50%; translate: 0 -50%;
         margin: 0; padding: 0; border-radius: 16px; overflow: hidden; cursor: pointer; text-align: left; font: inherit; color: inherit;
         background: linear-gradient(180deg, #17171a, #141417); border: 1px solid rgba(255, 255, 255, .07);
@@ -784,12 +927,12 @@
              font-size: 12px; color: #ddd; background: rgba(12, 12, 12, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .rc-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 14px; padding: 13px 16px 14px; position: relative; background: #181818; border-top: 1px solid rgba(255, 255, 255, .06); }
   .rc-l { display: block; min-width: 0; }
-  .rc-map { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 17px; color: var(--strong); white-space: nowrap; line-height: 1.25; }
+  .rc-map { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 19px; color: var(--strong); white-space: nowrap; line-height: 1.25; }
   .rc-map::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--sc)); box-shadow: 0 0 8px rgba(var(--sc), .7); }
   .rc-map span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .rc-who { display: flex; align-items: center; margin-top: 5px; font-size: 14px; color: #d6d6d6; white-space: nowrap; overflow: hidden; min-width: 0; }
   .rc-t { text-align: right; flex: none; }
-  .rc-time { display: block; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--strong); line-height: 1.25; }
+  .rc-time { display: block; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; color: var(--strong); line-height: 1.25; }
   .rc-gap { display: block; font-size: 12.5px; font-variant-numeric: tabular-nums; color: #e07b7b; margin-top: 2px; }
   .rc-gap.new { color: var(--muted); }
   .rc-gap.imp { color: #6fa8ff; }
@@ -804,8 +947,8 @@
   .rc.sk .rc-t { width: 70px; }
   .rc.sk.k0 { z-index: 10; }
   .rc.sk.km1, .rc.sk.kp1 { z-index: 9; opacity: .8; filter: brightness(.75); }
-  .rc.sk.km2, .rc.sk.kp2 { z-index: 8; opacity: .45; filter: brightness(.5); }
-  .rc.sk.km1 { transform: translateX(-326px) scale(.8); } .rc.sk.kp1 { transform: translateX(326px) scale(.8); }
+  .rc.sk.km2, .rc.sk.kp2 { display: none; }
+  .rc.sk.km1 { transform: translateX(-434px) scale(.8); } .rc.sk.kp1 { transform: translateX(434px) scale(.8); }
   .rc.sk.km2 { transform: translateX(-590.8px) scale(.64); } .rc.sk.kp2 { transform: translateX(590.8px) scale(.64); }
   @media (max-width: 640px) { .rc.sk.km1 { transform: translateX(-281px) scale(.8); } .rc.sk.kp1 { transform: translateX(281px) scale(.8); }
     .rc.sk.km2 { transform: translateX(-509.8px) scale(.64); } .rc.sk.kp2 { transform: translateX(509.8px) scale(.64); } }
@@ -944,12 +1087,6 @@
     .toprow h1 { white-space: nowrap; }
     .sets { display: flex; width: 100%; }
     .sets a { flex: 1; text-align: center; padding: 8px 6px; }
-    /* the info chips and the tabs stay one row each and scroll sideways instead of stacking */
-    .infobar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
-    .infobar::-webkit-scrollbar, #tabs::-webkit-scrollbar { display: none; }
-    .infobar > * { flex: none; }
-    #tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; }
-    #tabs button { flex: none; padding: 10px 12px; }
     /* filters: two side by side, search and country across the full width */
     .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .tools > *, .tools .dd, .tools .dd-btn, .tools .qwrap, .tools input { width: 100%; min-width: 0; }
@@ -977,23 +1114,31 @@
 </script>
 <style>.no-sk .home-sk { display: none; }</style>
 </head>
-<body>
+<body data-tab="home">
 <header>
-  <div class="toprow">
+  <div class="topbar">
     <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
-  </div>
-  <div class="infobar" id="infobar"></div>
+  <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><i></i></button>
   <nav id="tabs">
-    <button data-tab="home" class="on">Home</button>
+    <button data-tab="home" class="on" hidden>Home</button>
     <button data-tab="ranking">Ranking</button>
     <button data-tab="campaigns">Campaigns</button>
-    <button data-tab="maps">Maps</button>
-    <button data-tab="countries">Countries</button>
     <button data-tab="stats">Stats</button>
     <button data-tab="timeline">Timeline</button>
-    <span class="tabsep" aria-hidden="true"></span>
-    <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training</a>
+    <span class="tabmenu-sep mob-only" aria-hidden="true"></span>
+    <div class="tabmenu" id="lbMenu">
+      <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">Leaderboards<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="tabmenu-pop" role="menu">
+        <span class="tabmenu-label" aria-hidden="true">Leaderboards</span>
+        <button data-tab="maps">Maps</button>
+        <button data-tab="countries">Countries</button>
+        <span class="tabmenu-sep" aria-hidden="true"></span>
+        <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training</a>
+      </div>
+    </div>
+    <span class="tab-ind" aria-hidden="true"></span>
   </nav>
+  </div>
 </header>
 <main>
   <section class="banner" id="banner" aria-label="Facts" hidden>
@@ -1003,7 +1148,7 @@
     </div>
   </section>
 
-  <section id="home"><div class="home-sk"><h3 class="sub-h reel-h">RECENT TOP 10s</h3><div class="reel reel-sk" aria-hidden="true"><div class="rc sk km2"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk km1"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk k0"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk kp1"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk kp2"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div></div></div></section>
+  <section id="home"><div class="home-sk"><div class="lhero"><h2 class="lhero-h">Every Seasonal Campaign.<br><span>One Leaderboard.</span></h2><button type="button" class="lhero-btn" data-go="ranking">Open the ranking <b aria-hidden="true">&rarr;</b></button></div><div class="reel reel-sk" aria-hidden="true"><div class="rc sk km2"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk km1"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk k0"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk kp1"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div><div class="rc sk kp2"><span class="rc-img"></span><span class="rc-body"><span class="rc-l"><i class="skb" style="width:62%"></i><i class="skb" style="width:40%;margin-top:8px"></i></span><span class="rc-t"><i class="skb" style="width:62px"></i><i class="skb" style="width:40px;margin:8px 0 0 auto"></i></span></span></div></div></div></section>
 
   <section id="ranking" class="hidden">
     <div class="tools">
@@ -1046,7 +1191,9 @@
       <div class="tl-zoom"><button type="button" id="tlZoomOut" aria-label="Zoom out">−</button><button type="button" id="tlZoomIn" aria-label="Zoom in">+</button></div></div>
     <div id="tlDetail"></div>
   </section>
+  <section id="status" class="hidden"><div id="statusBody"></div></section>
 </main>
+<footer id="siteFoot" class="sitefoot"></footer>
 <button type="button" id="toTop" aria-label="Back to top" data-tip="Back to top"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <dialog id="video" class="video-dlg">
@@ -1275,7 +1422,9 @@ if (PREVIEW) document.documentElement.classList.add("preview");
 // switching fades the page out, then the other set loads and fades in
 // the tab row stays the same everywhere: in Discovery / Training the seasonal tabs lead back to the seasonal site
 document.querySelectorAll("#tabs .settab").forEach(a => { a.classList.toggle("on", a.dataset.set === SET); if (a.dataset.set === "") a.remove(); });
+moveTabInd(true);
 if (SET) document.querySelectorAll("#tabs button.on").forEach(b => b.classList.remove("on"));
+lbMenuOn();
 // Training is one campaign: no campaign or style filters
 if (SET === "training") ["campMS", "styleMS"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
 (() => {
@@ -1308,11 +1457,13 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   $("countryTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i + 4))}`], [skBar("60px"), "num"], [skBar("80px"), "num"], [skBar("70px"), "num"]])}</tbody>`;
   $("statGrid").innerHTML = Array.from({length: 6}, () => `<div class="card sk-card">${skBar("50%", "big")}${skBar("90%")}${skBar("84%")}${skBar("88%")}${skBar("76%")}</div>`).join("");
   let tab = SET ? "ranking" : null; try { if (!SET) tab = sessionStorage.getItem("openTab"); } catch (e) {}
-  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline"].includes(hk);
+  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"].includes(hk);
   if (byHash) tab = hk;
+  if (tab && tab !== "home") document.body.dataset.tab = tab;
   if (tab && tab !== "home" && document.getElementById(tab) && (byHash || !(location.hash && location.hash !== "#"))) {
-    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
-    if (!SET) document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
+    if (!SET) document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab)); lbMenuOn();
+    moveTabInd(true);
   }
 })();
 const getJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
@@ -1330,14 +1481,11 @@ Promise.all([metaP, getJson(DATA + "top.json")])
 
 function init() {
   const date = new Date(M.generated);
-  $("infobar").innerHTML = `
-    <span class="infobox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 13.5V2.5M3.5 3h8l-1.8 2.6L11.5 8.2h-8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      ${SETS[SET]}</span>
-    <span class="infobox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      Only the top ${fmt(M.depth)} times on each map count</span>
-    <span class="infobox"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1M12.5 1.8v2.8H9.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
-  // (the footer with the formula and refresh notes was removed on request)
+  // footer: last update time
+  $("siteFoot").innerHTML = `<span class="sf-name">NADEO <span>CAMPAIGN POINTS</span></span>
+    <span class="sf-upd"><a class="sf-link" href="#status">Status</a> · Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
+  $("siteFoot").querySelector(".sf-link").onclick = e => { e.preventDefault(); showTab("status"); scrollTo({top: 0});
+    try { history.pushState(null, "", "#status"); } catch (e2) {} };
 
   if (SHOW_BANNER) { $("banner").hidden = false; startBanner(); }
 
@@ -1371,12 +1519,14 @@ function init() {
     onChange: st => { if (st.set.size) MS.ccamp.clear(); renderCountries(); }});
   fancySelect($("ctryTop"));
 
-  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.onclick = () => {
+    closeLbMenu();
     if (SET) {                                   // Discovery / Training: back to the seasonal site, on this tab
       try { sessionStorage.setItem("openTab", b.dataset.tab); sessionStorage.setItem("setSwitch", "1"); } catch (e) {}
       document.body.classList.add("leaving"); setTimeout(() => { location.href = setHref("") + "#" + b.dataset.tab; }, 220); return;
     }
     showTab(b.dataset.tab);
+    if (b.dataset.tab !== "ranking") scrollTo({top: 0});
     const to = listHash();
     if (to !== (location.hash || location.pathname + location.search)) try { history.pushState(null, "", to); } catch (e) {}
   });
@@ -1394,23 +1544,112 @@ function init() {
   loadCountry();
   renderMaps(); renderCountries(); renderHome();
   let openTab = null; try { openTab = sessionStorage.getItem("openTab"); sessionStorage.removeItem("openTab"); } catch (e) {}
-  if (!routeHash()) { if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); }
+  if (!routeHash()) { if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); else showTab("home"); }
 }
 
 // tabs, and the campaign page that takes the place of the tab content
-const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"];
+const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"];
 let lastTab = "home";
+// "Leaderboards" menu in the top bar: Maps, Countries, Discovery, Training. Opens on hover or click (on phones its items sit in the row)
+const DISC_POS = { "desert.jpg": "--cx:.30;--cy:.53", "rally.jpg": "--cx:.38;--cy:.53", "snow.jpg": "--cx:.31;--cy:.49" };   // where the car sits in each picture
+let DISC_BG = ["desert", "rally", "snow"][Math.floor(Math.random() * 3)] + ".jpg";   // Discovery card picture: a random car, a different one each time Campaigns is opened
+function nextDiscCar() {
+  const cars = ["desert.jpg", "rally.jpg", "snow.jpg"].filter(c => c !== DISC_BG);
+  DISC_BG = cars[Math.floor(Math.random() * cars.length)];
+  const a = document.querySelector(".trainlink.disc"); if (!a) return;
+  a.classList.remove("disc-desert", "disc-rally", "disc-snow"); a.classList.add("disc-" + DISC_BG.split(".")[0]);
+  const bg = a.querySelector(".tl-bg"); if (bg) bg.setAttribute("style", `background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}`);
+}
+function lbMenuOn() { const m = document.getElementById("lbMenu"); if (m) m.classList.toggle("on", !!m.querySelector(".tabmenu-pop .on")); }
+function closeLbMenu() { const m = document.getElementById("lbMenu"); if (!m) return; m.classList.remove("open"); m.querySelector(".tabmenu-btn").setAttribute("aria-expanded", "false"); }
+(() => {
+  const m = document.getElementById("lbMenu"), btn = m.querySelector(".tabmenu-btn"); let t = null;
+  const open = () => { clearTimeout(t); m.classList.add("open"); btn.setAttribute("aria-expanded", "true"); };
+  const hover = matchMedia("(hover: hover)").matches;
+  // with a mouse the menu already opened on hover, so a click keeps it open; on touch a tap toggles it
+  btn.onclick = e => { e.stopPropagation(); !hover && m.classList.contains("open") ? closeLbMenu() : open(); };
+  if (hover) {
+    m.addEventListener("mouseenter", open);
+    m.addEventListener("mouseleave", () => { t = setTimeout(closeLbMenu, 180); });
+  }
+  document.addEventListener("click", e => { if (!m.contains(e.target)) closeLbMenu(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeLbMenu(); });
+})();
+// front page: the header turns solid from the point where the ranking's filter row meets it
+addEventListener("scroll", () => {
+  const r = $("ranking"), on = document.body.dataset.tab === "home" && !r.classList.contains("hidden")
+    && r.getBoundingClientRect().top <= document.querySelector("header").getBoundingClientRect().bottom + 1;
+  document.body.classList.toggle("rank-on", on);
+  // the top bar follows: at the ranking, "Ranking" is the chosen tab (and the address says #ranking), above it the front page
+  const want = on || (document.body.dataset.tab === "home" && !r.classList.contains("hidden")
+    && r.getBoundingClientRect().top <= document.querySelector("header").getBoundingClientRect().bottom + 60) ? "ranking" : "home";
+  if (!SET && document.body.dataset.tab === "home" && $("campview").classList.contains("hidden") && want !== lastTab) {
+    lastTab = want;
+    document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === want)); lbMenuOn();
+    try { history.replaceState(null, "", listHash()); } catch (e) {}
+  }
+}, {passive: true});
+// phones: the menu button opens the list of pages; choosing one, tapping elsewhere or Esc closes it
+const closeBurger = () => { const t = document.querySelector(".topbar"); t.classList.remove("menu-open"); $("burger").setAttribute("aria-expanded", "false"); };
+$("burger").onclick = e => { e.stopPropagation(); const t = document.querySelector(".topbar"), o = !t.classList.contains("menu-open");
+  t.classList.toggle("menu-open", o); $("burger").setAttribute("aria-expanded", String(o)); };
+document.addEventListener("click", e => { if (!e.target.closest(".topbar") || e.target.closest("#tabs button[data-tab], #tabs .settab")) closeBurger(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeBurger(); });
+// Status page: how up to date each part of the fetch is, and the latest update runs (data/status.json, written by every run)
+async function renderStatus() {
+  const box = $("statusBody");
+  if (!box.innerHTML) box.innerHTML = `<div class="st-h"><h2>Status</h2></div><div class="stat-grid">${'<div class="card stat-part sk"></div>'.repeat(4)}</div>`;
+  let d;
+  try { const r = await fetch(`${DATA}status.json?t=${Date.now()}`); if (!r.ok) throw 0; d = await r.json(); }
+  catch (e) { box.innerHTML = `<div class="st-h"><h2>Status</h2></div><p class="muted">The status appears after the next update run.</p>`; return; }
+  const age = days => days == null ? "–" : days < 1 / 24 ? `${Math.max(1, Math.round(days * 1440))} min ago` : days < 1 ? `${Math.round(days * 24)} h ago` : `${days < 10 ? days.toFixed(1) : Math.round(days)} days ago`;
+  const when = iso => { const t = new Date(iso); return isNaN(t) ? iso : t.toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); };
+  const dur = sec => sec < 60 ? `${sec} s` : sec < 3600 ? `${Math.round(sec / 60)} min` : `${(sec / 3600).toFixed(1)} h`;
+  const MODE = {current: "Hourly", top100: "Nightly", all: "Weekly", default: "Full"};
+  const SEG = {A: "1–100", B: "101–1,000", C: `1,001–${fmt(M.deep || 10000)}`};
+  const parts = d.parts.map(p => { const pct = p.maps ? p.have / p.maps : 0;
+    return `<div class="card stat-part"><div class="sp-top"><h3>${esc(p.name)}</h3><span class="sp-every">${esc(p.every)}</span></div>
+      <div class="sp-bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>
+      <div class="sp-nums"><span><b>${fmt(p.have)}</b> / ${fmt(p.maps)} maps${pct < 1 ? ` · ${Math.round(pct * 100)}%` : ""}</span>
+        <span>Latest ${age(p.newestDays)} · oldest ${age(p.oldestDays)}</span></div></div>`; }).join("");
+  const runs = d.runs.map(r => `<tr><td>${when(r.t)}</td><td>${MODE[r.mode] || esc(r.mode)}</td>
+      <td>${Object.entries(r.segments || {}).map(([k, n]) => `${fmt(n)} × ${SEG[k] || k}`).join(", ") || "–"}</td>
+      <td class="num">${fmt(r.requests)}</td><td class="num">${dur(r.sec)}</td><td>${r.budgetHit ? '<span class="sp-warn">Continues next run</span>' : '<span class="sp-ok">Done</span>'}</td></tr>`).join("");
+  box.innerHTML = `<div class="st-h"><h2>Status</h2><span class="muted">Last update ${when(d.generated)}</span></div>
+    <div class="stat-grid">${parts}</div>
+    <h3 class="sub-h st-runs-h">Recent runs</h3>
+    <div class="card wrap"><table class="st-runs"><thead><tr><th>Started</th><th>Run</th><th>Fetched (maps × ranks)</th><th class="num">Requests</th><th class="num">Took</th><th></th></tr></thead>
+    <tbody>${runs}</tbody></table></div>`;
+}
+// slide the pill behind the chosen tab (instantly when the page opens or the window is resized)
+function moveTabInd(still) {
+  const ind = document.querySelector("#tabs .tab-ind"), on = document.querySelector("#tabs > button.on:not([hidden])") || (document.querySelector("#lbMenu.on") && document.querySelector("#lbMenu .tabmenu-btn"));
+  if (!ind) return;
+  ind.classList.toggle("still", !!still || !ind.style.width);
+  if (!on || !on.offsetWidth) { ind.style.opacity = 0; return; }
+  ind.style.transform = `translateX(${on.offsetLeft}px)`; ind.style.width = on.offsetWidth + "px";
+  ind.style.top = on.offsetTop + "px"; ind.style.height = on.offsetHeight + "px"; ind.style.bottom = "auto"; ind.style.opacity = 1;
+}
+addEventListener("resize", () => moveTabInd(true), {passive: true});
+document.fonts?.ready.then(() => moveTabInd(true));
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
+  if (tab === "campaigns" && lastTab !== "campaigns" && lastTab !== undefined) nextDiscCar();
   lastTab = tab;
+  // the ranking is part of the front page, below the recent records: "Ranking" shows the front page and scrolls down to it
+  const front = !SET && (tab === "home" || tab === "ranking");
+  document.body.dataset.tab = front ? "home" : tab;
   // one country filter, shared by Ranking, Campaigns, Maps and Stats: it moves to whichever of them is shown
-  const slot = {ranking: "rankCountrySlot", campaigns: "campCountrySlot", maps: "mapCountrySlot", stats: "statsCountrySlot"}[tab];
+  const slot = {ranking: "rankCountrySlot", home: "rankCountrySlot", campaigns: "campCountrySlot", maps: "mapCountrySlot", stats: "statsCountrySlot"}[tab];
   if (slot) $(slot).append($("countryMS"));
-  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === tab));
-  TABS.forEach(id => $(id).classList.toggle("hidden", id !== tab));
+  document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === tab)); lbMenuOn();
+  moveTabInd();
+  TABS.forEach(id => $(id).classList.toggle("hidden", !(id === tab || front && (id === "home" || id === "ranking"))));
   $("campview").classList.add("hidden");
+  if (front && tab === "ranking") requestAnimationFrame(() => $("ranking").scrollIntoView({behavior: "smooth", block: "start"}));
   if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
   if (tab === "timeline") whenReady(renderTimeline);
+  if (tab === "status") renderStatus();
 }
 // pages that take the place of the tab content: "camp" (campaign), "pf" (filtered player), "player" (player profile)
 const backLabel = () => `← ${$("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? "Ranking"}`;
@@ -1419,7 +1658,8 @@ function showPage(kind) {
   TABS.forEach(id => $(id).classList.add("hidden"));
   $("campview").classList.remove("hidden"); $("campview").dataset.kind = kind;
   $("campBody").hidden = kind === "player"; $("playerPage").hidden = kind !== "player";
-  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === lastTab));
+  document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === lastTab)); lbMenuOn();
+  moveTabInd();
 }
 const goBackToTab = () => { try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); };
 const rowByRank = n => TOP.find(r => r[R.rank] === n) || rows.find(r => r[R.rank] === n);
@@ -1687,21 +1927,18 @@ function renderHome() {
       ${early && !single ? `<div class="card hcard"><h3>${cname} standings</h3><div class="hs-box"><div class="hs-scroll">${skList(9)}</div></div></div>`
         : standings && !single ? `<div class="card hcard hstandcard" data-cur="${cur}"><h3>${cname} standings</h3><div class="hs-box"><div class="hs-scroll"><ol class="hstand">${standings}</ol></div></div></div>` : ""}
       ${oldList ? `<div class="card hcard"><h3>Latest TOP 10s</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${oldList}</ul></div></div></div>` : ""}
-    </div>
-    <div class="card hcard hstats"><h3>Stats</h3>
-    <div class="facts-grid">${early ? Array.from({length: 6}, () => `<div class="hfact sk-card">${skBar("40%")}${skBar("56%", "big")}${skBar("80%")}</div>`).join("")
-      : statPeek.map(p => `<button type="button" class="hfact hstat" ${p.stat ? `data-stat="${p.stat}"` : p.camp != null ? `data-pcamp="${p.camp}"` : `data-prank="${p.r[R.rank]}"`}><div class="fk">${esc(p.k)}</div>${p.info ? `<span class="st-q hq" data-tip="${esc(p.info)}" aria-label="${esc(p.info)}">${QMARK}</span>` : ""}
-          <div class="fb">${p.v}</div><div class="fs">${who(p.r)}${p.x ? ` · ${p.x}` : ""}</div></button>`).join("")
-        + `<button type="button" class="hfact hstat hall" data-go="stats"><div class="fk">Stats</div><div class="fb">More stats ${ARROW}</div></button>`}</div></div>`;
+    </div>`;
   // the second call (top.json has arrived) keeps the reel that is already running and only redraws the rest
   if (!early && $("homeRest") && $("home").querySelector(".reel:not(.reel-sk)")) { $("homeRest").innerHTML = rest; wireHome($("homeRest")); return; }
   $("home").innerHTML = `
-    ${reelCards.length >= 3 ? `<h3 class="sub-h reel-h">RECENT TOP 10s</h3><div class="reel" aria-label="Recent world records and top 10 times">${reelCards.join("")}</div>` : ""}
+    <div class="lhero"><h2 class="lhero-h">Every Seasonal Campaign.<br><span>One Leaderboard.</span></h2><button type="button" class="lhero-btn" data-go="ranking">Open the ranking <b aria-hidden="true">&rarr;</b></button></div>
+    ${reelCards.length >= 3 ? `<div class="reel" aria-label="Recent world records and top 10 times">${reelCards.join("")}</div>` : ""}
     <div id="homeRest">${rest}</div>`;
   const h = $("home");
   startReel(h.querySelector(".reel"));
   h.querySelectorAll(".rc[data-mi]").forEach(li => li.onclick = () => { const mi = +li.dataset.mi; whenReady(() => openCampaign(M.maps[mi].c, -1, mi, true)); });
   wireHome($("homeRest"));
+  h.querySelector(".lhero-btn").onclick = () => { showTab("ranking"); try { history.pushState(null, "", listHash()); } catch (e) {} };
 }
 // a click on the front page before top.json has arrived waits for it (the pages it opens need the full data)
 let readyQueue = [];
@@ -1733,13 +1970,14 @@ function startReel(el) {
   if (!el) return;
   const cards = [...el.children], n = cards.length, lastK = new Map();
   let pos = 0, paused = false, drag = null;
-  const S = [1, .8, .64, .64, .64, .64, .64], O = [1, .8, .45, 0, 0, 0, 0], B = [1, .75, .5, .5, .5, .5, .5];
+  const S = [1, .8, .64, .64, .64, .64, .64], O = [1, .8, 0, 0, 0, 0, 0], B = [1, .75, .5, .5, .5, .5, .5];
   const lerp = (arr, a) => { const lo = Math.min(Math.floor(a), arr.length - 1), hi = Math.min(lo + 1, arr.length - 1), t = a - Math.floor(a);
     return arr[lo] + (arr[hi] - arr[lo]) * (a >= arr.length - 1 ? 0 : t); };
   // pos may be fractional while a card is being dragged: every card sits between its two neighbouring slots then
   const place = () => {
     // the same visible gap between every pair of neighbouring cards, whatever their scale
     const cw = cards[0].offsetWidth, G = 20;
+    if (!cw) return;          // hidden (another tab is open): leave every card where it is, or they would all pile up in the middle and fly out again when the front page comes back
     const off = [0]; for (let a = 1; a < S.length; a++) off[a] = off[a - 1] + cw * (S[a - 1] + S[a]) / 2 + G;
     const focus = ((Math.round(pos) % n) + n) % n;
     cards.forEach((c, i) => {
@@ -1757,7 +1995,7 @@ function startReel(el) {
     });
   };
   const go = to => { pos = to; place(); void el.offsetWidth; requestAnimationFrame(() => cards.forEach(c => c.classList.remove("jump"))); };
-  const step = () => { if (!paused && !drag && !document.hidden && el.isConnected) go(Math.round(pos) + 1); };
+  const step = () => { if (!paused && !drag && !document.hidden && el.isConnected && el.offsetWidth) go(Math.round(pos) + 1); };
   const restart = () => { clearInterval(reelTimer); reelTimer = setInterval(step, 5000); };
   // swipe: drag the row sideways; on release it settles on the nearest card (a quick flick moves at least one)
   let moved = false;
@@ -2604,7 +2842,9 @@ function renderCampaigns() {
   const years = {};
   M.campaigns.forEach((c, i) => { const [season, year] = c.name.split(" "); (years[year] ??= {})[season] = i; });
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
-    `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("");
+    `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
+    // after the very first campaigns: ways to the separate Training and Discovery campaigns
+    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/training.jpg);--cx:.38;--cy:.48"></span></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}"></span></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
