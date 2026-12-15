@@ -18,8 +18,22 @@ for path in [f"/api/token/campaign/{cid}", f"/api/campaign/{cid}", "/api/campaig
              "/api/campaign/learning", "/api/token/campaign/learning", "/api/campaign/official", "/api/token/campaign/official",
              f"/api/token/club/campaign/{cid}", "/api/token/campaign/training", "/api/campaign/training"]:
     show(path, LIVE + path, offset=0, length=3)
+# the Learn campaign in full, without its playlist (media / picture fields, if any)
+lr = show("learn full", LIVE + "/api/token/campaign/learn", offset=0, length=1)
+if lr:
+    for c in lr.get("campaignList", []):
+        print("LEARN", json.dumps({k: v for k, v in c.items() if k != "playlist"}))
 for club in (0, 150):
     show(f"club {club} campaign {cid}", f"{LIVE}/api/token/club/{club}/campaign/{cid}")
+# the blog's media library: anything named "learn"
+for q in ("learn", "learning", "tutorial", "december 2026", "update 2026"):
+    try:
+        r = requests.get("https://blog.trackmania.com/wp-json/wp/v2/media", timeout=30, params={"search": q, "per_page": 50, "_fields": "source_url,media_details.width,media_details.height,date"})
+        for m in r.json() if r.ok else []:
+            md = m.get("media_details") or {}
+            print("WP", q, m.get("date"), md.get("width"), md.get("height"), m.get("source_url"))
+    except Exception as e:
+        print("WP error", q, e)
 # Trackmania Exchange: newest maps uploaded by Ubisoft Nadeo (user 21)
 try:
     h = {"User-Agent": os.environ.get("NADEO_USER_AGENT", "campaign-leaderboard")}
