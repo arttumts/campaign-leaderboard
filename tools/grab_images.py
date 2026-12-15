@@ -29,6 +29,27 @@ for club, cid, name in fetch.EXTRA_SETS["discovery"]["club"]:
     for p, u in walk(c):
         print(name, p, u)
         cands.append((f"club_{name.split()[0].lower()}{p.replace('.', '_').replace('[', '_').replace(']', '')}.{u.split('?')[0].rsplit('.', 1)[-1][:4]}", u))
+# Training maps' own thumbnails (no text) and a few other official pictures of the cars
+try:
+    tm = requests.get("https://arttumts.github.io/campaign-leaderboard/data/x/training/meta.json", timeout=30).json()
+    mids = []
+    def mwalk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("mid"), str): mids.append((o.get("name") or o.get("n") or o["mid"], o["mid"]))
+            for v in o.values(): mwalk(v)
+        elif isinstance(o, list):
+            for v in o: mwalk(v)
+    mwalk(tm)
+    ids = list(dict.fromkeys(m for _, m in mids))
+    for i in range(0, len(ids), 50):
+        r = api.get(f"{fetch.CORE}/maps/", audience="NadeoServices", params={"mapIdList": ",".join(ids[i:i + 50])})
+        for k, m in enumerate(r.json()):
+            if m.get("thumbnailUrl"):
+                cands.append((f"training_{i + k + 1:02d}_{(m.get('name') or '').replace(' ', '_')[:30]}.jpg", m["thumbnailUrl"]))
+except Exception as e:
+    print("ERR training meta", e)
+cands += [("ubi_20th_anniversary.jpg", "https://staticctf.ubisoft.com/J3yJr34U2pZ2Ieem48Dwy9uqj5PNUQTn/5Yqc2u89IMrUfnRMCJXeF4/d7ad4472eb678a5ac48f29d5ae51e06d/UN_Trackmania20YearAnniversary_Thumbnail.jpg"),
+          ("yt_20th_anniversary.jpg", "https://i.ytimg.com/vi/z8RQqBqfhF4/maxresdefault.jpg")]
 for fn, u in cands:
     try:
         r = requests.get(u, headers=UA, timeout=30)
@@ -40,7 +61,7 @@ for fn, u in cands:
         print("ERR", u, e)
 
 # the blog's whole media library (WordPress): every upload whose name mentions a key art or one of the cars
-for q in ("keyart", "snow", "rally", "desert", "winter", "spring", "summer", "fall", "campaign", "season", "wallpaper", "banner", "header", "trackmania", "royal", "nolog", "bg"):
+for q in ("keyart", "snow", "rally", "desert", "winter", "spring", "summer", "fall", "campaign", "season", "wallpaper", "banner", "header", "trackmania", "royal", "nolog", "bg", "training", "anniversary", "trilogy", "original", "car", "update", "discovery", "stadium"):
     for page in range(1, 6):
         try:
             r = requests.get("https://blog.trackmania.com/wp-json/wp/v2/media", params={"search": q, "per_page": 100, "page": page}, headers=UA, timeout=30)
