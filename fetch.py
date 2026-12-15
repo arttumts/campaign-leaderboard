@@ -236,11 +236,12 @@ def get_campaigns(api: Nadeo):
 
 
 # Other official Nadeo campaigns, each shown as its own separate set on the site (own points, ranking and pages):
-# the alt-car Discovery campaigns (club "UBISOFT NADEO") and the Training maps (Nadeo-made, 2021).
+# the alt-car Discovery campaigns (club "UBISOFT NADEO"), and Training (the Nadeo-made maps of 2021) together with the
+# Learn campaign (Update 2027, December 2026: 25 maps "from bronze to author", its own campaign type in live-services).
 EXTRA_SETS = {
     "discovery": {"title": "Discovery", "club": [(150, 55779, "Snow Discovery"), (150, 61394, "Rally Discovery"),
                                                  (150, 68071, "Desert Discovery")]},
-    "training": {"title": "Training", "uids": [
+    "training": {"title": "Training", "live": [("/api/token/campaign/learn", "Learn")], "uids": [
         "olsKnq_qAghcVAnEkoeUnVHFZei", "btmbJWADQOS20ginP9DJ0i8sh3f", "lNP8O0sqatiHqecUXrhH65rpQ8a", "ga3zTKvSo7yJca60Ry_Z003L031",
         "xSOA3Fs8k3bGNHFQhwskyAjN3Nh", "LcBa4OZLeElnJksgbBEpQggitsh", "vTqUpE1iiXupNABp5Mfx0YOf33j", "OeJCW8sHENIcYscK8o5zVHAxADd",
         "us4gaCDQSxmjVMtp5nYfReezTqh", "DyNBxhQ6006991FwvVOaBX9Gcv1", "PhJGvGjkCaw299rBhVsEhNJKX1", "AJFJd6yABuSMfgJGc8UpWRwUVa0",
@@ -257,12 +258,22 @@ def get_extra_sets(api):
     saved = load_json(path, {})
     out = {}
     for key, spec in EXTRA_SETS.items():
-        if "uids" in spec:
-            out[key] = [{"name": spec["title"], "start": 0, "end": 0,
-                         "maps": [{"uid": u, "name": f"{spec['title']} - {i + 1:02d}"} for i, u in enumerate(spec["uids"])]}]
-            continue
         camps = []
-        for club, cid, name in spec["club"]:
+        if "uids" in spec:
+            camps.append({"name": spec["title"], "start": 0, "end": 0,
+                          "maps": [{"uid": u, "name": f"{spec['title']} - {i + 1:02d}"} for i, u in enumerate(spec["uids"])]})
+        for path, name in spec.get("live", []):          # a campaign of its own type (e.g. Learn): asked every run, it may grow
+            old = next((c for c in saved.get(key, []) if c.get("name") == name), None)
+            try:
+                c = api.get(f"{LIVE}{path}", params={"offset": 0, "length": 1})["campaignList"][0]
+                maps = sorted(c.get("playlist", []), key=lambda m: m["position"])
+                camps.append({"id": c["id"], "name": name, "start": c.get("startTimestamp") or c.get("publicationTimestamp") or 0, "end": 0,
+                              "maps": [{"uid": m["mapUid"], "name": f"{name} - {m['position'] + 1:02d}"} for m in maps]})
+            except Exception as e:
+                print(f"  could not read {name}: {e}", flush=True)
+                if old:
+                    camps.append(old)
+        for club, cid, name in spec.get("club", []):
             old = next((c for c in saved.get(key, []) if c.get("id") == cid), None)
             if old and old["maps"]:
                 camps.append(old)
