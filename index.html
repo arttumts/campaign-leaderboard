@@ -564,7 +564,7 @@
   @keyframes pop { from { opacity: 0; transform: scale(.96); } }
   .mthumb { display: inline-block; width: 54px; height: 32px; margin: -6px 12px -6px 0; vertical-align: middle; object-fit: cover;
             border-radius: 5px; background: var(--panel2); }
-  .cthumb { object-position: right center; }
+  .cthumb { object-position: center bottom; }
   /* placeholder campaign picture: a gradient in the season's colour */
   .cgrad { --sc: 120, 120, 120; background: linear-gradient(135deg, rgb(var(--sc)) 0%, rgba(var(--sc), .55) 45%, rgba(var(--sc), .12) 100%); }
   .cgrad.season-fall { --sc: 232, 92, 23; } .cgrad.season-winter { --sc: 78, 128, 206; }
@@ -2054,10 +2054,10 @@ function startReel(el) {
 // Banner artwork per season: image, the image's own left-edge colours (top/bottom) and a tint that darkens
 // the area behind the text. A fact about a campaign shows that campaign's season; other facts the current one.
 const SEASON_ART = {
-  fall:   {src: "img/fall.jpg",   top: "#e85c17", bot: "#df4f13", shade: "60 14 0",  a: .42},
-  winter: {src: "img/winter.jpg", top: "#1c4176", bot: "#1c4176", shade: "4 12 32",  a: .35},
-  spring: {src: "img/spring.jpg", top: "#9f4757", bot: "#893650", shade: "40 8 22",  a: .38},
-  summer: {src: "img/summer.jpg", top: "#bfd03c", bot: "#d9c729", shade: "48 44 0",  a: .55},
+  fall:   {src: "img/fall.jpg", thumb: "img/thumb-fall.jpg",   top: "#e85c17", bot: "#df4f13", shade: "60 14 0",  a: .42},
+  winter: {src: "img/winter.jpg", thumb: "img/thumb-winter.jpg", top: "#1c4176", bot: "#1c4176", shade: "4 12 32",  a: .35},
+  spring: {src: "img/spring.jpg", thumb: "img/thumb-spring.jpg", top: "#9f4757", bot: "#893650", shade: "40 8 22",  a: .38},
+  summer: {src: "img/summer.jpg", thumb: "img/thumb-summer.jpg", top: "#bfd03c", bot: "#d9c729", shade: "48 44 0",  a: .55},
 };
 const seasonOf = ci => (M.campaigns[ci]?.name.split(" ")[0] || "").toLowerCase();
 function paintSeason(ci) {
@@ -2620,7 +2620,7 @@ function playerMain() {
     <thead><tr>${[["camp", "Campaign", ""], ["rank", "Rank", "num"], ["pts", "Points", "num"], ...shownT.map(j => ["t" + j, TIERS[j][1], "num"]), ["maps", "Maps", "num"]]
       .map(([k, l, cls]) => `<th class="${cls} sortable${pcSort.k === k ? " sorted" + (pcSort.dir > 0 ? " asc" : "") : ""}" data-pk="${k}">${l}</th>`).join("")}</tr></thead>
     <tbody>${campOrder.map(i => { const c = M.campaigns[i], cr = r[R.cranks]?.[i] ?? 0, mis = per[i][2];
-      return `<tr class="click" data-view="camp:${i}"><td><span class="mthumb cgrad season-${seasonOf(i)}"></span>${esc(c.name)}</td>
+      return `<tr class="click" data-view="camp:${i}"><td>${campThumb(i)}${esc(c.name)}</td>
         <td class="num ${rkc(cr)}">${cr ? "#" + fmt(cr) : dash}</td>
         <td class="num">${camp[i] ? fmt(camp[i]) : dash}</td>${shownT.map(j => `<td class="num">${tierN[i][j] || dash}</td>`).join("")}
         <td class="num muted">${countMaps(r, mis)}/${mis.length}</td></tr>`; }).join("")}</tbody></table></div>`;
@@ -2662,7 +2662,7 @@ function latestTop10(r) {
 }
 // a campaign's picture next to its name: the season artwork, or (Discovery, Training) its first map's thumbnail
 const campThumb = ci => SET ? mapThumb(M.maps.find(m => m.c === ci) || {})
-  : `<img class="mthumb cthumb" loading="lazy" decoding="async" alt="" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}">`;
+  : `<img class="mthumb cthumb" loading="lazy" decoding="async" alt="" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).thumb}">`;
 
 const backBtn = `<button type="button" class="back">${ARROW}Back</button>`;
 // sub-views (lists, one campaign): the page's back link returns to the profile instead of the tab
