@@ -45,9 +45,19 @@
   .topbar h1 a.home { white-space: pre; }
   .topbar h1 .beta { vertical-align: 1px; margin-left: 6px; padding: 2px 6px; font-size: 9.5px; }
   header nav#tabs { margin: 0 0 0 auto; border: 0; gap: 2px; flex-wrap: nowrap; }
-  #tabs button, #tabs .settab { padding: 8px 14px; border: 0; margin: 0; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color .15s, background .15s; white-space: nowrap; }
+  #tabs button, #tabs .settab { padding: 8px 14px; text-decoration: none; line-height: 1.46; border: 0; margin: 0; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color .15s, background .15s; white-space: nowrap; }
   #tabs button:hover, #tabs .settab:hover { color: var(--strong); }
-  #tabs button.on, #tabs .settab.on { color: #101012; background: var(--strong); font-weight: 600; }
+  #tabs button.on, #tabs .settab.on { color: var(--strong); }
+  /* the chosen tab: a glassy pill with a thin lit edge and a small accent glow, sliding from tab to tab */
+  header nav#tabs { position: relative; }
+  #tabs button, #tabs .settab { position: relative; z-index: 1; background: none; }
+  #tabs .tab-ind { position: absolute; z-index: 0; top: 0; bottom: 0; left: 0; width: 0; border-radius: 999px; pointer-events: none; opacity: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .11), rgba(255, 255, 255, .035));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .07), 0 8px 20px -8px rgba(0, 0, 0, .8);
+    transition: transform .35s cubic-bezier(.3, .7, .2, 1), width .35s cubic-bezier(.3, .7, .2, 1), opacity .2s; }
+  #tabs .tab-ind::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 16px; height: 2px; margin-left: -8px; border-radius: 2px;
+    background: var(--accent); box-shadow: 0 0 10px 1px rgba(143, 220, 198, .7); }
+  #tabs .tab-ind.still { transition: none; }
   .lhero { text-align: center; padding: 64px 0 8px; }
   .lhero-h { margin: 0 auto; font-size: clamp(44px, 7.4vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -.045em; }
   .lhero-h span { background: linear-gradient(90deg, #2e6b5f, var(--accent) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
@@ -132,9 +142,6 @@
   nav button.on { color: var(--strong); border-color: var(--strong); }
   .ms-count { margin-left: auto; padding-left: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
   #tabs .tabsep { width: 1px; align-self: center; height: 18px; margin: 0 6px; background: var(--line); }
-  #tabs .settab { color: var(--idle); padding: 10px 14px; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .15s; }
-  #tabs .settab:hover { color: var(--text); }
-  #tabs .settab.on { color: var(--strong); border-bottom-color: var(--strong); }
   .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
   input, select { background: var(--panel2); border: 1px solid transparent; color: var(--text);
                   padding: 8px 10px; border-radius: 8px; font: inherit; }
@@ -1017,6 +1024,7 @@
     <button data-tab="stats">Stats</button>
     <button data-tab="timeline">Timeline</button>
     <span class="tabsep" aria-hidden="true"></span>
+    <span class="tab-ind" aria-hidden="true"></span>
     <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training</a>
   </nav>
   </div>
@@ -1302,6 +1310,7 @@ if (PREVIEW) document.documentElement.classList.add("preview");
 // switching fades the page out, then the other set loads and fades in
 // the tab row stays the same everywhere: in Discovery / Training the seasonal tabs lead back to the seasonal site
 document.querySelectorAll("#tabs .settab").forEach(a => { a.classList.toggle("on", a.dataset.set === SET); if (a.dataset.set === "") a.remove(); });
+moveTabInd(true);
 if (SET) document.querySelectorAll("#tabs button.on").forEach(b => b.classList.remove("on"));
 // Training is one campaign: no campaign or style filters
 if (SET === "training") ["campMS", "styleMS"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
@@ -1341,6 +1350,7 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   if (tab && tab !== "home" && document.getElementById(tab) && (byHash || !(location.hash && location.hash !== "#"))) {
     ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
     if (!SET) document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+    moveTabInd(true);
   }
 })();
 const getJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
@@ -1428,6 +1438,17 @@ function init() {
 // tabs, and the campaign page that takes the place of the tab content
 const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"];
 let lastTab = "home";
+// slide the pill behind the chosen tab (instantly when the page opens or the window is resized)
+function moveTabInd(still) {
+  const ind = document.querySelector("#tabs .tab-ind"), on = document.querySelector("#tabs button.on:not([hidden]), #tabs .settab.on");
+  if (!ind) return;
+  ind.classList.toggle("still", !!still || !ind.style.width);
+  if (!on || !on.offsetWidth) { ind.style.opacity = 0; return; }
+  ind.style.transform = `translateX(${on.offsetLeft}px)`; ind.style.width = on.offsetWidth + "px";
+  ind.style.top = on.offsetTop + "px"; ind.style.height = on.offsetHeight + "px"; ind.style.bottom = "auto"; ind.style.opacity = 1;
+}
+addEventListener("resize", () => moveTabInd(true), {passive: true});
+document.fonts?.ready.then(() => moveTabInd(true));
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
   lastTab = tab;
@@ -1436,6 +1457,7 @@ function showTab(tab) {
   const slot = {ranking: "rankCountrySlot", campaigns: "campCountrySlot", maps: "mapCountrySlot", stats: "statsCountrySlot"}[tab];
   if (slot) $(slot).append($("countryMS"));
   document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === tab));
+  moveTabInd();
   TABS.forEach(id => $(id).classList.toggle("hidden", id !== tab));
   $("campview").classList.add("hidden");
   if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
@@ -1449,6 +1471,7 @@ function showPage(kind) {
   $("campview").classList.remove("hidden"); $("campview").dataset.kind = kind;
   $("campBody").hidden = kind === "player"; $("playerPage").hidden = kind !== "player";
   document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === lastTab));
+  moveTabInd();
 }
 const goBackToTab = () => { try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); };
 const rowByRank = n => TOP.find(r => r[R.rank] === n) || rows.find(r => r[R.rank] === n);
