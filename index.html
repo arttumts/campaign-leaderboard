@@ -108,6 +108,27 @@
   .sitefoot { max-width: 1272px; margin: 24px auto 0; padding: 26px 0 34px; display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap;
     border-top: 1px solid rgba(255, 255, 255, .07); font-size: 13px; color: var(--muted); text-align: left; line-height: 1.5; }
   .sitefoot:empty { display: none; }
+  .sf-link { color: var(--text); text-decoration: none; } .sf-link:hover { color: var(--accent); }
+  .st-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 18px; }
+  .st-h h2 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .stat-part { padding: 20px 22px; min-height: 150px; display: flex; flex-direction: column; }
+  .stat-part .sp-bar { margin-top: auto; }
+  .stat-part.sk { background: linear-gradient(90deg, #17171a, #1d1d21, #17171a); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
+  .sp-top { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
+  .sp-top h3 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--strong); }
+  .sp-every { font-size: 13px; color: var(--muted); }
+  .sp-bar { height: 6px; margin: 18px 0 12px; border-radius: 3px; background: rgba(255, 255, 255, .06); overflow: hidden; }
+  .sp-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px rgba(143, 220, 198, .5); }
+  .sp-nums { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .sp-nums b { color: var(--strong); font-weight: 600; }
+  .sub-h.st-runs-h { margin: 40px 0 14px; }
+  .st-runs { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .st-runs th { text-align: left; font-weight: 500; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .st-runs td { padding: 11px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .st-runs tr:last-child td { border-bottom: 0; }
+  .st-runs .num { text-align: right; }
+  .sp-ok { color: var(--muted); } .sp-warn { color: #e6cf8c; }
   .card.trainlink { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 22px 24px; text-decoration: none; color: var(--text);
     --tc: 143, 220, 198; --tbg: #16201d; border: 1px solid rgba(var(--tc), .25); transition: border-color .2s, box-shadow .2s;
     background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
@@ -1155,6 +1176,7 @@
       <div class="tl-zoom"><button type="button" id="tlZoomOut" aria-label="Zoom out">−</button><button type="button" id="tlZoomIn" aria-label="Zoom in">+</button></div></div>
     <div id="tlDetail"></div>
   </section>
+  <section id="status" class="hidden"><div id="statusBody"></div></section>
 </main>
 <footer id="siteFoot" class="sitefoot"></footer>
 <button type="button" id="toTop" aria-label="Back to top" data-tip="Back to top"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1420,11 +1442,11 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   $("countryTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i + 4))}`], [skBar("60px"), "num"], [skBar("80px"), "num"], [skBar("70px"), "num"]])}</tbody>`;
   $("statGrid").innerHTML = Array.from({length: 6}, () => `<div class="card sk-card">${skBar("50%", "big")}${skBar("90%")}${skBar("84%")}${skBar("88%")}${skBar("76%")}</div>`).join("");
   let tab = SET ? "ranking" : null; try { if (!SET) tab = sessionStorage.getItem("openTab"); } catch (e) {}
-  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline"].includes(hk);
+  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"].includes(hk);
   if (byHash) tab = hk;
   if (tab && tab !== "home") document.body.dataset.tab = tab;
   if (tab && tab !== "home" && document.getElementById(tab) && (byHash || !(location.hash && location.hash !== "#"))) {
-    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
+    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
     if (!SET) document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab)); lbMenuOn();
     moveTabInd(true);
   }
@@ -1446,7 +1468,9 @@ function init() {
   const date = new Date(M.generated);
   // footer: last update time
   $("siteFoot").innerHTML = `<span class="sf-name">NADEO <span>CAMPAIGN POINTS</span></span>
-    <span class="sf-upd">Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
+    <span class="sf-upd"><a class="sf-link" href="#status">Status</a> · Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
+  $("siteFoot").querySelector(".sf-link").onclick = e => { e.preventDefault(); showTab("status"); scrollTo({top: 0});
+    try { history.pushState(null, "", "#status"); } catch (e2) {} };
 
   if (SHOW_BANNER) { $("banner").hidden = false; startBanner(); }
 
@@ -1509,7 +1533,7 @@ function init() {
 }
 
 // tabs, and the campaign page that takes the place of the tab content
-const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline"];
+const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"];
 let lastTab = "home";
 // "Leaderboards" menu in the top bar: Maps, Countries, Discovery, Training. Opens on hover or click (on phones its items sit in the row)
 function lbMenuOn() { const m = document.getElementById("lbMenu"); if (m) m.classList.toggle("on", !!m.querySelector(".tabmenu-pop .on")); }
@@ -1547,6 +1571,32 @@ $("burger").onclick = e => { e.stopPropagation(); const t = document.querySelect
   t.classList.toggle("menu-open", o); $("burger").setAttribute("aria-expanded", String(o)); };
 document.addEventListener("click", e => { if (!e.target.closest(".topbar") || e.target.closest("#tabs button[data-tab], #tabs .settab")) closeBurger(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeBurger(); });
+// Status page: how up to date each part of the fetch is, and the latest update runs (data/status.json, written by every run)
+async function renderStatus() {
+  const box = $("statusBody");
+  if (!box.innerHTML) box.innerHTML = `<div class="st-h"><h2>Status</h2></div><div class="stat-grid">${'<div class="card stat-part sk"></div>'.repeat(4)}</div>`;
+  let d;
+  try { const r = await fetch(`${DATA}status.json?t=${Date.now()}`); if (!r.ok) throw 0; d = await r.json(); }
+  catch (e) { box.innerHTML = `<div class="st-h"><h2>Status</h2></div><p class="muted">The status appears after the next update run.</p>`; return; }
+  const age = days => days == null ? "–" : days < 1 / 24 ? `${Math.max(1, Math.round(days * 1440))} min ago` : days < 1 ? `${Math.round(days * 24)} h ago` : `${days < 10 ? days.toFixed(1) : Math.round(days)} days ago`;
+  const when = iso => { const t = new Date(iso); return isNaN(t) ? iso : t.toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); };
+  const dur = sec => sec < 60 ? `${sec} s` : sec < 3600 ? `${Math.round(sec / 60)} min` : `${(sec / 3600).toFixed(1)} h`;
+  const MODE = {current: "Hourly", top100: "Nightly", all: "Weekly", default: "Full"};
+  const SEG = {A: "1–100", B: "101–1,000", C: `1,001–${fmt(M.deep || 10000)}`};
+  const parts = d.parts.map(p => { const pct = p.maps ? p.have / p.maps : 0;
+    return `<div class="card stat-part"><div class="sp-top"><h3>${esc(p.name)}</h3><span class="sp-every">${esc(p.every)}</span></div>
+      <div class="sp-bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>
+      <div class="sp-nums"><span><b>${fmt(p.have)}</b> / ${fmt(p.maps)} maps${pct < 1 ? ` · ${Math.round(pct * 100)}%` : ""}</span>
+        <span>Latest ${age(p.newestDays)} · oldest ${age(p.oldestDays)}</span></div></div>`; }).join("");
+  const runs = d.runs.map(r => `<tr><td>${when(r.t)}</td><td>${MODE[r.mode] || esc(r.mode)}</td>
+      <td>${Object.entries(r.segments || {}).map(([k, n]) => `${fmt(n)} × ${SEG[k] || k}`).join(", ") || "–"}</td>
+      <td class="num">${fmt(r.requests)}</td><td class="num">${dur(r.sec)}</td><td>${r.budgetHit ? '<span class="sp-warn">Continues next run</span>' : '<span class="sp-ok">Done</span>'}</td></tr>`).join("");
+  box.innerHTML = `<div class="st-h"><h2>Status</h2><span class="muted">Last update ${when(d.generated)}</span></div>
+    <div class="stat-grid">${parts}</div>
+    <h3 class="sub-h st-runs-h">Recent runs</h3>
+    <div class="card wrap"><table class="st-runs"><thead><tr><th>Started</th><th>Run</th><th>Fetched (maps × ranks)</th><th class="num">Requests</th><th class="num">Took</th><th></th></tr></thead>
+    <tbody>${runs}</tbody></table></div>`;
+}
 // slide the pill behind the chosen tab (instantly when the page opens or the window is resized)
 function moveTabInd(still) {
   const ind = document.querySelector("#tabs .tab-ind"), on = document.querySelector("#tabs > button.on:not([hidden])") || (document.querySelector("#lbMenu.on") && document.querySelector("#lbMenu .tabmenu-btn"));
@@ -1574,6 +1624,7 @@ function showTab(tab) {
   if (front && tab === "ranking") requestAnimationFrame(() => $("ranking").scrollIntoView({behavior: "smooth", block: "start"}));
   if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
   if (tab === "timeline") whenReady(renderTimeline);
+  if (tab === "status") renderStatus();
 }
 // pages that take the place of the tab content: "camp" (campaign), "pf" (filtered player), "player" (player profile)
 const backLabel = () => `← ${$("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? "Ranking"}`;
