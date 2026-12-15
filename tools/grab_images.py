@@ -53,7 +53,7 @@ cands += [("ubi_20th_anniversary.jpg", "https://staticctf.ubisoft.com/J3yJr34U2p
 for fn, u in cands:
     try:
         r = requests.get(u, headers=UA, timeout=30)
-        if r.ok and len(r.content) > 2000 and r.headers.get("content-type", "").startswith("image"):
+        if r.ok and len(r.content) > 2000 and (r.headers.get("content-type", "").startswith("image") or r.content[:3] in (b"\xff\xd8\xff", b"\x89PN")):
             (out / fn).write_bytes(r.content); print("OK ", fn, len(r.content), u)
         else:
             print("-- ", r.status_code, u)
