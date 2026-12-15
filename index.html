@@ -1150,7 +1150,7 @@
         <button data-tab="maps">Maps</button>
         <button data-tab="countries">Countries</button>
         <span class="tabmenu-sep" aria-hidden="true"></span>
-        <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training &amp; Learn</a>
+        <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training</a>
       </div>
     </div>
     <span class="tab-ind" aria-hidden="true"></span>
@@ -1441,7 +1441,7 @@ function runMeterAnimation() {
 const ago = d => d == null ? "–" : d < 1 ? `${Math.max(1, Math.round(d * 24))} h` : `${Math.round(d)} d`;
 
 // which set of campaigns this page shows: seasonal (data/), or ?set=discovery / ?set=training (data/x/<set>/)
-const SETS = {"": "Every official seasonal campaign, combined", discovery: "Snow, Rally and Desert Discovery, combined", training: "Training and Learn, combined"};
+const SETS = {"": "Every official seasonal campaign, combined", discovery: "Snow, Rally and Desert Discovery, combined", training: "The 25 Training maps"};
 // on the site itself the sets have their own folders (…/discovery/, …/training/: a copy of this page with <base href="../">);
 // ?set=… still works (local copies, the preview) and on the site moves to the folder
 const SET_PATH = (location.pathname.match(/\/(discovery|training)\/?$/) || [])[1] || "";
@@ -1457,6 +1457,8 @@ document.addEventListener("click", e => { const a = e.target.closest?.("a[href^=
 const DATA = SET ? `data/x/${SET}/` : "data/";
 // the private preview copy inside Claude carries the data but not the ~40 MB of map pictures: there they are left out
 if (PREVIEW) document.documentElement.classList.add("preview");
+// Training is one campaign: no campaign or style filters
+if (SET === "training") ["campMS", "styleMS"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
 // Discovery and Training are tabs after Stats (and Seasonal next to them while one of those is open);
 // switching fades the page out, then the other set loads and fades in
 // the tab row stays the same everywhere: in Discovery / Training the seasonal tabs lead back to the seasonal site
@@ -1590,7 +1592,7 @@ let lastTab = "home";
 const DISC_POS = { "desert.jpg": "--cx:.30;--cy:.53", "rally.jpg": "--cx:.38;--cy:.53", "snow.jpg": "--cx:.31;--cy:.49" };   // where the car sits in each picture
 // Training & Learn card: the Training key art or the Learn picture, random on load, the other one next time
 const TRAIN_POS = { training: "background-image:url(img/training.jpg);--cx:.38;--cy:.48", learn: "background-image:url(img/learn.jpg);--cx:.74;--cy:.72" };
-let TRAIN_BG = Math.random() < .5 ? "training" : "learn";
+let TRAIN_BG = "training";   // "learn" joins the turns once the Learn campaign is on the site
 let DISC_BG = ["desert", "rally", "snow"][Math.floor(Math.random() * 3)] + ".jpg";   // Discovery card picture: a random car, a different one each time Campaigns is opened
 function nextDiscCar() {
   const cars = ["desert.jpg", "rally.jpg", "snow.jpg"].filter(c => c !== DISC_BG);
@@ -1598,7 +1600,6 @@ function nextDiscCar() {
   const a = document.querySelector(".trainlink.disc"); if (!a) return;
   a.classList.remove("disc-desert", "disc-rally", "disc-snow"); a.classList.add("disc-" + DISC_BG.split(".")[0]);
   const bg = a.querySelector(".tl-bg"); if (bg) bg.setAttribute("style", `background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}`);
-  TRAIN_BG = TRAIN_BG === "training" ? "learn" : "training";          // the Training & Learn card takes turns
   const t = document.querySelector(".trainlink:not(.disc)"); if (!t) return;
   t.classList.toggle("tr-learn", TRAIN_BG === "learn");
   const tb = t.querySelector(".tl-bg"); if (tb) tb.setAttribute("style", TRAIN_POS[TRAIN_BG]);
@@ -1928,7 +1929,7 @@ const groupSel = st => {        // which tag groups count under the style filter
 function renderHome() {
   const cur = M.campaigns.length - 1, single = M.campaigns.length === 1, cname = esc(M.campaigns[cur]?.name ?? "");
   const title = SET === "discovery" ? "Every Discovery campaign, one live ranking."
-    : SET === "training" ? "Training and Learn, one ranking."
+    : SET === "training" ? "All 25 Training maps, one ranking."
     : "All seasonal campaigns, one live ranking.";
   const intro = `Points for every top 1,000 time on ${fmt(M.maps.length)} official ${SET ? "" : "seasonal "}maps${single ? "" : `, ${esc(M.campaigns[0].name)} to ${cname}`},
     added up per player from Nadeo's live leaderboards with the in-game campaign formula.`;
@@ -2926,7 +2927,7 @@ function renderCampaigns() {
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
     // after the very first campaigns: ways to the separate Training and Discovery campaigns
-    + `<a class="card trainlink${TRAIN_BG === "learn" ? " tr-learn" : ""}" href="${setHref("training")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="${TRAIN_POS[TRAIN_BG]}"></span></span><span><span class="tl-k">TRAINING &amp; LEARN</span><span class="tl-q">Looking for<br>Training or<br>Learn?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}"></span></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for<br>the Discovery<br>campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
+    + `<a class="card trainlink${TRAIN_BG === "learn" ? " tr-learn" : ""}" href="${setHref("training")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="${TRAIN_POS[TRAIN_BG]}"></span></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for<br>the Training<br>campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}"></span></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for<br>the Discovery<br>campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
