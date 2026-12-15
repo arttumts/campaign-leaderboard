@@ -20,7 +20,7 @@
          -webkit-font-smoothing: antialiased; }
   h1, h2, h3 { color: var(--strong); letter-spacing: -0.02em; }
   button, input, select { font-family: inherit; }
-  header { padding: 28px 24px 8px; max-width: 1320px; margin: 0 auto; }
+  header { padding: 28px 24px 16px; max-width: 1320px; margin: 0 auto; }
   h1 { margin: 0 0 4px; font-size: 26px; font-weight: 600; }
   h1 a.home { color: inherit; text-decoration: none; }
   .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -86,7 +86,7 @@
     #tabs .tabmenu-pop .on::after { display: none; }
   }          /* trying the chosen tab as plain white text */
   #tabs button.on, #tabs .settab.on { font-weight: 600; }
-  .lhero { text-align: center; padding: 64px 0 8px; }
+  .lhero { text-align: center; padding: 42px 0 8px; }
   .lhero-h { margin: 0 auto; font-size: clamp(44px, 7.4vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -.045em; }
   .lhero-h span { background: linear-gradient(90deg, #2e6b5f, var(--accent) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
   .lhero-btn { margin-top: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 17px 54px; border: 0; border-radius: 999px; cursor: pointer;
@@ -164,7 +164,7 @@
   header nav { margin: 14px 0 0; }
   /* wide screens: title, tabs, the ranking filters and the table header stay at the top while scrolling */
   @media (min-width: 900px) and (min-height: 560px) {
-    header { position: sticky; top: 0; z-index: 30; background: var(--bg); padding-bottom: 0; }
+    header { position: sticky; top: 0; z-index: 30; background: var(--bg); padding-bottom: 16px; }
     #ranking .tools { position: sticky; top: var(--hdrH, 0px); z-index: 20; background: var(--bg); padding: 14px 0 12px; margin: -14px 0 0; }
     #ranking .wrap { overflow: visible; }
     #rankTable th { top: calc(var(--hdrH, 0px) + var(--toolsH, 0px)); z-index: 10; }
