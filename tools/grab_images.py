@@ -49,7 +49,10 @@ try:
 except Exception as e:
     print("ERR training meta", e)
 cands += [("ubi_20th_anniversary.jpg", "https://staticctf.ubisoft.com/J3yJr34U2pZ2Ieem48Dwy9uqj5PNUQTn/5Yqc2u89IMrUfnRMCJXeF4/d7ad4472eb678a5ac48f29d5ae51e06d/UN_Trackmania20YearAnniversary_Thumbnail.jpg"),
-          ("yt_20th_anniversary.jpg", "https://i.ytimg.com/vi/z8RQqBqfhF4/maxresdefault.jpg")]
+          ("yt_20th_anniversary.jpg", "https://i.ytimg.com/vi/z8RQqBqfhF4/maxresdefault.jpg"),
+          ("learn_27NewsH-LEARN.jpg", "https://blog.trackmania.com//uploads/2026/12/27NewsH-LEARN.jpg"),
+          ("learn_Update27-KV.jpg", "https://blog.trackmania.com//uploads/2026/12/Update27-KV.jpg"),
+          ("learn_MainKV-Update27.jpg", "https://blog.trackmania.com//uploads/2026/12/MainKV-Update27.jpg")]
 for fn, u in cands:
     try:
         r = requests.get(u, headers=UA, timeout=30)
