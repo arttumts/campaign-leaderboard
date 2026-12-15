@@ -40,7 +40,7 @@ for fn, u in cands:
         print("ERR", u, e)
 
 # the blog's whole media library (WordPress): every upload whose name mentions a key art or one of the cars
-for q in ("keyart", "snow", "rally", "desert"):
+for q in ("keyart", "snow", "rally", "desert", "winter", "spring", "summer", "fall", "campaign", "season", "wallpaper", "banner", "header", "trackmania", "royal", "nolog", "bg"):
     for page in range(1, 6):
         try:
             r = requests.get("https://blog.trackmania.com/wp-json/wp/v2/media", params={"search": q, "per_page": 100, "page": page}, headers=UA, timeout=30)
@@ -53,7 +53,8 @@ for q in ("keyart", "snow", "rally", "desert"):
             u = it.get("source_url", "")
             print("MEDIA", q, it.get("date", "")[:10], it.get("media_details", {}).get("width"), "x", it.get("media_details", {}).get("height"), u)
             name = u.rsplit("/", 1)[-1]
-            if any(k in name.upper() for k in ("KEYART", "SNOW", "RALLY", "DESERT")) and not (out / f"wp_{name}").exists():
+            w = it.get("media_details", {}).get("width") or 0
+            if w >= 1280 and it.get("mime_type", "").startswith("image") and not (out / f"wp_{name}").exists():
                 try:
                     rr = requests.get(u, headers=UA, timeout=60)
                     if rr.ok: (out / f"wp_{name}").write_bytes(rr.content)
