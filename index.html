@@ -759,6 +759,7 @@
   .fullprof { flex: none; margin-top: 4px; background: var(--panel2); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 13px;
               padding: 7px 12px; border-radius: 8px; cursor: pointer; }
   .fullprof:hover { border-color: var(--accent); color: var(--accent); }
+  .fhead h2.tofull { cursor: pointer; transition: color .15s; } .fhead h2.tofull:hover { color: var(--accent); }   /* the name opens the full profile too */
   .fmaps { table-layout: fixed; } .fmaps td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fmaps .c-rk { width: 70px; } .fmaps .c-tm { width: 96px; } .fmaps .c-df { width: 90px; } .fmaps .c-pt { width: 84px; } .fmaps .c-dt { width: 130px; }
   /* profile tables: the name column takes 30%, the number columns share the rest evenly */
@@ -2483,6 +2484,7 @@ async function playerPage(r, f, push = true) {
     <h3 class="sub-h">${esc(f.label)} <span class="muted" style="font-weight:400;font-size:13px">· ${fmt(f.sel.length)} map${f.sel.length === 1 ? "" : "s"}</span></h3>`;
   const wire = () => {
     B.querySelector(".fullprof").onclick = () => openPlayer(r);
+    const nm = B.querySelector(".fhead h2"); if (nm) { nm.classList.add("tofull"); nm.title = "Full profile"; nm.onclick = () => openPlayer(r); }
     B.querySelector(".backlink").onclick = goBackToTab; };
   B.innerHTML = head + `<div class="muted">Loading …</div>`; wire();
   const cis = [...new Set(f.sel.map(mi => M.maps[mi].c))];
