@@ -43,7 +43,7 @@ try:
     ids = list(dict.fromkeys(m for _, m in mids))
     for i in range(0, len(ids), 50):
         r = api.get(f"{fetch.CORE}/maps/", audience="NadeoServices", params={"mapIdList": ",".join(ids[i:i + 50])})
-        for k, m in enumerate(r.json()):
+        for k, m in enumerate(r):
             if m.get("thumbnailUrl"):
                 cands.append((f"training_{i + k + 1:02d}_{(m.get('name') or '').replace(' ', '_')[:30]}.jpg", m["thumbnailUrl"]))
 except Exception as e:
