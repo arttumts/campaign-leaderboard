@@ -404,7 +404,11 @@
   .tl-row b i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c), .6); }
   .tl-row b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tl-row small { color: var(--muted); font-size: 12px; }
-  .tl-row.fut b, .tl-row.fut time { opacity: .6; }
+  .tl-futbtn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 22px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--muted);
+    font: inherit; font-size: 13px; text-align: left; cursor: pointer; transition: color .15s; }
+  .tl-futbtn b { font-weight: 700; letter-spacing: .02em; } .tl-futbtn small { font-size: 12px; padding: 1px 7px; border-radius: 99px; background: var(--panel2); }
+  .tl-futbtn svg { width: 10px; height: 6px; margin-left: auto; transition: transform .2s; } .tl-futbtn.open svg { transform: rotate(180deg); }
+  .tl-futbtn:hover, .tl-futbtn.open { color: var(--strong); }
   .tl-row.on { background: var(--panel2); }
   .tl-row.on b span { white-space: normal; }
   .tl-exp { margin: 0 22px 10px; padding: 4px 0 14px 132px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, .06)); }
@@ -3427,7 +3431,7 @@ const TIMELINE = [
 ];
 const TL_KINDS = {game: ["Game", "143, 220, 198"], car: ["Cars", "245, 166, 35"], physics: ["Physics", "232, 84, 84"], feature: ["Features", "96, 160, 255"], esports: ["Esports", "230, 207, 140"], community: ["Community", "170, 150, 255"], incident: ["Incidents", "236, 110, 180"], staff: ["Nadeo staff", "120, 205, 225"]};
 const TL_SEASON = {winter: "78, 128, 206", spring: "196, 92, 116", summer: "191, 208, 60", fall: "232, 92, 23"};
-const tlState = {off: new Set(), sel: null, drawn: false, zoom: 1};
+const tlState = {off: new Set(), sel: null, drawn: false, zoom: 1, fut: false};
 const tlDay = (t, m) => new Date(t).toLocaleDateString("en-GB", m ? {month: "long", year: "numeric"} : {day: "numeric", month: "long", year: "numeric"});
 function renderTimeline() {
   const box = $("tlScroll"); if (!box || !M) return;
@@ -3516,14 +3520,19 @@ function tlList() {
   if (!tlState.off.has("campaign")) M.campaigns.forEach((c, ci) => { if (c.start) rows.push({d: new Date(c.start * 1000).toISOString().slice(0, 10), id: "c" + ci,
     t: c.name, c: TL_SEASON[seasonOf(ci)] || TL_SEASON.fall, k: "Campaign"}); });
   rows.sort((a, b) => b.d.localeCompare(a.d));
+  // coming events sit behind one "Upcoming" row at the top (opened automatically when one of them is picked)
+  const fut = rows.filter(r => r.d > today), past = rows.filter(r => r.d <= today);
+  if (fut.some(r => r.id === tlState.sel)) tlState.fut = true;
   let h = "", yr = "";
-  rows.forEach(r => { if (r.d.slice(0, 4) !== yr) { yr = r.d.slice(0, 4); h += `<h4>${yr}</h4>`; }
+  if (fut.length) h += `<button type="button" class="tl-futbtn${tlState.fut ? " open" : ""}" aria-expanded="${tlState.fut}"><b>Upcoming</b><small>${fut.length}</small><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  (tlState.fut ? rows : past).forEach(r => { if (r.d.slice(0, 4) !== yr) { yr = r.d.slice(0, 4); h += `<h4>${yr}</h4>`; }
     const t = Date.parse(r.d + "T12:00:00Z"), on = tlState.sel === r.id;
-    h += `<button type="button" class="tl-row${r.d > today ? " fut" : ""}${on ? " on" : ""}" data-tlrow="${r.id}" aria-expanded="${on}" style="--c:${r.c}"><time>${new Date(t).toLocaleDateString("en-GB", r.m ? {month: "short", year: "numeric"} : {day: "numeric", month: "short", year: "numeric"})}</time>
+    h += `<button type="button" class="tl-row${on ? " on" : ""}" data-tlrow="${r.id}" aria-expanded="${on}" style="--c:${r.c}"><time>${new Date(t).toLocaleDateString("en-GB", r.m ? {month: "short", year: "numeric"} : {day: "numeric", month: "short", year: "numeric"})}</time>
       <b><i></i><span>${esc(r.t)}</span></b><small>${r.k}</small></button>${on ? tlCard(r.id) : ""}`; });
   const det = $("tlDetail"), keep = det.querySelector(".tl-list")?.scrollTop || 0;
   det.innerHTML = rows.length ? `<div class="tl-list">${h}</div>` : "";
   if (det.firstChild) det.firstChild.scrollTop = keep;
+  det.querySelector(".tl-futbtn")?.addEventListener("click", () => { tlState.fut = !tlState.fut; if (!tlState.fut && fut.some(r => r.id === tlState.sel)) tlClose(); tlList(); });
   det.querySelectorAll("[data-tlrow]").forEach(b => b.onclick = () => { const id = b.dataset.tlrow; tlState.sel === id ? tlClose() : tlOpen(id, "line"); });
   det.querySelector("[data-tlopen]")?.addEventListener("click", ev => openCampaign(+ev.currentTarget.dataset.tlopen, -1, null, true));
   det.querySelectorAll("[data-tlmap]").forEach(b => b.onclick = () => { const mi = +b.dataset.tlmap; openCampaign(M.maps[mi].c, -1, mi, true); });
