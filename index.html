@@ -38,10 +38,7 @@
   @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
   h1 a.home:hover { opacity: .85; }
   h1 span { color: var(--accent); }
-  /* new look (after passes.com): faint column lines behind everything, the title and tabs in one floating bar, a big headline on the front page */
-  body::before { content: ""; position: fixed; inset: 0 max(0px, calc(50% - 640px)); z-index: -1; pointer-events: none;
-    border-left: 1px solid rgba(255, 255, 255, .045); border-right: 1px solid rgba(255, 255, 255, .045);
-    background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / 6 - 1px), rgba(255, 255, 255, .03) calc(100% / 6 - 1px), rgba(255, 255, 255, .03) calc(100% / 6)); }
+  /* new look (after passes.com): the title and tabs in one floating bar, a big headline on the front page */
   .topbar { display: flex; align-items: center; gap: 12px 24px; padding: 7px 8px 7px 18px; border-radius: 999px;
     background: rgba(20, 20, 23, .82); border: 1px solid rgba(255, 255, 255, .08); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
@@ -63,7 +60,6 @@
   .lhero-btn:active { transform: translateY(0) scale(.98); }
   body[data-tab="home"] #infobar { display: none; }
   @media (max-width: 760px) {
-    body::before { display: none; }
     .topbar { flex-wrap: wrap; border-radius: 22px; padding: 10px 10px 8px 16px; }
     header nav#tabs { margin: 0 -10px 0 -16px; padding: 0 10px 0 12px; width: calc(100% + 26px); overflow-x: auto; }
     #tabs button, #tabs .settab { padding: 7px 12px; font-size: 13.5px; }
