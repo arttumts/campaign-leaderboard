@@ -77,11 +77,11 @@
   .tabmenu.open .tabmenu-btn svg { transform: rotate(180deg); }
   #tabs .tabmenu.on .tabmenu-btn, #tabs .tabmenu.open .tabmenu-btn { color: var(--strong); }
   #tabs .tabmenu.on .tabmenu-btn { font-weight: 600; }
-  .tabmenu-pop { position: absolute; top: calc(100% + 12px); left: 50%; z-index: 50; min-width: 210px; padding: 6px; display: flex; flex-direction: column;
+  .tabmenu-pop { position: absolute; top: calc(100% + 12px); right: -8px; z-index: 50; min-width: 210px; padding: 6px; display: flex; flex-direction: column;
     background: #141417; border: 1px solid rgba(255, 255, 255, .08); border-radius: 16px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8);
-    opacity: 0; visibility: hidden; transform: translate(-50%, -6px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
+    opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
   .tabmenu-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }      /* keeps the menu open while the pointer crosses the gap */
-  .tabmenu.open .tabmenu-pop { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .18s, transform .18s; }
+  .tabmenu.open .tabmenu-pop { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity .18s, transform .18s; }
   #tabs .tabmenu-pop button, #tabs .tabmenu-pop .settab { display: flex; align-items: center; width: 100%; text-align: left; padding: 10px 14px; border-radius: 10px; }
   #tabs .tabmenu-pop button:hover, #tabs .tabmenu-pop .settab:hover { background: rgba(255, 255, 255, .05); }
   #tabs .tabmenu-pop .on { font-weight: 600; }
@@ -1064,6 +1064,9 @@
   <nav id="tabs">
     <button data-tab="home" class="on" hidden>Home</button>
     <button data-tab="ranking">Ranking</button>
+    <button data-tab="campaigns">Campaigns</button>
+    <button data-tab="stats">Stats</button>
+    <button data-tab="timeline">Timeline</button>
     <div class="tabmenu" id="lbMenu">
       <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">Leaderboards<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabmenu-pop" role="menu">
@@ -1073,9 +1076,6 @@
         <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training</a>
       </div>
     </div>
-    <button data-tab="campaigns">Campaigns</button>
-    <button data-tab="stats">Stats</button>
-    <button data-tab="timeline">Timeline</button>
     <span class="tab-ind" aria-hidden="true"></span>
   </nav>
   </div>
