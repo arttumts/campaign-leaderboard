@@ -44,7 +44,13 @@
     -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
   /* front page: the header is see-through and the bar floats over the page while it scrolls underneath, blurred */
   #ranking { scroll-margin-top: calc(var(--hdrH, 90px) - 14px); }
-  body[data-tab="home"] #ranking:not(.hidden) { margin-top: 56px; }
+  body[data-tab="home"] #ranking:not(.hidden) { margin-top: 96px; }
+  /* front page: once the ranking reaches the bar, the header turns solid, so the table scrolls away under it instead of showing through */
+  body.rank-on[data-tab="home"] header { background: var(--bg); }
+  @media (min-width: 900px) and (min-height: 560px) {
+    body[data-tab="home"] #ranking .tools { top: calc(var(--hdrH, 0px) - 14px); }
+    body[data-tab="home"] #rankTable th { top: calc(var(--hdrH, 0px) - 14px + var(--toolsH, 0px)); }
+  }
   body[data-tab="home"] header { position: sticky; top: -14px; z-index: 30; background: transparent; }
   .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
   .topbar h1 a.home { white-space: pre; }
@@ -1497,6 +1503,12 @@ function closeLbMenu() { const m = document.getElementById("lbMenu"); if (!m) re
   document.addEventListener("click", e => { if (!m.contains(e.target)) closeLbMenu(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeLbMenu(); });
 })();
+// front page: the header turns solid from the point where the ranking's filter row meets it
+addEventListener("scroll", () => {
+  const r = $("ranking"), on = document.body.dataset.tab === "home" && !r.classList.contains("hidden")
+    && r.getBoundingClientRect().top <= document.querySelector("header").getBoundingClientRect().bottom + 1;
+  document.body.classList.toggle("rank-on", on);
+}, {passive: true});
 // slide the pill behind the chosen tab (instantly when the page opens or the window is resized)
 function moveTabInd(still) {
   const ind = document.querySelector("#tabs .tab-ind"), on = document.querySelector("#tabs > button.on:not([hidden])") || (document.querySelector("#lbMenu.on") && document.querySelector("#lbMenu .tabmenu-btn"));
