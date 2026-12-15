@@ -137,10 +137,17 @@
   .card.trainlink.disc-snow { --tc: 232, 78, 88; --tbg: #221416; }       /* Snow: red */
   /* a dim, blurred key art behind the text (Discovery: one of the three cars at random on each load) */
   .card.trainlink { position: relative; overflow: hidden; isolation: isolate; }
-  .trainlink .tl-bg { position: absolute; inset: -12px; z-index: -2; background: center / cover no-repeat; filter: blur(3px) saturate(1.2); opacity: .62; transform: scale(1.04); transition: opacity .3s, transform .5s; }
+  /* the picture is framed on its car: --cx/--cy = where the car sits in the picture, placed at --tx/--ty of the card, never leaving a gap */
+  .trainlink .tl-bgw { position: absolute; inset: -10px; z-index: -2; container-type: size; pointer-events: none; }
+  .trainlink .tl-bg { --s: 1.6; --tx: .62; --ty: .6; --w: max(calc(var(--s) * 100cqw), calc(100cqh * 1.7778)); --h: calc(var(--w) * .5625);
+    position: absolute; width: var(--w); height: var(--h);
+    left: clamp(calc(100cqw - var(--w)), calc(var(--tx) * 100cqw - var(--cx) * var(--w)), 0px);
+    top: clamp(calc(100cqh - var(--h)), calc(var(--ty) * 100cqh - var(--cy) * var(--h)), 0px);
+    background: center / cover no-repeat; filter: blur(3px) saturate(1.2); opacity: .62; transform-origin: calc(var(--cx) * 100%) calc(var(--cy) * 100%); transition: opacity .3s, transform .5s; }
   .card.trainlink::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: linear-gradient(100deg, rgba(20, 20, 23, .88) 0%, rgba(20, 20, 23, .5) 55%, rgba(20, 20, 23, .1) 100%), linear-gradient(0deg, rgba(20, 20, 23, .6), transparent 40%); }
-  .card.trainlink:hover .tl-bg { opacity: .8; transform: scale(1.08); }
+    background: linear-gradient(100deg, rgba(20, 20, 23, .85) 0%, rgba(20, 20, 23, .45) 45%, rgba(20, 20, 23, 0) 80%), linear-gradient(0deg, rgba(20, 20, 23, .5), transparent 35%); }
+  @media (max-width: 600px) { .trainlink .tl-bg { --s: 1.35; --tx: .7; --ty: .5; } }   /* wide, low cards on phones: the whole picture fits, car to the right */
+  .card.trainlink:hover .tl-bg { opacity: .8; transform: scale(1.04); }
   .card.trainlink { transition: border-color .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
   .card.trainlink:hover, .card.trainlink:focus-visible { border-color: rgba(var(--tc), .55); transform: translateY(-2px); outline: none; }   /* same as the campaign cards: lit edge and a small lift, no outer glow */
   .trainlink .tl-k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; color: rgb(var(--tc)); }
@@ -1545,6 +1552,7 @@ function init() {
 const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"];
 let lastTab = "home";
 // "Leaderboards" menu in the top bar: Maps, Countries, Discovery, Training. Opens on hover or click (on phones its items sit in the row)
+const DISC_POS = { "desert.jpg": "--cx:.30;--cy:.53", "rally.jpg": "--cx:.38;--cy:.53", "snow.jpg": "--cx:.31;--cy:.49" };   // where the car sits in each picture
 const DISC_BG = ["desert", "rally", "snow"][Math.floor(Math.random() * 3)] + ".jpg";   // Discovery card picture, picked once per page load
 function lbMenuOn() { const m = document.getElementById("lbMenu"); if (m) m.classList.toggle("on", !!m.querySelector(".tabmenu-pop .on")); }
 function closeLbMenu() { const m = document.getElementById("lbMenu"); if (!m) return; m.classList.remove("open"); m.querySelector(".tabmenu-btn").setAttribute("aria-expanded", "false"); }
@@ -2829,7 +2837,7 @@ function renderCampaigns() {
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
     // after the very first campaigns: ways to the separate Training and Discovery campaigns
-    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-bg" style="background-image:url(img/training.jpg)" aria-hidden="true"></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG})" aria-hidden="true"></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
+    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/training.jpg);--cx:.38;--cy:.48"></span></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}"></span></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
