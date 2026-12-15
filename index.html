@@ -133,6 +133,11 @@
     --tc: 143, 220, 198; --tbg: #16201d; border: 1px solid rgba(var(--tc), .25);
     background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
   .card.trainlink.disc { --tc: 232, 166, 93; --tbg: #211b15; }      /* Discovery: the colour of the car in the picture (Rally orange) */
+  /* Learn isn't fetched yet: a "coming soon" tag on the card and a greyed item in the Leaderboards menu */
+  .tl-soon { position: absolute; top: 16px; right: 16px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .02em;
+    color: var(--strong); background: rgba(20, 20, 23, .55); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  #tabs .settab.soon { cursor: default; color: var(--idle); gap: 10px; } #tabs .settab.soon:hover { background: none; color: var(--idle); }
+  #tabs .settab.soon em { margin-left: auto; font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: var(--muted); }
   .card.trainlink.tr-learn { --tc: 96, 214, 120; --tbg: #13201a; }      /* Learn picture: green */
   .card.trainlink.disc-desert { --tc: 236, 202, 62; --tbg: #201e12; }    /* Desert: yellow */
   .card.trainlink.disc-snow { --tc: 232, 78, 88; --tbg: #221416; }       /* Snow: red */
@@ -1151,6 +1156,7 @@
         <button data-tab="countries">Countries</button>
         <span class="tabmenu-sep" aria-hidden="true"></span>
         <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training</a>
+        <span class="settab soon" aria-disabled="true">Learn<em>Coming soon</em></span>
       </div>
     </div>
     <span class="tab-ind" aria-hidden="true"></span>
@@ -1462,13 +1468,13 @@ if (SET === "training") ["campMS", "styleMS"].forEach(id => { const el = documen
 // Discovery and Training are tabs after Stats (and Seasonal next to them while one of those is open);
 // switching fades the page out, then the other set loads and fades in
 // the tab row stays the same everywhere: in Discovery / Training the seasonal tabs lead back to the seasonal site
-document.querySelectorAll("#tabs .settab").forEach(a => { a.classList.toggle("on", a.dataset.set === SET); if (a.dataset.set === "") a.remove(); });
+document.querySelectorAll("#tabs .settab:not(.soon)").forEach(a => { a.classList.toggle("on", a.dataset.set === SET); if (a.dataset.set === "") a.remove(); });
 moveTabInd(true);
 if (SET) document.querySelectorAll("#tabs button.on").forEach(b => b.classList.remove("on"));
 lbMenuOn();
 (() => {
   try { if (sessionStorage.getItem("setSwitch")) { sessionStorage.removeItem("setSwitch"); document.body.classList.add("arriving"); } } catch (e) {}
-  document.querySelectorAll("#tabs .settab").forEach(a => a.onclick = e => {
+  document.querySelectorAll("#tabs .settab:not(.soon)").forEach(a => a.onclick = e => {
     if (a.classList.contains("on") || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
     document.body.classList.add("leaving");
@@ -1477,7 +1483,7 @@ lbMenuOn();
   addEventListener("pageshow", e => { if (e.persisted) document.body.classList.remove("leaving"); });
 })();
 document.querySelector("h1 a.home").href = setHref("");          // the title always leads to the seasonal front page
-document.querySelectorAll("#tabs .settab").forEach(a => a.href = setHref(a.dataset.set));
+document.querySelectorAll("#tabs .settab:not(.soon)").forEach(a => a.href = setHref(a.dataset.set));
 document.querySelector("h1 a.home").addEventListener("click", e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || !M || SET) return;
   e.preventDefault(); showTab("home"); try { history.pushState(null, "", listHash()); } catch (e2) {} scrollTo({top: 0, behavior: "smooth"}); });
@@ -1592,7 +1598,7 @@ let lastTab = "home";
 const DISC_POS = { "desert.jpg": "--cx:.30;--cy:.53", "rally.jpg": "--cx:.38;--cy:.53", "snow.jpg": "--cx:.31;--cy:.49" };   // where the car sits in each picture
 // Training & Learn card: the Training key art or the Learn picture, random on load, the other one next time
 const TRAIN_POS = { training: "background-image:url(img/training.jpg);--cx:.38;--cy:.48", learn: "background-image:url(img/learn.jpg);--cx:.74;--cy:.72" };
-let TRAIN_BG = "training";   // "learn" joins the turns once the Learn campaign is on the site
+let TRAIN_BG = Math.random() < .5 ? "training" : "learn";
 let DISC_BG = ["desert", "rally", "snow"][Math.floor(Math.random() * 3)] + ".jpg";   // Discovery card picture: a random car, a different one each time Campaigns is opened
 function nextDiscCar() {
   const cars = ["desert.jpg", "rally.jpg", "snow.jpg"].filter(c => c !== DISC_BG);
@@ -1600,6 +1606,7 @@ function nextDiscCar() {
   const a = document.querySelector(".trainlink.disc"); if (!a) return;
   a.classList.remove("disc-desert", "disc-rally", "disc-snow"); a.classList.add("disc-" + DISC_BG.split(".")[0]);
   const bg = a.querySelector(".tl-bg"); if (bg) bg.setAttribute("style", `background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}`);
+  TRAIN_BG = TRAIN_BG === "training" ? "learn" : "training";          // the Training & Learn card takes turns
   const t = document.querySelector(".trainlink:not(.disc)"); if (!t) return;
   t.classList.toggle("tr-learn", TRAIN_BG === "learn");
   const tb = t.querySelector(".tl-bg"); if (tb) tb.setAttribute("style", TRAIN_POS[TRAIN_BG]);
@@ -2927,7 +2934,7 @@ function renderCampaigns() {
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
     // after the very first campaigns: ways to the separate Training and Discovery campaigns
-    + `<a class="card trainlink${TRAIN_BG === "learn" ? " tr-learn" : ""}" href="${setHref("training")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="${TRAIN_POS[TRAIN_BG]}"></span></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for<br>the Training<br>campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}"></span></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for<br>the Discovery<br>campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
+    + `<a class="card trainlink${TRAIN_BG === "learn" ? " tr-learn" : ""}" href="${setHref("training")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="${TRAIN_POS[TRAIN_BG]}"></span></span><span><span class="tl-k">TRAINING &amp; LEARN</span><span class="tl-soon">Learn coming soon</span><span class="tl-q">Looking for<br>Training or<br>Learn?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}"></span></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for<br>the Discovery<br>campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
