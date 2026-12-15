@@ -236,12 +236,12 @@ def get_campaigns(api: Nadeo):
 
 
 # Other official Nadeo campaigns, each shown as its own separate set on the site (own points, ranking and pages):
-# the alt-car Discovery campaigns (club "UBISOFT NADEO") and the Training maps (Nadeo-made, 2021). A set can also take
-# a campaign of its own type with "live": [(path, name)], e.g. ("/api/token/campaign/learn", "Learn") for the Learn campaign.
+# the alt-car Discovery campaigns (club "UBISOFT NADEO"), and Training (the Nadeo-made maps of 2021) together with the
+# Learn campaign (Update 2027, December 2026: its own campaign type in live-services, taken with "live": [(path, name)]).
 EXTRA_SETS = {
     "discovery": {"title": "Discovery", "club": [(150, 55779, "Snow Discovery"), (150, 61394, "Rally Discovery"),
                                                  (150, 68071, "Desert Discovery")]},
-    "training": {"title": "Training", "uids": [
+    "training": {"title": "Training", "live": [("/api/token/campaign/learn", "Learn")], "uids": [
         "olsKnq_qAghcVAnEkoeUnVHFZei", "btmbJWADQOS20ginP9DJ0i8sh3f", "lNP8O0sqatiHqecUXrhH65rpQ8a", "ga3zTKvSo7yJca60Ry_Z003L031",
         "xSOA3Fs8k3bGNHFQhwskyAjN3Nh", "LcBa4OZLeElnJksgbBEpQggitsh", "vTqUpE1iiXupNABp5Mfx0YOf33j", "OeJCW8sHENIcYscK8o5zVHAxADd",
         "us4gaCDQSxmjVMtp5nYfReezTqh", "DyNBxhQ6006991FwvVOaBX9Gcv1", "PhJGvGjkCaw299rBhVsEhNJKX1", "AJFJd6yABuSMfgJGc8UpWRwUVa0",
