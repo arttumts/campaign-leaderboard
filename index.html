@@ -130,7 +130,7 @@
   .st-runs .num { text-align: right; }
   .sp-ok { color: var(--muted); } .sp-warn { color: #e6cf8c; }
   .card.trainlink { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 22px 24px; text-decoration: none; color: var(--text);
-    --tc: 143, 220, 198; --tbg: #16201d; border: 1px solid rgba(var(--tc), .25); transition: border-color .2s, box-shadow .2s;
+    --tc: 143, 220, 198; --tbg: #16201d; border: 1px solid rgba(var(--tc), .25);
     background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
   .card.trainlink.disc { --tc: 232, 166, 93; --tbg: #211b15; }      /* Discovery: warm sand colour (Desert, Rally) */
   /* a dim, blurred key art behind the text (Discovery: one of the three cars at random on each load) */
@@ -139,7 +139,8 @@
   .card.trainlink::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background: linear-gradient(100deg, rgba(20, 20, 23, .88) 0%, rgba(20, 20, 23, .5) 55%, rgba(20, 20, 23, .1) 100%), linear-gradient(0deg, rgba(20, 20, 23, .6), transparent 40%); }
   .card.trainlink:hover .tl-bg { opacity: .8; transform: scale(1.08); }
-  .card.trainlink:hover { border-color: rgba(var(--tc), .5); box-shadow: 0 0 40px -14px rgba(var(--tc), .5); }
+  .card.trainlink { transition: border-color .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
+  .card.trainlink:hover, .card.trainlink:focus-visible { border-color: rgba(var(--tc), .55); transform: translateY(-2px); outline: none; }   /* same as the campaign cards: lit edge and a small lift, no outer glow */
   .trainlink .tl-k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; color: rgb(var(--tc)); }
   .trainlink .tl-q { display: block; margin-top: 8px; font-size: 24px; line-height: 1.15; font-weight: 700; color: var(--strong); letter-spacing: -.02em; }
   .trainlink .tl-go { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--strong); }
