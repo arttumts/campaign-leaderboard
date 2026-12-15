@@ -99,6 +99,12 @@
   .sitefoot { max-width: 1272px; margin: 24px auto 0; padding: 26px 0 34px; display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap;
     border-top: 1px solid rgba(255, 255, 255, .07); font-size: 13px; color: var(--muted); text-align: left; line-height: 1.5; }
   .sitefoot:empty { display: none; }
+  .card.trainlink { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; padding: 22px 24px; text-decoration: none; color: var(--text);
+    background: transparent; border: 1px dashed rgba(255, 255, 255, .14); transition: border-color .2s, background .2s; }
+  .card.trainlink:hover { border-color: rgba(143, 220, 198, .5); background: rgba(143, 220, 198, .04); }
+  .trainlink .tl-q { font-size: 17px; font-weight: 600; color: var(--strong); letter-spacing: -.01em; }
+  .trainlink .tl-go { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 999px; background: var(--strong); color: #101012; font-size: 13.5px; font-weight: 600; }
+  .trainlink .tl-go svg { transition: transform .2s; } .trainlink:hover .tl-go svg { transform: translateX(3px); }
   .sf-name { font-weight: 700; color: var(--strong); letter-spacing: -.01em; } .sf-name span { color: var(--accent); }
   @media (max-width: 1320px) { .sitefoot { margin-left: 24px; margin-right: 24px; } }
   @media (max-width: 640px) { .sitefoot { margin-left: 16px; margin-right: 16px; flex-direction: column; align-items: flex-start; } }
@@ -2707,7 +2713,9 @@ function renderCampaigns() {
   const years = {};
   M.campaigns.forEach((c, i) => { const [season, year] = c.name.split(" "); (years[year] ??= {})[season] = i; });
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
-    `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("");
+    `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
+    // after the very first campaigns: a way to the separate Training campaign
+    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-q">Looking for the Training campaign?</span><span class="tl-go">Open Training ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
