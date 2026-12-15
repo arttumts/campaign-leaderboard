@@ -262,10 +262,10 @@ def get_extra_sets(api):
         if "uids" in spec:
             camps.append({"name": spec["title"], "start": 0, "end": 0,
                           "maps": [{"uid": u, "name": f"{spec['title']} - {i + 1:02d}"} for i, u in enumerate(spec["uids"])]})
-        for path, name in spec.get("live", []):          # a campaign of its own type (e.g. Learn): asked every run, it may grow
+        for lpath, name in spec.get("live", []):          # a campaign of its own type (e.g. Learn): asked every run, it may grow
             old = next((c for c in saved.get(key, []) if c.get("name") == name), None)
             try:
-                c = api.get(f"{LIVE}{path}", params={"offset": 0, "length": 1})["campaignList"][0]
+                c = api.get(f"{LIVE}{lpath}", params={"offset": 0, "length": 1})["campaignList"][0]
                 maps = sorted(c.get("playlist", []), key=lambda m: m["position"])
                 camps.append({"id": c["id"], "name": name, "start": c.get("startTimestamp") or c.get("publicationTimestamp") or 0, "end": 0,
                               "maps": [{"uid": m["mapUid"], "name": f"{name} - {m['position'] + 1:02d}"} for m in maps]})
