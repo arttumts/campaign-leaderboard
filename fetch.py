@@ -1376,6 +1376,29 @@ def wr_only():
     print(f"Done ({api.requests} Nadeo requests).", flush=True)
 
 
+def write_status(campaigns, extra_maps, map_states, now, t_start, run):
+    """data/status.json for the site's Status page: how up to date each part of the fetch is, and the latest runs
+    (kept in state/runlog.json, newest first, the last 60)."""
+    run = {"t": datetime.fromtimestamp(t_start, timezone.utc).isoformat(timespec="seconds"),
+           "sec": round(time.time() - t_start), **run}
+    log = [run] + load_json(STATE / "runlog.json", [])[:59]
+    save_json(STATE / "runlog.json", log)
+    current = max(campaigns, key=lambda c: c["start"] or 0)
+    seasonal = [m for c in campaigns for m in c["maps"]]
+    def stats(maps, seg):
+        ages = sorted((now - map_states.get(m["uid"], {})[seg]["t"]) / 86400 for m in maps if seg in map_states.get(m["uid"], {}))
+        return {"maps": len(maps), "have": len(ages), "oldestDays": round(ages[-1], 2) if ages else None,
+                "newestDays": round(ages[0], 2) if ages else None}
+    parts = [{"key": "current", "name": f"{current['name']}, ranks 1–100", "every": "Every hour", **stats(current["maps"], "A")}]
+    every = seasonal + list(extra_maps)
+    parts.append({"key": "A", "name": "All maps, ranks 1–100", "every": "Every night", **stats(every, "A")})
+    parts.append({"key": "B", "name": "All maps, ranks 101–1,000", "every": "Every week (Sunday night)", **stats(every, "B")})
+    if "C" in SEGMENTS:
+        parts.append({"key": "C", "name": f"All maps, ranks 1,001–{DEPTH:,}", "every": f"{C_PER_RUN} maps a night, each map every {C_DAYS:g} days",
+                      "rotationDays": C_DAYS, **stats(every, "C")})
+    save_json(OUT / "status.json", {"generated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "parts": parts, "runs": log})
+
+
 def main():
     if os.getenv("ONLY_WR") == "1":
         return wr_only()
@@ -1384,6 +1407,7 @@ def main():
     api = Nadeo()
     accounts = Accounts()
     now = time.time()
+    t_start = time.time()
 
     print("Fetching campaigns …", flush=True)
     campaigns = get_campaigns(api)
@@ -1413,6 +1437,10 @@ def main():
     finally:
         accounts.save()
     print(f"Fetched {done} segments with {api.requests} requests.", flush=True)
+    got = {}
+    for m, seg in jobs[:done]:
+        got[seg] = got.get(seg, 0) + 1
+    budget_hit = done < len(jobs)
 
     countries = zone_countries(api)
     mapinfo = map_info(api, [m["uid"] for c in every for m in c["maps"]])
@@ -1432,6 +1460,8 @@ def main():
     generated = datetime.now(timezone.utc).isoformat(timespec="minutes")
     meta, _ = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx)
     print(f"Done: {meta['players']} players with points, {len(meta['countries'])} countries.", flush=True)
+    write_status(campaigns, extra_maps, map_states, now, t_start, {
+        "mode": RANKS or "default", "segments": got, "due": len(jobs), "requests": api.requests, "budgetHit": budget_hit})
 
 
 if __name__ == "__main__":
