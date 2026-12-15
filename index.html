@@ -2737,8 +2737,8 @@ function renderCampaigns() {
   M.campaigns.forEach((c, i) => { const [season, year] = c.name.split(" "); (years[year] ??= {})[season] = i; });
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
-    // after the very first campaigns: a way to the separate Training campaign
-    + `<a class="card trainlink" href="${setHref("training")}"><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
+    // after the very first campaigns: ways to the separate Training and Discovery campaigns
+    + `<a class="card trainlink" href="${setHref("training")}"><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink" href="${setHref("discovery")}"><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
