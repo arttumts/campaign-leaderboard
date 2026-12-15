@@ -867,7 +867,9 @@
     cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s, background .15s; }
   .ms-match button:hover { color: var(--text); }
   .ms-match button.on { background: rgba(255, 255, 255, .1); color: var(--strong); }
-  .ms-opt.zero { opacity: .4; }
+  .ms-opt.zero { opacity: .4; cursor: not-allowed; }
+  .ms-match button:disabled { opacity: .35; cursor: not-allowed; color: var(--muted); }
+  .ms-tot { margin-left: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .ms-hint { flex: 1; color: var(--muted); font-size: 12px; white-space: nowrap; }
   .ms-clear { background: none; border: 0; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; padding: 4px 6px; }
   .ms-clear:hover { color: var(--text); }
@@ -1534,7 +1536,7 @@ function init() {
   MS.camp = multiSelect($("campMS"), {allLabel: "All campaigns", noun: "campaigns",
     items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
     onChange: () => { shown = 100; renderRanking(); }});
-  MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(() => MS.camp.state),
+  MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(() => MS.camp.state), totalCount: styleTotalCount(() => MS.camp.state),
     items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
     onChange: () => { shown = 100; renderRanking(); }});
   MS.country = multiSelect($("countryMS"), {allLabel: "All countries", noun: "countries", search: true, right: true, pinSelected: true,
@@ -1548,7 +1550,7 @@ function init() {
   MS.ccamp = multiSelect($("ctryCampMS"), {allLabel: "All campaigns", noun: "campaigns",
     items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
     onChange: st => { if (st.set.size) MS.cstyle.clear(); renderCountries(); }});
-  MS.cstyle = multiSelect($("ctryStyleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(null),
+  MS.cstyle = multiSelect($("ctryStyleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(null), totalCount: styleTotalCount(null),
     items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
     onChange: st => { if (st.set.size) MS.ccamp.clear(); renderCountries(); }});
   fancySelect($("ctryTop"));
@@ -1793,7 +1795,7 @@ function fancySelect(sel, {search = false, deco = () => "", count = () => null} 
 const ICON_INCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_EXCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.2 11.8 11.8 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 // Multi-select with include / exclude: state = {mode: "include" | "exclude", set: Set of values}
-function multiSelect(host, {items, allLabel, noun, search = false, right = false, pinSelected = false, matchAll = false, liveCount = null, onChange}) {
+function multiSelect(host, {items, allLabel, noun, search = false, right = false, pinSelected = false, matchAll = false, liveCount = null, totalCount = null, onChange}) {
   const state = {mode: "include", set: new Set(), match: "any"};
   const wrap = document.createElement("div"); wrap.className = "dd";
   wrap.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"></button>
@@ -1818,14 +1820,20 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
     const text = !n ? esc(allLabel) : one ? (one.deco ?? "") + esc(one.label)
       : both ? items.filter(it => state.set.has(it.value)).map(it => esc(it.label)).join(" + ") : `${n} ${noun}${matchAll && state.match === "all" ? " (all)" : ""}`;
     // with something selected, an × next to the arrow clears it straight from the button
-    btn.innerHTML = `<span>${n && state.mode === "exclude" ? `<span class="excl">Not:</span> ` : ""}${text}</span><span class="dd-end">${n ? `<span class="dd-x" title="Clear" aria-label="Clear selection"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>` : ""}${CHEVRON}</span>`;
+    // how many maps the picks add up to, small after the label ("4 styles  412")
+    const tot = n && totalCount ? totalCount(state, state.match) : null;
+    btn.innerHTML = `<span>${n && state.mode === "exclude" ? `<span class="excl">Not:</span> ` : ""}${text}${tot != null ? `<span class="ms-tot">${fmt(tot)} maps</span>` : ""}</span><span class="dd-end">${n ? `<span class="dd-x" title="Clear" aria-label="Clear selection"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>` : ""}${CHEVRON}</span>`;
     wrap.querySelectorAll(".ms-mode button[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === state.mode));
     pop.classList.toggle("ms-excl", state.mode === "exclude");
     // the two ways to combine, worded from the picks: "Ice or Plastic" / "Ice and Plastic"
     if (matchAll) { const names = items.filter(it => state.set.has(it.value)).map(it => esc(it.label));
       const [any, all] = !names.length ? ["Any selected", "All selected"] : names.length === 1 ? [`${names[0]} or …`, `${names[0]} and …`]
         : names.length === 2 ? [`${names[0]} or ${names[1]}`, `${names[0]} and ${names[1]}`] : [`Any of the ${names.length}`, `All ${names.length} together`];
-      wrap.querySelectorAll(".ms-match button").forEach(b => { b.innerHTML = b.dataset.match === "any" ? any : all; b.classList.toggle("on", b.dataset.match === state.match); }); }
+      // "together" can't be picked when no map has all of the picked styles
+      const noAll = names.length >= 2 && totalCount && totalCount({...state, mode: "include"}, "all") === 0;
+      if (noAll && state.match === "all") state.match = "any";
+      wrap.querySelectorAll(".ms-match button").forEach(b => { b.innerHTML = b.dataset.match === "any" ? any : all; b.classList.toggle("on", b.dataset.match === state.match);
+        if (b.dataset.match === "all") { b.disabled = noAll; b.title = noAll ? "No map has all of these" : ""; } }); }
     wrap.querySelector(".ms-hint").textContent = state.mode === "include" ? "Only selected" : "All except selected";
   };
   const cnt = it => liveCount ? liveCount(it.value, state) ?? it.count : it.count;
@@ -1841,7 +1849,9 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
       : `<div class="dd-empty">No matches</div>`;
   };
   const changed = () => { label(); render(); onChange(state); };
-  const toggle = it => { if (!it) return; state.set.has(it.value) ? state.set.delete(it.value) : state.set.add(it.value); changed(); };
+  // an option with no maps (count 0: none in the picked campaigns, or none together with the styles picked) can't be added
+  const toggle = it => { if (!it) return; if (!state.set.has(it.value) && cnt(it) === 0) return;
+    state.set.has(it.value) ? state.set.delete(it.value) : state.set.add(it.value); changed(); };
   const close = () => { pop.hidden = true; wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
   wrap._close = close;
   btn.onclick = e => {
@@ -1901,6 +1911,12 @@ const styleLiveCount = camp => (v, st) => {
   if (!campOn && !all) return null;
   const cs = campOn && camp(), want = all ? [...st.set, v] : [v];
   return M.maps.filter(m => (!campOn || cs.set.has(m.c) === (cs.mode === "include")) && want.every(t => (m.tags || []).includes(t))).length; };
+// maps the style picks cover, in the picked campaigns: any / all of the styles, or (exclude) everything but those
+const styleTotalCount = camp => (st, match) => {
+  const cs = camp && camp().set.size ? camp() : null, want = [...st.set];
+  return M.maps.filter(m => { if (cs && cs.set.has(m.c) !== (cs.mode === "include")) return false;
+    const t = m.tags || [], hit = match === "all" ? want.every(x => t.includes(x)) : want.some(x => t.includes(x));
+    return st.mode === "include" ? hit : !hit; }).length; };
 const groupSel = st => {        // which tag groups count under the style filter
   if (!st.set.size) return null;
   // "any": a map with at least one of the picked styles; "all": only maps that have every picked style (Ice + Plastic)
