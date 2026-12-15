@@ -132,7 +132,9 @@
   .card.trainlink { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 22px 24px; text-decoration: none; color: var(--text);
     --tc: 143, 220, 198; --tbg: #16201d; border: 1px solid rgba(var(--tc), .25);
     background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
-  .card.trainlink.disc { --tc: 232, 166, 93; --tbg: #211b15; }      /* Discovery: warm sand colour (Desert, Rally) */
+  .card.trainlink.disc { --tc: 232, 166, 93; --tbg: #211b15; }      /* Discovery: the colour of the car in the picture (Rally orange) */
+  .card.trainlink.disc-desert { --tc: 236, 202, 62; --tbg: #201e12; }    /* Desert: yellow */
+  .card.trainlink.disc-snow { --tc: 232, 78, 88; --tbg: #221416; }       /* Snow: red */
   /* a dim, blurred key art behind the text (Discovery: one of the three cars at random on each load) */
   .card.trainlink { position: relative; overflow: hidden; isolation: isolate; }
   .trainlink .tl-bg { position: absolute; inset: -12px; z-index: -2; background: center / cover no-repeat; filter: blur(3px) saturate(1.2); opacity: .62; transform: scale(1.04); transition: opacity .3s, transform .5s; }
@@ -2827,7 +2829,7 @@ function renderCampaigns() {
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
     // after the very first campaigns: ways to the separate Training and Discovery campaigns
-    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-bg" style="background-image:url(img/training.jpg)" aria-hidden="true"></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc" href="${setHref("discovery")}"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG})" aria-hidden="true"></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
+    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-bg" style="background-image:url(img/training.jpg)" aria-hidden="true"></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc disc-${DISC_BG.split(".")[0]}" href="${setHref("discovery")}"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG})" aria-hidden="true"></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
