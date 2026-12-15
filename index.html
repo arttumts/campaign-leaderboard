@@ -133,6 +133,12 @@
     --tc: 143, 220, 198; --tbg: #16201d; border: 1px solid rgba(var(--tc), .25); transition: border-color .2s, box-shadow .2s;
     background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
   .card.trainlink.disc { --tc: 232, 166, 93; --tbg: #211b15; }      /* Discovery: warm sand colour (Desert, Rally) */
+  /* a dim, blurred key art behind the text (Discovery: one of the three cars at random on each load) */
+  .card.trainlink { position: relative; overflow: hidden; isolation: isolate; }
+  .trainlink .tl-bg { position: absolute; inset: -12px; z-index: -2; background: center / cover no-repeat; filter: blur(3px) saturate(1.2); opacity: .62; transform: scale(1.04); transition: opacity .3s, transform .5s; }
+  .card.trainlink::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(100deg, rgba(20, 20, 23, .88) 0%, rgba(20, 20, 23, .5) 55%, rgba(20, 20, 23, .1) 100%), linear-gradient(0deg, rgba(20, 20, 23, .6), transparent 40%); }
+  .card.trainlink:hover .tl-bg { opacity: .8; transform: scale(1.08); }
   .card.trainlink:hover { border-color: rgba(var(--tc), .5); box-shadow: 0 0 40px -14px rgba(var(--tc), .5); }
   .trainlink .tl-k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; color: rgb(var(--tc)); }
   .trainlink .tl-q { display: block; margin-top: 8px; font-size: 24px; line-height: 1.15; font-weight: 700; color: var(--strong); letter-spacing: -.02em; }
@@ -1536,6 +1542,7 @@ function init() {
 const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"];
 let lastTab = "home";
 // "Leaderboards" menu in the top bar: Maps, Countries, Discovery, Training. Opens on hover or click (on phones its items sit in the row)
+const DISC_BG = ["desert", "rally", "snow"][Math.floor(Math.random() * 3)] + ".jpg";   // Discovery card picture, picked once per page load
 function lbMenuOn() { const m = document.getElementById("lbMenu"); if (m) m.classList.toggle("on", !!m.querySelector(".tabmenu-pop .on")); }
 function closeLbMenu() { const m = document.getElementById("lbMenu"); if (!m) return; m.classList.remove("open"); m.querySelector(".tabmenu-btn").setAttribute("aria-expanded", "false"); }
 (() => {
@@ -2819,7 +2826,7 @@ function renderCampaigns() {
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
     // after the very first campaigns: ways to the separate Training and Discovery campaigns
-    + `<a class="card trainlink" href="${setHref("training")}"><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc" href="${setHref("discovery")}"><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
+    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-bg" style="background-image:url(img/training.jpg)" aria-hidden="true"></span><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc" href="${setHref("discovery")}"><span class="tl-bg" style="background-image:url(img/disc-${DISC_BG})" aria-hidden="true"></span><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
