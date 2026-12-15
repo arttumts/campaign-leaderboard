@@ -58,6 +58,8 @@
   #tabs .tab-ind::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 16px; height: 2px; margin-left: -8px; border-radius: 2px;
     background: var(--accent); box-shadow: 0 0 10px 1px rgba(143, 220, 198, .7); }
   #tabs .tab-ind.still { transition: none; }
+  #tabs .tab-ind { display: none; }          /* trying the chosen tab as plain white text */
+  #tabs button.on, #tabs .settab.on { font-weight: 600; }
   .lhero { text-align: center; padding: 64px 0 8px; }
   .lhero-h { margin: 0 auto; font-size: clamp(44px, 7.4vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -.045em; }
   .lhero-h span { background: linear-gradient(90deg, #2e6b5f, var(--accent) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
