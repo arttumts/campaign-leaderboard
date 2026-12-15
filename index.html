@@ -87,11 +87,9 @@
   #tabs .tabmenu-pop .on { font-weight: 600; }
   #tabs .tabmenu-pop .on::after { content: ""; width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .8); }
   .tabmenu-sep { height: 1px; margin: 6px 8px; background: rgba(255, 255, 255, .07); }
+  .tabmenu-sep.mob-only { display: none; }
   @media (max-width: 760px) {
     .tabmenu, .tabmenu-pop { display: contents; visibility: visible; }
-    .tabmenu-btn, .tabmenu-sep { display: none !important; }
-    #tabs .tabmenu-pop button, #tabs .tabmenu-pop .settab { width: auto; flex: none; }
-    #tabs .tabmenu-pop .on::after { display: none; }
   }          /* trying the chosen tab as plain white text */
   #tabs button.on, #tabs .settab.on { font-weight: 600; }
   .lhero { text-align: center; padding: 42px 0 8px; }
@@ -119,10 +117,29 @@
   .sf-name { font-weight: 700; color: var(--strong); letter-spacing: -.01em; } .sf-name span { color: var(--accent); }
   @media (max-width: 1320px) { .sitefoot { margin-left: 24px; margin-right: 24px; } }
   @media (max-width: 640px) { .sitefoot { margin-left: 16px; margin-right: 16px; flex-direction: column; align-items: flex-start; } }
+  /* phones: the title and a menu button in the bar; every page opens from the menu */
+  .burger { display: none; }
   @media (max-width: 760px) {
-    .topbar { flex-wrap: wrap; border-radius: 22px; padding: 10px 10px 8px 16px; }
-    header nav#tabs { margin: 0 -10px 0 -16px; padding: 0 10px 0 12px; width: calc(100% + 26px); overflow-x: auto; }
-    #tabs button, #tabs .settab { padding: 7px 12px; font-size: 13.5px; }
+    header { position: relative; z-index: 40; }
+    body[data-tab="home"] header { z-index: 40; }
+    .topbar { position: relative; padding: 6px 6px 6px 18px; }
+    .burger { display: grid; place-items: center; margin-left: auto; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+      background: rgba(255, 255, 255, .06); color: var(--strong); }
+    .burger i { position: relative; display: block; width: 16px; height: 1.6px; border-radius: 2px; background: currentColor; transition: background .2s; }
+    .burger i::before, .burger i::after { content: ""; position: absolute; left: 0; width: 16px; height: 1.6px; border-radius: 2px; background: currentColor; transition: transform .25s; }
+    .burger i::before { transform: translateY(-5px); } .burger i::after { transform: translateY(5px); }
+    .topbar.menu-open .burger i { background: transparent; }
+    .topbar.menu-open .burger i::before { transform: rotate(45deg); } .topbar.menu-open .burger i::after { transform: rotate(-45deg); }
+    header nav#tabs { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 60; margin: 0; padding: 8px; flex-direction: column; gap: 2px;
+      background: #141417; border: 1px solid rgba(255, 255, 255, .08); border-radius: 20px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8);
+      opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
+    .topbar.menu-open nav#tabs { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .18s; }
+    #tabs button, #tabs .settab { width: 100%; text-align: left; padding: 12px 14px; font-size: 15px; border-radius: 12px; }
+    #tabs button:active, #tabs .settab:active { background: rgba(255, 255, 255, .05); }
+    #tabs button.on::after, #tabs .settab.on::after { content: ""; float: right; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .8); }
+    .tabmenu, .tabmenu-pop { display: contents; visibility: visible; }
+    .tabmenu-btn { display: none !important; }
+    .tabmenu-sep, .tabmenu-sep.mob-only { display: block; }
     .lhero { padding: 40px 0 0; } .lhero-btn { margin-top: 28px; padding: 15px 36px; }
   }
   h1 .beta { display: inline-block; margin-left: 8px; padding: 3px 8px; vertical-align: 6px; border-radius: 6px; font-style: normal;
@@ -1027,10 +1044,6 @@
     .toprow h1 { white-space: nowrap; }
     .sets { display: flex; width: 100%; }
     .sets a { flex: 1; text-align: center; padding: 8px 6px; }
-    /* the info chips and the tabs stay one row each and scroll sideways instead of stacking */
-    #tabs::-webkit-scrollbar { display: none; }
-    #tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; }
-    #tabs button { flex: none; padding: 10px 12px; }
     /* filters: two side by side, search and country across the full width */
     .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .tools > *, .tools .dd, .tools .dd-btn, .tools .qwrap, .tools input { width: 100%; min-width: 0; }
@@ -1062,12 +1075,14 @@
 <header>
   <div class="topbar">
     <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
+  <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><i></i></button>
   <nav id="tabs">
     <button data-tab="home" class="on" hidden>Home</button>
     <button data-tab="ranking">Ranking</button>
     <button data-tab="campaigns">Campaigns</button>
     <button data-tab="stats">Stats</button>
     <button data-tab="timeline">Timeline</button>
+    <span class="tabmenu-sep mob-only" aria-hidden="true"></span>
     <div class="tabmenu" id="lbMenu">
       <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">Leaderboards<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabmenu-pop" role="menu">
@@ -1518,6 +1533,12 @@ addEventListener("scroll", () => {
     try { history.replaceState(null, "", listHash()); } catch (e) {}
   }
 }, {passive: true});
+// phones: the menu button opens the list of pages; choosing one, tapping elsewhere or Esc closes it
+const closeBurger = () => { const t = document.querySelector(".topbar"); t.classList.remove("menu-open"); $("burger").setAttribute("aria-expanded", "false"); };
+$("burger").onclick = e => { e.stopPropagation(); const t = document.querySelector(".topbar"), o = !t.classList.contains("menu-open");
+  t.classList.toggle("menu-open", o); $("burger").setAttribute("aria-expanded", String(o)); };
+document.addEventListener("click", e => { if (!e.target.closest(".topbar") || e.target.closest("#tabs button[data-tab], #tabs .settab")) closeBurger(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeBurger(); });
 // slide the pill behind the chosen tab (instantly when the page opens or the window is resized)
 function moveTabInd(still) {
   const ind = document.querySelector("#tabs .tab-ind"), on = document.querySelector("#tabs > button.on:not([hidden])") || (document.querySelector("#lbMenu.on") && document.querySelector("#lbMenu .tabmenu-btn"));
