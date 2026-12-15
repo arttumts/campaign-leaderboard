@@ -1535,7 +1535,7 @@ function init() {
   MS.camp = multiSelect($("campMS"), {allLabel: "All campaigns", noun: "campaigns",
     items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
     onChange: () => { shown = 100; renderRanking(); }});
-  MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount,
+  MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(() => MS.camp.state),
     items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
     onChange: () => { shown = 100; renderRanking(); }});
   MS.country = multiSelect($("countryMS"), {allLabel: "All countries", noun: "countries", search: true, right: true, pinSelected: true,
@@ -1549,7 +1549,7 @@ function init() {
   MS.ccamp = multiSelect($("ctryCampMS"), {allLabel: "All campaigns", noun: "campaigns",
     items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
     onChange: st => { if (st.set.size) MS.cstyle.clear(); renderCountries(); }});
-  MS.cstyle = multiSelect($("ctryStyleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount,
+  MS.cstyle = multiSelect($("ctryStyleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(null),
     items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
     onChange: st => { if (st.set.size) MS.ccamp.clear(); renderCountries(); }});
   fancySelect($("ctryTop"));
@@ -1888,9 +1888,13 @@ let mapGroupIdx = null;
 const mapGroup = i => { if (!mapGroupIdx) { const key = t => [...t].sort((a, b) => a - b).join(",");
     const gi = new Map(M.groups.map((g, k) => [key(g.tags), k])); mapGroupIdx = M.maps.map(m => gi.get(key(m.tags || [])) ?? -1); }
   return mapGroupIdx[i]; };
-// "all" mode: next to each style, how many maps have it together with every style already picked (null = the usual count)
-const styleLiveCount = (v, st) => { if (st.match !== "all" || !st.set.size) return null;
-  const want = [...st.set, v]; return M.maps.filter(m => want.every(t => (m.tags || []).includes(t))).length; };
+// the number next to each style: maps with it in the campaigns picked in the campaign filter (camp = that filter's state),
+// and in "and" mode only the ones that also have every style already picked (null = the usual count, all maps)
+const styleLiveCount = camp => (v, st) => {
+  const campOn = camp && camp().set.size > 0, all = st.match === "all" && st.set.size > 0;
+  if (!campOn && !all) return null;
+  const cs = campOn && camp(), want = all ? [...st.set, v] : [v];
+  return M.maps.filter(m => (!campOn || cs.set.has(m.c) === (cs.mode === "include")) && want.every(t => (m.tags || []).includes(t))).length; };
 const groupSel = st => {        // which tag groups count under the style filter
   if (!st.set.size) return null;
   // "any": a map with at least one of the picked styles; "all": only maps that have every picked style (Ice + Plastic)
