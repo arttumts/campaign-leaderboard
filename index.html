@@ -1771,6 +1771,7 @@ function startReel(el) {
   const place = () => {
     // the same visible gap between every pair of neighbouring cards, whatever their scale
     const cw = cards[0].offsetWidth, G = 20;
+    if (!cw) return;          // hidden (another tab is open): leave every card where it is, or they would all pile up in the middle and fly out again when the front page comes back
     const off = [0]; for (let a = 1; a < S.length; a++) off[a] = off[a - 1] + cw * (S[a - 1] + S[a]) / 2 + G;
     const focus = ((Math.round(pos) % n) + n) % n;
     cards.forEach((c, i) => {
@@ -1788,7 +1789,7 @@ function startReel(el) {
     });
   };
   const go = to => { pos = to; place(); void el.offsetWidth; requestAnimationFrame(() => cards.forEach(c => c.classList.remove("jump"))); };
-  const step = () => { if (!paused && !drag && !document.hidden && el.isConnected) go(Math.round(pos) + 1); };
+  const step = () => { if (!paused && !drag && !document.hidden && el.isConnected && el.offsetWidth) go(Math.round(pos) + 1); };
   const restart = () => { clearInterval(reelTimer); reelTimer = setInterval(step, 5000); };
   // swipe: drag the row sideways; on release it settles on the nearest card (a quick flick moves at least one)
   let moved = false;
