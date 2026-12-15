@@ -108,10 +108,11 @@
     border-top: 1px solid rgba(255, 255, 255, .07); font-size: 13px; color: var(--muted); text-align: left; line-height: 1.5; }
   .sitefoot:empty { display: none; }
   .card.trainlink { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 22px 24px; text-decoration: none; color: var(--text);
-    border: 1px solid rgba(143, 220, 198, .25); transition: border-color .2s, box-shadow .2s;
-    background: radial-gradient(120% 90% at 100% 0%, rgba(143, 220, 198, .22), transparent 60%), linear-gradient(180deg, #16201d, #141417); }
-  .card.trainlink:hover { border-color: rgba(143, 220, 198, .5); box-shadow: 0 0 40px -14px rgba(143, 220, 198, .5); }
-  .trainlink .tl-k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; color: var(--accent); }
+    --tc: 143, 220, 198; --tbg: #16201d; border: 1px solid rgba(var(--tc), .25); transition: border-color .2s, box-shadow .2s;
+    background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
+  .card.trainlink.disc { --tc: 232, 166, 93; --tbg: #211b15; }      /* Discovery: warm sand colour (Desert, Rally) */
+  .card.trainlink:hover { border-color: rgba(var(--tc), .5); box-shadow: 0 0 40px -14px rgba(var(--tc), .5); }
+  .trainlink .tl-k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; color: rgb(var(--tc)); }
   .trainlink .tl-q { display: block; margin-top: 8px; font-size: 24px; line-height: 1.15; font-weight: 700; color: var(--strong); letter-spacing: -.02em; }
   .trainlink .tl-go { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--strong); }
   .trainlink .tl-go svg { transition: transform .2s; } .trainlink:hover .tl-go svg { transform: translateX(3px); }
@@ -2738,7 +2739,7 @@ function renderCampaigns() {
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
     // after the very first campaigns: ways to the separate Training and Discovery campaigns
-    + `<a class="card trainlink" href="${setHref("training")}"><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink" href="${setHref("discovery")}"><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
+    + `<a class="card trainlink" href="${setHref("training")}"><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a><a class="card trainlink disc" href="${setHref("discovery")}"><span><span class="tl-k">DISCOVERY</span><span class="tl-q">Looking for the Discovery campaigns?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
