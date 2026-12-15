@@ -1,11 +1,11 @@
 name: Grab images
 
-# Manual one-off: downloads candidate Discovery car pictures and keeps them as a run artifact (nothing is published).
+# Manual one-off: downloads candidate Discovery car pictures to the grab-images branch (nothing is published).
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   grab:
@@ -22,7 +22,8 @@ jobs:
           NADEO_LOGIN: ${{ secrets.NADEO_LOGIN }}
           NADEO_PASSWORD: ${{ secrets.NADEO_PASSWORD }}
           NADEO_USER_AGENT: ${{ secrets.NADEO_USER_AGENT }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: grab
-          path: grab/
+      - name: Keep them on the grab-images branch (outside the site)
+        run: |
+          cd grab && git init -q && git checkout -q -b grab-images && git add . \
+            && git -c user.name=grab -c user.email=grab@users.noreply.github.com commit -qm "Candidate pictures" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" grab-images
