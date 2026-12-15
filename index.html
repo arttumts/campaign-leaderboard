@@ -99,13 +99,13 @@
   .sitefoot { max-width: 1272px; margin: 24px auto 0; padding: 26px 0 34px; display: flex; justify-content: space-between; align-items: center; gap: 8px 24px; flex-wrap: wrap;
     border-top: 1px solid rgba(255, 255, 255, .07); font-size: 13px; color: var(--muted); text-align: left; line-height: 1.5; }
   .sitefoot:empty { display: none; }
-  .card.trainlink { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 28px 32px; text-align: center; text-decoration: none;
-    color: var(--text); background: transparent; border: 1px dashed rgba(255, 255, 255, .14); transition: border-color .2s, background .2s; }
-  .card.trainlink:hover { border-color: rgba(143, 220, 198, .5); background: rgba(143, 220, 198, .035); }
-  .trainlink .tl-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--accent);
-    background: rgba(143, 220, 198, .08); box-shadow: inset 0 0 0 1px rgba(143, 220, 198, .2); }
-  .trainlink .tl-q { margin: 16px 0 20px; max-width: 220px; font-size: 16px; line-height: 1.35; font-weight: 600; color: var(--strong); letter-spacing: -.01em; text-wrap: balance; }
-  .trainlink .tl-go { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px 10px 20px; border-radius: 999px; background: var(--strong); color: #101012; font-size: 13.5px; font-weight: 600; }
+  .card.trainlink { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 22px 24px; text-decoration: none; color: var(--text);
+    border: 1px solid rgba(143, 220, 198, .25); transition: border-color .2s, box-shadow .2s;
+    background: radial-gradient(120% 90% at 100% 0%, rgba(143, 220, 198, .22), transparent 60%), linear-gradient(180deg, #16201d, #141417); }
+  .card.trainlink:hover { border-color: rgba(143, 220, 198, .5); box-shadow: 0 0 40px -14px rgba(143, 220, 198, .5); }
+  .trainlink .tl-k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; color: var(--accent); }
+  .trainlink .tl-q { display: block; margin-top: 8px; font-size: 24px; line-height: 1.15; font-weight: 700; color: var(--strong); letter-spacing: -.02em; }
+  .trainlink .tl-go { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--strong); }
   .trainlink .tl-go svg { transition: transform .2s; } .trainlink:hover .tl-go svg { transform: translateX(3px); }
   .sf-name { font-weight: 700; color: var(--strong); letter-spacing: -.01em; } .sf-name span { color: var(--accent); }
   @media (max-width: 1320px) { .sitefoot { margin-left: 24px; margin-right: 24px; } }
@@ -2717,7 +2717,7 @@ function renderCampaigns() {
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => card(years[y][se])).join("")).join("")
     // after the very first campaigns: a way to the separate Training campaign
-    + `<a class="card trainlink" href="${setHref("training")}"><span class="tl-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="1" fill="currentColor"/></svg></span><span class="tl-q">Looking for the Training campaign?</span><span class="tl-go">Open Training ${ARROW}</span></a>`;
+    + `<a class="card trainlink" href="${setHref("training")}"><span><span class="tl-k">TRAINING</span><span class="tl-q">Looking for the Training campaign?</span></span><span class="tl-go">Open Leaderboard ${ARROW}</span></a>`;
   scrollLists($("campGrid"));
   $("campGrid").querySelectorAll(".card.click").forEach(el => {
     el.onclick = () => openCampaign(+el.dataset.ci);
