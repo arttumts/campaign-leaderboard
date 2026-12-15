@@ -894,6 +894,23 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     for mi, me in enumerate(map_entries):
         if me is not None:
             np.bitwise_or.at(map_bits, (me[0], mi >> 3), np.uint8(1 << (mi & 7)))
+    # each shown player's position on every map they're in the top 1000 of, in map order (the same order as the bits
+    # above), as base64 of little-endian uint16: lets the site add up points for a campaign AND style filter together
+    pa, pm, pp = [], [], []
+    for mi, me in enumerate(map_entries):
+        if me is None:
+            continue
+        idx, pos = me[0], me[1]
+        k = shown[idx]
+        pa.append(idx[k]); pm.append(np.full(int(k.sum()), mi, np.int32)); pp.append(pos[k])
+    map_pos = {}
+    if pa:
+        pa, pm, pp = np.concatenate(pa), np.concatenate(pm), np.concatenate(pp).astype("<u2")
+        o = np.lexsort((pm, pa))
+        pa, pp = pa[o], pp[o]
+        cuts = np.flatnonzero(np.diff(pa)) + 1
+        for a, chunk in zip(pa[np.r_[0, cuts]].tolist(), np.split(pp, cuts)):
+            map_pos[a] = base64.b64encode(chunk.tobytes()).decode()
     country_rank = {i: k + 1 for v in by_country.values() for k, i in enumerate(v["ids"])}
     top_rows = [row(i, country_rank.get(i)) for i in order[:TOP_ROWS]]
     # profile extras, in files of PH_ROWS players (same order as top.json): per campaign the maps in the
@@ -927,6 +944,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     for code, v in by_country.items():
         ids = v["ids"]
         save_json(out / "c" / f"{code}.json", [row(i, k + 1) for k, i in enumerate(ids[:COUNTRY_ROWS])])
+        save_json(out / "c" / f"{code}p.json", [map_pos.get(i, "") for i in ids[:COUNTRY_ROWS]])
         country_meta.append({"code": code, "name": v["name"], "players": len(ids),
                              "points": round(float(total[ids].sum())), "wr": int(stats["wr"][ids].sum()),
                              "cwins": int(camp_wins[ids].sum())})
@@ -1003,6 +1021,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     # per-player style points (index 11) are two thirds of the list's size and only the style filter and a profile's
     # "Strongest styles" use them: they go to top-grp.json (same order), loaded when needed; top.json keeps a 0 there
     save_json(out / "top-grp.json", [r[11] for r in top_rows])
+    save_json(out / "top-pos.json", [map_pos.get(i, "") for i in order[:TOP_ROWS]])     # positions per map, see map_pos
     save_json(out / "top.json", [r[:11] + [0] + r[12:] for r in top_rows])
     # accounts shown anywhere on the site, best world rank first (for display-name fetching)
     wr_ids = [a for a in (account_ids[i] for i in order if shown[i])]
