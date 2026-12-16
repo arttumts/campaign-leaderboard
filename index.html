@@ -92,7 +92,7 @@
   #tabs .tabmenu-pop button, #tabs .tabmenu-pop .settab { display: flex; align-items: center; width: 100%; text-align: left; padding: 10px 14px; border-radius: 10px; }
   #tabs .tabmenu-pop button:hover, #tabs .tabmenu-pop .settab:hover { background: rgba(255, 255, 255, .05); }
   #tabs .tabmenu-pop .on { font-weight: 600; }
-  #tabs .tabmenu-pop .on::after { content: ""; width: 6px; height: 6px; margin-left: auto; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .8); }
+  #tabs .tabmenu-pop .on::after { content: none; }   /* the chosen item is shown by its white bold text, no dot */
   .tabmenu-sep { height: 1px; margin: 6px 8px; background: rgba(255, 255, 255, .07); }
   .tabmenu-sep.mob-only { display: none; }
   .tabmenu-label { display: none; }
@@ -187,7 +187,7 @@
     .topbar.menu-open nav#tabs { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .18s; }
     #tabs button, #tabs .settab { width: 100%; text-align: left; padding: 11px 14px; font-size: 16px; font-weight: 500; color: var(--text); border-radius: 12px; }
     #tabs button:active, #tabs .settab:active { background: rgba(255, 255, 255, .05); }
-    #tabs button.on::after, #tabs .settab.on::after { content: ""; float: right; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(143, 220, 198, .8); }
+    #tabs button.on::after, #tabs .settab.on::after { content: none; }
     .tabmenu, .tabmenu-pop { display: contents; visibility: visible; }
     .tabmenu-btn { display: none !important; }
     .tabmenu-sep.mob-only { display: block; }
