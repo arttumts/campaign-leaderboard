@@ -240,7 +240,8 @@
   .infobox { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 12.5px;
              background: var(--panel); border: 0; color: var(--muted); }
   .infobox svg { color: var(--accent); flex: none; }
-  main { max-width: 1320px; margin: 0 auto; padding: 16px 24px 48px; }
+  main { max-width: 1320px; margin: 0 auto; padding: 16px 24px 48px;
+    min-height: calc(100vh - var(--hdrH, 120px) - var(--ftH, 110px)); }     /* short pages: the footer still sits at the bottom of the window */
   header nav { margin: 14px 0 0; }
   /* wide screens: title, tabs, the ranking filters and the table header stay at the top while scrolling */
   @media (min-width: 900px) and (min-height: 560px) {
@@ -363,7 +364,7 @@
     border: 1px solid rgba(var(--c), .45); background: rgba(var(--c), .12); transition: background .15s, border-color .15s, color .15s; }
   .setchips .tl-key:hover { border-color: rgba(var(--c), .7); }
   .setchips .tl-key.off { opacity: 1; font-weight: 500; color: var(--idle); border-color: transparent; background: var(--panel2); }
-  .rank-none { padding: 72px 16px !important; text-align: center; color: var(--muted); font-size: 15px; border: 0 !important; }
+  .rank-none { padding: 96px 16px !important; text-align: center; color: var(--muted); font-size: 22px; font-weight: 600; letter-spacing: -.01em; border: 0 !important; }
   .setchips .tl-key.off:hover { color: var(--text); border-color: rgba(255, 255, 255, .12); }
   .tl-all { display: inline-flex; margin-left: auto; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
   .tl-all button { padding: 6px 14px; border: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
@@ -1283,8 +1284,10 @@ if (window.ResizeObserver) {
     const root = document.documentElement.style;
     root.setProperty("--hdrH", document.querySelector("header").offsetHeight + "px");
     root.setProperty("--toolsH", document.querySelector("#ranking .tools").offsetHeight + "px");
+    const f = document.getElementById("siteFoot"); if (f) root.setProperty("--ftH", f.offsetHeight + parseFloat(getComputedStyle(f).marginTop) + "px");
   });
   ro.observe(document.querySelector("header")); ro.observe(document.querySelector("#ranking .tools"));
+  const f = document.getElementById("siteFoot"); if (f) ro.observe(f);
 }
 // tooltips for elements with data-tip: shown just below the mouse pointer
 {
