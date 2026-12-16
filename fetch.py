@@ -1475,7 +1475,10 @@ def refresh_player(api, accounts, campaigns, now):
         t = rec[aid][0]
         data = api.get(f"{LIVE}/api/token/leaderboard/group/map?scores[{uid}]={t}",
                        body={"maps": [{"mapUid": uid, "groupUid": "Personal_Best"}]})
-        zones = (data[0].get("zones") if isinstance(data, list) and data else None) or []
+        if m is maps[0]:
+            print(f"  positions answer: {str(data)[:400]}", flush=True)
+        item = data[0] if isinstance(data, list) and data else data if isinstance(data, dict) else {}
+        zones = item.get("zones") or []
         world = next((z for z in zones if (z.get("zoneName") or "").lower() == "world"), zones[0] if zones else None)
         pos = (world or {}).get("ranking", {}).get("position")
         seg = None if not pos else "A" if pos <= 100 else "B" if pos <= 1000 else "C" if "C" in SEGMENTS and pos <= DEPTH else None
