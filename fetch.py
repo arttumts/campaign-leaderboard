@@ -241,7 +241,7 @@ def get_campaigns(api: Nadeo):
 EXTRA_SETS = {
     "discovery": {"title": "Discovery", "club": [(150, 55779, "Snow Discovery"), (150, 61394, "Rally Discovery"),
                                                  (150, 68071, "Desert Discovery")]},
-    "learn": {"title": "Learn", "live": [("/api/token/campaign/learn", "Learn")]},
+    "learn": {"title": "Learn", "start": 1797350400, "live": [("/api/token/campaign/learn", "Learn")]},   # out 15 Dec 2026, 18:00 Finnish time (Nadeo's own start says 1 Dec)
     "training": {"title": "Training", "start": 1593561600, "uids": [         # with the game, 1 July 2020
         "olsKnq_qAghcVAnEkoeUnVHFZei", "btmbJWADQOS20ginP9DJ0i8sh3f", "lNP8O0sqatiHqecUXrhH65rpQ8a", "ga3zTKvSo7yJca60Ry_Z003L031",
         "xSOA3Fs8k3bGNHFQhwskyAjN3Nh", "LcBa4OZLeElnJksgbBEpQggitsh", "vTqUpE1iiXupNABp5Mfx0YOf33j", "OeJCW8sHENIcYscK8o5zVHAxADd",
@@ -268,7 +268,7 @@ def get_extra_sets(api):
             try:
                 c = api.get(f"{LIVE}{lpath}", params={"offset": 0, "length": 1})["campaignList"][0]
                 maps = sorted(c.get("playlist", []), key=lambda m: m["position"])
-                camps.append({"id": c["id"], "name": name, "start": c.get("startTimestamp") or c.get("publicationTimestamp") or 0, "end": 0,
+                camps.append({"id": c["id"], "name": name, "start": spec.get("start") or c.get("startTimestamp") or c.get("publicationTimestamp") or 0, "end": 0,
                               "maps": [{"uid": m["mapUid"], "name": f"{name} - {m['position'] + 1:02d}"} for m in maps]})
             except Exception as e:
                 print(f"  could not read {name}: {e}", flush=True)
