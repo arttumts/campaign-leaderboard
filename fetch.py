@@ -242,7 +242,7 @@ EXTRA_SETS = {
     "discovery": {"title": "Discovery", "club": [(150, 55779, "Snow Discovery"), (150, 61394, "Rally Discovery"),
                                                  (150, 68071, "Desert Discovery")]},
     "learn": {"title": "Learn", "live": [("/api/token/campaign/learn", "Learn")]},
-    "training": {"title": "Training", "uids": [
+    "training": {"title": "Training", "start": 1593561600, "uids": [         # with the game, 1 July 2020
         "olsKnq_qAghcVAnEkoeUnVHFZei", "btmbJWADQOS20ginP9DJ0i8sh3f", "lNP8O0sqatiHqecUXrhH65rpQ8a", "ga3zTKvSo7yJca60Ry_Z003L031",
         "xSOA3Fs8k3bGNHFQhwskyAjN3Nh", "LcBa4OZLeElnJksgbBEpQggitsh", "vTqUpE1iiXupNABp5Mfx0YOf33j", "OeJCW8sHENIcYscK8o5zVHAxADd",
         "us4gaCDQSxmjVMtp5nYfReezTqh", "DyNBxhQ6006991FwvVOaBX9Gcv1", "PhJGvGjkCaw299rBhVsEhNJKX1", "AJFJd6yABuSMfgJGc8UpWRwUVa0",
@@ -261,7 +261,7 @@ def get_extra_sets(api):
     for key, spec in EXTRA_SETS.items():
         camps = []
         if "uids" in spec:
-            camps.append({"name": spec["title"], "start": 0, "end": 0,
+            camps.append({"name": spec["title"], "start": spec.get("start", 0), "end": 0,
                           "maps": [{"uid": u, "name": f"{spec['title']} - {i + 1:02d}"} for i, u in enumerate(spec["uids"])]})
         for lpath, name in spec.get("live", []):          # a campaign of its own type (e.g. Learn): asked every run, it may grow
             old = next((c for c in saved.get(key, []) if c.get("name") == name), None)
