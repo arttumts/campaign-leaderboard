@@ -1555,13 +1555,13 @@ function init() {
   MS.camp = multiSelect($("campMS"), {allLabel: "All campaigns", noun: "campaigns",
     items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
     onChange: () => { shown = 100; renderRanking(); }});
-  // Training / Learn: a chip per campaign next to the style filter instead of the campaign drop-down (both on = both
-  // leaderboards together; the last one on can't be turned off)
-  if (SET === "training" && M.campaigns.length > 1) {
+  // Training / Learn and Discovery: a toggle per campaign next to the style filter instead of the campaign drop-down
+  // (all on = the leaderboards together; the last one on can't be turned off). Discovery: the colour of each car
+  if (SET && M.campaigns.length > 1) {
     $("campMS").style.display = "none";
-    const CH = {Training: "143, 220, 198", Learn: "96, 214, 120"}, on = new Set(M.campaigns.map((c, i) => i));
+    const CH = {Training: "143, 220, 198", Learn: "96, 214, 120", "Snow Discovery": "232, 78, 88", "Rally Discovery": "232, 166, 93", "Desert Discovery": "236, 202, 62"}, on = new Set(M.campaigns.map((c, i) => i));
     const box = document.createElement("div"); box.className = "setchips";
-    const draw = () => { box.innerHTML = M.campaigns.map((c, i) => `<button type="button" class="tl-key${on.has(i) ? "" : " off"}" data-ci="${i}" style="--c:${CH[c.name] ?? "143, 220, 198"}" aria-pressed="${on.has(i)}">${esc(c.name)}</button>`).join(""); };
+    const draw = () => { box.innerHTML = M.campaigns.map((c, i) => `<button type="button" class="tl-key${on.has(i) ? "" : " off"}" data-ci="${i}" style="--c:${CH[c.name] ?? "143, 220, 198"}" aria-pressed="${on.has(i)}">${esc(c.name.replace(/ Discovery$/, ""))}</button>`).join(""); };
     box.onclick = e => { const b = e.target.closest("[data-ci]"); if (!b) return; const i = +b.dataset.ci;
       if (on.has(i)) { if (on.size === 1) return; on.delete(i); } else on.add(i);
       on.size === M.campaigns.length ? MS.camp.clear() : MS.camp.set([...on]);
