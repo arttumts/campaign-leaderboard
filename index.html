@@ -84,7 +84,7 @@
   .tabmenu.open .tabmenu-btn svg { transform: rotate(180deg); }
   #tabs .tabmenu.on .tabmenu-btn, #tabs .tabmenu.open .tabmenu-btn { color: var(--strong); }
   #tabs .tabmenu.on .tabmenu-btn { font-weight: 600; }
-  .tabmenu-pop { position: absolute; top: calc(100% + 12px); right: -8px; z-index: 50; min-width: 210px; padding: 6px; display: flex; flex-direction: column;
+  .tabmenu-pop { position: absolute; top: calc(100% + 12px); right: -8px; z-index: 50; min-width: 150px; width: max-content; padding: 6px; display: flex; flex-direction: column;
     border: 1px solid rgba(255, 255, 255, .1); border-radius: 16px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8);
     opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
   .tabmenu-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }      /* keeps the menu open while the pointer crosses the gap */
