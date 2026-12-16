@@ -1481,6 +1481,11 @@ def refresh_player(api, accounts, campaigns, now):
         zones = item.get("zones") or []
         world = next((z for z in zones if (z.get("zoneName") or "").lower() == "world"), zones[0] if zones else None)
         pos = (world or {}).get("ranking", {}).get("position")
+        if not pos:      # no answer from the positions call: place the time among the stored entries (others as last fetched)
+            others = sorted(e[2] for sg in st.values() for e in sg.get("e", []))
+            better = sum(1 for x in others if x < t)
+            if better < len(others):
+                pos = better + 1
         seg = None if not pos else "A" if pos <= 100 else "B" if pos <= 1000 else "C" if "C" in SEGMENTS and pos <= DEPTH else None
         if seg:
             st.setdefault(seg, {"t": now, "e": []})["e"].append([idx, pos, t])
