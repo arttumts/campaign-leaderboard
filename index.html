@@ -37,7 +37,9 @@
   .sets .ind.anim { transition: transform .28s cubic-bezier(.3, .7, .2, 1), width .28s cubic-bezier(.3, .7, .2, 1); }
   main, #infobar, #tabs { transition: opacity .2s ease; }
   body.leaving main, body.leaving #infobar, body.leaving #tabs { opacity: 0; }
-  body.arriving main, body.arriving #infobar, body.arriving #tabs { animation: arrive .35s ease both; }
+  /* fill "backwards" and the class goes after the fade: an animation left holding its end state on #tabs makes Chrome treat it
+     as the backdrop for the Leaderboards menu, so the menu's blur stopped working after switching to Discovery / Training */
+  body.arriving main, body.arriving #infobar, body.arriving #tabs { animation: arrive .35s ease backwards; }
   @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
   h1 a.home:hover { opacity: .85; }
   h1 span { color: var(--accent); }
@@ -1475,7 +1477,7 @@ moveTabInd(true);
 if (SET) document.querySelectorAll("#tabs button.on").forEach(b => b.classList.remove("on"));
 lbMenuOn();
 (() => {
-  try { if (sessionStorage.getItem("setSwitch")) { sessionStorage.removeItem("setSwitch"); document.body.classList.add("arriving"); } } catch (e) {}
+  try { if (sessionStorage.getItem("setSwitch")) { sessionStorage.removeItem("setSwitch"); document.body.classList.add("arriving"); setTimeout(() => document.body.classList.remove("arriving"), 500); } } catch (e) {}
   document.querySelectorAll("#tabs .settab:not(.soon)").forEach(a => a.onclick = e => {
     if (a.classList.contains("on") || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
