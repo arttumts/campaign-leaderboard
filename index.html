@@ -363,6 +363,7 @@
     border: 1px solid rgba(var(--c), .45); background: rgba(var(--c), .12); transition: background .15s, border-color .15s, color .15s; }
   .setchips .tl-key:hover { border-color: rgba(var(--c), .7); }
   .setchips .tl-key.off { opacity: 1; font-weight: 500; color: var(--idle); border-color: transparent; background: var(--panel2); }
+  .rank-none { padding: 72px 16px !important; text-align: center; color: var(--muted); font-size: 15px; border: 0 !important; }
   .setchips .tl-key.off:hover { color: var(--text); border-color: rgba(255, 255, 255, .12); }
   .tl-all { display: inline-flex; margin-left: auto; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
   .tl-all button { padding: 6px 14px; border: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
@@ -1559,15 +1560,16 @@ function init() {
     items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
     onChange: () => { shown = 100; renderRanking(); }});
   // Training / Learn and Discovery: a toggle per campaign next to the style filter instead of the campaign drop-down
-  // (all on = the leaderboards together; the last one on can't be turned off). Discovery: the colour of each car
+  // (all on = the leaderboards together; all off = an empty table asking for one). Discovery: the colour of each car
   if (SET && M.campaigns.length > 1) {
     $("campMS").style.display = "none";
     const CH = {Training: "143, 220, 198", Learn: "96, 214, 120", "Snow Discovery": "232, 78, 88", "Rally Discovery": "232, 166, 93", "Desert Discovery": "236, 202, 62"}, on = new Set(M.campaigns.map((c, i) => i));
     const box = document.createElement("div"); box.className = "setchips";
     const draw = () => { box.innerHTML = M.campaigns.map((c, i) => `<button type="button" class="tl-key${on.has(i) ? "" : " off"}" data-ci="${i}" style="--c:${CH[c.name] ?? "143, 220, 198"}" aria-pressed="${on.has(i)}">${esc(c.name.replace(/ Discovery$/, ""))}</button>`).join(""); };
     box.onclick = e => { const b = e.target.closest("[data-ci]"); if (!b) return; const i = +b.dataset.ci;
-      if (on.has(i)) { if (on.size === 1) return; on.delete(i); } else on.add(i);
-      on.size === M.campaigns.length ? MS.camp.clear() : MS.camp.set([...on]);
+      on.has(i) ? on.delete(i) : on.add(i);
+      setNone = !on.size;                         // all off: the table asks for a campaign instead
+      on.size === M.campaigns.length || !on.size ? MS.camp.clear() : MS.camp.set([...on]);
       draw(); shown = 100; renderRanking(); };
     draw(); $("styleMS").before(box);
   }
@@ -2262,7 +2264,9 @@ const cols = [
   ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["completion", "Completion", "num comp-th"],
 ];
 
+let setNone = false;          // Discovery / Training: every campaign toggle off
 function renderRanking() {
+  if (setNone) { $("rankTable").innerHTML = `<tbody><tr><td class="rank-none">Select a campaign to see its leaderboard</td></tr></tbody>`; $("more").classList.add("hidden"); return; }
   const q = $("q").value.trim().toLowerCase();
   const cs = MS.camp.state, ctry = MS.country.state, gsel = groupSel(MS.style.state);
   const campOn = cs.set.size > 0, styleOn = !!gsel, inCountries = ctry.set.size > 0 && ctry.mode === "include";
