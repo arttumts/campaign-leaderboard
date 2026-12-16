@@ -25,6 +25,12 @@ on:
           - hourly
           - full
           - dates
+      player:
+        description: "Only refresh one player's times (display name, e.g. arppa.) — leave empty for a normal run"
+        default: ""
+      player_maps:
+        description: "With a player: campaign and map numbers, e.g. Fall 2026:1-15"
+        default: ""
 
 permissions:
   contents: write
@@ -73,6 +79,8 @@ jobs:
           NAME_REQUESTS: "1000"
           ONLY_WR: ${{ inputs.mode == 'dates' && '1' || '0' }}
           # scheduled runs: the Sunday-night cron is the weekly one, the other is daily
+          PLAYER: ${{ inputs.player }}
+          PLAYER_MAPS: ${{ inputs.player_maps }}
           RANKS: ${{ (inputs.mode == 'weekly' || github.event.schedule == '17 22 * * 0') && 'all' || ((inputs.mode == 'daily' || github.event.schedule == '17 0 * * 0,2-6') && 'top100' || ((inputs.mode == 'hourly' || github.event.schedule == '7 * * * *') && 'current' || '')) }}
         run: python fetch.py
 

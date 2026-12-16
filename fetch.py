@@ -1430,6 +1430,63 @@ def write_status(campaigns, extra_maps, map_states, now, t_start, run):
     save_json(OUT / "status.json", {"generated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "parts": parts, "runs": log})
 
 
+PLAYER = os.getenv("PLAYER", "").strip()          # one player's times, fresh, on PLAYER_MAPS (manual run): "arppa."
+PLAYER_MAPS = os.getenv("PLAYER_MAPS", "").strip()  # "<campaign>:<first>-<last>", e.g. "Fall 2026:1-15" (map numbers in the campaign)
+
+
+def refresh_player(api, accounts, campaigns, now):
+    """Updates one player's entry on some maps from their current PB: the time from the records API, the world position
+    from the positions-by-time call. Only this player's entry changes; others keep their stored positions until the
+    next normal fetch. The entry goes into the segment its position belongs to (A 1-100, B 101-1000, C deeper)."""
+    names = load_json(STATE / "names.json.gz", {})
+    want = PLAYER.lower()
+    aid = next((a for a, n in names.items() if (n or "").lower() == want), None)
+    if not aid:      # not shown on the site yet: Trackmania.io's player search (exact display name)
+        try:
+            r = requests.get("https://trackmania.io/api/players/find", params={"search": PLAYER}, timeout=30,
+                             headers={"User-Agent": os.environ.get("NADEO_USER_AGENT", "campaign-leaderboard")})
+            aid = next((p["player"]["id"] for p in r.json() if (p.get("player", {}).get("name") or "").lower() == want), None)
+        except Exception as e:
+            print(f"  player search: {e}", flush=True)
+    if not aid:
+        print(f"Player {PLAYER!r} not found.", flush=True)
+        return
+    cname, _, rng = PLAYER_MAPS.rpartition(":")
+    camp = next((c for c in campaigns if c["name"].lower() == cname.strip().lower()), None)
+    if not camp:
+        print(f"Campaign {cname!r} not found.", flush=True)
+        return
+    lo, _, hi = rng.partition("-")
+    maps = camp["maps"][int(lo) - 1:int(hi or lo)]
+    info = map_info(api, [m["uid"] for m in maps])
+    idx = accounts.idx(aid, None)
+    print(f"Refreshing {PLAYER} ({aid}) on {len(maps)} maps of {camp['name']} …", flush=True)
+    for m in maps:
+        uid, mid = m["uid"], info.get(m["uid"], {}).get("id")
+        rec = record_times(api, mid, [aid]) if mid else None
+        path = MAPS_DIR / f"{uid}.json.gz"
+        st = load_json(path, {})
+        for seg in st.values():                     # drop the old entry wherever it was
+            seg["e"] = [e for e in seg.get("e", []) if e[0] != idx]
+        if not rec or aid not in rec:
+            print(f"  {m['name']}: no time", flush=True)
+            save_json(path, st, compress=True)
+            continue
+        t = rec[aid][0]
+        data = api.get(f"{LIVE}/api/token/leaderboard/group/map?scores[{uid}]={t}",
+                       body={"maps": [{"mapUid": uid, "groupUid": "Personal_Best"}]})
+        zones = (data[0].get("zones") if isinstance(data, list) and data else None) or []
+        world = next((z for z in zones if (z.get("zoneName") or "").lower() == "world"), zones[0] if zones else None)
+        pos = (world or {}).get("ranking", {}).get("position")
+        seg = None if not pos else "A" if pos <= 100 else "B" if pos <= 1000 else "C" if "C" in SEGMENTS and pos <= DEPTH else None
+        if seg:
+            st.setdefault(seg, {"t": now, "e": []})["e"].append([idx, pos, t])
+            st[seg]["e"].sort(key=lambda e: e[1])
+        save_json(path, st, compress=True)
+        print(f"  {m['name']}: {t / 1000:.3f}  #{pos}", flush=True)
+    accounts.save()
+
+
 def main():
     if os.getenv("ONLY_WR") == "1":
         return wr_only()
@@ -1448,7 +1505,11 @@ def main():
           f" + {len(extra_maps)} maps in {', '.join(extra)}", flush=True)
     every = campaigns + [c for cs in extra.values() for c in cs]
 
-    jobs = plan(campaigns, now, extra_maps)
+    if PLAYER and PLAYER_MAPS:                      # manual: one player's fresh times, then the usual build (no other fetching)
+        refresh_player(api, accounts, campaigns, now)
+        jobs = []
+    else:
+        jobs = plan(campaigns, now, extra_maps)
     cost = {s: math.ceil((b - a) / 100) for s, (a, b) in SEGMENTS.items()}
     print(f"{len(jobs)} segments due, request budget {MAX_REQUESTS}", flush=True)
     done = 0
