@@ -1794,7 +1794,9 @@ function fancySelect(sel, {search = false, deco = () => "", count = () => null} 
   if (input) pop.append(input);
   pop.append(list); wrap.append(btn, pop); sel.after(wrap);
   let items = [], active = -1;
-  const label = () => { const o = sel.selectedOptions[0]; btn.innerHTML = `<span>${o ? deco(o.value) + esc(o.textContent) : ""}</span>${CHEVRON}`; };
+  // something other than the first option ("All …") chosen: an × next to the arrow goes back to it, like the multi-selects
+  const label = () => { const o = sel.selectedOptions[0], x = sel.options.length > 1 && sel.selectedIndex > 0;
+    btn.innerHTML = `<span>${o ? deco(o.value) + esc(o.textContent) : ""}</span><span class="dd-end">${x ? `<span class="dd-x" title="Clear" aria-label="Clear"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>` : ""}${CHEVRON}</span>`; };
   const mark = scroll => { [...list.children].forEach((el, i) => el.classList.toggle("act", i === active));
     if (scroll) list.children[active]?.scrollIntoView({block: "nearest"}); };
   const render = (q = "") => {
@@ -1808,7 +1810,7 @@ function fancySelect(sel, {search = false, deco = () => "", count = () => null} 
     btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; render(); (input || list).focus(); };
   const pick = o => { if (!o) return; close(); btn.focus(); if (o.value !== sel.value) { sel.value = o.value; label(); sel.dispatchEvent(new Event("input")); } };
   wrap._close = close; sel._label = label;
-  btn.onclick = () => pop.hidden ? open() : close();
+  btn.onclick = e => { if (e.target.closest(".dd-x")) { pick(sel.options[0]); return; } pop.hidden ? open() : close(); };
   btn.onkeydown = e => { if (["ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); open(); } };
   list.onclick = e => { const el = e.target.closest(".dd-opt"); if (el) pick(items[+el.dataset.i]); };
   list.onmousemove = e => { const el = e.target.closest(".dd-opt"); if (el && +el.dataset.i !== active) { active = +el.dataset.i; mark(false); } };
