@@ -2066,7 +2066,8 @@ function wireHome(h) {
   // the standings fill their card's height and scroll inside it, fading at the edges like the other lists
   h.querySelectorAll(".hs-scroll").forEach(sc => { const upd = () => { sc.classList.toggle("scrolled", sc.scrollTop > 2);
     sc.classList.toggle("end", sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);
-    sc.parentElement.classList.toggle("end", sc.classList.contains("end")); }; sc.addEventListener("scroll", upd, {passive: true}); upd(); });
+    sc.parentElement.classList.toggle("end", sc.classList.contains("end")); }; sc.addEventListener("scroll", upd, {passive: true}); upd();
+    const card = sc.closest(".card"); if (card) scrollHome(card, sc); });
   // the standings card opens the campaign's full leaderboard (the ranking filtered to it); a player's name opens their profile
   h.querySelectorAll(".hstand li[data-rank] .hs-name").forEach(n => n.onclick = e => { e.stopPropagation();
     const r = rowByRank(+n.closest("li").dataset.rank); if (r) openPlayer(r, true); });
@@ -3744,27 +3745,30 @@ function renderStats() {
     MS.camp.clear(); MS.style.set([+b.dataset.style]); shown = 100; renderRanking(); showTab("ranking"); scrollTo({top: 0}); });
   scrollLists($("statGrid"));
 }
+// leaving a card: its scrolled list stays put for 3 s, then glides back to the top (3 s), slowing down clearly at the end;
+// coming back to the card stops it (or cancels the wait). Stats cards and the front page's lists
+function scrollHome(card, sc) {
+  let anim = 0, wait = 0;
+  card.addEventListener("mouseleave", () => {
+    if (!sc.scrollTop) return;
+    const id = ++anim;
+    clearTimeout(wait);
+    wait = setTimeout(() => {
+      const from = sc.scrollTop; if (!from || id !== anim) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { sc.scrollTop = 0; return; }
+      const t0 = performance.now(), dur = 3000;
+      const step = now => { if (id !== anim) return; const k = Math.min(1, (now - t0) / dur);
+        sc.scrollTop = from * (1 - k) ** 4;      /* ease-out (quart) */ if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); }, 3000); });
+  card.addEventListener("mouseenter", () => { anim++; clearTimeout(wait); });
+}
 // card lists show their top 5 (the 6th faded below them); on hover the whole list, to 25, scrolls inside the card
 function scrollLists(root) {
   root.querySelectorAll(".card:not(.wide) > ol").forEach(ol => {
     if (ol.children.length <= 5) return;
     const lst = document.createElement("div"); lst.className = "lst"; ol.before(lst); lst.append(ol);
     const card = lst.parentElement; card.classList.add("grows");
-    // leaving the card: the list stays put for 3 s, then glides back to the top (3 s), slowing down clearly at the end;
-    // coming back to the card stops it (or cancels the wait)
-    let anim = 0, wait = 0;
-    card.addEventListener("mouseleave", () => {
-      if (!lst.scrollTop) return;
-      const id = ++anim;
-      clearTimeout(wait);
-      wait = setTimeout(() => {
-        const from = lst.scrollTop; if (!from || id !== anim) return;
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) { lst.scrollTop = 0; return; }
-        const t0 = performance.now(), dur = 3000;
-        const step = now => { if (id !== anim) return; const k = Math.min(1, (now - t0) / dur);
-          lst.scrollTop = from * (1 - k) ** 4;      /* ease-out (quart) */ if (k < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step); }, 3000); });
-    card.addEventListener("mouseenter", () => { anim++; clearTimeout(wait); });
+    scrollHome(card, lst);
     lst.addEventListener("scroll", () => { lst.classList.toggle("scrolled", lst.scrollTop > 2);
       lst.classList.toggle("end", lst.scrollTop + lst.clientHeight >= lst.scrollHeight - 2); });
   });
