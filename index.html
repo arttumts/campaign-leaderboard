@@ -560,9 +560,12 @@
   #mapTable td.styles-td, #mapTable td.more-td { overflow: visible; }
   #mapTable .more-td, #mapTable .more-th { padding-right: 4px; }
   /* the number columns sit further right; Styles keeps what is left (one chip and a "+N") */
-  .mg-pl { width: 17%; } .mg-sty { width: 170px; } .mg-wr { width: 175px; } .mg-dr { width: 195px; } .mg-at { width: 155px; } .mg-more { width: 44px; }
+  .mg-pl { width: 17%; } .mg-sty { width: 190px; } .mg-wr { width: 175px; } .mg-dr { width: 195px; } .mg-at { width: 155px; } .mg-more { width: 44px; }
   #mapTable .styles-td { white-space: nowrap; }
-  .chip.more-chip { cursor: default; color: var(--muted); padding-left: 9px; padding-right: 9px; }
+  .chip.more-chip { cursor: default; color: var(--muted); padding-left: 0; padding-right: 0; min-width: 32px; justify-content: center; font-variant-numeric: tabular-nums; }
+  /* styles column: chips pinned to the right edge (a long name grows to the left, never past the edge) */
+  .sty-wrap { display: flex; justify-content: flex-end; align-items: center; white-space: nowrap; }
+  .sty-wrap > .chip { margin-right: 0; }
   td > .chip:last-child, .sty > .more-chip { margin-right: 0; }
   .sty { position: relative; display: inline-flex; align-items: center; }
   .sty-more { position: absolute; right: 100%; top: 50%; display: inline-flex; align-items: center; padding: 0 0 0 14px;
@@ -3198,7 +3201,7 @@ function renderMaps() {
   $("mapTable").innerHTML = `${MAPGRID}<thead><tr>${MCOLS.map(th).join("")}<th class="styles-th">Styles</th><th class="more-th"></th></tr></thead>
     <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}"><td>${name(m)}</td>
       ${cells(m)}<td class="num muted">${fmtTime(m.at)}</td>
-      <td class="styles-td">${stylesCell(m.tags || [])}</td>
+      <td class="styles-td"><span class="sty-wrap">${stylesCell(m.tags || [])}</span></td>
       ${moreTd(m)}</tr>`).join("")}</tbody>`;
   $("mapTable").querySelectorAll("th.sortable").forEach(h => h.onclick = () => {
     const k = h.dataset.k, first = MCOLS.find(c => c[0] === k)[3], cur = mapSort ?? {k: "map", dir: 1};
