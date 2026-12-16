@@ -357,6 +357,7 @@
   .tl-key i { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c), .6); }
   .tl-key:hover { border-color: rgba(255, 255, 255, .25); }
   .tl-key.off { opacity: .45; } .tl-key.off i { background: transparent; box-shadow: inset 0 0 0 1.5px rgb(var(--c)); }
+  .setchips { display: flex; align-items: center; gap: 8px; } .setchips .tl-key { height: 40px; padding: 0 16px; font-size: 14px; }
   .tl-all { display: inline-flex; margin-left: auto; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
   .tl-all button { padding: 6px 14px; border: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
   .tl-all button + button { border-left: 1px solid var(--line); }
@@ -1548,6 +1549,19 @@ function init() {
   MS.camp = multiSelect($("campMS"), {allLabel: "All campaigns", noun: "campaigns",
     items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
     onChange: () => { shown = 100; renderRanking(); }});
+  // Training / Learn: a chip per campaign next to the style filter instead of the campaign drop-down (both on = both
+  // leaderboards together; the last one on can't be turned off)
+  if (SET === "training" && M.campaigns.length > 1) {
+    $("campMS").style.display = "none";
+    const CH = {Training: "143, 220, 198", Learn: "96, 214, 120"}, on = new Set(M.campaigns.map((c, i) => i));
+    const box = document.createElement("div"); box.className = "setchips";
+    const draw = () => { box.innerHTML = M.campaigns.map((c, i) => `<button type="button" class="tl-key${on.has(i) ? "" : " off"}" data-ci="${i}" style="--c:${CH[c.name] ?? "143, 220, 198"}" aria-pressed="${on.has(i)}"><i></i>${esc(c.name)}</button>`).join(""); };
+    box.onclick = e => { const b = e.target.closest("[data-ci]"); if (!b) return; const i = +b.dataset.ci;
+      if (on.has(i)) { if (on.size === 1) return; on.delete(i); } else on.add(i);
+      on.size === M.campaigns.length ? MS.camp.clear() : MS.camp.set([...on]);
+      draw(); shown = 100; renderRanking(); };
+    draw(); $("styleMS").after(box);
+  }
   MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(() => MS.camp.state), totalCount: styleTotalCount(() => MS.camp.state),
     items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
     onChange: () => { shown = 100; renderRanking(); }});
