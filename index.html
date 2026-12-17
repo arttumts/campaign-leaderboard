@@ -790,11 +790,17 @@
   .lk-dr { text-align: right; color: var(--muted); white-space: nowrap; }
   .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px; }   /* room for the rank tag */
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
-  /* the WR card: a gold crown before its gold title and a faint gold shade from the left edge (no edge: that would read as "selected") */
-  .lk-card.lk-wr { background: linear-gradient(90deg, rgba(230, 207, 140, .15), transparent 65%), var(--panel); }
+  /* the WR card: a gold crown before its gold title and a soft gold glow drifting in it (no edge: that would read as "selected") */
+  .lk-card.lk-wr { position: relative; overflow: hidden; isolation: isolate; }
+  /* a soft gold glow that drifts slowly round the card */
+  .lk-card.lk-wr::before { content: ""; position: absolute; inset: -60% -30%; z-index: -1; pointer-events: none;
+    background: radial-gradient(32% 42% at 50% 50%, rgba(230, 207, 140, .2), rgba(230, 207, 140, .06) 55%, transparent 75%);
+    animation: wrGlow 16s ease-in-out infinite; }
+  @keyframes wrGlow { 0% { transform: translate(-28%, -18%); } 30% { transform: translate(8%, -6%); } 60% { transform: translate(26%, 16%); } 100% { transform: translate(-28%, -18%); } }
+  @media (prefers-reduced-motion: reduce) { .lk-card.lk-wr::before { animation: none; transform: translate(-28%, -18%); } }
   .lk-card.lk-wr h3 { display: flex; align-items: center; gap: 8px; color: #f1dc9c; }
   .lk-card.lk-wr h3 svg { width: 16px; height: 16px; fill: #e6cf8c; flex: none; }
-  html[data-theme="light"] .lk-card.lk-wr { background: linear-gradient(90deg, rgba(230, 207, 140, .3), transparent 65%), var(--panel); }
+  html[data-theme="light"] .lk-card.lk-wr::before { background: radial-gradient(32% 42% at 50% 50%, rgba(230, 207, 140, .42), rgba(230, 207, 140, .12) 55%, transparent 75%); }
   html[data-theme="light"] .lk-card.lk-wr h3 { color: #8a6a12; } html[data-theme="light"] .lk-card.lk-wr h3 svg { fill: #b38a1d; }
   .lk-row:hover .lk-nm { color: var(--accent); }
   .lk-row .mthumb { width: 44px; height: 26px; margin: 0; border-radius: 5px; }
