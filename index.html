@@ -116,24 +116,32 @@
   .sf-link { color: var(--text); text-decoration: none; } .sf-link:hover { color: var(--accent); }
   .st-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 18px; }
   .st-h h2 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
-  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-  .stat-part { padding: 20px 22px; min-height: 150px; display: flex; flex-direction: column; }
-  .stat-part .sp-bar { margin-top: auto; }
-  .stat-part.sk { background: linear-gradient(90deg, #17171a, #1d1d21, #17171a); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
-  .sp-top { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
-  .sp-top h3 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--strong); }
-  .sp-every { font-size: 13px; color: var(--muted); }
-  .sp-bar { height: 6px; margin: 18px 0 12px; border-radius: 3px; background: rgba(255, 255, 255, .06); overflow: hidden; }
-  .sp-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); box-shadow: 0 0 10px rgba(143, 220, 198, .5); }
-  .sp-nums { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-  .sp-nums b { color: var(--strong); font-weight: 600; }
-  .sub-h.st-runs-h { margin: 40px 0 14px; }
-  .st-runs { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  .st-runs th { text-align: left; font-weight: 500; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .st-runs td { padding: 11px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .st-runs tr:last-child td { border-bottom: 0; }
-  .st-runs .num { text-align: right; }
-  .sp-ok { color: var(--muted); } .sp-warn { color: #e6cf8c; }
+  /* status: a coverage ring per part, then the latest runs */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+  .stat-ring { padding: 22px 16px; text-align: center; min-height: 248px; }
+  .stat-ring.sk { background: linear-gradient(90deg, #17171a, #1d1d21, #17171a); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
+  .stat-ring svg { width: 110px; height: 110px; display: block; margin: 0 auto 8px; }
+  .stat-ring .rg-bg { stroke: rgba(255, 255, 255, .06); }
+  .stat-ring .rg-pct { fill: var(--strong); font-size: 19px; font-weight: 700; font-family: inherit; }
+  .stat-ring h3 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--strong); }
+  .stat-ring p { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .sub-h.st-runs-h { margin: 0 0 12px; }
+  .card.st-list { padding: 4px 0; }
+  .nw { white-space: nowrap; }
+  .st-run { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .st-run:last-child { border-bottom: 0; }
+  .st-kind { flex: none; width: 74px; text-align: center; padding: 3px 0; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--kc); background: color-mix(in srgb, var(--kc) 14%, transparent); }
+  .st-ago { flex: none; width: 96px; color: var(--muted); }
+  .st-what { flex: 1; min-width: 0; color: var(--muted); }
+  .st-what b { color: var(--strong); font-weight: 600; }
+  .st-cost { flex: none; color: var(--muted); text-align: right; }
+  .sp-warn { color: #e6cf8c; }
+  @media (max-width: 760px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .st-run { flex-wrap: wrap; gap: 6px 12px; padding: 12px 16px; font-size: 13.5px; }
+    .st-ago { width: auto; }
+    .st-what { flex-basis: 100%; order: 3; } .st-cost { margin-left: auto; }
+  }
   .card.trainlink { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 22px 24px; text-decoration: none; color: var(--text);
     --tc: 104, 226, 88; --tbg: #142012; border: 1px solid rgba(var(--tc), .25);
     background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
@@ -1726,28 +1734,33 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeBurger(
 // Status page: how up to date each part of the fetch is, and the latest update runs (data/status.json, written by every run)
 async function renderStatus() {
   const box = $("statusBody");
-  if (!box.innerHTML) box.innerHTML = `<div class="st-h"><h2>Status</h2></div><div class="stat-grid">${'<div class="card stat-part sk"></div>'.repeat(4)}</div>`;
+  if (!box.innerHTML) box.innerHTML = `<div class="st-h"><h2>Status</h2></div><div class="stat-grid">${'<div class="card stat-ring sk"></div>'.repeat(4)}</div>`;
   let d;
   try { const r = await fetch(`${DATA}status.json?t=${Date.now()}`); if (!r.ok) throw 0; d = await r.json(); }
   catch (e) { box.innerHTML = `<div class="st-h"><h2>Status</h2></div><p class="muted">The status appears after the next update run.</p>`; return; }
-  const age = days => days == null ? "–" : days < 1 / 24 ? `${Math.max(1, Math.round(days * 1440))} min ago` : days < 1 ? `${Math.round(days * 24)} h ago` : `${days < 10 ? days.toFixed(1) : Math.round(days)} days ago`;
+  const age = days => days == null ? "–" : days < 1 / 24 ? `${Math.max(1, Math.round(days * 1440))} min` : days < 1 ? `${Math.round(days * 24)} h` : `${days < 10 ? days.toFixed(1) : Math.round(days)} days`;
+  const ago = iso => { const m = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60e3)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
   const when = iso => { const t = new Date(iso); return isNaN(t) ? iso : t.toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); };
   const dur = sec => sec < 60 ? `${sec} s` : sec < 3600 ? `${Math.round(sec / 60)} min` : `${(sec / 3600).toFixed(1)} h`;
-  const MODE = {current: "Hourly", top100: "Nightly", all: "Weekly", default: "Full"};
-  const SEG = {A: "1–100", B: "101–1,000", C: `1,001–${fmt(M.deep || 10000)}`};
-  const parts = d.parts.map(p => { const pct = p.maps ? p.have / p.maps : 0;
-    return `<div class="card stat-part"><div class="sp-top"><h3>${esc(p.name)}</h3><span class="sp-every">${esc(p.every)}</span></div>
-      <div class="sp-bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></div>
-      <div class="sp-nums"><span><b>${fmt(p.have)}</b> / ${fmt(p.maps)} maps${pct < 1 ? ` · ${Math.round(pct * 100)}%` : ""}</span>
-        <span>Latest ${age(p.newestDays)} · oldest ${age(p.oldestDays)}</span></div></div>`; }).join("");
-  const runs = d.runs.map(r => `<tr><td>${when(r.t)}</td><td>${MODE[r.mode] || esc(r.mode)}</td>
-      <td>${Object.entries(r.segments || {}).map(([k, n]) => `${fmt(n)} × ${SEG[k] || k}`).join(", ") || "–"}</td>
-      <td class="num">${fmt(r.requests)}</td><td class="num">${dur(r.sec)}</td><td>${r.budgetHit ? '<span class="sp-warn">Continues next run</span>' : '<span class="sp-ok">Done</span>'}</td></tr>`).join("");
-  box.innerHTML = `<div class="st-h"><h2>Status</h2><span class="muted">Last update ${when(d.generated)}</span></div>
-    <div class="stat-grid">${parts}</div>
-    <h3 class="sub-h st-runs-h">Recent runs</h3>
-    <div class="card wrap"><table class="st-runs"><thead><tr><th>Started</th><th>Run</th><th>Fetched (maps × ranks)</th><th class="num">Requests</th><th class="num">Took</th><th></th></tr></thead>
-    <tbody>${runs}</tbody></table></div>`;
+  const MODE = {current: ["Hourly", "var(--accent)"], top100: ["Nightly", "#93b4ff"], all: ["Weekly", "#e8b86b"], default: ["Full", "#d98ad9"]};
+  const SEG = {A: "1–100", B: "101–1k", C: `1k–${M.deep ? Math.round(M.deep / 1000) + "k" : "10k"}`};
+  // a ring turns yellow when its oldest leaderboard is older than its schedule allows, red at one and a half times that
+  const LIMIT = {current: 1 / 12, A: 1.5, B: 8, C: 95};
+  const ringCol = p => { const l = LIMIT[p.key]; return !l || p.oldestDays <= l ? "var(--accent)" : p.oldestDays <= l * 1.5 ? "#e8c25a" : "#ef6b6b"; };
+  const rings = d.parts.map(p => { const pct = p.maps ? p.have / p.maps : 0, r = 38, c = 2 * Math.PI * r;
+    return `<div class="card stat-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg-bg" cx="50" cy="50" r="${r}" fill="none" stroke-width="9"/>
+      <circle cx="50" cy="50" r="${r}" fill="none" stroke="${ringCol(p)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>
+      <text class="rg-pct" x="50" y="56" text-anchor="middle">${Math.round(pct * 100)}%</text></svg>
+      <h3>${esc(p.name.replace(/^All maps, /, "")).replace(/[\d,]+–[\d,]+/, m => `<span class="nw">${m}</span>`)}</h3><p>${esc(p.every)}<br>oldest ${age(p.oldestDays)} ago</p></div>`; }).join("");
+  const runs = d.runs.slice(0, 8).map(r => { const [name, col] = MODE[r.mode] || [esc(r.mode), "var(--muted)"];
+    const what = Object.entries(r.segments || {}).map(([k, n]) => `<b>${fmt(n)}</b> × ${SEG[k] || k}`).join(" &nbsp; ") || "nothing due";
+    return `<div class="st-run"><span class="st-kind" style="--kc:${col}">${name}</span><span class="st-ago" title="${when(r.t)}">${ago(r.t)}</span>
+      <span class="st-what">${what}${r.budgetHit ? ' &nbsp;<span class="sp-warn">continues next run</span>' : ""}</span>
+      <span class="st-cost">${fmt(r.requests)} requests · ${dur(r.sec)}</span></div>`; }).join("");
+  box.innerHTML = `<div class="st-h"><h2>Status</h2></div>
+    <div class="stat-grid">${rings}</div>
+    <h3 class="sub-h st-runs-h">Latest updates</h3>
+    <div class="card st-list">${runs}</div>`;
 }
 // slide the pill behind the chosen tab (instantly when the page opens or the window is resized)
 function moveTabInd(still) {
