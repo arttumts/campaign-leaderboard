@@ -1194,7 +1194,7 @@ def speedrun_records(force=False):
         return data["records"]
     api = "https://www.speedrun.com/api/v1"
     s = requests.Session()
-    s.headers["User-Agent"] = "campaign-leaderboard (github.com/arttumts/campaign-leaderboard-src)"
+    s.headers["User-Agent"] = "campaign-leaderboard (github.com/arttumts/campaign-leaderboard)"
     def get(url, **params):
         for _ in range(3):
             r = s.get(api + url, params=params, timeout=30)
