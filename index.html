@@ -2731,21 +2731,23 @@ const resetBackLink = () => { const b = $("playerBackLink"); b.textContent = bac
 // the player's results on only the maps matching the ranking filters (style or campaign), as a page in place of the
 // tab content (like the campaign page), with a button for the full profile
 let lastPF = null;
+let pfScroll = 0;   // where the leaderboard was scrolled when a player was opened from it: Back returns there
 async function playerPage(r, f, push = true) {
+  if ($("campview").classList.contains("hidden")) pfScroll = scrollY;
   lastPF = {r, f};
   showPage("pf");
   const hash = playerHash(r, true);
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
   scrollTo({top: 0});
   const B = $("campBody");
-  const back = `<button type="button" class="backlink">${backLabel()}</button>`;
+  const back = `<button type="button" class="backlink">← Back</button>`;
   const head = `${back}<div class="fhead"><div>${playerHead(r)}</div><button type="button" class="fullprof">View full profile →</button></div>
     <div class="pf-what">${f.picks.map(p => `<span class="pf-pick"${p.title ? ` title="${esc(p.title)}"` : ""}><em>${p.k}</em>${esc(p.txt)}</span>`).join("")}
       <span class="pf-n">${fmt(f.sel.length)} map${f.sel.length === 1 ? "" : "s"}</span></div>`;
   const wire = () => {
     B.querySelector(".fullprof").onclick = () => openPlayer(r);
     const nm = B.querySelector(".fhead h2"); if (nm) { nm.classList.add("tofull"); nm.title = "Full profile"; nm.onclick = () => openPlayer(r); }
-    B.querySelector(".backlink").onclick = goBackToTab; };
+    B.querySelector(".backlink").onclick = () => { goBackToTab(); requestAnimationFrame(() => scrollTo({top: pfScroll})); }; };
   B.innerHTML = head + `<div class="muted">Loading …</div>`; wire();
   const cis = [...new Set(f.sel.map(mi => M.maps[mi].c))];
   let ds;
