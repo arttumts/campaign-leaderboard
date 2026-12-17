@@ -790,11 +790,11 @@
   .lk-dr { text-align: right; color: var(--muted); white-space: nowrap; }
   .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px; }   /* room for the rank tag */
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
-  /* the WR card: a gold crown before its gold title and a faint gold glow from the top left corner (no edge: that would read as "selected") */
-  .lk-card.lk-wr { background: radial-gradient(130% 200% at 0% 0%, rgba(230, 207, 140, .17), transparent 62%), var(--panel); }
+  /* the WR card: a gold crown before its gold title and a faint gold shade from the left edge (no edge: that would read as "selected") */
+  .lk-card.lk-wr { background: linear-gradient(90deg, rgba(230, 207, 140, .15), transparent 65%), var(--panel); }
   .lk-card.lk-wr h3 { display: flex; align-items: center; gap: 8px; color: #f1dc9c; }
   .lk-card.lk-wr h3 svg { width: 16px; height: 16px; fill: #e6cf8c; flex: none; }
-  html[data-theme="light"] .lk-card.lk-wr { background: radial-gradient(130% 200% at 0% 0%, rgba(230, 207, 140, .32), transparent 62%), var(--panel); }
+  html[data-theme="light"] .lk-card.lk-wr { background: linear-gradient(90deg, rgba(230, 207, 140, .3), transparent 65%), var(--panel); }
   html[data-theme="light"] .lk-card.lk-wr h3 { color: #8a6a12; } html[data-theme="light"] .lk-card.lk-wr h3 svg { fill: #b38a1d; }
   .lk-row:hover .lk-nm { color: var(--accent); }
   .lk-row .mthumb { width: 44px; height: 26px; margin: 0; border-radius: 5px; }
