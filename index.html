@@ -1481,6 +1481,8 @@ const SET_PATH = (location.pathname.match(/\/(discovery|training|learn)\/?$/) ||
 const SET = SET_PATH || (k => k in SETS ? k : "")(new URLSearchParams(location.search).get("set") || "");
 const SET_DIRS = /github\.io$/.test(location.hostname);
 if (SET && !SET_PATH && SET_DIRS) location.replace(location.pathname.replace(/[^/]*$/, "") + SET + "/" + location.hash);
+// Learn and Training: one campaign each, shown as its campaign page (set when the data is in)
+let SOLO = false;
 const setHref = k => !k ? "./" : SET_DIRS ? k + "/" : "?set=" + k;
 // links and history entries that are only a #hash stay on this page (with <base href="../"> they would point at the seasonal page)
 for (const k of ["pushState", "replaceState"]) { const f = history[k].bind(history);
@@ -1543,7 +1545,7 @@ metaP.then(meta => { if (TOP || SET || !$("home").querySelector(".home-sk") || d
   M = meta; M.maps.forEach(m => { if (m.ytAsWr && m.ytOld && !m.yt) { m.yt = m.ytOld[0]; m.ytStar = m.ytOld[1]; } });
   try { renderHome(); } catch (e) { console.error(e); } }).catch(() => {});
 Promise.all([metaP, getJson(DATA + "top.json")])
-  .then(([meta, top]) => { M = meta; TOP = top;
+  .then(([meta, top]) => { M = meta; TOP = top; SOLO = !!SET && M.campaigns.length === 1;
     M.maps.forEach(m => { if (m.ytAsWr && m.ytOld && !m.yt) { m.yt = m.ytOld[0]; m.ytStar = m.ytOld[1]; } });
     init(); setSearchHint(); readyQueue.splice(0).forEach(fn => fn()); })
   .catch(e => { document.querySelector("main").innerHTML =
@@ -1615,7 +1617,8 @@ function init() {
     if (to !== (location.hash || location.pathname + location.search)) try { history.pushState(null, "", to); } catch (e) {}
   });
   // the browser's back/forward buttons move between a campaign page and the tabs
-  addEventListener("popstate", () => { if (!routeHash()) showTab(hashTab() || "home"); });
+  addEventListener("popstate", () => { if (routeHash()) return;
+    if (SOLO && !hashTab()) { showTab("ranking"); openCampaign(0, -1, null, false); } else showTab(hashTab() || "home"); });
   $("q").oninput = () => { shown = 100; renderRanking(); };
   $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
@@ -1629,7 +1632,7 @@ function init() {
   renderMaps(); renderCountries(); renderHome();
   let openTab = null; try { openTab = sessionStorage.getItem("openTab"); sessionStorage.removeItem("openTab"); } catch (e) {}
   // Learn and Training (one campaign each) open on their campaign page, like a seasonal campaign; ← goes to the full ranking
-  if (!routeHash()) { if (SET && M.campaigns.length === 1) { showTab("ranking"); openCampaign(0, -1, null, false); } else if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); else showTab("home"); }
+  if (!routeHash()) { if (SOLO) { showTab("ranking"); openCampaign(0, -1, null, false); } else if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); else showTab("home"); }
 }
 
 // tabs, and the campaign page that takes the place of the tab content
@@ -3019,14 +3022,15 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const c = M.campaigns[ci], seq = ++campSeq, body0 = $("campBody");
   const wasOpen = !$("campview").classList.contains("hidden") && $("campview").dataset.kind === "camp";
   showPage("camp");
-  const back = `<button type="button" class="backlink">${backLabel()}</button>`;
+  const back = SOLO ? "" : `<button type="button" class="backlink">${backLabel()}</button>`;     // Learn / Training: the campaign page is the page
   if (!wasOpen) body0.innerHTML = `${back}<h2>${esc(c.name)}</h2>${SK_PAGE}`;
   let d;
   try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${esc(c.name)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
   if (seq !== campSeq) return;
   if (mapIdx != null) k = d.maps.indexOf(mapIdx);
-  const hash = `#campaign=${ci}${k >= 0 ? `&map=${d.maps[k]}` : ""}`;
-  if (location.hash !== hash) try { history[push && !wasOpen ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
+  // Learn / Training: their campaign page sits at the plain address (…/learn/), a map adds #campaign=0&map=…
+  const hash = SOLO && k < 0 ? "" : `#campaign=${ci}${k >= 0 ? `&map=${d.maps[k]}` : ""}`;
+  if (location.hash !== hash) try { history[push && !wasOpen ? "pushState" : "replaceState"](null, "", hash || location.pathname + location.search); } catch (e) {}
   const P = d.players || {};
   const person = wr => { const p = P[wr]; if (!p) return `<span class="muted">world #${fmt(wr)}</span>`;
     const row = TOP.find(r => r[R.rank] === wr && r[R.name] === p[0]);
@@ -3124,7 +3128,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const B = $("campBody"), top0 = B.getBoundingClientRect().top + scrollY;
   B.innerHTML = `${back}<h2>${esc(c.name)}</h2>${tabs}${body}`;
   if (!wasOpen || scrollY > top0) scrollTo({top: wasOpen ? Math.max(0, top0 - 120) : 0});
-  B.querySelector(".backlink").onclick = goBackToTab;
+  { const bl = B.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; }
   B.querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
   wireMore(B, ci, P);
   B.querySelectorAll(".latest tr.click").forEach(tr => tr.onclick = () => openCampaign(ci, +tr.dataset.k));
