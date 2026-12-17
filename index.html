@@ -373,7 +373,8 @@
   /* ...and a white highlight that sweeps through the word now and then */
   #tabs .settab[data-set="learn"] { --lc: var(--muted); background: linear-gradient(100deg, var(--lc) 38%, #fff 50%, var(--lc) 62%) 100% 0 / 260% 100% no-repeat;
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: learnShine 4s ease-in-out 1s infinite; }
-  #tabs .settab[data-set="learn"]:hover { --lc: var(--strong); }
+  #tabs .settab[data-set="learn"]:hover, #tabs .settab[data-set="learn"].on { --lc: var(--strong); }
+  #tabs .settab[data-set="learn"].on { animation: none; }   /* on the Learn page: plain white like the other current tabs */
   @keyframes learnShine { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0 0; } }
   @media (prefers-reduced-motion: reduce) { #tabs .settab[data-set="learn"] { animation: none; } }
   #tabs .settab[data-set="learn"] .newtag { -webkit-text-fill-color: #0d1a10; color: #0d1a10; background: #5fd872; border: 0; box-shadow: 0 0 10px rgba(95, 216, 114, .45); }
