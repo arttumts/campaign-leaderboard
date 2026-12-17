@@ -2598,7 +2598,7 @@ function renderRanking() {
 
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
-  if (sortKey === "avg") notes.push(`Avg rank ranks players with at least ${avgNeed} ${avgUnit}s${styleOn ? " in the top 1,000" : ` played (half of ${nCamps})`}; players with fewer are listed after them.`);
+  if (sortKey === "avg") notes.push(`Only players with ${avgNeed}+ ${avgUnit}s${styleOn ? " in the top 1,000" : ""} get an avg rank.`);
   $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
 
   $("rankTable").innerHTML = `<thead><tr>${cols.filter(([k]) => !(single && k === "avg")).map(([k, l, c]) => {
