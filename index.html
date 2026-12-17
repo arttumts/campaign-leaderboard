@@ -790,11 +790,12 @@
   .lk-dr { text-align: right; color: var(--muted); white-space: nowrap; }
   .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.35fr) minmax(0, .9fr) 64px 54px 74px; }   /* room for the rank tag */
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.35fr) minmax(0, .9fr) 64px 74px; }
-  .lk-card.lk-wr { border: 1px solid rgba(230, 207, 140, .45); background: radial-gradient(120% 140% at 0% 0%, rgba(230, 207, 140, .10), transparent 55%), var(--panel);
-    box-shadow: 0 0 0 1px rgba(230, 207, 140, .08), 0 10px 30px -18px rgba(230, 207, 140, .45); }
-  .lk-card.lk-wr h3 { color: #f1dc9c; }
-  html[data-theme="light"] .lk-card.lk-wr { border-color: rgba(179, 138, 29, .45); background: radial-gradient(120% 140% at 0% 0%, rgba(230, 207, 140, .22), transparent 55%), var(--panel); }
-  html[data-theme="light"] .lk-card.lk-wr h3 { color: #8a6a12; }
+  /* the WR card: a gold crown before its gold title and a faint gold glow from the top left corner (no edge: that would read as "selected") */
+  .lk-card.lk-wr { background: radial-gradient(70% 120% at 0% 0%, rgba(230, 207, 140, .16), transparent 60%), var(--panel); }
+  .lk-card.lk-wr h3 { display: flex; align-items: center; gap: 8px; color: #f1dc9c; }
+  .lk-card.lk-wr h3 svg { width: 16px; height: 16px; fill: #e6cf8c; flex: none; }
+  html[data-theme="light"] .lk-card.lk-wr { background: radial-gradient(70% 120% at 0% 0%, rgba(230, 207, 140, .3), transparent 60%), var(--panel); }
+  html[data-theme="light"] .lk-card.lk-wr h3 { color: #8a6a12; } html[data-theme="light"] .lk-card.lk-wr h3 svg { fill: #b38a1d; }
   .lk-row:hover .lk-nm { color: var(--accent); }
   .lk-row .mthumb { width: 44px; height: 26px; margin: 0; border-radius: 5px; }
   .lk-map { display: flex; align-items: center; gap: 7px; min-width: 0; }
@@ -3244,7 +3245,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const wrGap = w => w.gain != null ? `−${(w.gain / 1000).toFixed(3)}` : null;
     const t10Gap = x => { const g = M.maps[x.mi].wrTime != null ? x.t - M.maps[x.mi].wrTime : null; return g > 0 ? `+${(g / 1000).toFixed(3)}` : null; };
     const wrHas = latest.some(w => wrGap(w)), t10Has = l10.some(x => t10Gap(x));
-    const latestCol = latest.length || l10.length ? `<div class="lk-grid">${latest.length ? `<div class="lk-card lk-wr${wrHas ? "" : " nogap"}"><h3>Latest WRs</h3>${latest.map(w =>
+    const latestCol = latest.length || l10.length ? `<div class="lk-grid">${latest.length ? `<div class="lk-card lk-wr${wrHas ? "" : " nogap"}"><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>Latest WRs</h3>${latest.map(w =>
         lkRow(w.j, M.maps[w.mi], 1, w.name, w.code, w.score, wrGap(w), "gain", w.t, w.kind, wrHas)).join("")}</div>` : ""}${
       l10.length ? `<div class="lk-card${t10Has ? "" : " nogap"}"><h3>Latest top 10s</h3>${l10.map(x =>
         lkRow(x.j, M.maps[x.mi], x.p, x.name, x.code, x.t, t10Gap(x), "behind", x.ts, 0, t10Has)).join("")}</div>` : ""}</div>` : "";
