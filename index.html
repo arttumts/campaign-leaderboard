@@ -411,7 +411,8 @@
   .setchips .tl-key:hover { border-color: rgba(var(--c), .7); }
   .setchips .tl-key.off { opacity: 1; font-weight: 500; color: var(--idle); border-color: transparent; background: var(--panel2); }
   /* "New" tag: on the Leaderboards button and on Training / Learn in its menu (the Learn campaign, Dec 2026) */
-  #tabs .dimyr { margin-left: 4px; font-weight: 400; color: var(--muted); opacity: .7; }   /* "(2020)" after Training in the menu */
+  #tabs .dimyr { margin-left: 4px; font-weight: 400; color: var(--muted); opacity: .7; }
+  h2 .dimyr, .mi-name .dimyr { font-weight: 400; color: var(--muted); opacity: .7; }   /* "(2020)" after Training in the menu */
   /* text centred in the box: the letter spacing's trailing gap is taken off the right padding */
   .newtag { display: inline-flex; align-items: center; height: 16px; margin-left: 7px; padding: 0 calc(6px - .06em) 0 6px; border-radius: 6px; font-style: normal; font-size: 9.5px; font-weight: 700;
     letter-spacing: .06em; text-transform: uppercase; line-height: 1; color: var(--accent); background: rgba(143, 220, 198, .12); border: 1px solid rgba(143, 220, 198, .35); vertical-align: 1px; }
@@ -2686,6 +2687,8 @@ const relBtn = d => { const ago = timeAgo(d.getTime() / 1000),
     date = d.toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short"}).replace(" at ", ", ");
   return `<button type="button" class="reltog" data-ago="${ago}" data-date="${date}" data-tip="${relDate ? ago : date}" aria-label="Released ${date}: click to switch between date and time since">${relDate ? date : ago}</button>`; };
 // the campaign on trackmania.io: seasonal/<id>, Discovery club 150, Learn learn/<id>; Training has no Nadeo list any more: its club copy 25/103110
+// Training is the 2020 set: its year shown dimmed after the name, as in the menu
+const campTitle = c => esc(c.name) + (SET === "training" ? ' <span class="dimyr">(2020)</span>' : "");
 const tmioPath = c => SET === "training" ? "25/103110" : !c?.id ? "" : SET === "discovery" ? `150/${encodeURIComponent(c.id)}`
   : SET === "learn" ? `learn/${encodeURIComponent(c.id)}` : `seasonal/${encodeURIComponent(c.id)}`;
 // a YouTube playlist of every map's WR for the sets that have one (Training)
@@ -2705,7 +2708,7 @@ function campInfoCard(ci, d, person) {
   return `<div class="mapinfo campinfo" style="--cc: ${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}">
     <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}"></div>
     <div class="mi-body">
-      <h3 class="mi-name">${ICON[seasonOf(ci)] || ""}${esc(c.name)}</h3>
+      <h3 class="mi-name">${ICON[seasonOf(ci)] || ""}<span>${campTitle(c)}</span></h3>
       <div class="mi-stats">
         <div><small>Released</small><b>${up ? relBtn(up) : dash}</b></div>
         <div><small>Last update</small><b>${d.upd ? `<span data-tip="${esc(new Date(d.upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(d.upd)}</span>` : dash}</b></div>
@@ -3267,9 +3270,9 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const wasOpen = !$("campview").classList.contains("hidden") && $("campview").dataset.kind === "camp";
   showPage("camp");
   const back = SOLO ? "" : `<button type="button" class="backlink">${backLabel()}</button>`;     // Learn / Training: the campaign page is the page
-  if (!wasOpen) body0.innerHTML = `${back}<h2>${esc(c.name)}</h2>${SK_PAGE}`;
+  if (!wasOpen) body0.innerHTML = `${back}<h2>${campTitle(c)}</h2>${SK_PAGE}`;
   let d;
-  try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${esc(c.name)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
+  try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
   if (seq !== campSeq) return;
   if (mapIdx != null) k = d.maps.indexOf(mapIdx);
   // Learn / Training: their campaign page sits at the plain address (…/learn/), a map adds #campaign=0&map=…
@@ -3384,7 +3387,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
       <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Driven</th><th class="num">Points</th></tr></thead><tbody>${mapRows(shownN[nKey])}</tbody></table></div>${moreBtn()}</div>`;
   }
   const B = $("campBody"), top0 = B.getBoundingClientRect().top + scrollY;
-  B.innerHTML = `${back}<h2>${esc(c.name)}</h2>${tabs}${body}`;
+  B.innerHTML = `${back}<h2>${campTitle(c)}</h2>${tabs}${body}`;
   if (!wasOpen || scrollY > top0) scrollTo({top: wasOpen ? Math.max(0, top0 - 120) : 0});
   { const bl = B.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; }
   B.querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
