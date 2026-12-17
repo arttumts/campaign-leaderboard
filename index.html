@@ -779,6 +779,35 @@
   .pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
   .mapinfo.pcampinfo { grid-template-columns: minmax(0, 360px) minmax(0, 1fr) minmax(0, 290px); }
   .pcampinfo .ci-top li:not(.me) { cursor: pointer; }
+  /* campaign page: Latest WRs / Latest top 10s as two cards, one line per time */
+  .lk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 26px; }
+  .lk-card { min-width: 0; background: var(--panel); border-radius: 14px; padding: 14px 16px 6px; }
+  .lk-card h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 600; color: var(--strong); }
+  .lk-row { display: grid; grid-template-columns: 44px minmax(0, 1.15fr) minmax(0, 1fr) 66px 56px; gap: 12px; align-items: center; padding: 7px 0;
+    border-top: 1px solid var(--line); font-size: 13.5px; cursor: pointer; }
+  .lk-card h3 + .lk-row { border-top: 0; }
+  .lk-row:hover .lk-nm { color: var(--accent); }
+  .lk-row .mthumb { width: 44px; height: 26px; margin: 0; border-radius: 5px; }
+  .lk-map { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .lk-nm { color: var(--strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
+  .lk-pl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lk-pl .flag { width: 16px; height: 12px; margin-right: 7px; vertical-align: -1px; }
+  .lk-tm { color: var(--strong); font-variant-numeric: tabular-nums; text-align: right; }
+  .lk-dl { text-align: right; font-variant-numeric: tabular-nums; cursor: help; }
+  .lk-dl.gain { color: #7ee0b8; } .lk-dl.behind { color: #ef7b7b; }
+  html[data-theme="light"] .lk-dl.gain { color: #14946e; } html[data-theme="light"] .lk-dl.behind { color: #d14343; }
+  /* the WR and rank tags, like the ones on the front page cards */
+  .lk-tag { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 20px; padding: 0 7px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; letter-spacing: .03em; color: var(--text); background: rgba(var(--ink), .08); border: 1px solid rgba(var(--ink), .12); }
+  .lk-tag.t1 { color: #2a2006; border-color: #fff1c4; background: linear-gradient(135deg, #fff0bd, #e6cf8c 40%, #b8963f); }
+  .lk-tag.t2 { color: #1c2229; border-color: #f2f6fa; background: linear-gradient(135deg, #f4f7fa, #b3bfcc 45%, #7d8a98); }
+  .lk-tag.t3 { color: #2a1708; border-color: #f6d8c2; background: linear-gradient(135deg, #f7d9c2, #d6a582 45%, #9c6a45); }
+  @media (max-width: 1100px) { .lk-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .lk-row { grid-template-columns: 44px minmax(0, 1fr) 62px 52px; grid-template-areas: "th map tm dl" "th pl tm dl"; row-gap: 2px; }
+    .lk-row .mthumb { grid-area: th; } .lk-map { grid-area: map; } .lk-pl { grid-area: pl; font-size: 12.5px; color: var(--muted); }
+    .lk-tm { grid-area: tm; } .lk-dl { grid-area: dl; }
+  }
   .campinfo .ci-top li.click { cursor: pointer; } .campinfo .ci-top li.click:hover { border-color: rgba(var(--ink), .18); }
   .pcampinfo .ci-top li:not(.me):hover { border-color: rgba(var(--ink), .18); }
   .ci-top li.me { background: rgba(143, 220, 198, .12); border-color: rgba(143, 220, 198, .55); }
@@ -3191,7 +3220,16 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const l10 = d.maps.flatMap((mi, j) => (d.e[j] || []).filter(x => x[0] <= 10 && x[3])
         .map(x => ({mi, j, p: x[0], t: x[1], ts: x[3], name: P[x[2]]?.[0] ?? `world #${fmt(x[2])}`, code: P[x[2]]?.[1] ?? ""})))
       .filter(x => inCtry(x.code)).sort((a, b) => b.ts - a.ts).slice(0, 5);
-    const latestCol = latestHtml + latest10Html(l10, x => `data-k="${x.j}"`);
+    // Latest WRs and Latest top 10s as two cards side by side, one line per time: map, player, time and the gap;
+    // when it was driven shows on hovering the gap
+    const tagOf = p => p === 1 ? `<span class="lk-tag t1">WR</span>` : `<span class="lk-tag${p <= 3 ? " t" + p : ""}">#${p}</span>`;
+    const lkRow = (j, m, p, name, code, time, gap, gapCls, t, kind) => `<div class="lk-row click" data-k="${j}">${mapThumb(m)}
+        <span class="lk-map">${tagOf(p)}<span class="lk-nm">${esc(m.name)}</span></span><span class="lk-pl">${flag(code)}${nameLink(name)}</span>
+        <span class="lk-tm">${fmtTime(time)}</span><span class="lk-dl ${gapCls}" data-tip="${esc(wrWhen(t, kind).replace(/<[^>]+>/g, ""))} · ${esc(fullTime(t))}">${gap}</span></div>`;
+    const latestCol = latest.length || l10.length ? `<div class="lk-grid">${latest.length ? `<div class="lk-card"><h3>Latest WRs</h3>${latest.map(w =>
+        lkRow(w.j, M.maps[w.mi], 1, w.name, w.code, w.score, w.gain != null ? `−${(w.gain / 1000).toFixed(3)}` : dash, "gain", w.t, w.kind)).join("")}</div>` : ""}${
+      l10.length ? `<div class="lk-card"><h3>Latest top 10s</h3>${l10.map(x => { const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : null;
+        return lkRow(x.j, m, x.p, x.name, x.code, x.t, gap > 0 ? `+${(gap / 1000).toFixed(3)}` : dash, "behind", x.ts, 0); }).join("")}</div>` : ""}</div>` : "";
     const nKey = `${ci}`, nShow = shownN[nKey] = 100;
     const ctopAll = byCountry ? rows.filter(r => r[R.camp][ci] > 0).sort((a, b) => b[R.camp][ci] - a[R.camp][ci]).slice(0, M.depth) : null;
     const ctop = ctopAll?.slice(0, nShow);
@@ -3264,7 +3302,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   { const bl = B.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; }
   B.querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
   wireMore(B, ci, P);
-  B.querySelectorAll(".latest tr.click").forEach(tr => tr.onclick = () => openCampaign(ci, +tr.dataset.k));
+  B.querySelectorAll(".latest tr.click, .lk-row.click").forEach(tr => tr.onclick = e => { if (!e.target.closest("a")) openCampaign(ci, +tr.dataset.k); });
   const rowOf = wr => TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr);
   B.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation();
     const row = rowOf(+a.dataset.wr); if (row) openPlayer(row); });
