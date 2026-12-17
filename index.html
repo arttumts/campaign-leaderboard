@@ -2434,8 +2434,9 @@ const moreTd = m => `<td class="more-td"><button type="button" class="mapmore" d
 // medal for the top 1000 cut-off time (the #1000 time on the map)
 const TOP1000_MEDAL = `<img src="img/medals/top1k.png" alt="Top 1000">`;
 const PERSON_ICON = `<svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2.5 14.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" fill="currentColor"/></svg>`;
-const DIFF = {white: "236, 236, 236", green: "72, 199, 96", blue: "64, 132, 240", red: "232, 64, 64", black: "14, 14, 14"};
-const mapDiff = m => { const no = +(/-\s*(\d+)\s*$/.exec(m.name)?.[1] || /^\s*(\d+)\s*-/.exec(m.name)?.[1] || 0);   // "Fall 2026 - 07", Learn: "07 - Name"
+const DIFF = {none: "161, 161, 170", white: "236, 236, 236", green: "72, 199, 96", blue: "64, 132, 240", red: "232, 64, 64", black: "14, 14, 14"};
+const mapDiff = m => { if (/^Training\b/.test(m.name)) return "none";   // Training maps have no difficulty colours in the game
+  const no = +(/-\s*(\d+)\s*$/.exec(m.name)?.[1] || /^\s*(\d+)\s*-/.exec(m.name)?.[1] || 0);   // "Fall 2026 - 07", Learn: "07 - Name"
   return !no || no > 20 ? "black" : no > 15 ? "red" : no > 10 ? "blue" : no > 5 ? "green" : "white"; };
 const upDate = v => { if (v == null) return null; const d = typeof v === "number" ? new Date(v * (v < 1e12 ? 1000 : 1)) : new Date(v);
   return isNaN(d) ? null : d; };
@@ -3033,7 +3034,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const fake = []; fake[R.code] = p[1]; fake[R.tag] = p[2]; fake[R.name] = p[0];
     return row ? `<a href="#" class="plink" data-wr="${wr}">${who(row)}</a>` : who(fake); };
   const tabs = `<div class="maptabs"><button type="button" data-k="-1" class="${k < 0 ? "on" : ""}">Campaign</button>${
-    d.maps.map((mi, j) => { const dc = mapDiff(M.maps[mi]); return `<button type="button" data-k="${j}" class="dc d-${dc}${k === j ? " on" : ""}" style="--dc:${DIFF[dc]}" title="${esc(M.maps[mi].name)}">${String(j + 1).padStart(2, "0")}</button>`; }).join("")}</div>`;
+    d.maps.map((mi, j) => { const dc = mapDiff(M.maps[mi]); return `<button type="button" data-k="${j}" class="${dc === "none" ? "" : `dc d-${dc}`}${k === j ? " on" : ""}" style="--dc:${DIFF[dc]}" title="${esc(M.maps[mi].name)}">${String(j + 1).padStart(2, "0")}</button>`; }).join("")}</div>`;
   let body;
   if (k < 0) {
     // with the country filter on: the selected countries' top 100 in this campaign, with each player's world campaign rank;
