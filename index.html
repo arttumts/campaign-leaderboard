@@ -916,7 +916,7 @@
   .dd-opt { padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
   .thpick { position: relative; display: inline-block; margin-left: 8px; vertical-align: middle; }
   /* controls inside a table head take no line height, so every head label sits on the same line */
-  th .thpick, th .cmode, th .st-q.qin { margin-top: -10px; margin-bottom: -10px; }
+  th .thpick, th .cmode { margin-top: -10px; margin-bottom: -10px; }
   .tools .dd-btn, .tools input[type=search], .tools #q, .tools #mapQ { height: 40px; box-sizing: border-box; }
   @media (min-width: 901px) { .topbar { height: 52px; box-sizing: border-box; } }   /* a whole-pixel bar, so everything below sits on whole pixels too */   /* one field height on every page, so the rows below line up between pages */
   .thpick-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 10px; border: 0; border-radius: 999px; background: var(--panel2);
@@ -1903,6 +1903,10 @@ async function loadCountry() {
   if (!codes.length) rows = TOP;
   else if (st.mode === "exclude") rows = TOP.filter(r => !st.set.has(r[R.code]));
   else {
+    // a country not loaded yet: the table keeps its head and shows placeholder rows until the names arrive
+    const tb = $("rankTable").tBodies[0], n = $("rankTable").tHead?.rows[0]?.cells.length;
+    if (tb && n && codes.some(c => !countryCache[c]))
+      tb.innerHTML = skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], ...Array.from({length: n - 2}, () => [skBar("44px"), "num"])]);
     await Promise.all(codes.map(async c => { countryCache[c] ??= await fetch(`${DATA}c/${c}.json`).then(r => r.json()); }));
     rows = codes.length === 1 ? countryCache[codes[0]] : codes.flatMap(c => countryCache[c]).sort((a, b) => a[R.rank] - b[R.rank]);
   }
