@@ -135,6 +135,12 @@
   .stat-ring h3 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--strong); }
   .stat-ring p { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
   .sub-h.st-runs-h { margin: 0 0 12px; }
+  /* filtered player page: what the ranking filter picked, then how many maps that is */
+  .pf-what { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 16px; }
+  .pf-pick { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line);
+    font-size: 14px; font-weight: 600; color: var(--strong); }
+  .pf-pick em { font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .pf-n { margin-left: 4px; font-size: 14px; color: var(--muted); }
   .card.st-list { padding: 4px 0; }
   .nw { white-space: nowrap; }
   .st-run { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -2024,7 +2030,8 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
   // composedPath: the clicked option may already be re-rendered (detached) by the time this runs
   document.addEventListener("click", e => { if (!e.composedPath().includes(wrap)) close(); });
   label();
-  return {state, set(values, mode = "include", match = "any") { state.set = new Set(values); state.mode = mode; state.match = match; label(); }, clear() { state.set.clear(); label(); }};
+  return {state, names: () => items.filter(it => state.set.has(it.value)).map(it => it.label),
+    set(values, mode = "include", match = "any") { state.set = new Set(values); state.mode = mode; state.match = match; label(); }, clear() { state.set.clear(); label(); }};
 }
 // current filter states (filled in init)
 let MS = {};
@@ -2449,9 +2456,14 @@ function renderRanking() {
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q) || tagText(x.r[R.tag]).toLowerCase().includes(q));
   view = list;
   // with a filter on, clicking a player opens their results on just the matching maps
-  const campLbl = () => (cs.mode === "exclude" ? "Not " : "") + $("campMS").querySelector(".dd-btn").textContent.replace(/^Not:\s*/, "").trim();
-  const styleLbl = () => (MS.style.state.mode === "exclude" ? "Not " : "") + $("styleMS").querySelector(".dd-btn").textContent.replace(/^Not:\s*/, "").trim();
-  rankFilter = sel ? {sel, label: both ? `${campLbl()} · ${styleLbl()}` : styleOn ? styleLbl() : campLbl()} : null;
+  // what the filter picked, for the player page header: the campaigns and the styles by name
+  const pickTxt = (ms, noun, joiner) => { const n = ms.names(), ex = ms.state.mode === "exclude";
+    const list = n.length <= 4 ? n.join(joiner) : `${n.length} ${noun}`;
+    return {txt: (ex ? "All except " : "") + list, title: n.length > 4 ? n.join(", ") : ""}; };
+  const picks = [];
+  if (campOn) picks.push({k: "Campaigns", ...pickTxt(MS.camp, "campaigns", ", ")});
+  if (styleOn) picks.push({k: MS.style.names().length > 1 ? "Styles" : "Style", ...pickTxt(MS.style, "styles", MS.style.state.match === "all" ? " + " : " or ")});
+  rankFilter = sel ? {sel, picks} : null;
 
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
@@ -2726,7 +2738,8 @@ async function playerPage(r, f, push = true) {
   const B = $("campBody");
   const back = `<button type="button" class="backlink">${backLabel()}</button>`;
   const head = `${back}<div class="fhead"><div>${playerHead(r)}</div><button type="button" class="fullprof">View full profile →</button></div>
-    <h3 class="sub-h">${esc(f.label)} <span class="muted" style="font-weight:400;font-size:13px">· ${fmt(f.sel.length)} map${f.sel.length === 1 ? "" : "s"}</span></h3>`;
+    <div class="pf-what">${f.picks.map(p => `<span class="pf-pick"${p.title ? ` title="${esc(p.title)}"` : ""}><em>${p.k}</em>${esc(p.txt)}</span>`).join("")}
+      <span class="pf-n">${fmt(f.sel.length)} map${f.sel.length === 1 ? "" : "s"}</span></div>`;
   const wire = () => {
     B.querySelector(".fullprof").onclick = () => openPlayer(r);
     const nm = B.querySelector(".fhead h2"); if (nm) { nm.classList.add("tofull"); nm.title = "Full profile"; nm.onclick = () => openPlayer(r); }
