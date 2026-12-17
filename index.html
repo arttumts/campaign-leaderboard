@@ -2451,6 +2451,8 @@ const campStart = ci => { const c = M.campaigns[ci]; if (!c) return null;
 const relBtn = d => { const ago = timeAgo(d.getTime() / 1000),
     date = d.toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short"}).replace(" at ", ", ");
   return `<button type="button" class="reltog" data-ago="${ago}" data-date="${date}" data-tip="${relDate ? ago : date}" aria-label="Released ${date}: click to switch between date and time since">${relDate ? date : ago}</button>`; };
+// a YouTube playlist of every map's WR for the sets that have one (Training)
+const SET_PLAYLIST = {training: "https://www.youtube.com/playlist?list=PLmaxLy04iiBk6h7xxJ1rDSG1YN3abtK2N"};
 // the campaign page's header card: season art, release, the campaign's top 5 and links
 function campInfoCard(ci, d, person) {
   const c = M.campaigns[ci], up = campStart(ci), n = d.maps.length;
@@ -2475,6 +2477,7 @@ function campInfoCard(ci, d, person) {
       </div>
       <div class="mi-links">
         ${yt ? `<a class="mi-btn brand ytlink" href="${yt}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}
+        ${SET_PLAYLIST[SET] ? `<a class="mi-btn brand ytlink" href="${SET_PLAYLIST[SET]}" target="_blank" rel="noopener">${PLAY_ICON}WR videos ${ARROW_OUT}</a>` : ""}
         ${c.id ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/seasonal/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
       </div>
     </div>
