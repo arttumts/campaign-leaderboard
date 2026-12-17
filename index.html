@@ -2418,7 +2418,7 @@ const SEASON_ART = {
 };
 // the campaign's colour (dot before "Official campaign" and the like)
 const SEASON_RGB = {fall: "232, 92, 23", winter: "78, 128, 206", spring: "196, 92, 116", summer: "191, 208, 60",
-  training: "143, 220, 198", learn: "96, 214, 120", snow: "232, 78, 88", rally: "232, 166, 93", desert: "236, 202, 62"};
+  training: "104, 226, 88", learn: "96, 214, 120", snow: "232, 78, 88", rally: "232, 166, 93", desert: "236, 202, 62"};
 const seasonOf = ci => (M.campaigns[ci]?.name.split(" ")[0] || "").toLowerCase();
 // small title icons for the cards: the WR crown, a podium for TOP 10s, and the season's own sign for a campaign
 const ICON = {
@@ -3231,7 +3231,7 @@ function renderCampaigns() {
   const SEASONS = ["Fall", "Summer", "Spring", "Winter"];   // newest first within a year
   const card = i => { const c = M.campaigns[i];
     const top = rows.filter(r => r[R.camp][i] > 0).sort((a, b) => b[R.camp][i] - a[R.camp][i]);
-    return `<div class="card click season-${seasonOf(i)}" data-ci="${i}" tabindex="0" role="button" aria-label="Open ${esc(c.name)} top 100"><h3><span class="cg-name">${ICON[seasonOf(i)] || ""}${esc(c.name)}</span><span class="go">Top 100 ${ARROW}</span></h3>
+    return `<div class="card click season-${seasonOf(i)}"${SEASON_RGB[seasonOf(i)] ? ` style="--sc: ${SEASON_RGB[seasonOf(i)]}"` : ""} data-ci="${i}" tabindex="0" role="button" aria-label="Open ${esc(c.name)} top 100"><h3><span class="cg-name">${ICON[seasonOf(i)] || ""}${esc(c.name)}</span><span class="go">Top 100 ${ARROW}</span></h3>
       <ol>${top.slice(0, 25).map(r => `<li><div><span>${who(r)}</span><span>${fmt(r[R.camp][i])}</span></div></li>`).join("")}</ol></div>`; };
   // group by year (newest first), seasons newest first; a year with fewer seasons (2020) starts from the left
   const years = {};
