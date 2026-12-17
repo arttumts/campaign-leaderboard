@@ -1504,6 +1504,23 @@ document.addEventListener("click", e => { const a = e.target.closest?.("a[href^=
 const DATA = SET ? `data/x/${SET}/` : "data/";
 // the private preview copy inside Claude carries the data but not the ~40 MB of map pictures: there they are left out
 if (PREVIEW) document.documentElement.classList.add("preview");
+// the preview copy inside Claude holds at most 512 files, so the many small files are bundled there (tools/sync_preview.py):
+// country positions data/c/<code>p.json in data/c-p.json, and each extra set's country files and player histories in
+// data/x/<set>/b-c.json and b-ph.json. Fetches of those files are answered from the bundle.
+if (PREVIEW) {
+  const BUNDLED = [[/^(.*?data\/x\/[a-z]+\/)c\/([a-z]+p?)\.json$/, "b-c"], [/^(.*?data\/x\/[a-z]+\/)ph\/(\d+)\.json$/, "b-ph"], [/^(.*?data\/)c\/([a-z]+p)\.json$/, "c-p"]];
+  const bundles = {}, fetch0 = window.fetch.bind(window);
+  window.fetch = (u, o) => {
+    const path = (typeof u === "string" ? u : u.url).split("?")[0];
+    for (const [re, name] of BUNDLED) {
+      const m = path.match(re); if (!m) continue;
+      const b = m[1] + name + ".json";
+      return (bundles[b] ||= fetch0(b).then(r => r.ok ? r.json() : {}).catch(() => ({})))
+        .then(j => j[m[2]] !== undefined ? new Response(JSON.stringify(j[m[2]]), {headers: {"content-type": "application/json"}}) : new Response("", {status: 404}));
+    }
+    return fetch0(u, o);
+  };
+}
 // Discovery and Training are tabs after Stats (and Seasonal next to them while one of those is open);
 // switching fades the page out, then the other set loads and fades in
 // the tab row stays the same everywhere: in Discovery / Training the seasonal tabs lead back to the seasonal site
