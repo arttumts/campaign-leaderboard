@@ -714,6 +714,7 @@
   .mi-name { margin: -6px 0 0; font-size: 26px; font-weight: 700; color: var(--strong); letter-spacing: -0.02em; line-height: 1.15; }
   .mi-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px 22px; }
   .mi-stats div { min-width: 0; }
+  .campinfo .mi-stats { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 44px; }
   .campinfo .mi-img img, .pcampinfo .mi-img img { object-position: right center; }
   .pcampinfo { margin-top: 18px; }
   .pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
@@ -2474,9 +2475,9 @@ function campInfoCard(ci, d, person) {
       <h3 class="mi-name">${esc(c.name)}</h3>
       <div class="mi-stats">
         <div><small>Released</small><b>${up ? relBtn(up) : dash}</b></div>
+        <div><small>Last update</small><b>${d.upd ? `<span data-tip="${esc(new Date(d.upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(d.upd)}</span>` : dash}</b></div>
         <div><small>All WRs combined</small><b>${wrSum ? `<span data-tip="All ${n} maps back to back at WR pace">${fmtTime(wrSum)}</span>` : dash}</b></div>
         ${c.sr && /^https:\/\//.test(c.sr.u || "") ? `<a class="mi-sr" href="${esc(c.sr.u)}" target="_blank" rel="noopener" data-tip="Full-campaign speedrun record on speedrun.com"><small>Speedrun WR</small><b>${fmtTime(c.sr.t)} <span class="muted">· ${esc(c.sr.p)}</span></b></a>` : ""}
-        <div><small>Last update</small><b>${d.upd ? `<span data-tip="${esc(new Date(d.upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(d.upd)}</span>` : dash}</b></div>
       </div>
       <div class="mi-links">
         ${yt ? `<a class="mi-btn brand ytlink" href="${yt}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}
