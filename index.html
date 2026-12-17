@@ -1558,7 +1558,9 @@ function init() {
   // footer: last update time
   $("siteFoot").innerHTML = `<span class="sf-name">NADEO <span>CAMPAIGN POINTS</span></span>
     <span class="sf-upd"><a class="sf-link" href="#status">Status</a> · Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
-  $("siteFoot").querySelector(".sf-link").onclick = e => { e.preventDefault(); showTab("status"); scrollTo({top: 0});
+  $("siteFoot").querySelector(".sf-link").onclick = e => { e.preventDefault();
+    if (SET) { location.href = setHref("") + "#status"; return; }   // the status page lives on the seasonal site
+    showTab("status"); scrollTo({top: 0});
     try { history.pushState(null, "", "#status"); } catch (e2) {} };
 
   if (SHOW_BANNER) { $("banner").hidden = false; startBanner(); }
