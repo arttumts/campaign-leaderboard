@@ -2462,7 +2462,6 @@ function campInfoCard(ci, d, person) {
   return `<div class="mapinfo campinfo">
     <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}"></div>
     <div class="mi-body">
-      <div class="mi-kicker" style="--dc:${sc}"><i></i>Official campaign · ${n} maps${d.np ? ` · ${fmt(d.np)} players with points` : ""}</div>
       <h3 class="mi-name">${esc(c.name)}</h3>
       <div class="mi-stats">
         <div><small>Released</small><b>${up ? relBtn(up) : dash}</b></div>
@@ -2937,7 +2936,6 @@ async function playerCampaign(ci) {
     <div class="mapinfo pcampinfo">
       <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}"></div>
       <div class="mi-body">
-        <div class="mi-kicker" style="--dc:${sc}"><i></i>Official campaign · ${rows_.length} maps</div>
         <h3 class="mi-name">${esc(c.name)}</h3>
         <div class="mi-stats pc-stats">
           <div><small>Points</small><b class="pts">${fmt(mine)}</b></div>
