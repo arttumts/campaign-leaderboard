@@ -153,8 +153,8 @@
     .st-ago { width: auto; }
     .st-what { flex-basis: 100%; order: 3; } .st-cost { margin-left: auto; }
   }
-  .card.trainlink { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 22px 24px; text-decoration: none; color: var(--text);
-    --tc: 104, 226, 88; --tbg: #142012; border: 1px solid rgba(var(--tc), .25);
+  .card.trainlink { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 23px 25px; text-decoration: none; color: var(--text);
+    --tc: 104, 226, 88; --tbg: #142012; border: 0;
     background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
   .card.trainlink.disc { --tc: 232, 166, 93; --tbg: #211b15; }      /* Discovery: the colour of the car in the picture (Rally orange) */
   /* Learn isn't fetched yet: a "coming soon" tag on the card and a greyed item in the Leaderboards menu */
@@ -177,8 +177,12 @@
   .card.trainlink::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background: linear-gradient(100deg, rgba(20, 20, 23, .85) 0%, rgba(20, 20, 23, .45) 45%, rgba(20, 20, 23, 0) 80%), linear-gradient(0deg, rgba(20, 20, 23, .5), transparent 35%); }
   .card.trainlink:hover .tl-bg { opacity: .8; }
-  .card.trainlink { transition: border-color .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
-  .card.trainlink:hover, .card.trainlink:focus-visible { border-color: rgba(var(--tc), .55); transform: translateY(-2px); outline: none; }   /* same as the campaign cards: lit edge and a small lift, no outer glow */
+  /* the same edge as the other cards: strong at the top left, fading towards the bottom right (drawn above the picture) */
+  .card.trainlink::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1px;
+    background: linear-gradient(135deg, rgba(var(--tc), .7), rgba(var(--tc), .12) 45%, rgba(var(--ink), .04) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .card.trainlink { transition: box-shadow .45s ease, transform .45s cubic-bezier(.2, .8, .2, 1); box-shadow: 0 0 0 1px rgba(var(--tc), 0); }
+  .card.trainlink:hover, .card.trainlink:focus-visible { box-shadow: 0 0 0 1px rgba(var(--tc), .55); transform: translateY(-2px); outline: none; }   /* same as the campaign cards: lit edge and a small lift, no outer glow */
   .trainlink .tl-k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; color: rgb(var(--tc)); }
   .trainlink .tl-q { display: block; margin-top: 8px; font-size: 24px; line-height: 1.15; font-weight: 700; color: var(--strong); letter-spacing: -.02em; }
   .trainlink .tl-go { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--strong); }
