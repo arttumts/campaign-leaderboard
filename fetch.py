@@ -327,8 +327,12 @@ RANKS = os.getenv("RANKS", "")   # "top100" = ranks 1-100 of every map (daily ru
                                  # "current" = ranks 1-100 of the current campaign (hourly run)
 
 
-def plan(campaigns, now, extra_maps=()):
-    """Pick (map, segment) jobs for this run, most important first. Extra-set maps are fetched like old campaigns."""
+HOT_SETS = ("learn",)     # new extra sets fetched like the current campaign: ranks 1-100 every hour, 1-1000 every ~6 hours
+
+
+def plan(campaigns, now, extra_maps=(), hot_maps=()):
+    """Pick (map, segment) jobs for this run, most important first. Extra-set maps are fetched like old campaigns,
+    except hot_maps (HOT_SETS), which the hourly run also takes."""
     current = max(campaigns, key=lambda c: c["start"] or 0)
     all_maps = [m for c in campaigns for m in c["maps"]] + list(extra_maps)
     cur_uids = {m["uid"] for m in current["maps"]}
@@ -337,8 +341,10 @@ def plan(campaigns, now, extra_maps=()):
         st = load_json(MAPS_DIR / f"{m['uid']}.json.gz", {})
         ages[m["uid"]] = {s: (now - st[s]["t"]) / 86400 if s in st else 1e9 for s in SEGMENTS}
 
-    if RANKS == "current":                 # hourly run: ranks 1-100 of the current campaign only
-        return [(m, "A") for m in current["maps"] if ages[m["uid"]]["A"] > 0.02]
+    if RANKS == "current":                 # hourly run: ranks 1-100 of the current campaign (and of the hot sets),
+        hot = list(hot_maps)               # plus the hot sets' ranks 101-1000 when older than ~6 hours
+        return ([(m, "A") for m in current["maps"] + hot if ages[m["uid"]]["A"] > 0.02]
+                + [(m, "B") for m in hot if ages[m["uid"]]["B"] > 0.24])
     jobs = []
     # A: every map, if older than ~a day (or missing)
     jobs += [(m, "A") for m in sorted(all_maps, key=lambda m: -ages[m["uid"]]["A"]) if ages[m["uid"]]["A"] > 0.8]
@@ -882,7 +888,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         for i in who:
             aid = account_ids[i]
             pl[int(world_rank[i])] = [names.get(aid) or aid[:8], zone_info[i][1], (tags or {}).get(aid, "")]
-        save_json(out / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl, "np": int((col > 0).sum()),
+        # when this campaign's leaderboards were last fetched (newest segment of any of its maps), for the campaign page
+        upd = max((map_states.get(m["uid"], {}).get(sg, {}).get("t", 0) for m in campaigns[ci]["maps"] for sg in ("A", "B")), default=0)
+        save_json(out / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl, "np": int((col > 0).sum()), "upd": int(upd),
                                                  "wrh": [wr_history_out(mi) for mi in mis]})
         # loaded when the visitor asks for more than the top 100: campaign ranks 101-1000 and the names of everyone
         # else in a map's top 1000 or the campaign top 1000
@@ -1517,7 +1525,7 @@ def main():
         refresh_player(api, accounts, campaigns, now)
         jobs = []
     else:
-        jobs = plan(campaigns, now, extra_maps)
+        jobs = plan(campaigns, now, extra_maps, [m for k in HOT_SETS for c in extra.get(k, []) for m in c["maps"]])
     cost = {s: math.ceil((b - a) / 100) for s, (a, b) in SEGMENTS.items()}
     print(f"{len(jobs)} segments due, request budget {MAX_REQUESTS}", flush=True)
     done = 0
