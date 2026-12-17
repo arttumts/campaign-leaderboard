@@ -915,6 +915,10 @@
   .dd-list { max-height: 340px; overflow-y: auto; outline: none; scrollbar-width: thin; scrollbar-color: var(--field-line) transparent; }
   .dd-opt { padding: 7px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
   .thpick { position: relative; display: inline-block; margin-left: 8px; vertical-align: middle; }
+  /* controls inside a table head take no line height, so every head label sits on the same line */
+  th .thpick, th .cmode, th .st-q.qin { margin-top: -10px; margin-bottom: -10px; }
+  .tools .dd-btn, .tools input[type=search], .tools #q, .tools #mapQ { height: 40px; box-sizing: border-box; }
+  @media (min-width: 901px) { .topbar { height: 52px; box-sizing: border-box; } }   /* a whole-pixel bar, so everything below sits on whole pixels too */   /* one field height on every page, so the rows below line up between pages */
   .thpick-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px 3px 10px; border: 0; border-radius: 999px; background: var(--panel2);
                 color: var(--text); font: inherit; font-size: 12px; cursor: pointer; transition: color .15s, background .15s; }
   .thpick-btn:hover, .thpick.open .thpick-btn { color: var(--strong); background: rgba(var(--ink), .1); }
@@ -1349,7 +1353,7 @@ const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span 
 if (window.ResizeObserver) {
   const ro = new ResizeObserver(() => {
     const root = document.documentElement.style;
-    root.setProperty("--hdrH", document.querySelector("header").offsetHeight + "px");
+    root.setProperty("--hdrH", document.querySelector("header").getBoundingClientRect().height + "px");   // exact, not rounded: sticky rows line up with the pages that scroll
     root.setProperty("--toolsH", document.querySelector("#ranking .tools").offsetHeight + "px");
     const f = document.getElementById("siteFoot"); if (f) root.setProperty("--ftH", f.offsetHeight + parseFloat(getComputedStyle(f).marginTop) + "px");
   });
@@ -1824,6 +1828,11 @@ function setupTheme() {
     label(); dispatchEvent(new Event("resize")); };   // redraws what is shaded per theme (the front page cards)
 }
 document.fonts?.ready.then(() => moveTabInd(true));
+// the ranking starts on a whole pixel (the front page above it can end on a fraction), so once scrolled to it its rows
+// sit exactly where the Countries rows sit
+function alignRank() { const r = $("ranking"); r.style.marginTop = "";
+  const y = r.getBoundingClientRect().top + scrollY, f = y - Math.floor(y);
+  if (f > .001) r.style.marginTop = (parseFloat(getComputedStyle(r).marginTop) + 1 - f) + "px"; }
 let rankJump = false;   // set before opening the ranking from another page: land on it straight away, without the scroll down the front page
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
@@ -1840,7 +1849,7 @@ function showTab(tab) {
   TABS.forEach(id => $(id).classList.toggle("hidden", !(id === tab || front && (id === "home" || id === "ranking"))));
   $("campview").classList.add("hidden");
   if (front && tab === "ranking") { const jump = rankJump; rankJump = false;
-    requestAnimationFrame(() => $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"})); }
+    requestAnimationFrame(() => { alignRank(); $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
   if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
   if (tab === "timeline") whenReady(renderTimeline);
   if (tab === "status") renderStatus();
