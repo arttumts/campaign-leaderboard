@@ -792,6 +792,11 @@
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
   /* the WR card: a gold crown before its gold title and a thin gold edge and a faint gold glow from the top left corner */
   .lk-card.lk-wr { border: 1px solid rgba(230, 207, 140, .45); background: radial-gradient(120% 140% at 0% 0%, rgba(230, 207, 140, .10), transparent 55%), var(--panel); }
+  /* the TOP 10s card: a thin silver edge and glow, next to the WR card's gold */
+  .lk-card:not(.lk-wr) { border: 1px solid rgba(179, 191, 204, .35); background: radial-gradient(120% 140% at 0% 0%, rgba(179, 191, 204, .08), transparent 55%), var(--panel); }
+  html[data-theme="light"] .lk-card:not(.lk-wr) { border-color: rgba(110, 125, 140, .4); background: radial-gradient(120% 140% at 0% 0%, rgba(179, 191, 204, .22), transparent 55%), var(--panel); }
+  /* the campaign card: a thin edge in the campaign's own colour (Fall orange, Winter blue …) */
+  .mapinfo.campinfo { border: 1px solid rgba(var(--cc), .45); background: radial-gradient(120% 140% at 0% 0%, rgba(var(--cc), .08), transparent 55%), var(--panel); }
   .lk-card.lk-wr h3 { display: flex; align-items: center; gap: 8px; color: #f1dc9c; }
   .lk-card.lk-wr h3 svg { width: 16px; height: 16px; fill: #e6cf8c; flex: none; }
   html[data-theme="light"] .lk-card.lk-wr { border-color: rgba(179, 138, 29, .45); background: radial-gradient(120% 140% at 0% 0%, rgba(230, 207, 140, .22), transparent 55%), var(--panel); }
@@ -2651,7 +2656,7 @@ function campInfoCard(ci, d, person) {
   const running = M.campaigns.every((x, i) => i === ci || (x.start || 0) < (c.start || 0));
   const yt = c.cv ? `https://www.youtube.com/watch?v=${encodeURIComponent(c.cv)}` : running ? null
     : `https://www.youtube.com/results?search_query=${encodeURIComponent(`Trackmania ${c.name} world records comparison day 1 7 90`)}`;
-  return `<div class="mapinfo campinfo">
+  return `<div class="mapinfo campinfo" style="--cc: ${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}">
     <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}"></div>
     <div class="mi-body">
       <h3 class="mi-name">${esc(c.name)}</h3>
