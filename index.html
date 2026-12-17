@@ -781,24 +781,24 @@
   .pcampinfo .ci-top li:not(.me) { cursor: pointer; }
   /* campaign page: Latest WRs / Latest top 10s as two cards, one line per time */
   .lk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0 26px; }
-  .lk-card { min-width: 0; background: var(--panel); border-radius: 14px; padding: 14px 16px 6px; }
+  .lk-card { min-width: 0; background: var(--panel); border-radius: 14px; padding: 14px 14px 6px; }
   .lk-card h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 600; color: var(--strong); }
-  .lk-row { display: grid; grid-template-columns: 44px minmax(0, 1.1fr) minmax(0, .9fr) 64px 54px 74px; gap: 10px; align-items: center; padding: 7px 0;
+  .lk-row { display: grid; grid-template-columns: 44px minmax(0, 1.1fr) minmax(0, .9fr) 60px 50px 100px; gap: 8px; align-items: center; padding: 7px 0;
     border-top: 1px solid var(--line); font-size: 13.5px; cursor: pointer; }
   .lk-card h3 + .lk-row { border-top: 0; }
-  .lk-card.nogap .lk-row { grid-template-columns: 44px minmax(0, 1.1fr) minmax(0, .9fr) 64px 74px; }
+  .lk-card.nogap .lk-row { grid-template-columns: 44px minmax(0, 1.1fr) minmax(0, .9fr) 60px 100px; }
   .lk-dr { text-align: right; color: var(--muted); white-space: nowrap; }
-  .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.35fr) minmax(0, .9fr) 64px 54px 74px; }   /* room for the rank tag */
-  .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.35fr) minmax(0, .9fr) 64px 74px; }
+  .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px; }   /* room for the rank tag */
+  .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
   /* the WR card: a gold crown before its gold title and a faint gold glow from the top left corner (no edge: that would read as "selected") */
-  .lk-card.lk-wr { background: radial-gradient(70% 120% at 0% 0%, rgba(230, 207, 140, .16), transparent 60%), var(--panel); }
+  .lk-card.lk-wr { background: radial-gradient(130% 200% at 0% 0%, rgba(230, 207, 140, .17), transparent 62%), var(--panel); }
   .lk-card.lk-wr h3 { display: flex; align-items: center; gap: 8px; color: #f1dc9c; }
   .lk-card.lk-wr h3 svg { width: 16px; height: 16px; fill: #e6cf8c; flex: none; }
-  html[data-theme="light"] .lk-card.lk-wr { background: radial-gradient(70% 120% at 0% 0%, rgba(230, 207, 140, .3), transparent 60%), var(--panel); }
+  html[data-theme="light"] .lk-card.lk-wr { background: radial-gradient(130% 200% at 0% 0%, rgba(230, 207, 140, .32), transparent 62%), var(--panel); }
   html[data-theme="light"] .lk-card.lk-wr h3 { color: #8a6a12; } html[data-theme="light"] .lk-card.lk-wr h3 svg { fill: #b38a1d; }
   .lk-row:hover .lk-nm { color: var(--accent); }
   .lk-row .mthumb { width: 44px; height: 26px; margin: 0; border-radius: 5px; }
-  .lk-map { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .lk-map { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .lk-nm { color: var(--strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
   .lk-pl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lk-pl .flag { width: 16px; height: 12px; margin-right: 7px; vertical-align: -1px; }
@@ -1863,6 +1863,23 @@ function moveTabInd(still) {
   ind.style.top = on.offsetTop + "px"; ind.style.height = on.offsetHeight + "px"; ind.style.bottom = "auto"; ind.style.opacity = 1;
 }
 addEventListener("resize", () => moveTabInd(true), {passive: true});
+// "top" before a number is always written in capitals on the page ("TOP 10s", "TOP 100", "TOP 1,000"), whatever wrote the text:
+// every text and tooltip is checked as it appears
+const TOP_RX = /\b[Tt]op(?= ?[\d$])/g;
+function capsTop(root) {
+  if (root.nodeType === 3) { if (TOP_RX.test(root.data)) root.data = root.data.replace(TOP_RX, "TOP"); TOP_RX.lastIndex = 0; return; }
+  if (root.nodeType !== 1 || root.closest?.("script, style, textarea")) return;
+  for (const el of [root, ...root.querySelectorAll("[title], [data-tip], [aria-label], [placeholder]")])
+    for (const at of ["title", "data-tip", "aria-label", "placeholder"]) { const v = el.getAttribute?.(at); if (v && /\b[Tt]op ?[\d$]/.test(v)) el.setAttribute(at, v.replace(TOP_RX, "TOP")); }
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (/\b[Tt]op ?[\d$]/.test(n.data) && !n.parentElement.closest("script, style")) n.data = n.data.replace(TOP_RX, "TOP");
+}
+capsTop(document.body);
+new MutationObserver(ms => { for (const m of ms) {
+  if (m.type === "characterData") capsTop(m.target);
+  else if (m.type === "attributes") capsTop(m.target);
+  else m.addedNodes.forEach(capsTop); } })
+  .observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "data-tip", "aria-label", "placeholder"]});
 // light / dark mode: dark is the default; the choice is remembered in this browser (the button sits in the footer)
 function setupTheme() {
   const root = document.documentElement, btn = $("themeBtn");
@@ -3241,7 +3258,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     // when it was driven ("4 days ago"), the full date on hovering it. The WR card has no tags: its gold edge says it
     const lkRow = (j, m, p, name, code, time, gap, gapCls, t, kind, withGap) => `<div class="lk-row click" data-k="${j}">${mapThumb(m)}
         <span class="lk-map">${p > 1 ? tagOf(p) : ""}<span class="lk-nm">${esc(m.name)}</span></span><span class="lk-pl">${flag(code)}${nameLink(name)}</span>
-        <span class="lk-tm">${fmtTime(time)}</span>${withGap ? `<span class="lk-dl ${gapCls}">${gap ?? ""}</span>` : ""}<span class="lk-dr">${wrWhen(t, kind).replace(/ ago</, "<")}</span></div>`;
+        <span class="lk-tm">${fmtTime(time)}</span>${withGap ? `<span class="lk-dl ${gapCls}">${gap ?? ""}</span>` : ""}<span class="lk-dr">${wrWhen(t, kind)}</span></div>`;
     const wrGap = w => w.gain != null ? `−${(w.gain / 1000).toFixed(3)}` : null;
     const t10Gap = x => { const g = M.maps[x.mi].wrTime != null ? x.t - M.maps[x.mi].wrTime : null; return g > 0 ? `+${(g / 1000).toFixed(3)}` : null; };
     const wrHas = latest.some(w => wrGap(w)), t10Has = l10.some(x => t10Gap(x));
