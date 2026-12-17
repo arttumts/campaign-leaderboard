@@ -59,14 +59,10 @@
   .topbar::before, .tabmenu-pop { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
   .topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
   /* front page: the header is see-through and the bar floats over the page while it scrolls underneath, blurred */
-  #ranking { scroll-margin-top: calc(var(--hdrH, 90px) - 14px); }
+  #ranking { scroll-margin-top: var(--hdrH, 90px); }
   body[data-tab="home"] #ranking:not(.hidden) { margin-top: 96px; }
   /* front page: once the ranking reaches the bar, the header turns solid, so the table scrolls away under it instead of showing through */
   body.rank-on[data-tab="home"] header { --hbg: var(--bg); }
-  @media (min-width: 900px) and (min-height: 560px) {
-    body[data-tab="home"] #ranking .tools { top: calc(var(--hdrH, 0px) - 14px); }
-    body[data-tab="home"] #rankTable th { top: calc(var(--hdrH, 0px) - 14px + var(--toolsH, 0px)); }
-  }
   body[data-tab="home"] header { position: sticky; top: 0; z-index: 30; background: transparent; --hbg: transparent; }
   .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
   .topbar h1 a.home { white-space: pre; }
@@ -295,7 +291,7 @@
     /* the header's solid colour sits on a pseudo-element, not on the header itself: a background on the header makes
        Chrome skip the blur of the Leaderboards menu that hangs below it (same fix as the top bar's own glass) */
     header { position: sticky; top: 0; z-index: 30; --hbg: var(--bg); padding-bottom: 16px; }
-    #ranking .tools { position: sticky; top: var(--hdrH, 0px); z-index: 20; background: var(--bg); padding: 14px 0 12px; margin: -14px 0 0; }
+    #ranking .tools { position: sticky; top: var(--hdrH, 0px); z-index: 20; background: var(--bg); padding: 16px 0 12px; margin: -16px 0 0; }   /* the filters sit as far below the bar as on the other pages */
     #ranking .wrap { overflow: visible; }
     #rankTable th { top: calc(var(--hdrH, 0px) + var(--toolsH, 0px)); z-index: 10; }
   }
@@ -1717,6 +1713,8 @@ function init() {
   let openTab = null; try { openTab = sessionStorage.getItem("openTab"); sessionStorage.removeItem("openTab"); } catch (e) {}
   // Learn and Training (one campaign each) open on their campaign page, like a seasonal campaign; ← goes to the full ranking
   if (!routeHash()) { if (SOLO) { showTab("ranking"); openCampaign(0, -1, null, false); } else if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); else showTab("home"); }
+  // an address like #maps also names the section's element, so the browser scrolls down to it on load: start such tabs at the top
+  if (firstTab && firstTab !== "ranking" && firstTab !== "home" && !location.hash.includes("=")) scrollTo(0, 0);
 }
 
 // tabs, and the campaign page that takes the place of the tab content
