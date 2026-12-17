@@ -384,7 +384,7 @@
   .comp .bar { flex: 1; min-width: 0; width: auto; }
   .comp .pct { width: 44px; text-align: right; flex: none; white-space: nowrap; }
   .comp.cnt .pct { width: 64px; font-variant-numeric: tabular-nums; }
-  .compcell { display: inline-flex; align-items: center; gap: 6px; }
+  .compcell { display: inline-flex; align-items: center; gap: 6px; vertical-align: top; }   /* top: a flex box on the baseline makes the row 2px taller than the others */
   .wdelta { width: 34px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
   .wdelta.up { color: #7fd6a4; } .wdelta.down { color: #e07b7b; }
   .cmode { display: inline-flex; margin-left: 8px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; vertical-align: 1px; }
