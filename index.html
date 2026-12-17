@@ -96,7 +96,7 @@
   .tabmenu-sep { height: 1px; margin: 6px 8px; background: rgba(255, 255, 255, .07); }
   .tabmenu-sep.mob-only { display: none; }
   .tabmenu-label { display: none; }
-  @media (max-width: 760px) {
+  @media (max-width: 900px) {   /* the phone menu takes over where the top bar tabs no longer fit next to the title */
     .tabmenu, .tabmenu-pop { display: contents; visibility: visible; }
   }          /* trying the chosen tab as plain white text */
   #tabs button.on, #tabs .settab.on { font-weight: 600; }
@@ -169,7 +169,7 @@
   @media (max-width: 640px) { .sitefoot { margin-left: 16px; margin-right: 16px; flex-direction: column; align-items: flex-start; } }
   /* phones: the title and a menu button in the bar; every page opens from the menu */
   .burger { display: none; }
-  @media (max-width: 760px) {
+  @media (max-width: 900px) {
     header { position: relative; z-index: 40; }
     body[data-tab="home"] header { z-index: 40; }
     .topbar { position: relative; padding: 6px 6px 6px 18px; }
@@ -194,8 +194,8 @@
     /* the Leaderboards group: a small heading, its pages set in under it */
     .tabmenu-label { display: block; padding: 10px 14px 4px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--idle); }
     #tabs .tabmenu-pop button, #tabs .tabmenu-pop .settab { padding-left: 26px; }
-    .lhero { padding: 40px 0 0; } .lhero-btn { margin-top: 28px; padding: 15px 36px; }
   }
+  @media (max-width: 760px) { .lhero { padding: 40px 0 0; } .lhero-btn { margin-top: 28px; padding: 15px 36px; } }
   h1 .beta { display: inline-block; margin-left: 8px; padding: 3px 8px; vertical-align: 6px; border-radius: 6px; font-style: normal;
              font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #e6cf8c; background: rgba(230, 207, 140, .1);
              border: 1px solid rgba(230, 207, 140, .35); cursor: help; }
@@ -377,6 +377,7 @@
   #tabs .settab[data-set="learn"].on { animation: none; background: none; color: var(--strong); }   /* real text colour: clipped text draws thinner */   /* on the Learn page: plain white like the other current tabs */
   @keyframes learnShine { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0 0; } }
   @media (prefers-reduced-motion: reduce) { #tabs .settab[data-set="learn"] { animation: none; } }
+  @media (max-width: 900px) { #tabs .settab[data-set="learn"]:not(.on) { --lc: var(--text); } }   /* phone menu: same colour as the other items */
   #tabs .settab[data-set="learn"] .newtag { -webkit-text-fill-color: #0d1a10; color: #0d1a10; background: #5fd872; border: 0; box-shadow: 0 0 10px rgba(95, 216, 114, .45); }
   .tabmenu-btn .newtag { margin-right: 4px; }
   .tabmenu-pop .newtag { margin-left: auto; }
@@ -579,6 +580,8 @@
   #mapTable .more-td, #mapTable .more-th { padding-right: 4px; }
   /* the number columns sit further right; Styles keeps what is left (one chip and a "+N") */
   .mg-pl { width: 17%; } .mg-sty { width: 190px; } .mg-wr { width: 175px; } .mg-dr { width: 195px; } .mg-at { width: 155px; } .mg-more { width: 44px; }
+  /* narrower windows: tighter number columns, so the map and player columns keep room */
+  @media (max-width: 1100px) { .mg-sty { width: 130px; } .mg-wr { width: 100px; } .mg-dr { width: 120px; } .mg-at { width: 80px; } }
   #mapTable .styles-td { white-space: nowrap; }
   .chip.more-chip { cursor: default; color: var(--muted); padding-left: 0; padding-right: 0; min-width: 32px; justify-content: center; font-variant-numeric: tabular-nums; }
   /* styles column: chips pinned to the right edge (a long name grows to the left, never past the edge) */
@@ -1151,11 +1154,11 @@
     .tools > *, .tools .dd, .tools .dd-btn, .tools .qwrap, .tools input { width: 100%; min-width: 0; }
     .tools > span.push-right:empty { display: none; }
     .tools > .qwrap { margin-left: 0; } .tools #q, .tools #mapQ { width: 100%; }
-    .tools > .qwrap, #rankCountrySlot, .tools > #note { grid-column: 1 / -1; }
+    .tools > .qwrap, .tools > #mapQ, #rankCountrySlot, .tools > #note { grid-column: 1 / -1; }
     #mapCountrySlot, #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     /* wide tables keep their columns and scroll sideways; the name column stays put */
-    table.mapgrid, #mapTable, table.pcamps { min-width: 760px; }
+    table.mapgrid, #mapTable, table.pcamps { min-width: 820px; }
     .ph-side { flex-wrap: wrap; row-gap: 6px; }
     #rankTable { min-width: 860px; }
     #rankTable th:nth-child(-n+2), #rankTable td:nth-child(-n+2) { position: sticky; z-index: 2; background: var(--bg); }
