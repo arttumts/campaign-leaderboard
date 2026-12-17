@@ -213,6 +213,8 @@
   /* light mode timeline: points filled with their colour, the chosen one white in the middle */
   html[data-theme="light"] .tl-ev { background: rgb(var(--c)); box-shadow: 0 0 calc(8px * var(--k, 1)) rgba(var(--c), .35); }
   html[data-theme="light"] .tl-ev.on { background: #fff; }
+  html[data-theme="light"] .tl-camp span { color: #fff; }   /* campaign name on its coloured bar */
+  html[data-theme="light"] .tl-camp.on { box-shadow: 0 0 0 2px rgba(24, 24, 27, .75); }
   .burger { display: none; }
   @media (max-width: 900px) {
     header { position: relative; z-index: 40; }
