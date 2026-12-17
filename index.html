@@ -2451,6 +2451,9 @@ const campStart = ci => { const c = M.campaigns[ci]; if (!c) return null;
 const relBtn = d => { const ago = timeAgo(d.getTime() / 1000),
     date = d.toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short"}).replace(" at ", ", ");
   return `<button type="button" class="reltog" data-ago="${ago}" data-date="${date}" data-tip="${relDate ? ago : date}" aria-label="Released ${date}: click to switch between date and time since">${relDate ? date : ago}</button>`; };
+// the campaign on trackmania.io: seasonal/<id>, Discovery club 150, Learn learn/<id>; Training has no Nadeo list any more: its club copy 25/103110
+const tmioPath = c => SET === "training" ? "25/103110" : !c?.id ? "" : SET === "discovery" ? `150/${encodeURIComponent(c.id)}`
+  : SET === "learn" ? `learn/${encodeURIComponent(c.id)}` : `seasonal/${encodeURIComponent(c.id)}`;
 // a YouTube playlist of every map's WR for the sets that have one (Training)
 const SET_PLAYLIST = {training: "https://www.youtube.com/playlist?list=PLmaxLy04iiBk6h7xxJ1rDSG1YN3abtK2N"};
 // the campaign page's header card: season art, release, the campaign's top 5 and links
@@ -2478,7 +2481,7 @@ function campInfoCard(ci, d, person) {
       <div class="mi-links">
         ${yt ? `<a class="mi-btn brand ytlink" href="${yt}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}
         ${SET_PLAYLIST[SET] ? `<a class="mi-btn brand ytlink" href="${SET_PLAYLIST[SET]}" target="_blank" rel="noopener">${PLAY_ICON}WR videos ${ARROW_OUT}</a>` : ""}
-        ${c.id ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/seasonal/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
+        ${tmioPath(c) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(c)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
       </div>
     </div>
     ${top5.length ? `<ol class="ci-top">${top5.map(([wr, pts, cr]) => `<li><span class="ci-r ${rkc(cr)}">${cr}</span><span class="ci-p">${person(wr)}</span><span class="ci-pts">${fmt(pts)}</span></li>`).join("")}</ol>` : ""}
@@ -2955,7 +2958,7 @@ async function playerCampaign(ci) {
         </div>
         <div class="mi-links">
           <button type="button" class="mi-btn" data-opencamp="${ci}">Campaign page ${ARROW}</button>
-          ${c.id ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/seasonal/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
+          ${tmioPath(c) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(c)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
         </div>
       </div>
       ${around.length ? `<ol class="ci-top">${around.map(x => `<li class="${x === r ? "me" : ""}" data-prank="${x[R.rank]}"><span class="ci-r ${rkc(x[R.cranks]?.[ci])}">${x[R.cranks]?.[ci] || ""}</span><span class="ci-p">${who(x)}</span><span class="ci-pts">${fmt(x[R.camp][ci])}</span></li>`).join("")}</ol>` : ""}
@@ -3698,7 +3701,7 @@ function tlCard(id) {
   const ci = +id.slice(1), c = M.campaigns[ci], col = TL_SEASON[seasonOf(ci)] || TL_SEASON.fall, run = ci === M.campaigns.length - 1;
   return `<div class="tl-exp" style="--c:${col}"><p>Official campaign · ${tlDay(c.start * 1000)}${c.end && !run ? ` – ${tlDay(c.end * 1000)}` : ""}</p>
     <div class="mi-links"><button type="button" class="mi-btn" data-tlopen="${ci}">Campaign page ${ARROW}</button>
-    ${c.id ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/seasonal/${encodeURIComponent(c.id)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
+    ${tmioPath(c) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(c)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
     ${c.cv && !run ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(c.cv)}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}</div></div>`;
 }
 function tlMark() {
