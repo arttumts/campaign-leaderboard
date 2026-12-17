@@ -791,21 +791,21 @@
   .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px; }   /* room for the rank tag */
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
   /* the WR card: a gold crown before its gold title and a thin gold edge and a faint gold glow from the top left corner */
-  .lk-card.lk-wr { --bc: 230, 207, 140; --ba: .7; --ga: .10; }
+  .lk-card.lk-wr, .hc-wr { --bc: 230, 207, 140; --ba: .7; --ga: .10; }
   /* the TOP 10s card: silver, next to the WR card's gold */
-  .lk-card:not(.lk-wr) { --bc: 179, 191, 204; --ba: .55; --ga: .08; }
-  html[data-theme="light"] .lk-card:not(.lk-wr) { --bc: 110, 125, 140; --ba: .55; --ga: .12; }
+  .lk-card:not(.lk-wr), .hc-t10 { --bc: 179, 191, 204; --ba: .55; --ga: .08; }
+  html[data-theme="light"] :is(.lk-card:not(.lk-wr), .hc-t10) { --bc: 110, 125, 140; --ba: .55; --ga: .12; }
   /* the campaign card: a thin edge in the campaign's own colour (Fall orange, Winter blue …) */
-  .mapinfo.campinfo { --bc: var(--cc); --ba: .7; --ga: .08; }
+  .mapinfo.campinfo, .hc-st { --bc: var(--cc); --ba: .7; --ga: .08; }
   /* these cards: an edge in their colour that starts strong at the top left and fades out towards the bottom right,
      with a faint glow of the same colour inside that corner */
-  .lk-card, .mapinfo.campinfo { border: 1px solid transparent;
+  .lk-card, .mapinfo.campinfo, .hcard.hc { border: 1px solid transparent !important;
     background: radial-gradient(120% 140% at 0% 0%, rgba(var(--bc), var(--ga)), transparent 55%) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box,
       linear-gradient(135deg, rgba(var(--bc), var(--ba)), rgba(var(--bc), .12) 45%, rgba(var(--ink), .04) 100%) border-box; }
-  .lk-card.lk-wr h3 { display: flex; align-items: center; gap: 8px; color: #f1dc9c; }
-  .lk-card.lk-wr h3 svg { width: 16px; height: 16px; fill: #e6cf8c; flex: none; }
-  html[data-theme="light"] .lk-card.lk-wr { --bc: 179, 138, 29; --ba: .65; --ga: .14; }
-  html[data-theme="light"] .lk-card.lk-wr h3 { color: #8a6a12; } html[data-theme="light"] .lk-card.lk-wr h3 svg { fill: #b38a1d; }
+  .lk-card.lk-wr h3, .hc-wr h3 { display: flex; align-items: center; gap: 8px; color: #f1dc9c; }
+  .lk-card.lk-wr h3 svg, .hc-wr h3 svg { width: 16px; height: 16px; fill: #e6cf8c; flex: none; }
+  html[data-theme="light"] :is(.lk-card.lk-wr, .hc-wr) { --bc: 179, 138, 29; --ba: .65; --ga: .14; }
+  html[data-theme="light"] :is(.lk-card.lk-wr, .hc-wr) h3 { color: #8a6a12; } html[data-theme="light"] :is(.lk-card.lk-wr, .hc-wr) h3 svg { fill: #b38a1d; }
   .lk-row:hover .lk-nm { color: var(--accent); }
   .lk-row .mthumb { width: 44px; height: 26px; margin: 0; border-radius: 5px; }
   .lk-map { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -2239,10 +2239,10 @@ function renderHome() {
   const skList = n => `<ul class="hlist">${Array.from({length: n}, (_, i) => `<li class="sk-li"><span class="sk-flag"></span>${skBar(["52%", "40%", "60%", "46%"][i % 4])}${skBar("54px")}</li>`).join("")}</ul>`;
   const rest = `
     <div class="home-grid">
-      ${wrList ? `<div class="card hcard"><h3>Latest ${cname} WRs</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${wrList}</ul></div></div></div>` : ""}
-      ${early && !single ? `<div class="card hcard"><h3>${cname} standings</h3><div class="hs-box"><div class="hs-scroll">${skList(9)}</div></div></div>`
-        : standings && !single ? `<div class="card hcard hstandcard" data-cur="${cur}"><h3>${cname} standings</h3><div class="hs-box"><div class="hs-scroll"><ol class="hstand">${standings}</ol></div></div></div>` : ""}
-      ${oldList ? `<div class="card hcard"><h3>Latest TOP 10s</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${oldList}</ul></div></div></div>` : ""}
+      ${wrList ? `<div class="card hcard hc hc-wr"><h3><svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>Latest ${cname} WRs</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${wrList}</ul></div></div></div>` : ""}
+      ${early && !single ? `<div class="card hcard hc hc-st" style="--cc: ${SEASON_RGB[seasonOf(cur)] || "143, 220, 198"}"><h3>${cname} standings</h3><div class="hs-box"><div class="hs-scroll">${skList(9)}</div></div></div>`
+        : standings && !single ? `<div class="card hcard hstandcard hc hc-st" style="--cc: ${SEASON_RGB[seasonOf(cur)] || "143, 220, 198"}" data-cur="${cur}"><h3>${cname} standings</h3><div class="hs-box"><div class="hs-scroll"><ol class="hstand">${standings}</ol></div></div></div>` : ""}
+      ${oldList ? `<div class="card hcard hc hc-t10"><h3>Latest TOP 10s</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${oldList}</ul></div></div></div>` : ""}
     </div>`;
   // the second call (top.json has arrived) keeps the reel that is already running and only redraws the rest
   if (!early && $("homeRest") && $("home").querySelector(".reel:not(.reel-sk)")) { $("homeRest").innerHTML = rest; wireHome($("homeRest")); return; }
