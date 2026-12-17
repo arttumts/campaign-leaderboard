@@ -791,15 +791,20 @@
   .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px; }   /* room for the rank tag */
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
   /* the WR card: a gold crown before its gold title and a thin gold edge and a faint gold glow from the top left corner */
-  .lk-card.lk-wr { border: 1px solid rgba(230, 207, 140, .45); background: radial-gradient(120% 140% at 0% 0%, rgba(230, 207, 140, .10), transparent 55%), var(--panel); }
-  /* the TOP 10s card: a thin silver edge and glow, next to the WR card's gold */
-  .lk-card:not(.lk-wr) { border: 1px solid rgba(179, 191, 204, .35); background: radial-gradient(120% 140% at 0% 0%, rgba(179, 191, 204, .08), transparent 55%), var(--panel); }
-  html[data-theme="light"] .lk-card:not(.lk-wr) { border-color: rgba(110, 125, 140, .4); background: radial-gradient(120% 140% at 0% 0%, rgba(179, 191, 204, .22), transparent 55%), var(--panel); }
+  .lk-card.lk-wr { --bc: 230, 207, 140; --ba: .7; --ga: .10; }
+  /* the TOP 10s card: silver, next to the WR card's gold */
+  .lk-card:not(.lk-wr) { --bc: 179, 191, 204; --ba: .55; --ga: .08; }
+  html[data-theme="light"] .lk-card:not(.lk-wr) { --bc: 110, 125, 140; --ba: .55; --ga: .12; }
   /* the campaign card: a thin edge in the campaign's own colour (Fall orange, Winter blue …) */
-  .mapinfo.campinfo { border: 1px solid rgba(var(--cc), .45); background: radial-gradient(120% 140% at 0% 0%, rgba(var(--cc), .08), transparent 55%), var(--panel); }
+  .mapinfo.campinfo { --bc: var(--cc); --ba: .7; --ga: .08; }
+  /* these cards: an edge in their colour that starts strong at the top left and fades out towards the bottom right,
+     with a faint glow of the same colour inside that corner */
+  .lk-card, .mapinfo.campinfo { border: 1px solid transparent;
+    background: radial-gradient(120% 140% at 0% 0%, rgba(var(--bc), var(--ga)), transparent 55%) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box,
+      linear-gradient(135deg, rgba(var(--bc), var(--ba)), rgba(var(--bc), .12) 45%, rgba(var(--ink), .04) 100%) border-box; }
   .lk-card.lk-wr h3 { display: flex; align-items: center; gap: 8px; color: #f1dc9c; }
   .lk-card.lk-wr h3 svg { width: 16px; height: 16px; fill: #e6cf8c; flex: none; }
-  html[data-theme="light"] .lk-card.lk-wr { border-color: rgba(179, 138, 29, .45); background: radial-gradient(120% 140% at 0% 0%, rgba(230, 207, 140, .22), transparent 55%), var(--panel); }
+  html[data-theme="light"] .lk-card.lk-wr { --bc: 179, 138, 29; --ba: .65; --ga: .14; }
   html[data-theme="light"] .lk-card.lk-wr h3 { color: #8a6a12; } html[data-theme="light"] .lk-card.lk-wr h3 svg { fill: #b38a1d; }
   .lk-row:hover .lk-nm { color: var(--accent); }
   .lk-row .mthumb { width: 44px; height: 26px; margin: 0; border-radius: 5px; }
