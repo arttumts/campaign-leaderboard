@@ -200,7 +200,13 @@
   /* light mode: no glow behind the medal-coloured numbers, softer shadows */
   html[data-theme="light"] :is(.r1, .r2, .r3, .r45, .times, .camprow .crk, .card ol > li > div > span:last-child) { text-shadow: none; }
   html[data-theme="light"] .topbar { box-shadow: 0 10px 28px -14px rgba(0, 0, 0, .28); }
-  html[data-theme="light"]  .themebtn .ic-sun { display: none; } html[data-theme="light"]  .themebtn .ic-moon { display: block; }
+  html[data-theme="light"] .themebtn .ic-sun { display: none; } html[data-theme="light"] .themebtn .ic-moon { display: block; }
+  /* light mode: fields white with a visible edge on the grey ground */
+  html[data-theme="light"] :is(.dd-btn, input[type=search], input[type=text], #q, #mapQ) { background-color: #fff; border: 1px solid #dcdce0; }
+  html[data-theme="light"] .dd-btn:hover, html[data-theme="light"] .dd.open .dd-btn { background: #fff; border-color: #c4c4ca; }
+  /* light mode timeline: points filled with their colour, the chosen one white in the middle */
+  html[data-theme="light"] .tl-ev { background: rgb(var(--c)); box-shadow: 0 0 calc(8px * var(--k, 1)) rgba(var(--c), .35); }
+  html[data-theme="light"] .tl-ev.on { background: #fff; }
   .burger { display: none; }
   @media (max-width: 900px) {
     header { position: relative; z-index: 40; }
@@ -1808,7 +1814,7 @@ function setupTheme() {
   btn.onclick = () => { const light = root.dataset.theme !== "light";
     if (light) root.dataset.theme = "light"; else delete root.dataset.theme;
     try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
-    label(); };
+    label(); dispatchEvent(new Event("resize")); };   // redraws what is shaded per theme (the front page cards)
 }
 document.fonts?.ready.then(() => moveTabInd(true));
 function showTab(tab) {
@@ -2204,7 +2210,9 @@ function startReel(el) {
       c.classList.toggle("focus", i === focus);
       c.style.transform = `translateX(${Math.sign(k) * lerp(off, a)}px) scale(${lerp(S, a)})`;
       c.style.opacity = lerp(O, a);
-      c.style.filter = a < .01 ? "none" : `brightness(${lerp(B, a)})`;
+      // the cards behind fade into the ground: darker on the dark theme, paler on the light one
+      const b = lerp(B, a), light = document.documentElement.dataset.theme === "light";
+      c.style.filter = a < .01 ? "none" : light ? `brightness(${(2 - b).toFixed(3)}) saturate(${b.toFixed(3)})` : `brightness(${b})`;
       c.style.zIndex = 10 - Math.round(a);
       c.style.pointerEvents = a <= 1.2 ? "auto" : "none";
     });
