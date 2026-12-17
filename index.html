@@ -1628,7 +1628,8 @@ function init() {
   loadCountry();
   renderMaps(); renderCountries(); renderHome();
   let openTab = null; try { openTab = sessionStorage.getItem("openTab"); sessionStorage.removeItem("openTab"); } catch (e) {}
-  if (!routeHash()) { if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); else showTab("home"); }
+  // Learn and Training (one campaign each) open on their campaign page, like a seasonal campaign; ← goes to the full ranking
+  if (!routeHash()) { if (SET && M.campaigns.length === 1) { showTab("ranking"); openCampaign(0, -1, null, false); } else if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); else showTab("home"); }
 }
 
 // tabs, and the campaign page that takes the place of the tab content
