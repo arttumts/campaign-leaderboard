@@ -779,6 +779,7 @@
   .pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
   .mapinfo.pcampinfo { grid-template-columns: minmax(0, 360px) minmax(0, 1fr) minmax(0, 290px); }
   .pcampinfo .ci-top li:not(.me) { cursor: pointer; }
+  .campinfo .ci-top li.click { cursor: pointer; } .campinfo .ci-top li.click:hover { border-color: rgba(var(--ink), .18); }
   .pcampinfo .ci-top li:not(.me):hover { border-color: rgba(var(--ink), .18); }
   .ci-top li.me { background: rgba(143, 220, 198, .12); border-color: rgba(143, 220, 198, .55); }
   .ci-top li.me .ci-pts { color: var(--accent); }
@@ -2606,7 +2607,7 @@ function campInfoCard(ci, d, person) {
         ${tmioPath(c) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(c)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""}
       </div>
     </div>
-    ${top5.length ? `<ol class="ci-top">${top5.map(([wr, pts, cr]) => `<li><span class="ci-r ${rkc(cr)}">${cr}</span><span class="ci-p">${person(wr)}</span><span class="ci-pts">${fmt(pts)}</span></li>`).join("")}</ol>` : ""}
+    ${top5.length ? `<ol class="ci-top">${top5.map(([wr, pts, cr]) => `<li data-wr="${wr}"><span class="ci-r ${rkc(cr)}">${cr}</span><span class="ci-p">${person(wr)}</span><span class="ci-pts">${fmt(pts)}</span></li>`).join("")}</ol>` : ""}
   </div>`;
 }
 function mapInfoCard(m, list, hist, oldVid, P = {}) {
@@ -3264,8 +3265,12 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   B.querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
   wireMore(B, ci, P);
   B.querySelectorAll(".latest tr.click").forEach(tr => tr.onclick = () => openCampaign(ci, +tr.dataset.k));
-  B.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
-    const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr); if (row) openPlayer(row); });
+  const rowOf = wr => TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr);
+  B.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation();
+    const row = rowOf(+a.dataset.wr); if (row) openPlayer(row); });
+  // the card's top 5: a row opens that player's results in this campaign (the name itself opens their profile)
+  B.querySelectorAll(".campinfo .ci-top li[data-wr]").forEach(li => { const row = rowOf(+li.dataset.wr); if (!row) return;
+    li.classList.add("click"); li.onclick = () => { openPlayer(row); playerCampaign(ci); }; });
 }
 
 // a WR's date: hovering shows the full date and time in the visitor's own time zone.
