@@ -797,6 +797,9 @@
   html[data-theme="light"] :is(.lk-card:not(.lk-wr), .hc-t10) { --bc: 110, 125, 140; --ba: .55; --ga: .12; }
   /* the campaign card: a thin edge in the campaign's own colour (Fall orange, Winter blue …) */
   .mapinfo.campinfo, .hc-st { --bc: var(--cc); --ba: .7; --ga: .08; }
+  .campinfo .mi-name { display: flex; align-items: center; gap: 10px; }
+  .campinfo .mi-name .ci-ic { width: 22px; height: 22px; }
+  @media (max-width: 760px) { .campinfo .mi-name .ci-ic { width: 19px; height: 19px; } }
   /* these cards: an edge in their colour that starts strong at the top left and fades out towards the bottom right,
      with a faint glow of the same colour inside that corner */
   .lk-card, .mapinfo.campinfo, .hcard.hc { border: 1px solid transparent !important;
@@ -2701,7 +2704,7 @@ function campInfoCard(ci, d, person) {
   return `<div class="mapinfo campinfo" style="--cc: ${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}">
     <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}"></div>
     <div class="mi-body">
-      <h3 class="mi-name">${esc(c.name)}</h3>
+      <h3 class="mi-name">${ICON[seasonOf(ci)] || ""}${esc(c.name)}</h3>
       <div class="mi-stats">
         <div><small>Released</small><b>${up ? relBtn(up) : dash}</b></div>
         <div><small>Last update</small><b>${d.upd ? `<span data-tip="${esc(new Date(d.upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(d.upd)}</span>` : dash}</b></div>
