@@ -2461,7 +2461,7 @@ function renderRanking() {
   // what the filter picked, for the player page header: the campaigns and the styles by name
   const pickTxt = (ms, noun, joiner) => { const n = ms.names(), ex = ms.state.mode === "exclude";
     const list = n.length <= 4 ? n.join(joiner) : `${n.length} ${noun}`;
-    return {txt: (ex ? "All except " : "") + list, title: n.length > 4 ? n.join(", ") : ""}; };
+    return {txt: (ex ? "All except " : "") + list, title: n.length > 4 ? n.join("\n") : ""}; };   // the hover list: one per line
   const picks = [];
   if (campOn) picks.push({k: "Campaigns", ...pickTxt(MS.camp, "campaigns", ", ")});
   if (styleOn) picks.push({k: MS.style.names().length > 1 ? "Styles" : "Style", ...pickTxt(MS.style, "styles", MS.style.state.match === "all" ? " + " : " or ")});
