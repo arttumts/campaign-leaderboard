@@ -1825,6 +1825,7 @@ function setupTheme() {
     label(); dispatchEvent(new Event("resize")); };   // redraws what is shaded per theme (the front page cards)
 }
 document.fonts?.ready.then(() => moveTabInd(true));
+let rankJump = false;   // set before opening the ranking from another page: land on it straight away, without the scroll down the front page
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
   if (tab === "campaigns" && lastTab !== "campaigns" && lastTab !== undefined) nextDiscCar();
@@ -1839,7 +1840,8 @@ function showTab(tab) {
   moveTabInd();
   TABS.forEach(id => $(id).classList.toggle("hidden", !(id === tab || front && (id === "home" || id === "ranking"))));
   $("campview").classList.add("hidden");
-  if (front && tab === "ranking") requestAnimationFrame(() => $("ranking").scrollIntoView({behavior: "smooth", block: "start"}));
+  if (front && tab === "ranking") { const jump = rankJump; rankJump = false;
+    requestAnimationFrame(() => $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"})); }
   if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
   if (tab === "timeline") whenReady(renderTimeline);
   if (tab === "status") renderStatus();
@@ -3428,7 +3430,7 @@ function renderCountries() {
     renderCountries(); });
   $("countryTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => {
     if (campOn) { MS.style.clear(); MS.camp.set([...cs.set], cs.mode); } else if (styleOn) { MS.camp.clear(); MS.style.set([...MS.cstyle.state.set], MS.cstyle.state.mode, MS.cstyle.state.match); }
-    MS.country.set([tr.dataset.c]); document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
+    MS.country.set([tr.dataset.c]); rankJump = true; document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
 }
 
 // Stats tab: lists of the world top 10,000 (or the country filter); each card shows its top 25, "View all" opens the top 100
