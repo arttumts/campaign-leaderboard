@@ -65,7 +65,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   github.io; a fetch shim answers requests for bundled data files. Leave it in place.
 
 ## Working setup
-- **Local preview:** `python tools/local_preview.py`, then open http://localhost:8000/ (`?set=training|discovery|learn` for
+- **Local preview:** `python tools/local_preview.py`, then open the address it prints (default http://localhost:8000/, or the next free port; `?set=training|discovery|learn` for
   the other sets). It serves `index.html`, `img/` and `flags/` from disk and fetches `data/` from the live site, since
   `data/` is built by the workflows and is not in git. Check changes at about 1440, 820 and 390 px wide, in both themes.
 - **Syntax check** for the inline scripts: `node -e 'const s=require("fs").readFileSync("index.html","utf8");for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);console.log("ok")'`

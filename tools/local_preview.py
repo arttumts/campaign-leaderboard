@@ -1,7 +1,8 @@
 """Local preview of the site: serves this repo's index.html, img/ and flags/ as they are on disk, and fetches
 everything under data/ from the live site (data/ is built by the workflows and is not in git).
 
-Usage:  python tools/local_preview.py [port]      then open http://localhost:8000/
+Usage:  python tools/local_preview.py [port]      then open the address it prints (default http://localhost:8000/;
+        if that port is taken, the next free one)
         Other sets: http://localhost:8000/?set=training  (or discovery, learn)
 Needs only the Python standard library."""
 import http.server, socketserver, sys, os, urllib.request, urllib.error, pathlib
@@ -49,5 +50,14 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 if __name__ == "__main__":
     os.chdir(ROOT)
-    print(f"Local preview: http://localhost:{PORT}/  (data from {LIVE})  Ctrl+C stops.")
-    Server(("127.0.0.1", PORT), Handler).serve_forever()
+    # Windows refuses ports that are in use or reserved (WinError 10013), so try the next ones
+    for port in range(PORT, PORT + 50):
+        try:
+            srv = Server(("127.0.0.1", port), Handler)
+            break
+        except OSError:
+            continue
+    else:
+        sys.exit(f"No free port between {PORT} and {PORT + 49}: give another one, e.g. python tools/local_preview.py 8765")
+    print(f"Local preview: http://localhost:{port}/  (data from {LIVE})  Ctrl+C stops.")
+    srv.serve_forever()
