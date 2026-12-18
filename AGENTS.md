@@ -65,7 +65,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   github.io; a fetch shim answers requests for bundled data files. Leave it in place.
 
 ## Working setup
-- **Local preview:** `python tools/local_preview.py`, then open the address it prints (default http://localhost:8000/, or the next free port; `?set=training|discovery|learn` for
+- **Local preview:** double-click `preview.bat` (Windows) or run `python tools/local_preview.py`, then open the address it prints (default http://localhost:8000/, or the next free port; `?set=training|discovery|learn` for
   the other sets). It serves `index.html`, `img/` and `flags/` from disk and fetches `data/` from the live site, since
   `data/` is built by the workflows and is not in git. Check changes at about 1440, 820 and 390 px wide, in both themes.
 - **Syntax check** for the inline scripts: `node -e 'const s=require("fs").readFileSync("index.html","utf8");for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);console.log("ok")'`
@@ -79,7 +79,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **When the owner asks a question** ("onko mahdollista…", "miltä näyttäisi…"), answer first and wait. Make no change before answering.
 - **Design options** go out as images at the site's real size first, and the owner picks one.
 - **No small caption, subtitle or helper texts** unless asked.
-- **The UI is in English;** chat is in Finnish.
+- **English everywhere in the repo** (UI, code, comments, file names, commit messages); the owner writes prompts and
+  wants replies in Finnish.
 - **Be careful with load on Nadeo:** keep `REQUEST_DELAY` and the request caps.
 - **Accounts and secrets:**
   - Use a separate Ubisoft or Nadeo account without 2FA. Never type passwords for the owner.
