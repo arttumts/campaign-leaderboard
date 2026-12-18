@@ -1,0 +1,119 @@
+# AGENTS.md: NADEO CAMPAIGN POINTS
+
+Instructions for any coding agent (Codex, Claude, Gemini…) working on this repo. Claude-only notes are in CLAUDE.md.
+
+All-time campaign-points leaderboard for Trackmania 2020 (official seasonal campaigns, plus Discovery, Training and Learn
+as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
+
+## How it works
+- **One repo:** `arttumts/campaign-leaderboard` (public; was `-src` until 17.12.2026, the separate site repo was deleted then).
+  Branch `main` is live. The workflows build `_site/` and deploy it with GitHub Pages (Actions source) to
+  arttumts.github.io/campaign-leaderboard. `.github/publish-site.sh` is now a no-op (no `SITE_DEPLOY_KEY`).
+- **Frontend:** `index.html` is the whole frontend: one file with CSS and JS, around 4,100 lines. It reads the JSON files in `data/`.
+  `?set=discovery|training|learn` (or `/training/` and the other set folders, which use a `<base href="../">` copy) switch the set.
+- **Fetching:** `fetch.py` fetches the leaderboards from Nadeo's live services with a dedicated server account, then builds `data/`.
+  - Points count the top 1000 of each map.
+  - Ranks 1001–10,000 are fetched only to show a player's position on maps where they are outside the top 1000.
+  - Segments: A (ranks 1–100) every run; B (101–1000) for the current campaign every run and older maps on a 7-day rotation;
+    C (1001–10k) on a 90-day rotation, `C_PER_RUN` maps per run.
+  - It also fetches record dates, WR history, display names (api.trackmania.com OAuth), TMX info, WR videos (YouTube API),
+    speedrun.com records, and the campaign WR comparison videos.
+- **Saved state:** fetched data lives in `state/` and is not in git. It is stored as **encrypted** assets of the GitHub
+  release `state` (`.github/state.sh get|put`, AES-256 with the `STATE_KEY` secret). `data/` is also saved there as `site-data.tar.gz`.
+- **`rebuild.py`:** rebuilds `data/` from the saved state without any requests. `deploy.yml` runs it on every push,
+  so a change to the frontend or the data format goes live without a new fetch.
+- **`thumbs.py`:** makes small map thumbnails into `state/thumbs` (216×128) and `state/thumbs-m` (560×330). The build copies them to `data/th` and `data/tm`.
+- **Workflows** (`.github/workflows/`):
+  - **`update.yml` (Update points):**
+    - Hourly at :07 UTC: the current campaign, `RANKS=current`.
+    - Daily at 00:17 UTC, every night except Sunday→Monday: `top100`, about 4 h while the 1001–10k first fill is running.
+    - Weekly on Sunday at 22:17 UTC: `all`, about 3 h.
+    - Manual modes: daily, weekly, hourly, full and dates; a one-player refresh is also possible.
+  - **`deploy.yml` (Deploy site):** runs on push to main.
+  - **Both share** the concurrency group `site`: a deploy queued behind a long nightly run can be cancelled by a newer one.
+    The next Update run then deploys the current main anyway.
+  - **Manual tools:** `find-campaign.yml`, `grab-images.yml` and `probe.yml` run `tools/find_campaign.py`, `grab_images.py` and `probe_map.py`.
+- **Files added by hand:**
+  - `campaign-videos.json`: WR comparison video per campaign. The running campaign's video is added by hand after the season.
+  - `videos-manual.json`: WR videos by map uid, used while that time is still the WR.
+  - `champion-manual.json`: champion-medal times typed in by the owner.
+  - `countries.json`, `flags/`, `img/` (season art, Training art).
+
+## Key places in index.html
+- **Season colours and art:**
+  - `SEASON_ART` and `SEASON_RGB`: fall 232,92,23 · winter 78,128,206 · spring 196,92,116 · summer 191,208,60.
+  - `seasonOf(ci)`.
+- **Icons:**
+  - `ICON` holds crown, podium (3 lines), fall (the owner's own maple SVG, viewBox 0 0 238 218), winter (snowflake),
+    spring (cherry blossom) and summer (sun).
+  - `seasonIcon(ci)`.
+  - Icons are shown in the card titles, the campaign page title and the Campaigns grid. **Not in the home carousel**: the owner rejected that.
+- **Training and other sets:**
+  - `campTitle(c)` adds a dimmed `(2020)` for Training.
+  - `tmioPath(c)` builds the trackmania.io links.
+  - `SET_PLAYLIST` holds the WR video playlists.
+- **Card edges:** shared system using `--bc` / `--ba` / `--ga`: a gradient edge from the top-left corner plus a corner glow.
+  Gold for Latest WRs, silver for TOP 10s, the season colour (`--cc`) for campaigns. Used by `.lk-card`, `.campinfo` and `.hcard.hc`.
+- **Theme:**
+  - `html[data-theme="light"]` overrides the CSS variables.
+  - `--ink` is "255, 255, 255" in dark and "24, 24, 27" in light, so white tints are written `rgba(var(--ink), x)`.
+  - The toggle (`#themeBtn`) is in the footer next to the site name. An early head script applies the theme before paint.
+- **Text and filters:**
+  - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.
+  - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
+- **Preview mode** (for the Claude preview only): detected when the hostname is not localhost or 127.* and not
+  github.io; a fetch shim answers requests for bundled data files. Leave it in place.
+
+## Working setup
+- **Local preview:** `python tools/local_preview.py`, then open http://localhost:8000/ (`?set=training|discovery|learn` for
+  the other sets). It serves `index.html`, `img/` and `flags/` from disk and fetches `data/` from the live site, since
+  `data/` is built by the workflows and is not in git. Check changes at about 1440, 820 and 390 px wide, in both themes.
+- **Syntax check** for the inline scripts: `node -e 'const s=require("fs").readFileSync("index.html","utf8");for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);console.log("ok")'`
+- **Going live:** commit to `main` and push. `deploy.yml` rebuilds and deploys the site in a few minutes (it can wait
+  behind a long nightly Update run; see Workflows). Pull first: other tools also push to this repo.
+- Never commit `data/`, `state/` or `_site/` (gitignored) or any secret.
+
+## Rules from the owner
+- **Push every change live** unless the owner says to test first ("testataan", "only locally first"), or asks for
+  images or a sketch ("kuvina", "luonnos"). Then make images or a local preview only.
+- **When the owner asks a question** ("onko mahdollista…", "miltä näyttäisi…"), answer first and wait. Make no change before answering.
+- **Design options** go out as images at the site's real size first, and the owner picks one.
+- **No small caption, subtitle or helper texts** unless asked.
+- **The UI is in English;** chat is in Finnish.
+- **Be careful with load on Nadeo:** keep `REQUEST_DELAY` and the request caps.
+- **Accounts and secrets:**
+  - Use a separate Ubisoft or Nadeo account without 2FA. Never type passwords for the owner.
+  - Never show private keys or secrets in chat or screenshots.
+  - The owner created `STATE_KEY` themselves: never ask for it or print it.
+- **champion-medals.com** asks not to be scraped. The owner supplies those times by hand, and the site credits them with a link.
+- **Ask the owner** before the frozen end-of-season fetch (see Unfinished).
+
+## Tried and rejected / failed
+- **Club tags:** the Ubisoft login was refused for both accounts, so club tags were removed from the site entirely.
+- **Thumbnails through an image proxy (wsrv.nl):** slow and sometimes empty. Replaced by `thumbs.py`.
+- **Card styles the owner rejected:**
+  - A full gold border, which looked "selected".
+  - A left-to-right linear gradient.
+  - An animated drifting gold glow.
+  - What stayed: a thin gradient edge plus the corner glow.
+- **Season icons in the home carousel instead of the map-colour dot:** variants were made, including outline versions
+  for black maps. The owner said "don't touch these". The dot stays.
+- **Theme toggle in the top bar:** it squeezed the phone menu (burger) off screen, so it moved to the footer.
+- **Learn tab shimmer:** with background-clip, the active state looked thinner. A real colour is used for `.on`.
+- **Row and header alignment** between the Countries → country ranking views needed many fixes:
+  - sticky top 0
+  - `--hdrH` from `getBoundingClientRect`
+  - 40 px fields and 48 px table heads
+  - `alignRank()` to whole pixels
+  - Check these when touching the header or tables.
+
+## Unfinished / open
+- **Frozen end-of-season fetch (top 10k):** do it only after the ranks 1001–10k first fill is complete, and **ask the
+  owner first**.
+- **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
+  after physics updates, and show the "current physics WR".
+- **Open questions:**
+  - Should the player's campaign view (`.pcampinfo`) also get the season icon?
+  - The Campaigns-grid icons have not been checked in the light theme.
+- **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the
+  campaign page's Latest cards.
