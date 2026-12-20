@@ -87,7 +87,6 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - Never show private keys or secrets in chat or screenshots.
   - The owner created `STATE_KEY` themselves: never ask for it or print it.
 - **champion-medals.com** asks not to be scraped. The owner supplies those times by hand, and the site credits them with a link.
-- **Ask the owner** before the frozen end-of-season fetch (see Unfinished).
 
 ## Tried and rejected / failed
 - **Club tags:** the Ubisoft login was refused for both accounts, so club tags were removed from the site entirely.
@@ -109,8 +108,10 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - Check these when touching the header or tables.
 
 ## Unfinished / open
-- **Frozen end-of-season fetch (top 10k):** do it only after the ranks 1001–10k first fill is complete, and **ask the
-  owner first**.
+- **Season-end (frozen) leaderboards:** started 20.12.2026 with the owner's OK. The nightly run fetches each ended
+  seasonal campaign's own leaderboard group (`seasonUid`), ranks 1–10,000, once per map (`F_PER_RUN` = 60 maps a night,
+  into `state/frozen/`; Discovery, Training and Learn are not included). Shown on the Status page as "Season-end
+  leaderboards". **Next, once all are in:** a switch on the site that shows every leaderboard as it was at each season's end.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Open questions:**

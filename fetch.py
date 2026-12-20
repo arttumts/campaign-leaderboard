@@ -46,6 +46,7 @@ import requests
 ROOT = Path(__file__).resolve().parent
 STATE = ROOT / "state"
 MAPS_DIR = STATE / "maps"
+FROZEN_DIR = STATE / "frozen"     # season-end (frozen) leaderboards of ended seasonal campaigns, one file per map
 OUT = ROOT / "data"
 
 MAX_REQUESTS = int(os.getenv("MAX_REQUESTS", "12000"))
@@ -55,6 +56,8 @@ C_DAYS = float(os.getenv("C_DAYS", "90"))
 DEPTH = min(int(os.getenv("DEPTH", "1000")), 10000)
 SCORE_DEPTH = 1000              # ranks that count for points and completion; ranks below it (up to DEPTH) are fetched
                                 # only to show a player's rank and time on the maps where they're outside the top 1000
+F_PER_RUN = int(os.getenv("F_PER_RUN", "60"))   # most maps whose frozen season-end ranks 1-10,000 are fetched in one nightly run (100 requests each)
+FROZEN_DEPTH = 10000
 C_PER_RUN = int(os.getenv("C_PER_RUN", "90"))   # most maps whose ranks 1001-DEPTH are fetched in one run (90 requests each)
 NAME_REQUESTS = int(os.getenv("NAME_REQUESTS", "1000"))
 USER_AGENT = os.getenv("NADEO_USER_AGENT", "")
@@ -229,6 +232,7 @@ def get_campaigns(api: Nadeo):
         name = strip_format(c.get("name", ""))
         maps = sorted(c.get("playlist", []), key=lambda m: m["position"])
         out.append({"name": name, "start": c.get("startTimestamp"), "end": c.get("endTimestamp"), "id": c.get("id"),
+                    "season": c.get("seasonUid") or c.get("leaderboardGroupUid"),
                     "maps": [{"uid": m["mapUid"], "name": f"{name} - {m['position'] + 1:02d}"} for m in maps]})
     out.sort(key=lambda c: c["start"] or 0)
     save_json(STATE / "campaigns.json", out)
@@ -315,6 +319,31 @@ def fetch_segment(api: Nadeo, accounts: Accounts, uid: str, seg: str):
     entries = []
     for offset in range(start, end, 100):
         data = api.get(f"{LIVE}/api/token/leaderboard/group/Personal_Best/map/{uid}/top",
+                       params={"onlyWorld": "true", "length": 100, "offset": offset})
+        top = (data.get("tops") or [{}])[0].get("top", [])
+        entries += [[accounts.idx(t["accountId"], t.get("zoneId")), t["position"], t["score"]] for t in top]
+        if len(top) < 100:
+            break
+    return entries
+
+
+# Season-end leaderboards: a seasonal campaign's own leaderboard group (its seasonUid) stops taking records when the
+# season ends, so it keeps the standings as they were at the end (checked Dec 2026 with tools/probe_season.py: Summer
+# 2024's newest top-100 record there is from 1 Oct 2024, while Personal_Best has 2026 records). Only the official
+# seasonal campaigns have one (not Discovery, Training or Learn). Each map is fetched once, ranks 1-10,000.
+def frozen_jobs(campaigns, now):
+    jobs = []
+    for c in campaigns:
+        if not c.get("season") or not c.get("end") or c["end"] + 86400 > now:   # still running (or ended under a day ago)
+            continue
+        jobs += [(m, c["season"]) for m in c["maps"] if not (FROZEN_DIR / f"{m['uid']}.json.gz").exists()]
+    return jobs
+
+
+def fetch_frozen(api: Nadeo, accounts: Accounts, uid: str, group: str):
+    entries = []
+    for offset in range(0, FROZEN_DEPTH, 100):
+        data = api.get(f"{LIVE}/api/token/leaderboard/group/{group}/map/{uid}/top",
                        params={"onlyWorld": "true", "length": 100, "offset": offset})
         top = (data.get("tops") or [{}])[0].get("top", [])
         entries += [[accounts.idx(t["accountId"], t.get("zoneId")), t["position"], t["score"]] for t in top]
@@ -1435,6 +1464,12 @@ def write_status(campaigns, extra_maps, map_states, now, t_start, run):
     if "C" in SEGMENTS:
         parts.append({"key": "C", "name": f"All maps, ranks 1,001–{DEPTH:,}", "every": f"{C_PER_RUN} maps a night, each map every {C_DAYS:g} days",
                       "rotationDays": C_DAYS, **stats(every, "C")})
+    ended = [m for c in campaigns if c.get("season") and c.get("end") and c["end"] + 86400 <= now for m in c["maps"]]
+    if ended:
+        have = sum(1 for m in ended if (FROZEN_DIR / f"{m['uid']}.json.gz").exists())
+        parts.append({"key": "F", "name": "Season-end leaderboards, ranks 1–10,000",
+                      "every": "Fetched once per map" if have == len(ended) else f"Once per map, {F_PER_RUN} maps a night",
+                      "maps": len(ended), "have": have, "oldestDays": None, "newestDays": None})
     save_json(OUT / "status.json", {"generated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "parts": parts, "runs": log})
 
 
@@ -1549,6 +1584,27 @@ def main():
     for m, seg in jobs[:done]:
         got[seg] = got.get(seg, 0) + 1
     budget_hit = done < len(jobs)
+
+    # nightly run (or FROZEN=1 by hand): the season-end leaderboards still missing, F_PER_RUN maps at a time
+    if RANKS == "top100" or os.getenv("FROZEN") == "1":
+        fjobs = frozen_jobs(campaigns, now)
+        FROZEN_DIR.mkdir(parents=True, exist_ok=True)
+        fdone = 0
+        try:
+            for m, group in fjobs[:F_PER_RUN]:
+                if api.requests + FROZEN_DEPTH // 100 > MAX_REQUESTS:
+                    break
+                save_json(FROZEN_DIR / f"{m['uid']}.json.gz", {"t": now, "group": group,
+                          "e": fetch_frozen(api, accounts, m["uid"], group)}, compress=True)
+                fdone += 1
+                if fdone % 10 == 0:
+                    print(f"  {fdone} season-end leaderboards, {api.requests} requests", flush=True)
+                    accounts.save()
+        finally:
+            accounts.save()
+        if fdone:
+            got["F"] = fdone
+        print(f"Season-end leaderboards: {fdone} fetched, {len(fjobs) - fdone} still to fetch.", flush=True)
 
     countries = zone_countries(api)
     mapinfo = map_info(api, [m["uid"] for c in every for m in c["maps"]])

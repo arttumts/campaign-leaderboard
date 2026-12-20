@@ -122,7 +122,7 @@
   .st-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 18px; }
   .st-h h2 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
   /* status: a coverage ring per part, then the latest runs */
-  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 12px; margin-bottom: 26px; }
   .stat-ring { padding: 22px 16px; text-align: center; min-height: 248px; }
   .stat-ring.sk { background: linear-gradient(90deg, var(--sk1), var(--sk2), var(--sk1)); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
   .stat-ring svg { width: 110px; height: 110px; display: block; margin: 0 auto 8px; }
@@ -1872,7 +1872,7 @@ async function renderStatus() {
   const when = iso => { const t = new Date(iso); return isNaN(t) ? iso : t.toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); };
   const dur = sec => sec < 60 ? `${sec} s` : sec < 3600 ? `${Math.round(sec / 60)} min` : `${(sec / 3600).toFixed(1)} h`;
   const MODE = {current: ["Hourly", "var(--accent)"], top100: ["Nightly", "#93b4ff"], all: ["Weekly", "#e8b86b"], default: ["Full", "#d98ad9"]};
-  const SEG = {A: "1–100", B: "101–1k", C: `1k–${M.deep ? Math.round(M.deep / 1000) + "k" : "10k"}`};
+  const SEG = {A: "1–100", B: "101–1k", C: `1k–${M.deep ? Math.round(M.deep / 1000) + "k" : "10k"}`, F: "season end"};
   // a ring turns yellow when its oldest leaderboard is older than its schedule allows, red at one and a half times that
   const LIMIT = {current: 1 / 12, A: 1.5, B: 8, C: 95};
   const ringCol = p => { const l = LIMIT[p.key]; return !l || p.oldestDays <= l ? "var(--accent)" : p.oldestDays <= l * 1.5 ? "#e8c25a" : "#ef6b6b"; };
@@ -1880,14 +1880,14 @@ async function renderStatus() {
     return `<div class="card stat-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg-bg" cx="50" cy="50" r="${r}" fill="none" stroke-width="9"/>
       <circle cx="50" cy="50" r="${r}" fill="none" stroke="${ringCol(p)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>
       <text class="rg-pct" x="50" y="56" text-anchor="middle">${Math.round(pct * 100)}%</text></svg>
-      <h3>${esc(p.name.replace(/^All maps, /, "")).replace(/[\d,]+–[\d,]+/, m => `<span class="nw">${m}</span>`)}</h3><p>${esc(p.every)}<br>oldest ${age(p.oldestDays)} ago</p></div>`; }).join("");
+      <h3>${esc(p.name.replace(/^All maps, /, "")).replace(/[\d,]+–[\d,]+/, m => `<span class="nw">${m}</span>`)}</h3><p>${esc(p.every)}${p.oldestDays == null && p.key === "F" ? "" : `<br>oldest ${age(p.oldestDays)} ago`}</p></div>`; }).join("");
   const runs = d.runs.slice(0, 8).map(r => { const [name, col] = MODE[r.mode] || [esc(r.mode), "var(--muted)"];
     const what = Object.entries(r.segments || {}).map(([k, n]) => `<b>${fmt(n)}</b> × ${SEG[k] || k}`).join(" &nbsp; ") || "nothing due";
     return `<div class="st-run"><span class="st-kind" style="--kc:${col}">${name}</span><span class="st-ago" title="${when(r.t)}">${ago(r.t)}</span>
       <span class="st-what">${what}${r.budgetHit ? ' &nbsp;<span class="sp-warn">continues next run</span>' : ""}</span>
       <span class="st-cost">${fmt(r.requests)} requests · ${dur(r.sec)}</span></div>`; }).join("");
   box.innerHTML = `<div class="st-h"><h2>Status</h2></div>
-    <div class="stat-grid">${rings}</div>
+    <div class="stat-grid" style="--n: ${d.parts.length}">${rings}</div>
     <h3 class="sub-h st-runs-h">Latest updates</h3>
     <div class="card st-list">${runs}</div>`;
 }
