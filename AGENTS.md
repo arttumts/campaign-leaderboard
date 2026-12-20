@@ -112,6 +112,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   seasonal campaign's own leaderboard group (`seasonUid`), ranks 1–10,000, once per map (`F_PER_RUN` = 60 maps a night,
   into `state/frozen/`; Discovery, Training and Learn are not included). Shown on the Status page as "Season-end
   leaderboards". **Next, once all are in:** a switch on the site that shows every leaderboard as it was at each season's end.
+- **Planned feature:** a points calculator on the site: enter a rank for each map of a campaign and get the campaign
+  points (same `map_points` formula as fetch.py).
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Open questions:**
