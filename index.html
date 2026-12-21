@@ -745,6 +745,12 @@
   .sl-wr { margin-left: 6px; font-size: 11px; color: var(--accent); background: rgba(143, 220, 198, .1); padding: 1px 6px; border-radius: 5px; }
   .sl-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .maptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
+  #setCard .set-card { margin: 0 0 18px; }
+  .set-card { background: radial-gradient(120% 140% at 0% 0%, rgba(var(--cc), .08), transparent 55%) padding-box,
+    linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, var(--edge)) border-box !important; }
+  .sc-img { position: relative; overflow: hidden; }
+  .sc-slice { position: absolute; inset: 0; transition: clip-path .5s cubic-bezier(.2, .8, .2, 1); }
+  .sc-slice img { position: absolute; top: 0; width: 100%; height: 100%; object-fit: cover; transition: left .5s cubic-bezier(.2, .8, .2, 1); }
   .sub-h-sw { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
   .set-sw { display: inline-flex; flex-wrap: wrap; gap: 4px; }
   .set-sw a, .set-sw span { background: var(--panel2); color: var(--muted); font-size: 12.5px; font-weight: 500; padding: 5px 10px; border-radius: 6px; text-decoration: none; }
@@ -1283,6 +1289,7 @@
     .tools > span.push-right:empty { display: none; }
     .tools > .qwrap { margin-left: 0; } .tools #q, .tools #mapQ { width: 100%; }
     .tools > .qwrap, .tools > #mapQ, #rankCountrySlot, .tools > #note { grid-column: 1 / -1; }
+    .tools > .setchips { grid-column: 1 / -1; } .setchips .tl-key { flex: 1; padding: 0 10px; justify-content: center; text-align: center; }   /* Discovery: the three cars share a full row */
     #mapCountrySlot, #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     /* wide tables keep their columns and scroll sideways; the name column stays put */
@@ -2543,6 +2550,7 @@ const cols = [
 let setNone = false;          // Discovery / Training: every campaign toggle off
 function renderRanking() {
   syncResets();
+  if (setNone && SET === "discovery") renderSetCard([]);
   if (setNone) { $("rankTable").innerHTML = `<tbody><tr><td class="rank-none">Select a campaign to see its leaderboard</td></tr></tbody>`; $("more").classList.add("hidden"); return; }
   const q = $("q").value.trim().toLowerCase();
   const cs = MS.camp.state, ctry = MS.country.state, gsel = groupSel(MS.style.state);
@@ -2595,6 +2603,7 @@ function renderRanking() {
   if (campOn || styleOn) list = list.filter(x => x.s > 0);
   list.sort((a, b) => b.s - a.s);
   list.forEach((x, i) => x.pos = i + 1);
+  if (SET === "discovery") renderSetCard(list.slice(0, 5));
   if (!single && sortKey === "t25" || single && sortKey === "avg") sortKey = "total";
   if (sortKey !== "total") {
     if (sortKey === "best") list.sort((a, b) => (a.rk.bn[0] || 1e9) - (b.rk.bn[0] || 1e9) || b.rk.bn[1] - a.rk.bn[1]);
@@ -2740,6 +2749,54 @@ const nextUpdText = at => { const s = Math.round((at - Date.now()) / 1000);
   return `Next update in ~${h} h${m ? ` ${m} min` : ""}`; };
 const nextUpdHtml = (ci, upd) => { const at = nextUpd(ci, upd); return `<span class="next-upd" data-at="${at}">${nextUpdText(at)}</span>`; };
 setInterval(() => document.querySelectorAll(".next-upd").forEach(e => { e.textContent = nextUpdText(+e.dataset.at); }), 1000);
+// Discovery leaderboard: a card like the campaign page's, following the Snow / Rally / Desert toggles. Its picture is
+// the selected cars side by side in slanted slices (they slide when the selection changes); the edge runs through
+// the selected cars' colours. Owner's combination pictures can replace the slices later.
+function renderSetCard(top5) {
+  let box = $("setCard");
+  if (!box) { box = document.createElement("div"); box.id = "setCard"; $("ranking").prepend(box); }
+  const cs = MS.camp.state, all = M.campaigns.map((_, i) => i);
+  const selC = setNone ? [] : cs.set.size ? all.filter(i => cs.set.has(i) === (cs.mode === "include")) : all;
+  if (!selC.length) { box.innerHTML = ""; return; }
+  const key = ci => seasonOf(ci), col = ci => SEASON_RGB[key(ci)] || "143, 220, 198";
+  const names = selC.map(ci => M.campaigns[ci].name.replace(/ Discovery$/, ""));
+  const starts = selC.map(campStart).filter(Boolean), up = starts.length ? new Date(Math.min(...starts)) : null;
+  const sel = new Set(selC), mis = M.maps.map((m, i) => i).filter(i => sel.has(M.maps[i].c));
+  const wrSum = mis.length && mis.every(i => M.maps[i].wrTime) ? mis.reduce((t, i) => t + M.maps[i].wrTime, 0) : null;
+  // slices: every car keeps its element (collapsed when off) so the change can slide
+  const n = selC.length, k = 7;      // k = slant in % of the width
+  const slices = all.map(ci => { const j = selC.indexOf(ci);
+    let x0, x1;
+    if (j < 0) { const before = selC.filter(c => c < ci).length; x0 = x1 = n ? before / n * 100 : 50; }
+    else { x0 = j / n * 100; x1 = (j + 1) / n * 100; }
+    const a = x0 <= 0 ? -k : x0, b = x1 >= 100 ? 100 + k : x1;
+    const clip = `polygon(${a + k}% 0, ${b + k}% 0, ${b - k}% 100%, ${a - k}% 100%)`;
+    return `<div class="sc-slice" style="clip-path:${clip}"><img alt="" decoding="async" src="${(SEASON_ART[key(ci)] ?? SEASON_ART.fall).src}" style="left:${(x0 + x1) / 2 - 50}%"></div>`; }).join("");
+  const cols = selC.map(col);
+  const edge = cols.length === 1 ? `rgba(${cols[0]}, .7), rgba(${cols[0]}, .12) 45%, rgba(var(--ink), .04) 100%`
+    : cols.map((c, j) => `rgba(${c}, ${(.7 - j * .5 / (cols.length - 1)).toFixed(2)}) ${Math.round(j / (cols.length - 1) * 70)}%`).join(", ") + ", rgba(var(--ink), .04) 100%";
+  const c1 = M.campaigns[selC[0]];
+  const links = n === 1 ? [
+      c1.cv ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(c1.cv)}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : "",
+      tmioPath(c1) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(c1)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""].join("") : "";
+  const updId = "scUpd";
+  box.innerHTML = `<div class="mapinfo campinfo set-card" style="--cc:${cols[0]};--edge:${edge}">
+    <div class="mi-img sc-img">${slices}</div>
+    <div class="mi-body">
+      <h3 class="mi-name"><span>Discovery${n < all.length ? ` <span class="dimyr">(${names.map(esc).join(" + ")})</span>` : ""}</span></h3>
+      <div class="mi-stats">
+        <div><small>Released</small><b>${up ? relBtn(up) : dash}</b></div>
+        <div><small>Last update</small><b id="${updId}">${dash}</b></div>
+        <div><small>All WRs combined</small><b>${wrSum != null ? fmtTime(wrSum) : dash}</b></div>
+      </div>
+      ${links ? `<div class="mi-links">${links}</div>` : ""}
+    </div>
+    ${top5.length ? `<ol class="ci-top">${top5.map(x => `<li class="click" data-wr="${x.r[R.rank]}"><span class="ci-r ${rkc(x.pos)}">${x.pos}</span><span class="ci-p">${who(x.r)}</span><span class="ci-pts">${fmt(x.s)}</span></li>`).join("")}</ol>` : ""}
+  </div>`;
+  box.querySelectorAll(".ci-top li").forEach(li => li.onclick = () => { const r = rowByRank(+li.dataset.wr); if (r) openPlayer(r); });
+  Promise.all(selC.map(loadCamp)).then(ds => { const t = Math.max(...ds.map(d => d.upd || 0)), el = $(updId);
+    if (el && t) el.innerHTML = `<span data-tip="${esc(new Date(t * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(t)}</span>`; }).catch(() => {});
+}
 // the campaign page's header card: season art, release, the campaign's top 5 and links
 function campInfoCard(ci, d, person) {
   const c = M.campaigns[ci], up = campStart(ci), n = d.maps.length;
