@@ -2793,7 +2793,10 @@ const moreTd = m => `<td class="more-td"><button type="button" class="mapmore" d
 const TOP1000_MEDAL = `<img src="img/medals/top1k.png" alt="Top 1000">`;
 const PERSON_ICON = `<svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2.5 14.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" fill="currentColor"/></svg>`;
 const DIFF = {none: "161, 161, 170", white: "236, 236, 236", green: "72, 199, 96", blue: "64, 132, 240", red: "232, 64, 64", black: "14, 14, 14"};
-const mapDiff = m => { if (/^Training\b/.test(m.name)) return "none";   // Training maps have no difficulty colours in the game
+// Discovery maps have no difficulties: they take their car's colour ("car")
+const dcRgb = (m, dc) => dc === "car" ? SEASON_RGB[seasonOf(m.c)] || "143, 220, 198" : DIFF[dc];
+const mapDiff = m => { if (SET === "discovery") return "car";
+  if (/^Training\b/.test(m.name)) return "none";   // Training maps have no difficulty colours in the game
   const no = +(/-\s*(\d+)\s*$/.exec(m.name)?.[1] || /^\s*(\d+)\s*-/.exec(m.name)?.[1] || 0);   // "Fall 2026 - 07", Learn: "07 - Name"
   return !no || no > 20 ? "black" : no > 15 ? "red" : no > 10 ? "blue" : no > 5 ? "green" : "white"; };
 const upDate = v => { if (v == null) return null; const d = typeof v === "number" ? new Date(v * (v < 1e12 ? 1000 : 1)) : new Date(v);
@@ -2979,11 +2982,11 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
   const med = m.med || [];
   const vid = m.yt || m.ytOld?.[0];
   // edge and corner glow in the map's difficulty colour (black: a grey that shows on the dark card; none: the campaign's colour)
-  const mcol = dc === "black" ? "150, 150, 160" : dc === "none" ? SEASON_RGB[seasonOf(m.c)] || "143, 220, 198" : DIFF[dc];
+  const mcol = dc === "black" ? "150, 150, 160" : dc === "none" ? SEASON_RGB[seasonOf(m.c)] || "143, 220, 198" : dcRgb(m, dc);
   return `<div class="mapinfo mapcol mc-${dc}" style="--bc: ${mcol}">
     <div class="mi-img">${m.mid ? `<img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onerror="thumbFail(this)">` : ""}</div>
     <div class="mi-body">
-      <div class="mi-kicker d-${dc}" style="--dc:${DIFF[dc]}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
+      <div class="mi-kicker d-${dc}" style="--dc:${dcRgb(m, dc)}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
       <h3 class="mi-name">${esc(m.name)}</h3>
       <div class="mi-stats">
         <div><small>World record</small><b class="r1">${wr ? fmtTime(wr[1]) : m.wrTime ? fmtTime(m.wrTime) : dash}</b></div>
@@ -3549,7 +3552,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     // maps of one difficulty side by side in one bar; the bars stretch to the row's end
     d.maps.reduce((gs, mi, j) => { const dc = mapDiff(M.maps[mi]);
       if (!gs.length || gs[gs.length - 1].dc !== dc) gs.push({dc, h: ""});
-      gs[gs.length - 1].h += `<button type="button" data-k="${j}" class="${dc === "none" ? "" : `dc d-${dc}`}${k === j ? " on" : ""}" style="--dc:${DIFF[dc]}" title="${esc(M.maps[mi].name)}">${String(j + 1).padStart(2, "0")}</button>`;
+      gs[gs.length - 1].h += `<button type="button" data-k="${j}" class="${dc === "none" ? "" : `dc d-${dc}`}${k === j ? " on" : ""}" style="--dc:${dcRgb(M.maps[mi], dc)}" title="${esc(M.maps[mi].name)}">${String(j + 1).padStart(2, "0")}</button>`;
       return gs; }, []).map(g => `<div class="mt-g">${g.h}</div>`).join("")}</div>`;
   let body;
   if (k < 0) {
