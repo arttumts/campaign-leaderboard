@@ -3372,7 +3372,7 @@ try { pcMode = localStorage.getItem("pcChart") === "pts" ? "pts" : "rank"; } cat
 function campChartHtml(r) {
   const n = M.campaigns.filter((_, i) => r[R.camp][i] > 0).length;
   if (n < 3) return "";
-  return `<h3 class="sub-h sub-h-sw cc-h"><span>Campaign ${pcMode === "pts" ? "points" : "ranks"}</span><span class="set-sw cc-mode" role="group" aria-label="Show">${
+  return `<h3 class="sub-h sub-h-sw cc-h"><span>Campaign history</span><span class="set-sw cc-mode" role="group" aria-label="Show">${
     [["rank", "Rank"], ["pts", "Points"]].map(([m, l]) => `<button type="button" data-cc="${m}" class="${pcMode === m ? "on" : ""}">${l}</button>`).join("")}</span></h3>
     <div class="cchart"></div>`;
 }
@@ -3484,7 +3484,7 @@ function playerMain() {
   $("playerBody").querySelectorAll("[data-cc]").forEach(b => b.onclick = () => { pcMode = b.dataset.cc;
     try { localStorage.setItem("pcChart", pcMode); } catch (e) {}
     $("playerBody").querySelectorAll("[data-cc]").forEach(x => x.classList.toggle("on", x === b));
-    $("playerBody").querySelector(".cc-h > span").textContent = `Campaign ${pcMode === "pts" ? "points" : "ranks"}`; drawCampChart(r); });
+    drawCampChart(r); });
   $("playerBody").querySelectorAll("[data-view]").forEach(el => el.onclick = () => {
     const [kind, v] = el.dataset.view.split(":");
     if (kind === "scroll") $(v).scrollIntoView({behavior: "smooth", block: "start"});
