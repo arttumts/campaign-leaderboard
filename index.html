@@ -838,6 +838,17 @@
   .lk-card h3 + .lk-row { border-top: 0; }
   .lk-card.nogap .lk-row { grid-template-columns: 44px minmax(0, 1.1fr) minmax(0, .9fr) 60px 100px; }
   .lk-dr { text-align: right; color: var(--muted); white-space: nowrap; }
+  /* profile: the same cards for Strongest styles and Latest top 10s */
+  .pk-grid { margin: 18px 0 22px; }
+  .pk-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 64px 56px 92px; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .pk-row.click { cursor: pointer; } .pk-row.click:hover .lk-nm { color: var(--accent); }
+  .lk-card h3 + .pk-row { border-top: 0; }
+  .pk-srow { grid-template-columns: minmax(0, 1fr) 90px 70px; padding: 9px 0; }
+  .pk-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; margin-right: 3px; }
+  .pk-st { --bc: 143, 220, 198; --ba: .55; --ga: .07; }
+  .pk-st h3 { color: var(--strong); }
+  .pk-row > * { grid-area: auto !important; }   /* the campaign cards' phone layout names grid areas; these rows keep their columns */
+  @media (max-width: 760px) { .pk-row:not(.pk-srow) { grid-template-columns: 44px minmax(0, 1fr) 62px; } .pk-row:not(.pk-srow) .lk-dl, .pk-row:not(.pk-srow) .lk-dr { display: none; } }
   .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px; }   /* room for the rank tag */
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
   /* the WR card: a gold crown before its gold title and a thin gold edge and a faint gold glow from the top left corner */
@@ -3513,12 +3524,16 @@ function playerMain() {
         <td class="num">${camp[i] ? fmt(camp[i]) : dash}</td>${shownT.map(j => `<td class="num">${tierN[i][j] || dash}</td>`).join("")}
         <td class="num muted">${countMaps(r, mis)}/${mis.length}</td></tr>`; }).join("")}</tbody></table></div>`;
   if (!groupsReady()) ensureGroups().then(() => { if (playerRow === r && $("playerBody").querySelector("#pcamps") && !$("playerBody").querySelector(".back")) playerMain(); });
-  const styles = !groupsReady() ? `<h3 class="sub-h">Strongest styles</h3><div class="pstyles">${[176, 168, 182, 170, 192].map(w => `<span class="sk-pill" style="width:${w}px"></span>`).join("")}</div>`
-    : M.styles.length ? `<h3 class="sub-h">Strongest styles</h3><div class="pstyles">${
-      Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5)
-        .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR${w > 1 ? "s" : ""}` : ""}`)).join("")}</div>` : "";
+  // Strongest styles and Latest top 10s: two cards side by side, like the campaign page's latest WRs / top 10s
+  const stIcon = `<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="4.5" height="8" rx="1"/><rect x="9.75" y="8" width="4.5" height="13" rx="1"/><rect x="16.5" y="3" width="4.5" height="18" rx="1"/></svg>`;
+  const styles = !M.styles.length ? "" : `<div class="lk-card pk-card pk-st"><h3>${stIcon}Strongest styles</h3>${!groupsReady()
+    ? [0, 1, 2, 3, 4].map(() => `<div class="pk-row"><span class="sk-pill" style="width:150px"></span></div>`).join("")
+    : Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5).map(([t, [p, w]]) => { const st = styleById(+t);
+      return `<div class="pk-row pk-srow"><span class="lk-map"><i class="pk-dot" style="background:${styleColor(st)}"></i><span class="lk-nm">${esc(st.name)}</span></span>
+        <span class="lk-tm">${fmt(p)}</span><span class="lk-dr">${w ? `${w} WR${w > 1 ? "s" : ""}` : ""}</span></div>`; }).join("")}</div>`;
+  const pkGrid = styles || latestTop10(r) ? `<div class="lk-grid pk-grid">${styles}${latestTop10(r)}</div>` : "";
   $("playerBody").innerHTML = `<div class="pcard">${playerHead(r, true)}${playerTrophies(r, hasTop, bestCi, topCamp)}</div>
-    ${campChartHtml(r)}${styles}${latestTop10(r)}${campTable}`;
+    ${campChartHtml(r)}${pkGrid}${campTable}`;
   drawCampChart(r);
   // previous / next player in the list the profile came from
   $("playerNav").innerHTML = pnavBar(pnav, r);
@@ -3531,7 +3546,7 @@ function playerMain() {
     const [kind, v] = el.dataset.view.split(":");
     if (kind === "scroll") $(v).scrollIntoView({behavior: "smooth", block: "start"});
     else kind === "comp" ? playerCompletion(+v) : kind === "list" ? playerList(+v) : kind === "places" ? playerPlaces(+v) : playerCampaign(+v); });
-  $("playerBody").querySelectorAll("tr[data-mi]").forEach(el => el.onclick = () => {
+  $("playerBody").querySelectorAll("tr[data-mi], .pk-row[data-mi]").forEach(el => el.onclick = () => {
     const m = M.maps[+el.dataset.mi]; openCampaign(m.c, -1, +el.dataset.mi); });
   $("playerBody").querySelectorAll("th[data-pk]").forEach(th => th.onclick = () => {
     const k = th.dataset.pk, first = k === "rank" ? 1 : -1;
@@ -3547,14 +3562,12 @@ function latestTop10(r) {
   const list = (Array.isArray(r[R.top]) ? r[R.top] : []).filter(x => x[1] <= 10 && x[3]).sort((a, b) => b[3] - a[3]).slice(0, 5)
     .map(([mi, p, t, ts]) => ({mi, p, t, ts}));
   if (!list.length) return "";
-  // same column grid as the Campaigns table below it, so names and numbers line up
-  return `<h3 class="sub-h">Latest top 10s</h3><div class="wrap"><table class="ptable pcamps latest">
-    <colgroup><col><col><col><col><col><col><col></colgroup>
-    <thead><tr><th>Map</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th><th class="num" colspan="3">Driven</th></tr></thead><tbody>${list.map(x => {
-      const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : null;
-      return `<tr class="click" data-mi="${x.mi}"><td>${mapLink(m)}</td><td class="num ${rkc(x.p)}">#${x.p}</td>
-        <td class="num">${fmtTime(x.t)}</td><td class="num">${gap > 0 ? `<span class="behind">+${(gap / 1000).toFixed(3)}</span>` : dash}</td>
-        <td class="num muted" colspan="3">${wrWhen(x.ts, 0)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  // the campaign page's "Latest top 10s" card: picture, rank tag and map, time, behind the WR, when
+  const tag = p => p === 1 ? `<span class="lk-tag t1">WR</span>` : `<span class="lk-tag${p <= 3 ? " t" + p : ""}">#${p}</span>`;
+  return `<div class="lk-card pk-card"><h3>${ICON.podium}Latest top 10s</h3>${list.map(x => {
+    const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : null;
+    return `<div class="pk-row click" data-mi="${x.mi}">${mapThumb(m)}<span class="lk-map">${tag(x.p)}<span class="lk-nm">${esc(m.name)}</span></span>
+      <span class="lk-tm">${fmtTime(x.t)}</span><span class="lk-dl behind">${gap > 0 ? `+${(gap / 1000).toFixed(3)}` : ""}</span><span class="lk-dr">${wrWhen(x.ts, 0)}</span></div>`; }).join("")}</div>`;
 }
 // a campaign's picture next to its name: the season artwork, or (Discovery, Training) its first map's thumbnail
 const campThumb = ci => SET ? mapThumb(M.maps.find(m => m.c === ci) || {})
