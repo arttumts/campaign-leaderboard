@@ -3436,10 +3436,10 @@ function drawCampChart(r) {
   const ticks = rkTop < 30 ? [1, 2, 5, 10, 20].filter(v => v <= rkTop) : [1, 10, 100, 1000, 10000].filter(v => v <= rkTop);
   const grid = ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="cc-grid"/><text x="${pl - 10}" y="${y(v) + 4}" text-anchor="end" class="cc-tick">#${fmt(v)}</text>`).join("");
   const bw = step * .56, rad = Math.min(3, bw / 2);
-  // the rank, dim, inside the top of its bar: 11px, smaller only when a long rank wouldn't fit the bar's width; above a
-  // bar too short to hold it; none when the bars are too narrow (phones)
+  // the rank, dim, inside the top of its bar, for ranks #1-#99 only: 11px, smaller when it wouldn't fit the bar's width;
+  // above a bar too short to hold it; none when the bars are too narrow (phones)
   const rkLab = (i, cx, top, hh) => { const t = "#" + fmt(rks[i]), fs = Math.min(11, (bw - 4) / (t.length * .62));
-    if (fs < 7.5) return "";
+    if (rks[i] > 99 || fs < 7.5) return "";
     const inside = hh >= fs + 12;
     return `<text x="${cx}" y="${inside ? top + fs + 5 : top - 6}" text-anchor="middle" font-size="${fs.toFixed(1)}" class="cc-rk${inside ? "" : " out"}">${t}</text>`; };
   const tipHtml = i => `<div class="tt-h">${esc(M.campaigns[i].name)}</div><div class="tt-g"><span>Rank</span><b>#${fmt(rks[i])}</b><span>Points</span><b>${fmt(pts[i] || 0)}</b></div>`;
