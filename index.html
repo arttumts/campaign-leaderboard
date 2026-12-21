@@ -603,8 +603,6 @@
   .tro:hover:not([disabled]) { background: rgba(var(--ink), .1); transform: translateY(-1px); }
   .tro[disabled] { cursor: default; }
   .tro svg { width: 30px; height: 30px; display: block; }
-  .tro[style*="--sc"] { background: linear-gradient(160deg, rgba(var(--sc), .2), rgba(var(--sc), .05)); }   /* a campaign podium: its season's tint */
-  .tro[style*="--sc"]:hover { background: linear-gradient(160deg, rgba(var(--sc), .32), rgba(var(--sc), .1)); }
   .tro-n { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
     background: var(--panel2); box-shadow: 0 0 0 2px var(--panel); color: var(--strong); font-style: normal; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .badge { display: flex; align-items: center; gap: 9px; background: var(--panel2); border: 0; border-radius: 10px; padding: 7px 14px 7px 9px;
@@ -3366,16 +3364,17 @@ function playerBadges(r, hasTop, bestCi, topCamp) {
   return rows3.filter(x => x.length).map(x => `<div class="brow">${x.join("")}</div>`).join("");
 }
 
-// the profile card's achievements strip (like a trophy cabinet): one tile per campaign podium (a coin for the place,
-// the year on it, tinted in the season's colour), then the counts (WRs, top 3/10/100, best and average campaign rank,
+// the profile card's achievements strip (like a trophy cabinet): a tile per campaign podium place (a coin, how many
+// times), then the counts (WRs, top 3/10/100, best and average campaign rank,
 // most points); scrolls sideways when it doesn't fit. Each tile names itself on hover and opens its list.
 function playerTrophies(r, hasTop, bestCi, topCamp) {
   const tile = (icon, bubble, label, view, extra = "") => `<button type="button" class="tro"${view ? ` data-view="${view}"` : " disabled"} data-tip="${esc(label)}" aria-label="${esc(label)}"${extra}>${icon}${bubble != null && bubble !== "" ? `<i class="tro-n">${bubble}</i>` : ""}</button>`;
   const out = [], cr = r[R.cranks] || [];
   const PLACE = {1: ["#f2c94c", "#5a4300", "Campaign win"], 2: ["#d5dbe2", "#3d4550", "Campaign 2nd place"], 3: ["#d39a6a", "#4a2a12", "Campaign 3rd place"]};
-  [1, 2, 3].forEach(n => M.campaigns.map((_, i) => i).filter(i => cr[i] === n).reverse().forEach(i => {
-    const [c1, c2, lab] = PLACE[n], yr = (M.campaigns[i].name.split(" ")[1] || "").slice(-2);
-    out.push(tile(coinIcon(n, c1, c2), yr ? "’" + yr : "", `${M.campaigns[i].name} · ${lab}`, `camp:${i}`, ` style="--sc:${SEASON_RGB[seasonOf(i)] || "143, 220, 198"}"`)); }));
+  // a tile per place (1st, 2nd, 3rd) with how many times; the hover names the campaigns, a click lists them
+  [1, 2, 3].forEach(n => { const at = M.campaigns.map((_, i) => i).filter(i => cr[i] === n).reverse(); if (!at.length) return;
+    const [c1, c2, lab] = PLACE[n];
+    out.push(tile(coinIcon(n, c1, c2), "×" + at.length, `${lab}${at.length > 1 ? "s" : ""}: ${at.map(i => M.campaigns[i].name).join(", ")}`, `places:${n}`)); });
   if (r[R.wr]) out.push(tile(BADGE_ICON.wr, fmt(r[R.wr]), `World record${r[R.wr] === 1 ? "" : "s"}`, hasTop ? "list:1" : null));
   if (r[R.t3]) out.push(tile(BADGE_ICON.t3, fmt(r[R.t3]), "Top 3 times", hasTop ? "list:3" : null));
   if (r[R.t10]) out.push(tile(BADGE_ICON.t10, fmt(r[R.t10]), "Top 10 times", hasTop ? "list:10" : null));
