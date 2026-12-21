@@ -1693,11 +1693,28 @@ const meter = (n, title, from = null, tot = M.maps.length, count = false) => { c
   return `<span class="comp${count ? " cnt" : ""}" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span>${
     count ? `<span class="pct n${p >= 100 ? " full" : ""}">${fmt(n)}/${fmt(tot)}</span>` : `<span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span>`}</span>`; };
 // "?" next to Completion: what it means (hover, or tap / focus on touch screens)
-const compHelp = () => { const t = `Share of the ${fmt(M.maps.length)} official campaign maps where the player has a time in the top ${fmt(M.depth)}`;
+const compHelp = () => { const t = `Share of the ${fmt(M.maps.length)} official campaign maps where the player has a time in the top ${fmt(deep10() ? M.deep : M.depth)}`;
   return `<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(t)}" aria-label="${esc(t)}" onclick="event.stopPropagation()">${QMARK}</span>`; };
 // Ranking's completion column: percentage or count, remembered in this browser
 let compMode = "pct";
 try { compMode = localStorage.getItem("compMode") === "count" ? "count" : "pct"; } catch (e) {}
+// ...counted in the top 1,000 or (where ranks to 10,000 are fetched) the top 10,000, also remembered
+let compDepth = "1k";
+try { compDepth = localStorage.getItem("compDepth") === "10k" ? "10k" : "1k"; } catch (e) {}
+const deep10 = () => compDepth === "10k" && M.deep > M.depth;
+// per-player map bits for the top 10,000 (top-mm10.json, c/<code>m10.json), loaded the first time "10k" is picked
+const m10Cache = new WeakMap(), m10Country = {};
+let m10Top = null;
+function ensureM10(codes) {
+  const load = (url, list) => fetch(url).then(x => x.ok ? x.json() : []).catch(() => []).then(a => list.forEach((r, i) =>
+    m10Cache.set(r, a[i] ? Uint8Array.from(atob(a[i]), c => c.charCodeAt(0)) : null)));
+  const jobs = [m10Top ??= load(`${DATA}top-mm10.json`, TOP)];
+  codes.forEach(c => { if (countryCache[c]) jobs.push(m10Country[c] ??= load(`${DATA}c/${c}m10.json`, countryCache[c])); });
+  return Promise.all(jobs);
+}
+// maps in the top 10,000 (all maps, or those in sel); without the bits, the top-1,000 count
+const count10 = (r, sel) => { const b = m10Cache.get(r); if (!b) return sel ? countMaps(r, sel) : r[R.maps];
+  let n = 0; if (sel) { for (const i of sel) n += (b[i >> 3] >> (i & 7)) & 1; } else for (const v of b) { let x = v; while (x) { n++; x &= x - 1; } } return n; };
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 let meterAnim = "zero";          // "zero" = bars grow from 0 (first load), null = no animation
 function runMeterAnimation() {
@@ -2682,6 +2699,9 @@ function renderRanking() {
   const both = campOn && styleOn || trackOn, posCodes = inCountries ? [...ctry.set] : [];
   if (both && rows.some(r => !posCache.has(r))) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
     ensurePos(posCodes).then(() => { if (rows.every(r => posCache.has(r))) renderRanking(); }); return; }
+  const d10 = deep10();
+  if (d10 && rows.some(r => !m10Cache.has(r))) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
+    ensureM10(posCodes).then(() => { if (rows.every(r => m10Cache.has(r))) renderRanking(); }); return; }
   const styleSum = r => { let p = 0, w = 0; for (const [g, pts, wr] of grpOf(r)) if (gsel[g]) { p += pts; w += wr; } return [p, w]; };
   // maps that count for completion under the current campaign and style filters
   let sel = null;
@@ -2717,7 +2737,7 @@ function renderRanking() {
   // Best rank / Avg rank, which would both just repeat the campaign rank in the # column
   const single = !byMap && (M.campaigns.length === 1 || campOn && cs.mode === "include" && cs.set.size === 1);
   const top25 = r => { let n = 0; for (const [mi, p] of (Array.isArray(r[R.top]) ? r[R.top] : [])) n += p <= 25 && (!selSet || selSet.has(mi)); return n; };
-  let list = rows.map(r => { const c = sel ? countMaps(r, sel) : r[R.maps];
+  let list = rows.map(r => { const c = d10 ? count10(r, sel) : sel ? countMaps(r, sel) : r[R.maps];
     const [w, t3, t10] = sel ? tops(r) : [r[R.wr], r[R.t3], r[R.t10]];
     const ps = both ? posStats(r, selSet) : null;
     const rk = both ? {bn: [ps.best, ps.bn], avg: ps.n ? ps.sum / ps.n : 0, k: ps.n} : styleOn ? mapRanks(r, c) : camps ? ranks(r) : {bn: r[R.best], avg: r[R.best][2], k: campsPlayed(r)};
@@ -2762,7 +2782,8 @@ function renderRanking() {
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
       const lab = k === "completion" ? `${l}${compHelp()}<span class="cmode" role="group" aria-label="Show completion as">${
-        [["pct", "%", "Percentage"], ["count", "#", "Number of maps"]].map(([m, t, a]) => `<button type="button" data-cmode="${m}" class="${compMode === m ? "on" : ""}" title="${a}" aria-label="${a}">${t}</button>`).join("")}</span>` : l;
+        [["pct", "%", "Percentage"], ["count", "#", "Number of maps"]].map(([m, t, a]) => `<button type="button" data-cmode="${m}" class="${compMode === m ? "on" : ""}" title="${a}" aria-label="${a}">${t}</button>`).join("")}</span>${
+        M.deep > M.depth ? `<span class="cmode" role="group" aria-label="Count maps in">${[["1k", `Top ${fmt(M.depth)}`], ["10k", `Top ${fmt(M.deep)}`]].map(([m, a]) => `<button type="button" data-cdepth="${m}" class="${compDepth === m ? "on" : ""}" title="${a}" aria-label="${a}">${m}</button>`).join("")}</span>` : ""}` : l;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
       // country view: the world rank shows as a tooltip when hovering the rank,
@@ -2775,11 +2796,13 @@ function renderRanking() {
         <td class="num pts-plain ${rkc(x.pos)}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
         ${single ? `<td class="num">${x.t25 || dash}</td>` : `<td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, avgNeed, avgUnit)}</td>`}
-        <td class="num"><span class="compcell">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN, compMode === "count")}${
-          !sel ? weekDelta(r) : campOn && !styleOn && !trackOn ? weekDelta(r, camps) : ""}</span></td></tr>`; }).join("")}</tbody>`;
+        <td class="num"><span class="compcell">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(d10 ? M.deep : M.depth)}`, meterAnim === "zero" ? 0 : null, selN, compMode === "count")}${
+          d10 ? "" : !sel ? weekDelta(r) : campOn && !styleOn && !trackOn ? weekDelta(r, camps) : ""}</span></td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("[data-cmode]").forEach(b => b.onclick = e => { e.stopPropagation();
     compMode = b.dataset.cmode; try { localStorage.setItem("compMode", compMode); } catch (e2) {} renderRanking(); });
+  $("rankTable").querySelectorAll("[data-cdepth]").forEach(b => b.onclick = e => { e.stopPropagation();
+    compDepth = b.dataset.cdepth; try { localStorage.setItem("compDepth", compDepth); } catch (e2) {} renderRanking(); });
   $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
   if (meterAnim) runMeterAnimation();

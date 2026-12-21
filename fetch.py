@@ -978,6 +978,13 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     for mi, me in enumerate(map_entries):
         if me is not None:
             np.bitwise_or.at(map_bits, (me[0], mi >> 3), np.uint8(1 << (mi & 7)))
+    # the same for the top DEPTH (10,000): the site's Completion "10k" view; loaded only when picked (top-mm10.json, c/<code>m10.json)
+    map_bits10 = map_bits.copy()
+    for mi, deep in enumerate(deep_entries):
+        if deep:
+            ix = np.fromiter((int(e[0]) for e in deep), np.int64, len(deep))
+            np.bitwise_or.at(map_bits10, (ix, mi >> 3), np.uint8(1 << (mi & 7)))
+    bits10 = lambda i: base64.b64encode(map_bits10[i].tobytes()).decode()
     # each shown player's position on every map they're in the top 1000 of, in map order (the same order as the bits
     # above), as base64 of little-endian uint16: lets the site add up points for a campaign AND style filter together
     pa, pm, pp = [], [], []
@@ -1029,6 +1036,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         ids = v["ids"]
         save_json(out / "c" / f"{code}.json", [row(i, k + 1) for k, i in enumerate(ids[:COUNTRY_ROWS])])
         save_json(out / "c" / f"{code}p.json", [map_pos.get(i, "") for i in ids[:COUNTRY_ROWS]])
+        if any(deep_entries):
+            save_json(out / "c" / f"{code}m10.json", [bits10(i) for i in ids[:COUNTRY_ROWS]])
         country_meta.append({"code": code, "name": v["name"], "players": len(ids),
                              "points": round(float(total[ids].sum())), "wr": int(stats["wr"][ids].sum()),
                              "cwins": int(camp_wins[ids].sum())})
@@ -1106,6 +1115,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     # "Strongest styles" use them: they go to top-grp.json (same order), loaded when needed; top.json keeps a 0 there
     save_json(out / "top-grp.json", [r[11] for r in top_rows])
     save_json(out / "top-pos.json", [map_pos.get(i, "") for i in order[:TOP_ROWS]])     # positions per map, see map_pos
+    if any(deep_entries):
+        save_json(out / "top-mm10.json", [bits10(i) for i in order[:TOP_ROWS]])
     save_json(out / "top.json", [r[:11] + [0] + r[12:] for r in top_rows])
     # accounts shown anywhere on the site, best world rank first (for display-name fetching)
     wr_ids = [a for a in (account_ids[i] for i in order if shown[i])]

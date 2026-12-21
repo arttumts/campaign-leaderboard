@@ -1,15 +1,16 @@
 """Copy the current site data from a fresh clone of the site repo into the Claude preview folder and print what changed.
 Usage: python tools/sync_preview.py <site clone> <preview dir>. Map pictures (data/tm, data/th) are left out on purpose.
 The preview artifact holds at most 512 files, so the many small files are bundled (the page reads them from the bundles
-when it runs as the preview): data/c/<code>p.json -> data/c-p.json, data/x/<set>/c/* -> data/x/<set>/b-c.json,
+when it runs as the preview): data/c/<code>p.json -> data/c-p.json, data/c/<code>m10.json -> data/c-m10.json, data/x/<set>/c/* -> data/x/<set>/b-c.json,
 data/x/<set>/ph/* -> data/x/<set>/b-ph.json."""
 import sys, shutil, hashlib, json, pathlib, re
 src, dst = map(pathlib.Path, sys.argv[1:3])
-parts = ["data/meta.json", "data/status.json", "data/top.json", "data/top-grp.json", "data/top-pos.json", "data/cxc.json", "data/cxg.json",
+parts = ["data/meta.json", "data/status.json", "data/top.json", "data/top-grp.json", "data/top-pos.json", "data/top-mm10.json", "data/cxc.json", "data/cxg.json",
          "data/camp", "data/c", "data/pd", "data/ph", "data/x", "img"]
 BUNDLED = [(re.compile(r"^data/x/([a-z]+)/c/([a-z]+p?)\.json$"), "data/x/{}/b-c.json"),
            (re.compile(r"^data/x/([a-z]+)/ph/(\d+)\.json$"), "data/x/{}/b-ph.json"),
-           (re.compile(r"^data/()c/([a-z]+p)\.json$"), "data/c-p.json")]
+           (re.compile(r"^data/()c/([a-z]+p)\.json$"), "data/c-p.json"),
+           (re.compile(r"^data/()c/([a-z]+m10)\.json$"), "data/c-m10.json")]
 h = lambda b: hashlib.sha256(b).hexdigest()
 changed, bundles = [], {}
 def put(rel, data):
