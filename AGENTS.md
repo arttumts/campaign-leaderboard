@@ -112,6 +112,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   seasonal campaign's own leaderboard group (`seasonUid`), ranks 1–10,000, once per map (`F_PER_RUN` = 60 maps a night,
   into `state/frozen/`; Discovery, Training and Learn are not included). Shown on the Status page as "Season-end
   leaderboards". **Next, once all are in:** a switch on the site that shows every leaderboard as it was at each season's end.
+- **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
 - **Planned feature:** a points calculator on the site: enter a rank for each map of a campaign and get the campaign
   points (same `map_points` formula as fetch.py).
 - **Planned feature:** show on campaign pages the points needed for the top 100 (the cutoff), or similar.
