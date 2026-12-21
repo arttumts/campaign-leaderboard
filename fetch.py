@@ -919,7 +919,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             pl[int(world_rank[i])] = [names.get(aid) or aid[:8], zone_info[i][1], (tags or {}).get(aid, "")]
         # when this campaign's leaderboards were last fetched (newest segment of any of its maps), for the campaign page
         upd = max((map_states.get(m["uid"], {}).get(sg, {}).get("t", 0) for m in campaigns[ci]["maps"] for sg in ("A", "B")), default=0)
-        save_json(out / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl, "np": int((col > 0).sum()), "upd": int(upd),
+        # and per map (the map page's "Last update")
+        mt = [int(max((map_states.get(m["uid"], {}).get(sg, {}).get("t", 0) for sg in ("A", "B")), default=0)) for m in campaigns[ci]["maps"]]
+        save_json(out / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl, "np": int((col > 0).sum()), "upd": int(upd), "mt": mt,
                                                  "wrh": [wr_history_out(mi) for mi in mis]})
         # loaded when the visitor asks for more than the top 100: campaign ranks 101-1000 and the names of everyone
         # else in a map's top 1000 or the campaign top 1000

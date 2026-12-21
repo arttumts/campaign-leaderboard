@@ -619,6 +619,8 @@
   .back svg { transform: rotate(180deg); }
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
+  .sub-h-cd { display: flex; align-items: baseline; gap: 12px; }
+  .next-upd { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #mapTable .styles-th, #mapTable .styles-td { text-align: right; padding-left: 28px; }
   #mapTable .styles-td { white-space: normal; line-height: 2; }
   .ptable.mapt { table-layout: fixed; }
@@ -2698,6 +2700,30 @@ const tmioPath = c => SET === "training" ? "25/103110" : !c?.id ? "" : SET === "
   : SET === "learn" ? `learn/${encodeURIComponent(c.id)}` : `seasonal/${encodeURIComponent(c.id)}`;
 // a YouTube playlist of every map's WR for the sets that have one (Training)
 const SET_PLAYLIST = {training: "https://www.youtube.com/playlist?list=PLmaxLy04iiBk6h7xxJ1rDSG1YN3abtK2N"};
+// "Next update in …" on the campaign page. The running campaign (and Learn) is fetched every hour, the others
+// in the nightly run (00:17 UTC, Sunday's at 22:17 UTC). GitHub starts scheduled runs late, often by 30-45 min, so
+// the times are estimates: the hourly one counts from the last fetch, the nightly one from the schedule + 40 min.
+function nextUpd(ci, upd) {
+  const c = M.campaigns[ci], now = Date.now();
+  const hourly = SET === "learn" || (!SET && M.campaigns.every((x, i) => i === ci || (x.start || 0) < (c.start || 0)));
+  if (hourly) return upd ? upd * 1000 + 3600e3 : now;
+  const d = new Date(now);
+  for (let k = 0; k < 8; k++) {
+    const day = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + k));
+    const wd = day.getUTCDay();          // the daily run skips Monday morning; Sunday evening has the weekly one
+    const runs = [...(wd !== 1 ? [17] : []), ...(wd === 0 ? [22 * 60 + 17] : [])].map(min => day.getTime() + (min + 40) * 60e3);
+    const next = runs.find(t => t > now);
+    if (next) return next;
+  }
+  return now;
+}
+const nextUpdText = at => { const s = Math.round((at - Date.now()) / 1000);
+  if (s <= 0) return "Next update any minute";
+  if (s < 3600) return `Next update in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+  return `Next update in ~${h} h${m ? ` ${m} min` : ""}`; };
+const nextUpdHtml = (ci, upd) => { const at = nextUpd(ci, upd); return `<span class="next-upd" data-at="${at}">${nextUpdText(at)}</span>`; };
+setInterval(() => document.querySelectorAll(".next-upd").forEach(e => { e.textContent = nextUpdText(+e.dataset.at); }), 1000);
 // the campaign page's header card: season art, release, the campaign's top 5 and links
 function campInfoCard(ci, d, person) {
   const c = M.campaigns[ci], up = campStart(ci), n = d.maps.length;
@@ -2729,7 +2755,7 @@ function campInfoCard(ci, d, person) {
     ${top5.length ? `<ol class="ci-top">${top5.map(([wr, pts, cr]) => `<li data-wr="${wr}"><span class="ci-r ${rkc(cr)}">${cr}</span><span class="ci-p">${person(wr)}</span><span class="ci-pts">${fmt(pts)}</span></li>`).join("")}</ol>` : ""}
   </div>`;
 }
-function mapInfoCard(m, list, hist, oldVid, P = {}) {
+function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
   const camp = M.campaigns[m.c]?.name || "", dc = mapDiff(m);
   // released = the campaign's start in Nadeo's data (a map's upload date is often days earlier); Summer 2020's start
   // there is a pre-launch date, so it uses the game's launch, 1 July 2020
@@ -2750,6 +2776,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}) {
         <div><small>WR holder</small><b>${holder}</b></div>
         <div><small>Released</small><b>${up ? (() => { const ago = timeAgo(up.getTime() / 1000), date = up.toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short"}).replace(" at ", ", ");   // the visitor's own time zone
           return relBtn(up); })() : dash}</b></div>
+        <div><small>Last update</small><b>${upd ? `<span data-tip="${esc(new Date(upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(upd)}</span>` : dash}</b></div>
       </div>
       <div class="mi-medals">${m.ch ? `<a class="mi-medal ch" href="https://champion-medals.com/campaign/${encodeURIComponent(camp.toLowerCase().replace(/\s+/g, ""))}" target="_blank" rel="noopener"><img src="img/medals/champion.png" alt="Champion">${fmtTime(m.ch[0])}<i class="mi-div" aria-hidden="true"></i><span class="mi-cnt" aria-label="${fmt(m.ch[1])} players">${PERSON_ICON}${fmt(m.ch[1])}</span></a>` : ""}${m.cut ? `<span class="mi-medal">${TOP1000_MEDAL}${fmtTime(m.cut)}<span class="mi-q" tabindex="0" data-tip="The #${fmt(M.depth)} time: drive this or faster to get into the top ${fmt(M.depth)}" aria-label="The #${fmt(M.depth)} time: drive this or faster to get into the top ${fmt(M.depth)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M6.1 6.3a1.95 1.95 0 1 1 2.7 1.8c-.5.22-.8.6-.8 1.1v.45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".95" fill="currentColor"/></svg></span></span>` : ""}${medal("AT", m.at, "author")}${med[0] ? `<span class="mi-medal mstack" tabindex="0" aria-label="Gold ${fmtTime(med[0])}, silver ${fmtTime(med[1])}, bronze ${fmtTime(med[2])}">${
           [["gold", med[0]], ["silver", med[1]], ["bronze", med[2]]].filter(x => x[1]).map(([k, t]) => `<span class="ms-i"><img src="img/medals/${k}.png" alt=""><span class="ms-t">${fmtTime(t)}</span></span>`).join("")}</span>` : ""}</div>
@@ -3341,7 +3368,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const hasMore = () => byCountry ? (shownN[nKey] < ctopAll.length) : shownN[nKey] < Math.min(M.depth, d.np || 0) && (d.topMore ? shownN[nKey] < campAll().length : true);
     moreHook = {key: nKey, has: hasMore, need: !byCountry,
       rows: () => byCountry ? ctopAll.slice(0, shownN[nKey]).map(ctryRow).join("") : campAll().slice(0, shownN[nKey]).map(campRow).join("")};
-    body = `${campInfoCard(ci, d, person)}${latestCol}<div><h3 class="sub-h">${topTitle}</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col>${byCountry ? `<col class="c-w">` : ""}<col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th>${byCountry ? `<th class="num">World</th>` : ""}<th class="num">Points</th></tr></thead><tbody>${
+    body = `${campInfoCard(ci, d, person)}${latestCol}<div><h3 class="sub-h sub-h-cd"><span>${topTitle}</span>${nextUpdHtml(ci, d.upd)}</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col>${byCountry ? `<col class="c-w">` : ""}<col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th>${byCountry ? `<th class="num">World</th>` : ""}<th class="num">Points</th></tr></thead><tbody>${
       topRows || `<tr><td colspan="4" class="muted">No players from the selected countries in this campaign.</td></tr>`}</tbody></table></div>${moreBtn()}</div>`;
   } else {
     const m = M.maps[d.maps[k]], all = d.e[k] || [], list = all.filter(x => x[0] <= 100);
@@ -3382,7 +3409,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
         <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`;
     const mapRows = n => all.slice(0, n).map(mapRow).join("");
     moreHook = {key: nKey, has: () => shownN[nKey] < all.length, need: true, rows: () => mapRows(shownN[nKey])};
-    body = `${mapInfoCard(m, list, hist, oldVid, P)}
+    body = `${mapInfoCard(m, list, hist, oldVid, P, d.mt?.[k] || d.upd)}
       <div class="mapstack">${histHtml}${l10m.length ? `<h3 class="sub-h">Latest top 10s</h3>
       <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Driven</th><th class="num">Points</th></tr></thead><tbody>${
       l10m.map(x => `<tr><td class="num ${rkc(x.p)}">${x.p}</td><td>${flag(x.code)}${nameLink(x.name)}</td>
