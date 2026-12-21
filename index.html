@@ -745,6 +745,11 @@
   .sl-wr { margin-left: 6px; font-size: 11px; color: var(--accent); background: rgba(143, 220, 198, .1); padding: 1px 6px; border-radius: 5px; }
   .sl-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .maptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
+  .sub-h-sw { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  .set-sw { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .set-sw a, .set-sw span { background: var(--panel2); color: var(--muted); font-size: 12.5px; font-weight: 500; padding: 5px 10px; border-radius: 6px; text-decoration: none; }
+  .set-sw a:hover { color: var(--text); background: var(--hover); }
+  .set-sw .on { color: #101010; background: var(--accent); font-weight: 600; }
   .maptabs button { background: var(--panel2); border: 0; color: var(--muted); font: inherit; font-size: 12.5px; padding: 5px 9px; border-radius: 6px;
                     cursor: pointer; font-variant-numeric: tabular-nums; }
   .maptabs button:hover { color: var(--text); background: var(--hover); }
@@ -1981,6 +1986,18 @@ const pid = r => r[R.id] || String(r[R.rank]);
 const rowByPid = v => /^\d+$/.test(v) ? rowByRank(+v) : TOP.find(r => r[R.id] === v) || rows.find(r => r[R.id] === v)
   || Object.values(countryCache).flat().find(r => r[R.id] === v);
 const playerHash = (r, f) => `#player=${pid(r)}${f ? "&f" : ""}&name=${encodeURIComponent(r[R.name])}`;
+// the profile's set switch (beside its Campaigns heading): the same player in the seasonal ranking, Training, Learn
+// or Discovery, each of which is its own page; a player not found there gets the "not found" profile below
+const SET_SW = [["", "Seasonal"], ["training", "Training"], ["learn", "Learn"], ["discovery", "Discovery"]];
+const setSwitch = r => `<span class="set-sw">${SET_SW.map(([k, l]) => k === SET ? `<span class="on">${l}</span>`
+  : `<a href="${setHref(k)}${r ? playerHash(r) : location.hash}">${l}</a>`).join("")}</span>`;
+function openMissingPlayer(name) {
+  playerRow = null; showPage("player"); resetBackLink();
+  $("playerBody").innerHTML = `<div class="ph"><h2>${esc(name || "Player")}</h2></div>
+    <div class="muted">Not in the ${esc(SET_SW.find(x => x[0] === SET)?.[1] ?? "")} ranking</div>
+    <h3 class="sub-h sub-h-sw" id="pcamps"><span>Campaigns</span>${setSwitch(null)}</h3>`;
+  scrollTo({top: 0});
+}
 // the URL decides the page: #campaign=…, #player=N (profile) or #player=N&f (filtered results, only within a visit)
 function routeHash(push = false) {
   const h = campHash(); if (h) return openCampaign(h.ci, -1, h.mi, push), true;
@@ -1989,6 +2006,7 @@ function routeHash(push = false) {
   if (n && p.has("f") && lastPF && pid(lastPF.r) === n) return playerPage(lastPF.r, lastPF.f, push), true;
   const r = n && rowByPid(n);
   if (r) return openPlayer(r, push), true;
+  if (n && !/^\d+$/.test(n)) return openMissingPlayer(p.get("name")), true;   // came from another set's profile
   return false;
 }
 // #campaign=25 (campaign page) or #campaign=25&map=640 (one map of it)
@@ -3040,7 +3058,7 @@ function playerMain() {
   // campaigns without points stay at the bottom whichever way a column is sorted
   const campOrder = M.campaigns.map((_, i) => i).sort((a, b) => pcSort.k !== "camp" && !camp[a] !== !camp[b] ? (camp[a] ? -1 : 1)
     : (sv(a) - sv(b)) * pcSort.dir || b - a);
-  const campTable = `<h3 class="sub-h" id="pcamps">Campaigns</h3><div class="wrap"><table class="ptable pcamps">
+  const campTable = `<h3 class="sub-h sub-h-sw" id="pcamps"><span>Campaigns</span>${setSwitch(r)}</h3><div class="wrap"><table class="ptable pcamps">
     <colgroup><col><col><col><col><col><col><col></colgroup>
     <thead><tr>${[["camp", "Campaign", ""], ["rank", "Rank", "num"], ["pts", "Points", "num"], ...shownT.map(j => ["t" + j, TIERS[j][1], "num"]), ["maps", "Maps", "num"]]
       .map(([k, l, cls]) => `<th class="${cls} sortable${pcSort.k === k ? " sorted" + (pcSort.dir > 0 ? " asc" : "") : ""}" data-pk="${k}">${l}</th>`).join("")}</tr></thead>
