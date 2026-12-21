@@ -1083,6 +1083,11 @@
   .wide { grid-column: 1 / -1; }
   .push-right { margin-left: auto; }
   .dd-pop.right { left: auto; right: 0; }
+  .ms-presets { display: flex; gap: 4px; padding: 0 2px 8px; }
+  .ms-presets button { flex: 1; height: 28px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    background: rgba(var(--pc), .18); color: rgb(var(--pc)); transition: background .15s; }
+  .ms-presets button:hover { background: rgba(var(--pc), .32); }
+  .ms-presets button[data-p="4"] { --pc: 150, 150, 160 !important; }   /* black: grey, so it shows */
   .ms-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 8px; }
   .ms-opt.pin-end { position: relative; margin-bottom: 9px; }
   .ms-opt.pin-end::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 1px; background: var(--line); }
@@ -1413,6 +1418,7 @@
     <div class="tools">
       <div id="campMS"></div>
       <div id="styleMS"></div>
+      <div id="trackMS"></div>
       <div class="note" id="note"></div>
       <span class="qwrap push-right"><input type="search" id="q" aria-label="Search player">
         <span class="qph" aria-hidden="true"><span id="qphA">Search</span><span id="qphB"></span></span></span>
@@ -1428,7 +1434,7 @@
     <div class="campgrid" id="campGrid"></div></section>
 
   <section id="maps" class="hidden">
-    <div class="tools"><select id="mapCamp"><option value="all">All campaigns</option></select><select id="mapStyle"><option value="">All styles</option></select><input type="search" id="mapQ" placeholder="Search map or WR holder" aria-label="Search maps by name or world record holder"><span class="push-right"></span><div id="mapCountrySlot"></div></div>
+    <div class="tools"><select id="mapCamp"><option value="all">All campaigns</option></select><select id="mapStyle"><option value="">All styles</option></select><select id="mapTrack" aria-label="Track number"><option value="">All tracks</option></select><input type="search" id="mapQ" placeholder="Search map or WR holder" aria-label="Search maps by name or world record holder"><span class="push-right"></span><div id="mapCountrySlot"></div></div>
     <div id="mapLatest"></div>
     <div class="wrap"><table id="mapTable"></table></div>
   </section>
@@ -1847,12 +1853,27 @@ function init() {
   MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(() => MS.camp.state), totalCount: styleTotalCount(() => MS.camp.state),
     items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
     onChange: () => { shown = 100; renderRanking(); }});
+  // the seasonal ranking: a filter by track number (01-25), with a preset per difficulty
+  if (!SET) {
+    const nMax = Math.max(...M.maps.map((_, i) => trackNo(i)));
+    const tcol = n => TRACK_DIFF(n) === "black" ? "150, 150, 160" : DIFF[TRACK_DIFF(n)];
+    MS.track = multiSelect($("trackMS"), {allLabel: "All tracks", noun: "tracks",
+      items: Array.from({length: nMax}, (_, k) => ({value: k + 1, label: String(k + 1).padStart(2, "0"), deco: `<span class="dot" style="background:rgb(${tcol(k + 1)})"></span>`})),
+      presets: [["White", 1], ["Green", 6], ["Blue", 11], ["Red", 16], ["Black", 21]].map(([l, a]) => ({label: l, full: `${l} (${String(a).padStart(2, "0")}–${a + 4})`, rgb: tcol(a), values: [a, a + 1, a + 2, a + 3, a + 4]})),
+      onChange: () => { shown = 100; renderRanking(); }});
+  } else $("trackMS").style.display = "none";
   MS.country = multiSelect($("countryMS"), {allLabel: "All countries", noun: "countries", search: true, right: true, pinSelected: true,
     items: [...M.countries].sort((a, b) => a.name.localeCompare(b.name, "en"))
       .map(c => ({value: c.code, label: c.name, deco: flag(c.code), aliases: [c.code, ...(COUNTRY_ALIASES[c.code] || [])]})),
     onChange: () => loadCountry()});
   fancySelect($("mapCamp"));
   fancySelect($("mapStyle"), {deco: styleDeco, count: v => v === "" ? null : M.styles[v].maps});
+  // Maps: a track number, or one difficulty's five numbers ("1-5")
+  { const nMax = Math.max(...M.maps.map((_, i) => trackNo(i)));
+    $("mapTrack").innerHTML += [["White", 1], ["Green", 6], ["Blue", 11], ["Red", 16], ["Black", 21]].map(([l, a]) => `<option value="${a}-${a + 4}">${l} (${String(a).padStart(2, "0")}–${a + 4})</option>`).join("")
+      + Array.from({length: nMax}, (_, k) => `<option value="${k + 1}">${String(k + 1).padStart(2, "0")}</option>`).join("");
+    const tcol = n => TRACK_DIFF(n) === "black" ? "150, 150, 160" : DIFF[TRACK_DIFF(n)];
+    fancySelect($("mapTrack"), {deco: v => v === "" ? "" : `<span class="dot" style="background:rgb(${tcol(parseInt(v))})"></span>`}); }
   fancySelect($("ctryRegion"));
   // the same campaign / style pickers as Ranking (include or exclude); one clears the other there too
   MS.ccamp = multiSelect($("ctryCampMS"), {allLabel: "All campaigns", noun: "campaigns",
@@ -1885,16 +1906,17 @@ function init() {
   $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
   $("mapCamp").oninput = renderMaps;
+  $("mapTrack").oninput = renderMaps;
   $("mapQ").oninput = renderMaps;
 
   // a Reset button next to the filters, shown while any of them is set: back to everything in one click
   const setSel = (id, v) => { const el = $(id); el.value = v; el._sync?.(); };
-  addReset($("styleMS"), () => MS.camp.state.set.size || MS.style.state.set.size || $("q").value || MS.country.state.set.size,
-    () => { MS.camp.clear(); MS.style.clear(); $("q").value = ""; const c = MS.country.state.set.size; MS.country.clear(); shown = 100; c ? loadCountry() : renderRanking(); });
+  addReset($("trackMS"), () => MS.camp.state.set.size || MS.style.state.set.size || MS.track?.state.set.size || $("q").value || MS.country.state.set.size,
+    () => { MS.camp.clear(); MS.style.clear(); MS.track?.clear(); $("q").value = ""; const c = MS.country.state.set.size; MS.country.clear(); shown = 100; c ? loadCountry() : renderRanking(); });
   addReset($("ctryStyleMS"), () => MS.ccamp.state.set.size || MS.cstyle.state.set.size || $("ctryRegion").value || +$("ctryTop").value,
     () => { MS.ccamp.clear(); MS.cstyle.clear(); setSel("ctryRegion", ""); ctryRegion = ""; setSel("ctryTop", "0"); ctryTop = 0; renderCountries(); });
-  addReset($("mapStyle").closest(".dd") || $("mapStyle"), () => $("mapCamp").value !== "all" || $("mapStyle").value || $("mapQ").value,
-    () => { setSel("mapCamp", "all"); setSel("mapStyle", ""); $("mapQ").value = ""; renderMaps(); });
+  addReset($("mapTrack").closest(".dd") || $("mapTrack"), () => $("mapCamp").value !== "all" || $("mapStyle").value || $("mapTrack").value || $("mapQ").value,
+    () => { setSel("mapCamp", "all"); setSel("mapStyle", ""); setSel("mapTrack", ""); $("mapQ").value = ""; renderMaps(); });
   syncResets();
 
   const params = new URLSearchParams(location.hash.slice(1)), firstTab = SET ? null : hashTab();
@@ -2187,7 +2209,7 @@ function fancySelect(sel, {search = false, deco = () => "", count = () => null} 
 const ICON_INCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_EXCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.2 11.8 11.8 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 // Multi-select with include / exclude: state = {mode: "include" | "exclude", set: Set of values}
-function multiSelect(host, {items, allLabel, noun, search = false, right = false, pinSelected = false, matchAll = false, liveCount = null, totalCount = null, onChange}) {
+function multiSelect(host, {items, allLabel, noun, search = false, right = false, pinSelected = false, matchAll = false, liveCount = null, totalCount = null, presets = null, onChange}) {
   const state = {mode: "include", set: new Set(), match: "any"};
   const wrap = document.createElement("div"); wrap.className = "dd";
   wrap.innerHTML = `<button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false"></button>
@@ -2197,6 +2219,7 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
         <span class="ms-hint"></span><button type="button" class="ms-clear">Clear</button></div>
       ${matchAll ? `<div class="ms-match" role="group" aria-label="Any or all of the selected"><button type="button" data-match="any"></button><button type="button" data-match="all"></button></div>` : ""}
       ${search ? `<input type="search" class="dd-search" placeholder="Filter …">` : ""}
+      ${presets ? `<div class="ms-presets">${presets.map((p, i) => `<button type="button" data-p="${i}" style="--pc:${p.rgb}">${esc(p.label)}</button>`).join("")}</div>` : ""}
       <div class="dd-list" role="listbox" aria-multiselectable="true" tabindex="-1"></div></div>`;
   host.append(wrap);
   const btn = wrap.querySelector(".dd-btn"), pop = wrap.querySelector(".dd-pop"), list = wrap.querySelector(".dd-list"), input = wrap.querySelector(".dd-search");
@@ -2209,7 +2232,8 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
   const label = () => {
     const n = state.set.size, one = n === 1 ? items.find(it => state.set.has(it.value)) : null;
     const both = matchAll && state.match === "all" && n >= 2 && n <= 3;      // "Ice + Plastic": maps with all of them
-    const text = !n ? esc(allLabel) : one ? (one.deco ?? "") + esc(one.label)
+    const pre = presets?.find(p => p.values.length === n && p.values.every(v => state.set.has(v)));
+    const text = !n ? esc(allLabel) : one ? (one.deco ?? "") + esc(one.label) : pre ? esc(pre.full ?? pre.label)
       : both ? items.filter(it => state.set.has(it.value)).map(it => esc(it.label)).join(" + ") : `${n} ${noun}${matchAll && state.match === "all" ? " (all)" : ""}`;
     // with something selected, an × next to the arrow clears it straight from the button
     // how many maps the picks add up to, small after the label ("4 styles  412")
@@ -2252,6 +2276,9 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
     document.querySelectorAll(".dd.open").forEach(d => d._close()); pop.hidden = false; wrap.classList.add("open");
     btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; active = -1; reorder(); render(); (input || list).focus(); };
   wrap.querySelectorAll(".ms-mode button[data-mode]").forEach(b => b.onclick = () => { if (state.mode !== b.dataset.mode) { state.mode = b.dataset.mode; changed(); } });
+  // a preset (e.g. all white tracks) adds its items; when they're all picked already, it takes them away
+  wrap.querySelectorAll(".ms-presets button").forEach(b => b.onclick = () => { const v = presets[+b.dataset.p].values;
+    if (v.every(x => state.set.has(x))) v.forEach(x => state.set.delete(x)); else v.forEach(x => state.set.add(x)); changed(); });
   wrap.querySelectorAll(".ms-match button").forEach(b => b.onclick = () => { if (state.match !== b.dataset.match) { state.match = b.dataset.match; changed(); } });
   // Clear empties both the selection and the filter text
   wrap.querySelector(".ms-clear").onclick = () => {
@@ -2647,20 +2674,23 @@ function renderRanking() {
   const q = $("q").value.trim().toLowerCase();
   const cs = MS.camp.state, ctry = MS.country.state, gsel = groupSel(MS.style.state);
   const campOn = cs.set.size > 0, styleOn = !!gsel, inCountries = ctry.set.size > 0 && ctry.mode === "include";
+  const ts = MS.track?.state, trackOn = !!ts?.set.size;
   const campSum = r => { let t = 0; cs.set.forEach(i => t += r[R.camp][i]); return cs.mode === "include" ? t : r[R.total] - t; };
   if (styleOn && !groupsReady()) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
     ensureGroups().then(renderRanking); return; }
-  const both = campOn && styleOn, posCodes = inCountries ? [...ctry.set] : [];
+  // campaign + style together, or a track filter: points are added up map by map from the positions
+  const both = campOn && styleOn || trackOn, posCodes = inCountries ? [...ctry.set] : [];
   if (both && rows.some(r => !posCache.has(r))) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
     ensurePos(posCodes).then(() => { if (rows.every(r => posCache.has(r))) renderRanking(); }); return; }
   const styleSum = r => { let p = 0, w = 0; for (const [g, pts, wr] of grpOf(r)) if (gsel[g]) { p += pts; w += wr; } return [p, w]; };
   // maps that count for completion under the current campaign and style filters
   let sel = null;
-  if (campOn || styleOn) {
+  if (campOn || styleOn || trackOn) {
     sel = [];
     M.maps.forEach((m, i) => {
       if (campOn && cs.set.has(m.c) !== (cs.mode === "include")) return;
       if (styleOn && !gsel[mapGroup(i)]) return;
+      if (trackOn && ts.set.has(trackNo(i)) !== (ts.mode === "include")) return;
       sel.push(i); });
   }
   const selN = sel ? sel.length : M.maps.length;
@@ -2681,10 +2711,11 @@ function renderRanking() {
     for (const [g, , , ps, best, bn = 1] of grpOf(r)) { if (!gsel[g] || !best) continue; sum += ps;
       if (!b || best < b) { b = best; n = bn; } else if (best === b) n += bn; }
     return {bn: [b, n], avg: k ? sum / k : 0, k}; };
-  const avgNeed = styleOn ? Math.ceil(selN / 2) : avgMin(nCamps), avgUnit = styleOn ? "map" : "campaign";
+  const byMap = styleOn || trackOn;     // Best rank / Avg rank over map positions
+  const avgNeed = byMap ? Math.ceil(selN / 2) : avgMin(nCamps), avgUnit = byMap ? "map" : "campaign";
   // one campaign (the Training set, or one campaign chosen in the filter): a Top 25 count instead of
   // Best rank / Avg rank, which would both just repeat the campaign rank in the # column
-  const single = !styleOn && (M.campaigns.length === 1 || campOn && cs.mode === "include" && cs.set.size === 1);
+  const single = !byMap && (M.campaigns.length === 1 || campOn && cs.mode === "include" && cs.set.size === 1);
   const top25 = r => { let n = 0; for (const [mi, p] of (Array.isArray(r[R.top]) ? r[R.top] : [])) n += p <= 25 && (!selSet || selSet.has(mi)); return n; };
   let list = rows.map(r => { const c = sel ? countMaps(r, sel) : r[R.maps];
     const [w, t3, t10] = sel ? tops(r) : [r[R.wr], r[R.t3], r[R.t10]];
@@ -2692,7 +2723,7 @@ function renderRanking() {
     const rk = both ? {bn: [ps.best, ps.bn], avg: ps.n ? ps.sum / ps.n : 0, k: ps.n} : styleOn ? mapRanks(r, c) : camps ? ranks(r) : {bn: r[R.best], avg: r[R.best][2], k: campsPlayed(r)};
     const s = both ? Math.round(ps.pts) : styleOn ? styleSum(r)[0] : campOn ? campSum(r) : r[R.total];
     return {r, s, w, t3, t10, c, rk, t25: single ? top25(r) : 0}; });
-  if (campOn || styleOn) list = list.filter(x => x.s > 0);
+  if (campOn || styleOn || trackOn) list = list.filter(x => x.s > 0);
   list.sort((a, b) => b.s - a.s);
   list.forEach((x, i) => x.pos = i + 1);
   if (SET === "discovery") renderSetCard(list.slice(0, 5));
@@ -2718,11 +2749,12 @@ function renderRanking() {
   const picks = [];
   if (campOn) picks.push({k: "Campaigns", ...pickTxt(MS.camp, "campaigns", ", ")});
   if (styleOn) picks.push({k: MS.style.names().length > 1 ? "Styles" : "Style", ...pickTxt(MS.style, "styles", MS.style.state.match === "all" ? " + " : " or ")});
+  if (trackOn) picks.push({k: ts.set.size > 1 ? "Tracks" : "Track", ...pickTxt(MS.track, "tracks", ", ")});
   rankFilter = sel ? {sel, picks} : null;
 
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
-  if (sortKey === "avg") notes.push(`Only players with ${avgNeed}+ ${avgUnit}s${styleOn ? " in the top 1,000" : ""} get an avg rank.`);
+  if (sortKey === "avg") notes.push(`Only players with ${avgNeed}+ ${avgUnit}s${byMap ? " in the top 1,000" : ""} get an avg rank.`);
   $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
 
   $("rankTable").innerHTML = `<thead><tr>${cols.filter(([k]) => !(single && k === "avg")).map(([k, l, c]) => {
@@ -2735,7 +2767,7 @@ function renderRanking() {
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
       // country view: the world rank shows as a tooltip when hovering the rank,
       // and in the world view, the player's rank in their own country
-      const tip = campOn || styleOn ? "" : inCountries ? ` data-tip="World #${fmt(r[R.rank])}"`
+      const tip = campOn || styleOn || trackOn ? "" : inCountries ? ` data-tip="World #${fmt(r[R.rank])}"`
         : r[R.crank] && r[R.code] ? ` data-tip="${esc(countryName(r[R.code]))} #${fmt(r[R.crank])}"` : "";
       return `<tr class="click" data-i="${i}">
         <td class="num ${rkc(x.pos)}"><span class="rk"${tip}>${x.pos}</span></td>
@@ -2744,7 +2776,7 @@ function renderRanking() {
         <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
         ${single ? `<td class="num">${x.t25 || dash}</td>` : `<td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, avgNeed, avgUnit)}</td>`}
         <td class="num"><span class="compcell">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN, compMode === "count")}${
-          !sel ? weekDelta(r) : campOn && !styleOn ? weekDelta(r, camps) : ""}</span></td></tr>`; }).join("")}</tbody>`;
+          !sel ? weekDelta(r) : campOn && !styleOn && !trackOn ? weekDelta(r, camps) : ""}</span></td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("[data-cmode]").forEach(b => b.onclick = e => { e.stopPropagation();
     compMode = b.dataset.cmode; try { localStorage.setItem("compMode", compMode); } catch (e2) {} renderRanking(); });
@@ -2800,6 +2832,10 @@ const moreTd = m => `<td class="more-td"><button type="button" class="mapmore" d
 const TOP1000_MEDAL = `<img src="img/medals/top1k.png" alt="Top 1000">`;
 const PERSON_ICON = `<svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2.5 14.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" fill="currentColor"/></svg>`;
 const DIFF = {none: "161, 161, 170", white: "236, 236, 236", green: "72, 199, 96", blue: "64, 132, 240", red: "232, 64, 64", black: "14, 14, 14"};
+// a map's number in its campaign (1 = first), from the order of M.maps
+let trackNoArr = null;
+const trackNo = i => { if (!trackNoArr) { const n = {}; trackNoArr = M.maps.map(m => n[m.c] = (n[m.c] || 0) + 1); } return trackNoArr[i]; };
+const TRACK_DIFF = n => n > 20 ? "black" : n > 15 ? "red" : n > 10 ? "blue" : n > 5 ? "green" : "white";
 // Discovery maps have no difficulties: they take their car's colour ("car")
 const dcRgb = (m, dc) => dc === "car" ? SEASON_RGB[seasonOf(m.c)] || "143, 220, 198" : DIFF[dc];
 const mapDiff = m => { if (SET === "discovery") return "car";
@@ -3741,7 +3777,8 @@ function renderMaps() {
   // the search box matches the map name or the world record holder ("spring 2024 5" finds Spring 2024 - 05)
   const q = ($("mapQ").value || "").trim().toLowerCase(), qn = q.replace(/\b0+(\d)/g, "$1").replace(/\s*-\s*/g, " ");
   const hit = m => !q || [m.name, m.wrName || ""].some(s => { const l = s.toLowerCase(); return l.includes(q) || l.replace(/\b0+(\d)/g, "$1").replace(/\s*-\s*/g, " ").includes(qn); });
-  const maps = M.maps.filter(m => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)) && hit(m));
+  const tv = $("mapTrack").value, [t0, t1] = tv === "" ? [0, 99] : tv.includes("-") ? tv.split("-").map(Number) : [+tv, +tv];
+  const maps = M.maps.filter((m, i) => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)) && trackNo(i) >= t0 && trackNo(i) <= t1 && hit(m));
   const shown = new Set(maps.map(m => M.maps.indexOf(m)));
   // with the country filter on: each map shows the best player from those countries (within the top 100, which
   // is what the player rows carry), and Latest top 10s only lists those countries' players
