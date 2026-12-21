@@ -746,17 +746,20 @@
   .sl-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .maptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
   #setCard .set-card { margin: 14px 0 18px; }
-  #setCard .sc-h { margin: 0; font-size: 26px; } #setCard .sc-h .dimyr { font-weight: 400; color: var(--muted); opacity: .7; }
-  #setCard .sc-tabs { margin: 6px 0 0; } #setCard .sc-h + .sc-tabs { margin-top: 14px; }
-  #setCard .sc-tabs button { background: rgba(var(--c), .18); border-color: transparent; box-shadow: none; color: rgb(var(--c)); font-weight: 600; }
-  #setCard .sc-tabs button:hover { background: rgba(var(--c), .3); color: rgb(var(--c)); }
-  #setCard .sc-hrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .sc-cars { display: flex; gap: 6px; }
-  .sc-cars .sc-camp { height: 32px; padding: 0 16px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background: rgb(var(--c)); color: #101010; }
-  .sc-cars .sc-camp:not(.off):hover { filter: brightness(1.1); }
-  .sc-cars .sc-camp.off { background: transparent; color: var(--idle); box-shadow: inset 0 0 0 1px rgba(var(--c), .45); font-weight: 500; }
-  .sc-cars .sc-camp.off:hover { background: rgba(var(--c), .12); color: var(--strong); }
+  #setCard .sc-h { margin: 0 0 14px; font-size: 26px; }
+  #setCard .sc-tabs { display: grid; grid-template-columns: 112px repeat(var(--n), minmax(0, 1fr)); gap: 3px; margin: 0 0 6px; }
+  #setCard .sc-tabs button { height: 34px; border: 0; padding: 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+  #setCard .sc-camp { margin-right: 7px; border-radius: 8px; background: rgb(var(--c)); color: #101010; }
+  #setCard .sc-camp:hover { filter: brightness(1.1); }
+  #setCard .sc-tabs.off .sc-camp { background: transparent; color: var(--idle); box-shadow: inset 0 0 0 1px rgba(var(--c), .45); font-weight: 500; filter: none; }
+  #setCard .sc-tabs.off .sc-camp:hover { background: rgba(var(--c), .12); color: var(--strong); }
+  #setCard .sc-map { background: rgba(var(--c), .18); color: rgb(var(--c)); border-radius: 0; }
+  #setCard .sc-map:hover { background: rgba(var(--c), .3); }
+  #setCard .sc-camp + .sc-map { border-radius: 8px 0 0 8px; } #setCard .sc-map:last-child { border-radius: 0 8px 8px 0; }
   #setCard > .sc-tabs:last-child { margin-bottom: 18px; }
+  @media (max-width: 760px) { #setCard .sc-tabs { grid-template-columns: repeat(9, minmax(0, 1fr)); row-gap: 4px; }
+    #setCard .sc-camp { grid-column: 1 / -1; margin: 0 0 3px; }
+    #setCard .sc-map { border-radius: 6px !important; } }
   .set-card { background: radial-gradient(120% 140% at 0% 0%, rgba(var(--cc), .08), transparent 55%) padding-box,
     linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, var(--edge)) border-box !important; }
   .sc-img { position: relative; overflow: hidden; }
@@ -2913,11 +2916,13 @@ function renderSetCard(top5) {
       ...selC.map(ci => tmioPath(M.campaigns[ci]) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(M.campaigns[ci])}" target="_blank" rel="noopener"><i class="bico"></i>${n === 1 ? "trackmania.io" : carName(ci)} ${ARROW_OUT}</a>` : "")].join("");
   const updId = "scUpd";
   // heading and a row of map buttons per selected car, like a campaign page's (the car's name opens its campaign page)
-  const rowsHtml = selC.map(ci => { const ms = M.maps.map((m, i) => [m, i]).filter(([m]) => m.c === ci);
-    return `<div class="maptabs sc-tabs" style="--c:${col(ci)}">${
-      ms.map(([m, mi], j) => { const dc = mapDiff(m); return `<button type="button" data-ci="${ci}" data-mi="${mi}" class="${dc === "none" ? "" : `dc d-${dc}`}" style="--dc:${DIFF[dc]}" title="${esc(m.name)}">${String(j + 1).padStart(2, "0")}</button>`; }).join("")}</div>`; }).join("");
-  const carChips = `<div class="sc-cars">${all.map(ci => `<button type="button" class="sc-camp${sel.has(ci) ? "" : " off"}" data-tog="${ci}" style="--c:${col(ci)}" aria-pressed="${sel.has(ci)}">${esc(carName(ci))}</button>`).join("")}</div>`;
-  const head = `<div class="sc-hrow"><h2 class="sc-h">Discovery</h2>${carChips}</div>`;
+  // a row per car: its toggle, then (when on) its maps as one bar; the map columns are shared, so a 25-map car reaches
+  // the row's end and a 15-map car ends where its maps do
+  const nMax = Math.max(...all.map(ci => M.maps.filter(m => m.c === ci).length));
+  const rowsHtml = all.map(ci => { const ms = M.maps.map((m, i) => [m, i]).filter(([m]) => m.c === ci), on = sel.has(ci);
+    return `<div class="sc-tabs${on ? "" : " off"}" style="--c:${col(ci)};--n:${nMax}"><button type="button" class="sc-camp" data-tog="${ci}" aria-pressed="${on}">${esc(carName(ci))}</button>${
+      on ? ms.map(([m, mi], j) => `<button type="button" class="sc-map" data-ci="${ci}" data-mi="${mi}" title="${esc(m.name)}">${String(j + 1).padStart(2, "0")}</button>`).join("") : ""}</div>`; }).join("");
+  const head = `<h2 class="sc-h">Discovery</h2>`;
   if (!selC.length) { box.innerHTML = head + rowsHtml; wireSetCard(box); return; }
   box.innerHTML = `${head}${rowsHtml}<div class="mapinfo campinfo set-card" style="--cc:${cols[0]};--edge:${edge}">
     <div class="mi-img sc-img">${slices}</div>
