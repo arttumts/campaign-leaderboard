@@ -2729,6 +2729,8 @@ const tmioPath = c => SET === "training" ? "25/103110" : !c?.id ? "" : SET === "
   : SET === "learn" ? `learn/${encodeURIComponent(c.id)}` : `seasonal/${encodeURIComponent(c.id)}`;
 // a YouTube playlist of every map's WR for the sets that have one (Training)
 const SET_PLAYLIST = {training: "https://www.youtube.com/playlist?list=PLmaxLy04iiBk6h7xxJ1rDSG1YN3abtK2N"};
+// Discovery WR video playlists per car (filled in when the owner sends the links)
+const DISC_PLAYLIST = {snow: "", rally: "", desert: ""};
 // "Next update in …" on the campaign page. The running campaign (and Learn) is fetched every hour, the others
 // in the nightly run (00:17 UTC, Sunday's at 22:17 UTC). GitHub starts scheduled runs late, often by 30-45 min, so
 // the times are estimates: the hourly one counts from the last fetch, the nightly one from the schedule + 40 min.
@@ -2779,9 +2781,13 @@ function renderSetCard(top5) {
   const edge = cols.length === 1 ? `rgba(${cols[0]}, .7), rgba(${cols[0]}, .12) 45%, rgba(var(--ink), .04) 100%`
     : cols.map((c, j) => `rgba(${c}, ${(.7 - j * .5 / (cols.length - 1)).toFixed(2)}) ${Math.round(j / (cols.length - 1) * 70)}%`).join(", ") + ", rgba(var(--ink), .04) 100%";
   const c1 = M.campaigns[selC[0]];
-  const links = n === 1 ? [
-      c1.cv ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(c1.cv)}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : "",
-      tmioPath(c1) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(c1)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""].join("") : "";
+  // one car: its WR comparison, WR video playlist and trackmania.io; several: a playlist and a trackmania.io button
+  // per car, named after it
+  const carName = ci => M.campaigns[ci].name.replace(/ Discovery$/, "");
+  const links = [
+      n === 1 ? `<a class="mi-btn brand ytlink" href="${c1.cv ? `https://www.youtube.com/watch?v=${encodeURIComponent(c1.cv)}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(`Trackmania ${c1.name} world records comparison day 1 7 90`)}`}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : "",
+      ...selC.map(ci => DISC_PLAYLIST[key(ci)] ? `<a class="mi-btn brand ytlink" href="${DISC_PLAYLIST[key(ci)]}" target="_blank" rel="noopener">${PLAY_ICON}${n === 1 ? "WR videos" : carName(ci) + " WRs"} ${ARROW_OUT}</a>` : ""),
+      ...selC.map(ci => tmioPath(M.campaigns[ci]) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(M.campaigns[ci])}" target="_blank" rel="noopener"><i class="bico"></i>${n === 1 ? "trackmania.io" : carName(ci)} ${ARROW_OUT}</a>` : "")].join("");
   const updId = "scUpd";
   // heading and a row of map buttons per selected car, like a campaign page's (the car's name opens its campaign page)
   const rowsHtml = selC.map(ci => { const ms = M.maps.map((m, i) => [m, i]).filter(([m]) => m.c === ci);
