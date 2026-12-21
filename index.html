@@ -839,18 +839,19 @@
   .lk-card.nogap .lk-row { grid-template-columns: 44px minmax(0, 1.1fr) minmax(0, .9fr) 60px 100px; }
   .lk-dr { text-align: right; color: var(--muted); white-space: nowrap; }
   /* profile: the same cards for Strongest styles and Latest top 10s */
-  .pk-grid { margin: 18px 0 22px; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
-  .pk-row { display: grid; grid-template-columns: 54px minmax(0, 1fr) 64px 56px 92px; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .pk-grid { margin: 18px 0 22px; }
+  /* the columns sit close together from the left (not spread over the card) */
+  .pk-row { display: grid; grid-template-columns: 54px minmax(0, 200px) 64px 64px auto; justify-content: start; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
   .pk-row.click { cursor: pointer; } .pk-row.click:hover .lk-nm { color: var(--accent); }
-  .lk-card h3 + .pk-row { border-top: 0; }
-  .pk-srow { grid-template-columns: minmax(0, 1fr) auto 150px; column-gap: 18px; padding: 9px 0; }
+  .lk-card h3 + .pk-row { border-top: 0; } .pk-card h3 { margin-bottom: 8px; }
+  .pk-srow { grid-template-columns: minmax(0, 120px) 70px auto; column-gap: 14px; padding: 9px 0; }
+  .pk-srow .lk-dr, .pk-row .lk-dr { text-align: left; } .pk-srow .lk-tm { text-align: left; }
   .pk-u { color: var(--muted); font-size: 12px; font-weight: 400; }
   .pk-row .mthumb { width: 54px; height: 30px; margin: 0; border-radius: 5px; }
   .pk-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; margin-right: 3px; }
   .pk-st { --bc: 143, 220, 198; --ba: .55; --ga: .07; }
   .pk-st h3 { color: var(--strong); }
   .pk-row > * { grid-area: auto !important; }   /* the campaign cards' phone layout names grid areas; these rows keep their columns */
-  @media (max-width: 1300px) { .pk-grid { grid-template-columns: 1fr; } }
   @media (max-width: 760px) { .pk-row:not(.pk-srow) { grid-template-columns: 54px minmax(0, 1fr) 62px; } .pk-row:not(.pk-srow) .lk-dl, .pk-row:not(.pk-srow) .lk-dr { display: none; } }
   .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px; }   /* room for the rank tag */
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
