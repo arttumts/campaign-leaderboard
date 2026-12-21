@@ -745,7 +745,11 @@
   .sl-wr { margin-left: 6px; font-size: 11px; color: var(--accent); background: rgba(143, 220, 198, .1); padding: 1px 6px; border-radius: 5px; }
   .sl-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .maptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
-  #setCard .set-card { margin: 0 0 18px; }
+  #setCard .set-card { margin: 14px 0 18px; }
+  #setCard .sc-h { margin: 0; font-size: 26px; } #setCard .sc-h .dimyr { font-weight: 400; color: var(--muted); opacity: .7; }
+  #setCard .sc-tabs { margin: 6px 0 0; } #setCard .sc-h + .sc-tabs { margin-top: 14px; }
+  .sc-tabs .sc-camp { min-width: 64px; background: rgb(var(--c)); color: #101010; font-weight: 600; }
+  .sc-tabs .sc-camp:hover { background: rgb(var(--c)); color: #101010; filter: brightness(1.1); }
   .set-card { background: radial-gradient(120% 140% at 0% 0%, rgba(var(--cc), .08), transparent 55%) padding-box,
     linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, var(--edge)) border-box !important; }
   .sc-img { position: relative; overflow: hidden; }
@@ -2780,7 +2784,11 @@ function renderSetCard(top5) {
       c1.cv ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(c1.cv)}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : "",
       tmioPath(c1) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(c1)}" target="_blank" rel="noopener"><i class="bico"></i>trackmania.io ${ARROW_OUT}</a>` : ""].join("") : "";
   const updId = "scUpd";
-  box.innerHTML = `<div class="mapinfo campinfo set-card" style="--cc:${cols[0]};--edge:${edge}">
+  // heading and a row of map buttons per selected car, like a campaign page's (the car's name opens its campaign page)
+  const rowsHtml = selC.map(ci => { const ms = M.maps.map((m, i) => [m, i]).filter(([m]) => m.c === ci);
+    return `<div class="maptabs sc-tabs"><button type="button" class="sc-camp" data-ci="${ci}" style="--c:${col(ci)}">${esc(M.campaigns[ci].name.replace(/ Discovery$/, ""))}</button>${
+      ms.map(([m, mi], j) => { const dc = mapDiff(m); return `<button type="button" data-ci="${ci}" data-mi="${mi}" class="${dc === "none" ? "" : `dc d-${dc}`}" style="--dc:${DIFF[dc]}" title="${esc(m.name)}">${String(j + 1).padStart(2, "0")}</button>`; }).join("")}</div>`; }).join("");
+  box.innerHTML = `<h2 class="sc-h">Discovery${n < all.length ? ` <span class="dimyr">(${names.map(esc).join(" + ")})</span>` : ""}</h2>${rowsHtml}<div class="mapinfo campinfo set-card" style="--cc:${cols[0]};--edge:${edge}">
     <div class="mi-img sc-img">${slices}</div>
     <div class="mi-body">
       <h3 class="mi-name"><span>Discovery${n < all.length ? ` <span class="dimyr">(${names.map(esc).join(" + ")})</span>` : ""}</span></h3>
@@ -2793,6 +2801,7 @@ function renderSetCard(top5) {
     </div>
     ${top5.length ? `<ol class="ci-top">${top5.map(x => `<li class="click" data-wr="${x.r[R.rank]}"><span class="ci-r ${rkc(x.pos)}">${x.pos}</span><span class="ci-p">${who(x.r)}</span><span class="ci-pts">${fmt(x.s)}</span></li>`).join("")}</ol>` : ""}
   </div>`;
+  box.querySelectorAll(".sc-tabs button").forEach(b => b.onclick = () => b.dataset.mi ? openCampaign(+b.dataset.ci, -1, +b.dataset.mi) : openCampaign(+b.dataset.ci));
   box.querySelectorAll(".ci-top li").forEach(li => li.onclick = () => { const r = rowByRank(+li.dataset.wr); if (r) openPlayer(r); });
   Promise.all(selC.map(loadCamp)).then(ds => { const t = Math.max(...ds.map(d => d.upd || 0)), el = $(updId);
     if (el && t) el.innerHTML = `<span data-tip="${esc(new Date(t * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(t)}</span>`; }).catch(() => {});
