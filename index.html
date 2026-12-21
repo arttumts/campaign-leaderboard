@@ -981,6 +981,7 @@
   .camp-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .camp-top { min-height: 40px; margin-bottom: 14px; }
   #playerNav { margin-left: auto; } #playerNav .camp-nav { margin-left: 0; } .pn-pos { color: var(--muted); font-weight: 500; }
+  .pn-flag { display: inline-flex; } .pn-flag .flag { width: 18px; height: 13px; border-radius: 2px; margin: 0; }
   .pagetop { margin-bottom: 14px; } .tools > .homebtn { justify-self: start; align-self: start; width: auto; }
   .camp-top .backlink, .backlink.pillback { margin: 0; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--panel2);
     color: var(--text); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
@@ -3436,7 +3437,7 @@ function playerMain() {
   drawCampChart(r);
   // previous / next player in the list the profile came from
   const k = pnav ? pnav.rows.indexOf(r) : -1, nb = (j, dir) => { const x = pnav.rows[j]; if (!x) return "";
-    return `<button type="button" class="cn-btn" data-pj="${j}">${dir < 0 ? `<span class="cn-arr">‹</span>` : ""}<span class="pn-pos">#${fmt(pnav.pos[j])}</span>${esc(x[R.name])}${dir > 0 ? `<span class="cn-arr">›</span>` : ""}</button>`; };
+    return `<button type="button" class="cn-btn" data-pj="${j}">${dir < 0 ? `<span class="cn-arr">‹</span>` : ""}<span class="pn-pos">#${fmt(pnav.pos[j])}</span><span class="pn-flag">${flag(x[R.code])}</span>${esc(x[R.name])}${dir > 0 ? `<span class="cn-arr">›</span>` : ""}</button>`; };
   $("playerNav").innerHTML = k >= 0 ? `<div class="camp-nav">${nb(k - 1, -1)}${nb(k + 1, 1)}</div>` : "";
   $("playerNav").querySelectorAll("[data-pj]").forEach(b => b.onclick = () => openPlayer(pnav.rows[+b.dataset.pj], true, pnav));
   $("playerBody").querySelectorAll("[data-cc]").forEach(b => b.onclick = () => { pcMode = b.dataset.cc;
