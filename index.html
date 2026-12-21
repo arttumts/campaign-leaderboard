@@ -1134,7 +1134,8 @@
   .wide { grid-column: 1 / -1; }
   .push-right { margin-left: auto; }
   .dd-pop.right { left: auto; right: 0; }
-  .cchart { background: var(--panel); border-radius: 14px; padding: 6px 0; min-height: 256px; margin-bottom: 6px; }
+  .cc-card { margin-top: 18px; padding-bottom: 4px; }
+  .cchart { min-height: 250px; margin: 0 -14px; }
   .cchart svg { display: block; }
   .cc-grid { stroke: rgba(var(--ink), .07); }
   .cc-yr { stroke: rgba(var(--ink), .14); stroke-dasharray: 3 4; }
@@ -3422,7 +3423,8 @@ function profileExtras(r) {
 function campChartHtml(r) {
   const n = M.campaigns.filter((_, i) => r[R.camp][i] > 0).length;
   if (n < 3) return "";
-  return `<h3 class="sub-h cc-h">Campaign history</h3><div class="cchart"></div>`;
+  const ic = `<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18" fill="none" stroke-width="2" stroke-linecap="round"/><rect x="4" y="11" width="3.5" height="7" rx="1"/><rect x="10.25" y="5" width="3.5" height="13" rx="1"/><rect x="16.5" y="8.5" width="3.5" height="9.5" rx="1"/></svg>`;
+  return `<div class="lk-card pk-card cc-card"><h3 class="cc-h">${ic}Campaign history</h3><div class="cchart"></div></div>`;
 }
 function drawCampChart(r) {
   const box = $("playerBody").querySelector(".cchart"); if (!box) return;
