@@ -1087,6 +1087,18 @@
   .wide { grid-column: 1 / -1; }
   .push-right { margin-left: auto; }
   .dd-pop.right { left: auto; right: 0; }
+  .cchart { background: var(--panel); border-radius: 14px; padding: 6px 0; min-height: 242px; margin-bottom: 6px; }
+  .cchart svg { display: block; }
+  .cc-h .cc-mode { margin-left: auto; }
+  .cc-mode button { border: 0; font: inherit; cursor: pointer; background: var(--panel2); color: var(--muted); font-size: 12.5px; font-weight: 500; padding: 5px 10px; border-radius: 6px; }
+  .cc-mode button:hover { color: var(--text); background: var(--hover); }
+  .cc-mode button.on { color: #101010; background: var(--accent); font-weight: 600; }
+  .cc-grid { stroke: rgba(var(--ink), .07); }
+  .cc-tick { font-size: 11px; fill: var(--muted); }
+  .cc-line { stroke: rgba(var(--ink), .32); stroke-width: 1.5; }
+  .cc-lab { font-size: 12px; font-weight: 700; }
+  .cc-pt { stroke: var(--panel); stroke-width: 2; transition: r .15s; }
+  .cc-dot { cursor: pointer; } .cc-dot:hover .cc-pt { r: 7; }
   .ms-presets { display: flex; gap: 4px; padding: 0 2px 8px; }
   .ms-presets button { flex: 1; height: 28px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     background: rgba(var(--pc), .18); color: rgb(var(--pc)); transition: background .15s; }
@@ -3303,6 +3315,58 @@ function profileExtras(r) {
   }
   return phCache[k].d ? phCache[k].d[i % PH_ROWS] || [] : null;
 }
+// the profile's campaign chart: each campaign's rank (log scale, best at the top) or points, oldest to newest,
+// dots in the season colour; the three best campaigns are labelled, the rest show theirs on hover
+let pcMode = "rank";
+try { pcMode = localStorage.getItem("pcChart") === "pts" ? "pts" : "rank"; } catch (e) {}
+function campChartHtml(r) {
+  const n = M.campaigns.filter((_, i) => r[R.camp][i] > 0).length;
+  if (n < 3) return "";
+  return `<h3 class="sub-h sub-h-sw cc-h"><span>Campaign ${pcMode === "pts" ? "points" : "ranks"}</span><span class="set-sw cc-mode" role="group" aria-label="Show">${
+    [["rank", "Rank"], ["pts", "Points"]].map(([m, l]) => `<button type="button" data-cc="${m}" class="${pcMode === m ? "on" : ""}">${l}</button>`).join("")}</span></h3>
+    <div class="cchart"></div>`;
+}
+function drawCampChart(r) {
+  const box = $("playerBody").querySelector(".cchart"); if (!box) return;
+  const W = box.clientWidth, h = 230, pl = 52, pr = 18, pt = 26, pb = 34, iw = W - pl - pr, ih = h - pt - pb;
+  const pts = r[R.camp], rks = r[R.cranks] || [], N = M.campaigns.length, byRank = pcMode === "rank";
+  const val = i => byRank ? rks[i] || 0 : pts[i] || 0;
+  const maxRk = Math.max(10, ...M.campaigns.map((_, i) => rks[i] || 0)), top = Math.pow(10, Math.ceil(Math.log10(maxRk)));
+  // points axis: about three steps of 1, 2 or 5 × a power of ten
+  const maxP = Math.max(1, ...pts), raw = maxP / 3, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const stepP = mag * (raw / mag > 5 ? 10 : raw / mag > 2 ? 5 : raw / mag > 1 ? 2 : 1), topP = Math.ceil(maxP / stepP) * stepP;
+  const y = v => byRank ? pt + Math.log10(v) / Math.log10(top) * ih : pt + ih - v / topP * ih;
+  const x = i => pl + (N > 1 ? i * iw / (N - 1) : iw / 2);
+  const ticks = byRank ? [1, 10, 100, 1000, 10000].filter(v => v <= top) : Array.from({length: Math.round(topP / stepP) + 1}, (_, k) => k * stepP);
+  const tickLab = v => byRank ? "#" + fmt(v) : v >= 1000 ? fmt(v / 1000) + "k" : fmt(v);
+  const grid = ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="cc-grid"/><text x="${pl - 10}" y="${y(v) + 4}" text-anchor="end" class="cc-tick">${tickLab(v)}</text>`).join("");
+  // the line breaks over campaigns without a rank
+  let path = "", prev = false;
+  M.campaigns.forEach((_, i) => { const v = val(i); if (v) { path += `${prev ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; prev = true; } else prev = false; });
+  const have = M.campaigns.map((_, i) => i).filter(i => val(i));
+  // up to three best campaigns get a label, skipping one that would sit on top of another
+  const best = new Set();
+  for (const i of have.slice().sort((a, b) => byRank ? val(a) - val(b) : val(b) - val(a))) {
+    if (best.size >= 3) break;
+    if ([...best].every(j => Math.abs(x(j) - x(i)) > 34 || Math.abs(y(val(j)) - y(val(i))) > 30)) best.add(i); }
+  const lab = i => byRank ? "#" + fmt(val(i)) : val(i) >= 10000 ? Math.round(val(i) / 1000) + "k" : fmt(val(i));
+  const dots = have.map(i => { const c = SEASON_RGB[seasonOf(i)] || "143, 220, 198", tip = `${M.campaigns[i].name} · ${rks[i] ? "#" + fmt(rks[i]) : "–"} · ${fmt(pts[i] || 0)} points`;
+    return `<g class="cc-dot" data-ci="${i}" data-tip="${esc(tip)}"><circle cx="${x(i)}" cy="${y(val(i))}" r="12" fill="transparent"/>
+      <circle cx="${x(i)}" cy="${y(val(i))}" r="${best.has(i) ? 6 : 4.5}" fill="rgb(${c})" class="cc-pt"/>${
+      best.has(i) ? `<text x="${x(i)}" y="${y(val(i)) - 12}" text-anchor="${x(i) - pl < 16 ? "start" : W - pr - x(i) < 16 ? "end" : "middle"}" class="cc-lab" fill="rgb(${c})">${lab(i)}</text>` : ""}</g>`; }).join("");
+  // year labels at each winter, left out where they'd crowd the previous one
+  let lastX = -99;
+  const years = M.campaigns.map((c, i) => { if (i !== 0 && seasonOf(i) !== "winter" || x(i) - lastX < 40) return ""; lastX = x(i);
+    return `<text x="${x(i)}" y="${h - 10}" text-anchor="${i ? "middle" : "start"}" class="cc-tick">${c.name.split(" ")[1] || ""}</text>`; }).join("");
+  const base = byRank ? pt + ih : y(0);
+  box.innerHTML = `<svg width="${W}" height="${h}" role="img" aria-label="Campaign ${byRank ? "ranks" : "points"}">
+    <defs><linearGradient id="ccFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".2"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${grid}${path ? `<path d="${path}" fill="none" class="cc-line"/>` : ""}
+    ${have.length > 1 ? `<path d="${path.split("M").filter(Boolean).map(seg => { const pts2 = seg.split("L"), [x0] = pts2[0].split(","), [x1] = pts2[pts2.length - 1].split(","); return `M${seg}L${x1},${base}L${x0},${base}Z`; }).join("")}" fill="url(#ccFill)"/>` : ""}
+    ${dots}${years}</svg>`;
+  box.querySelectorAll(".cc-dot").forEach(g => g.onclick = () => playerCampaign(+g.dataset.ci));
+}
+addEventListener("resize", () => { if (playerRow && $("playerBody")?.querySelector(".cchart")) drawCampChart(playerRow); });
 function playerMain() {
   resetBackLink();
   const r = playerRow, camp = r[R.camp], max = Math.max(...camp, 1);
@@ -3348,7 +3412,12 @@ function playerMain() {
       Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5)
         .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR${w > 1 ? "s" : ""}` : ""}`)).join("")}</div>` : "";
   $("playerBody").innerHTML = `${playerHead(r, true, playerBadges(r, hasTop, bestCi, topCamp))}
-    ${styles}${latestTop10(r)}${campTable}`;
+    ${campChartHtml(r)}${styles}${latestTop10(r)}${campTable}`;
+  drawCampChart(r);
+  $("playerBody").querySelectorAll("[data-cc]").forEach(b => b.onclick = () => { pcMode = b.dataset.cc;
+    try { localStorage.setItem("pcChart", pcMode); } catch (e) {}
+    $("playerBody").querySelectorAll("[data-cc]").forEach(x => x.classList.toggle("on", x === b));
+    $("playerBody").querySelector(".cc-h > span").textContent = `Campaign ${pcMode === "pts" ? "points" : "ranks"}`; drawCampChart(r); });
   $("playerBody").querySelectorAll("[data-view]").forEach(el => el.onclick = () => {
     const [kind, v] = el.dataset.view.split(":");
     if (kind === "scroll") $(v).scrollIntoView({behavior: "smooth", block: "start"});
