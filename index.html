@@ -3423,7 +3423,9 @@ function drawCampChart(r) {
   const base = byRank ? pt + ih : y(0);
   box.innerHTML = `<svg width="${W}" height="${h}" role="img" aria-label="Campaign ${byRank ? "ranks" : "points"}">
     <defs><linearGradient id="ccFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".2"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-    ${years}${grid}<path d="${runs.map(P => P.length > 1 ? smooth(P) + `L${P[P.length - 1][0].toFixed(1)},${base}L${P[0][0].toFixed(1)},${base}Z` : "").join("")}" fill="url(#ccFill)"/>
+    <defs><linearGradient id="ccFade" gradientUnits="userSpaceOnUse" x1="0" y1="${top}" x2="0" y2="${pt + ih * .6}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <mask id="ccMask"><rect x="0" y="0" width="${W}" height="${h}" fill="url(#ccFade)"/></mask></defs>
+    <g mask="url(#ccMask)">${years}</g>${grid}<path d="${runs.map(P => P.length > 1 ? smooth(P) + `L${P[P.length - 1][0].toFixed(1)},${base}L${P[0][0].toFixed(1)},${base}Z` : "").join("")}" fill="url(#ccFill)"/>
     ${path ? `<path d="${path}" fill="none" class="cc-line"/>` : ""}
     ${dots}</svg>`;
   box.querySelectorAll(".cc-dot").forEach(g => g.onclick = () => playerCampaign(+g.dataset.ci));
