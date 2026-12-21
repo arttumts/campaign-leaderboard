@@ -968,9 +968,10 @@
   #campBody h2 { margin: 0 0 4px; font-size: 26px; }
   .camp-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .camp-top { min-height: 40px; margin-bottom: 14px; }
-  .camp-top .backlink { margin: 0; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--panel2);
+  .pagetop { margin-bottom: 14px; } .tools > .homebtn { justify-self: start; align-self: start; width: auto; }
+  .camp-top .backlink, .backlink.pillback { margin: 0; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--panel2);
     color: var(--text); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
-  .camp-top .backlink:hover { background: rgba(var(--ink), .08); color: var(--strong); }
+  .camp-top .backlink:hover, .backlink.pillback:hover { background: rgba(var(--ink), .08); color: var(--strong); }
   .up-card { margin-top: 14px; }
   .up-cd { margin-top: 18px; } .up-cd small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; margin-bottom: 2px; }
   .up-cd b, .upg-body b { display: block; color: var(--strong); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
@@ -1406,7 +1407,7 @@
   </section>
 
   <section id="campaigns" class="hidden">
-    <div class="tools"><span class="push-right"></span><div id="campCountrySlot"></div></div>
+    <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div id="campCountrySlot"></div></div>
     <div class="note" id="campNote"></div>
     <div class="campgrid" id="campGrid"></div></section>
 
@@ -1423,17 +1424,18 @@
     <div class="wrap"><table id="countryTable"></table></div></section>
 
   <section id="stats" class="hidden">
-    <div class="tools"><span class="push-right"></span><div id="statsCountrySlot"></div></div>
+    <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div id="statsCountrySlot"></div></div>
     <div class="note" id="statsNote"></div>
     <div class="grid" id="statGrid"></div>
   </section>
   <section id="timeline" class="hidden">
+    <div class="pagetop"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button></div>
     <div class="tl-legend" id="tlLegend"></div>
     <div class="tl-box"><div class="tl-scroll" id="tlScroll"></div>
       <div class="tl-zoom"><button type="button" id="tlZoomOut" aria-label="Zoom out">−</button><button type="button" id="tlZoomIn" aria-label="Zoom in">+</button></div></div>
     <div id="tlDetail"></div>
   </section>
-  <section id="status" class="hidden"><div id="statusBody"></div></section>
+  <section id="status" class="hidden"><div class="pagetop"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button></div><div id="statusBody"></div></section>
 </main>
 <footer id="siteFoot" class="sitefoot"></footer>
 <button type="button" id="toTop" aria-label="Back to top" data-tip="Back to top"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1822,6 +1824,10 @@ function init() {
     onChange: st => { if (st.set.size) MS.ccamp.clear(); renderCountries(); }});
   fancySelect($("ctryTop"));
 
+  // "‹ Home" on the Campaigns, Stats, Timeline and Status pages
+  document.querySelectorAll(".homebtn").forEach(b => b.onclick = () => {
+    showTab("home"); scrollTo({top: 0}); const to = listHash();
+    if (to !== (location.hash || location.pathname + location.search)) try { history.pushState(null, "", to); } catch (e) {} });
   document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.onclick = () => {
     closeLbMenu();
     if (SET) {                                   // Discovery / Training: back to the seasonal site, on this tab
