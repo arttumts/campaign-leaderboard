@@ -1095,8 +1095,11 @@
   .cc-mode button.on { color: #101010; background: var(--accent); font-weight: 600; }
   .cc-grid { stroke: rgba(var(--ink), .07); }
   .cc-tick { font-size: 11px; fill: var(--muted); }
-  .cc-line { stroke: rgba(var(--ink), .32); stroke-width: 1.5; }
-  .cc-lab { font-size: 12px; font-weight: 700; }
+  .cc-line { stroke: rgba(var(--ink), .32); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+  #tip .tt-h { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--strong); margin-bottom: 4px; }
+  #tip .tt-h i { width: 8px; height: 8px; border-radius: 50%; }
+  #tip .tt-g { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 1px; }
+  #tip .tt-g span { color: var(--muted); } #tip .tt-g b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   .cc-pt { stroke: var(--panel); stroke-width: 2; transition: r .15s; }
   .cc-dot { cursor: pointer; } .cc-dot:hover .cc-pt { r: 7; }
   .ms-presets { display: flex; gap: 4px; padding: 0 2px 8px; }
@@ -1539,8 +1542,10 @@ if (window.ResizeObserver) {
     // an open dialog sits in the browser's top layer, above everything else: show the tip inside it then
     const host = el.closest("dialog[open]") || document.body;
     if (tip.parentElement !== host) host.append(tip);
-    tip.textContent = el.dataset.tip; tip.hidden = false;
-    tip.classList.toggle("long", el.dataset.tip.length > 70);      // long explanations wrap instead of running off the screen
+    // data-tip-html: a few formatted lines (only ever built by the page itself); otherwise plain text
+    if (el.dataset.tipHtml) tip.innerHTML = el.dataset.tipHtml; else tip.textContent = el.dataset.tip;
+    tip.hidden = false;
+    tip.classList.toggle("long", !el.dataset.tipHtml && el.dataset.tip.length > 70);      // long explanations wrap instead of running off the screen
     // below the pointer (like the browser's own tooltips); above it near the bottom of the window
     tip.classList.toggle("above", e.clientY + tip.offsetHeight + 34 > innerHeight);
     const half = tip.offsetWidth / 2 + 8;                          // keep the whole tip inside the window
@@ -3340,20 +3345,27 @@ function drawCampChart(r) {
   const ticks = byRank ? [1, 10, 100, 1000, 10000].filter(v => v <= top) : Array.from({length: Math.round(topP / stepP) + 1}, (_, k) => k * stepP);
   const tickLab = v => byRank ? "#" + fmt(v) : v >= 1000 ? fmt(v / 1000) + "k" : fmt(v);
   const grid = ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="cc-grid"/><text x="${pl - 10}" y="${y(v) + 4}" text-anchor="end" class="cc-tick">${tickLab(v)}</text>`).join("");
-  // the line breaks over campaigns without a rank
-  let path = "", prev = false;
-  M.campaigns.forEach((_, i) => { const v = val(i); if (v) { path += `${prev ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; prev = true; } else prev = false; });
+  // runs of campaigns with a value (the line breaks over a gap), drawn as a smooth monotone curve: it bends between
+  // the points but never past them, so a #1 never curves above the top
+  const runs = []; let run = [];
+  M.campaigns.forEach((_, i) => { const v = val(i); if (v) run.push([x(i), y(v)]); else if (run.length) { runs.push(run); run = []; } });
+  if (run.length) runs.push(run);
+  const smooth = P => { if (P.length < 3) return P.map((p, k) => `${k ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("");
+    const n = P.length, d = [], m = [];
+    for (let k = 0; k < n - 1; k++) d.push((P[k + 1][1] - P[k][1]) / (P[k + 1][0] - P[k][0]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (let k = 1; k < n - 1; k++) m[k] = d[k - 1] * d[k] <= 0 ? 0 : 2 / (1 / d[k - 1] + 1 / d[k]);
+    let out = `M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+    for (let k = 0; k < n - 1; k++) { const dx = (P[k + 1][0] - P[k][0]) / 3;
+      out += `C${(P[k][0] + dx).toFixed(1)},${(P[k][1] + m[k] * dx).toFixed(1)} ${(P[k + 1][0] - dx).toFixed(1)},${(P[k + 1][1] - m[k + 1] * dx).toFixed(1)} ${P[k + 1][0].toFixed(1)},${P[k + 1][1].toFixed(1)}`; }
+    return out; };
+  const path = runs.map(smooth).join("");
   const have = M.campaigns.map((_, i) => i).filter(i => val(i));
-  // up to three best campaigns get a label, skipping one that would sit on top of another
-  const best = new Set();
-  for (const i of have.slice().sort((a, b) => byRank ? val(a) - val(b) : val(b) - val(a))) {
-    if (best.size >= 3) break;
-    if ([...best].every(j => Math.abs(x(j) - x(i)) > 34 || Math.abs(y(val(j)) - y(val(i))) > 30)) best.add(i); }
-  const lab = i => byRank ? "#" + fmt(val(i)) : val(i) >= 10000 ? Math.round(val(i) / 1000) + "k" : fmt(val(i));
-  const dots = have.map(i => { const c = SEASON_RGB[seasonOf(i)] || "143, 220, 198", tip = `${M.campaigns[i].name} · ${rks[i] ? "#" + fmt(rks[i]) : "–"} · ${fmt(pts[i] || 0)} points`;
-    return `<g class="cc-dot" data-ci="${i}" data-tip="${esc(tip)}"><circle cx="${x(i)}" cy="${y(val(i))}" r="12" fill="transparent"/>
-      <circle cx="${x(i)}" cy="${y(val(i))}" r="${best.has(i) ? 6 : 4.5}" fill="rgb(${c})" class="cc-pt"/>${
-      best.has(i) ? `<text x="${x(i)}" y="${y(val(i)) - 12}" text-anchor="${x(i) - pl < 16 ? "start" : W - pr - x(i) < 16 ? "end" : "middle"}" class="cc-lab" fill="rgb(${c})">${lab(i)}</text>` : ""}</g>`; }).join("");
+  const tipHtml = i => { const c = SEASON_RGB[seasonOf(i)] || "143, 220, 198";
+    return `<div class="tt-h"><i style="background:rgb(${c})"></i>${esc(M.campaigns[i].name)}</div><div class="tt-g"><span>Rank</span><b>${rks[i] ? "#" + fmt(rks[i]) : "–"}</b><span>Points</span><b>${fmt(pts[i] || 0)}</b></div>`; };
+  const dots = have.map(i => { const c = SEASON_RGB[seasonOf(i)] || "143, 220, 198";
+    return `<g class="cc-dot" data-ci="${i}" data-tip="${esc(M.campaigns[i].name)}" data-tip-html="${esc(tipHtml(i))}"><circle cx="${x(i)}" cy="${y(val(i))}" r="12" fill="transparent"/>
+      <circle cx="${x(i)}" cy="${y(val(i))}" r="4.5" fill="rgb(${c})" class="cc-pt"/></g>`; }).join("");
   // year labels at each winter, left out where they'd crowd the previous one
   let lastX = -99;
   const years = M.campaigns.map((c, i) => { if (i !== 0 && seasonOf(i) !== "winter" || x(i) - lastX < 40) return ""; lastX = x(i);
@@ -3361,8 +3373,8 @@ function drawCampChart(r) {
   const base = byRank ? pt + ih : y(0);
   box.innerHTML = `<svg width="${W}" height="${h}" role="img" aria-label="Campaign ${byRank ? "ranks" : "points"}">
     <defs><linearGradient id="ccFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".2"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
-    ${grid}${path ? `<path d="${path}" fill="none" class="cc-line"/>` : ""}
-    ${have.length > 1 ? `<path d="${path.split("M").filter(Boolean).map(seg => { const pts2 = seg.split("L"), [x0] = pts2[0].split(","), [x1] = pts2[pts2.length - 1].split(","); return `M${seg}L${x1},${base}L${x0},${base}Z`; }).join("")}" fill="url(#ccFill)"/>` : ""}
+    ${grid}<path d="${runs.map(P => P.length > 1 ? smooth(P) + `L${P[P.length - 1][0].toFixed(1)},${base}L${P[0][0].toFixed(1)},${base}Z` : "").join("")}" fill="url(#ccFill)"/>
+    ${path ? `<path d="${path}" fill="none" class="cc-line"/>` : ""}
     ${dots}${years}</svg>`;
   box.querySelectorAll(".cc-dot").forEach(g => g.onclick = () => playerCampaign(+g.dataset.ci));
 }
