@@ -344,8 +344,6 @@
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
   #rankTable td:nth-child(2), #rankTable th:nth-child(2), #countryTable td:nth-child(2), #countryTable th:nth-child(2) { min-width: 230px; padding-left: 20px; }
-  /* campaign page: the top 100 points end where the WR tables' last numbers end (those tables keep an empty column for the ⋯ button) */
-  @media (min-width: 761px) { .ptable.ctop th:last-child, .ptable.ctop td:last-child { padding-right: 58px; } .ctop .c-p { width: 158px !important; } }
   #rankTable thead th, #countryTable thead th { height: 48px; box-sizing: border-box; }   /* the same head height (Countries has the Players picker in it), so the rows line up when moving between them */
   #rankTable td:first-child, #rankTable th:first-child, #countryTable td:first-child, #countryTable th:first-child { width: 72px; min-width: 72px; }   /* # and name columns line up on Ranking and Countries */
   th { color: var(--muted); font-weight: 500; font-size: 13px; position: sticky; top: 0; background: var(--bg); }
@@ -620,7 +618,7 @@
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
   .sub-h-cd { display: flex; align-items: baseline; gap: 12px; }
-  .next-upd { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .next-upd { margin-left: auto; padding-right: 24px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #mapTable .styles-th, #mapTable .styles-td { text-align: right; padding-left: 28px; }
   #mapTable .styles-td { white-space: normal; line-height: 2; }
   .ptable.mapt { table-layout: fixed; }
