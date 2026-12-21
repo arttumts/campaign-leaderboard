@@ -592,6 +592,21 @@
   .brow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   @media (max-width: 900px) { .phead { flex-direction: column; } .phead .badges { align-items: flex-start; } .brow { justify-content: flex-start; } }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+  /* the profile card: name, ranks and points, then the achievements strip along its bottom */
+  .pcard { background: var(--panel); border-radius: 16px; padding: 20px 22px 0; margin-bottom: 8px; overflow: hidden; }
+  .pcard .phead { margin-bottom: 18px; }
+  .tros { display: flex; gap: 6px; margin: 0 -22px; padding: 10px 22px 12px; background: rgba(var(--ink), .03); border-top: 1px solid rgba(var(--ink), .06);
+    overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(var(--ink), .18) transparent; }
+  .tros::-webkit-scrollbar { height: 6px; } .tros::-webkit-scrollbar-thumb { background: rgba(var(--ink), .18); border-radius: 3px; }
+  .tro { position: relative; flex: none; width: 50px; height: 50px; display: grid; place-items: center; border: 0; border-radius: 9px; padding: 0;
+    background: rgba(var(--ink), .05); cursor: pointer; transition: background .15s, transform .15s; }
+  .tro:hover:not([disabled]) { background: rgba(var(--ink), .1); transform: translateY(-1px); }
+  .tro[disabled] { cursor: default; }
+  .tro svg { width: 30px; height: 30px; display: block; }
+  .tro[style*="--sc"] { background: linear-gradient(160deg, rgba(var(--sc), .2), rgba(var(--sc), .05)); }   /* a campaign podium: its season's tint */
+  .tro[style*="--sc"]:hover { background: linear-gradient(160deg, rgba(var(--sc), .32), rgba(var(--sc), .1)); }
+  .tro-n { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
+    background: var(--panel2); box-shadow: 0 0 0 2px var(--panel); color: var(--strong); font-style: normal; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .badge { display: flex; align-items: center; gap: 9px; background: var(--panel2); border: 0; border-radius: 10px; padding: 7px 14px 7px 9px;
            color: var(--text); font: inherit; text-align: left; }
   .badge.stat-link { cursor: pointer; position: static; }
@@ -3310,7 +3325,7 @@ function playerHead(r, full = false, badges = "") {
         <span class="bar"><i class="${p >= 100 ? "full" : ""}" style="width:${p}%;background-color:${p >= 100 ? "" : meterColor(p)}"></i></span>
         <small>completion</small>${compHelp()}${mapBits(r) ? `<span class="go">${ARROW}</span></button>` : "</span>"}</div>` : "";
   const ranks = `<div class="muted">World #${fmt(r[R.rank])}${r[R.code] ? ` · ${esc(countryName(r[R.code]))}${r[R.crank] ? ` #${fmt(r[R.crank])}` : ""}` : ""}</div>`;
-  if (full) return `<div class="phead"><div class="ph-left"><h2>${who(r)}</h2>${ranks}${side}</div><div class="badges">${badges}</div></div>`;
+  if (full) return `<div class="phead"><div class="ph-left"><h2>${who(r)}</h2>${ranks}${side}</div>${badges ? `<div class="badges">${badges}</div>` : ""}</div>`;
   return `<div class="ph"><h2>${who(r)}</h2>${side}</div>${ranks}`;
 }
 
@@ -3351,6 +3366,26 @@ function playerBadges(r, hasTop, bestCi, topCamp) {
   return rows3.filter(x => x.length).map(x => `<div class="brow">${x.join("")}</div>`).join("");
 }
 
+// the profile card's achievements strip (like a trophy cabinet): one tile per campaign podium (a coin for the place,
+// the year on it, tinted in the season's colour), then the counts (WRs, top 3/10/100, best and average campaign rank,
+// most points); scrolls sideways when it doesn't fit. Each tile names itself on hover and opens its list.
+function playerTrophies(r, hasTop, bestCi, topCamp) {
+  const tile = (icon, bubble, label, view, extra = "") => `<button type="button" class="tro"${view ? ` data-view="${view}"` : " disabled"} data-tip="${esc(label)}" aria-label="${esc(label)}"${extra}>${icon}${bubble != null && bubble !== "" ? `<i class="tro-n">${bubble}</i>` : ""}</button>`;
+  const out = [], cr = r[R.cranks] || [];
+  const PLACE = {1: ["#f2c94c", "#5a4300", "Campaign win"], 2: ["#d5dbe2", "#3d4550", "Campaign 2nd place"], 3: ["#d39a6a", "#4a2a12", "Campaign 3rd place"]};
+  [1, 2, 3].forEach(n => M.campaigns.map((_, i) => i).filter(i => cr[i] === n).reverse().forEach(i => {
+    const [c1, c2, lab] = PLACE[n], yr = (M.campaigns[i].name.split(" ")[1] || "").slice(-2);
+    out.push(tile(coinIcon(n, c1, c2), yr ? "’" + yr : "", `${M.campaigns[i].name} · ${lab}`, `camp:${i}`, ` style="--sc:${SEASON_RGB[seasonOf(i)] || "143, 220, 198"}"`)); }));
+  if (r[R.wr]) out.push(tile(BADGE_ICON.wr, fmt(r[R.wr]), `World record${r[R.wr] === 1 ? "" : "s"}`, hasTop ? "list:1" : null));
+  if (r[R.t3]) out.push(tile(BADGE_ICON.t3, fmt(r[R.t3]), "Top 3 times", hasTop ? "list:3" : null));
+  if (r[R.t10]) out.push(tile(BADGE_ICON.t10, fmt(r[R.t10]), "Top 10 times", hasTop ? "list:10" : null));
+  if (r[R.t100]) out.push(tile(BADGE_ICON.t100, fmt(r[R.t100]), "Top 100 times", hasTop ? "list:100" : null));
+  const best = r[R.best][0];
+  if (best > 3) out.push(tile(BADGE_ICON.camp, "#" + fmt(best), "Best campaign rank", bestCi >= 0 ? `camp:${bestCi}` : null));
+  if (r[R.best][2]) { const a = r[R.best][2]; out.push(tile(BADGE_ICON.avg, a < 100 ? a.toFixed(1) : fmt(a), `Average campaign rank (${campsPlayed(r)} campaigns)`, "scroll:pcamps")); }
+  if (r[R.camp][topCamp] > 0) out.push(tile(BADGE_ICON.most, "’" + (M.campaigns[topCamp].name.split(" ")[1] || "").slice(-2), `Most points: ${fmt(r[R.camp][topCamp])} in ${M.campaigns[topCamp].name}`, `camp:${topCamp}`));
+  return out.length ? `<div class="tros">${out.join("")}</div>` : "";
+}
 // profile count columns: [position limit, heading]; 250-750 come from data/ph/<n>.json (PH_ROWS players per file)
 const TIERS = [[1, "WRs"], [10, "Top 10"], [50, "Top 50"], [100, "Top 100"], [250, "Top 250"], [500, "Top 500"], [750, "Top 750"]];
 const PH_ROWS = 200, phCache = {};
@@ -3478,7 +3513,7 @@ function playerMain() {
     : M.styles.length ? `<h3 class="sub-h">Strongest styles</h3><div class="pstyles">${
       Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5)
         .map(([t, [p, w]]) => chip(+t, ` <b>${fmt(p)}</b>${w ? ` · ${w} WR${w > 1 ? "s" : ""}` : ""}`)).join("")}</div>` : "";
-  $("playerBody").innerHTML = `${playerHead(r, true, playerBadges(r, hasTop, bestCi, topCamp))}
+  $("playerBody").innerHTML = `<div class="pcard">${playerHead(r, true)}${playerTrophies(r, hasTop, bestCi, topCamp)}</div>
     ${campChartHtml(r)}${styles}${latestTop10(r)}${campTable}`;
   drawCampChart(r);
   // previous / next player in the list the profile came from
