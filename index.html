@@ -748,6 +748,8 @@
   #setCard .set-card { margin: 14px 0 18px; }
   #setCard .sc-h { margin: 0; font-size: 26px; } #setCard .sc-h .dimyr { font-weight: 400; color: var(--muted); opacity: .7; }
   #setCard .sc-tabs { margin: 6px 0 0; } #setCard .sc-h + .sc-tabs { margin-top: 14px; }
+  #setCard .sc-tabs button { background: rgba(var(--c), .22); border-color: rgba(var(--c), .5); color: var(--strong); }
+  #setCard .sc-tabs button:hover { background: rgba(var(--c), .4); border-color: rgba(var(--c), .85); }
   #setCard .sc-hrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .sc-cars { display: flex; gap: 6px; }
   .sc-cars .sc-camp { height: 32px; padding: 0 16px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; background: rgb(var(--c)); color: #101010; }
@@ -2862,7 +2864,7 @@ function renderSetCard(top5) {
   const updId = "scUpd";
   // heading and a row of map buttons per selected car, like a campaign page's (the car's name opens its campaign page)
   const rowsHtml = selC.map(ci => { const ms = M.maps.map((m, i) => [m, i]).filter(([m]) => m.c === ci);
-    return `<div class="maptabs sc-tabs">${
+    return `<div class="maptabs sc-tabs" style="--c:${col(ci)}">${
       ms.map(([m, mi], j) => { const dc = mapDiff(m); return `<button type="button" data-ci="${ci}" data-mi="${mi}" class="${dc === "none" ? "" : `dc d-${dc}`}" style="--dc:${DIFF[dc]}" title="${esc(m.name)}">${String(j + 1).padStart(2, "0")}</button>`; }).join("")}</div>`; }).join("");
   const carChips = `<div class="sc-cars">${all.map(ci => `<button type="button" class="sc-camp${sel.has(ci) ? "" : " off"}" data-tog="${ci}" style="--c:${col(ci)}" aria-pressed="${sel.has(ci)}">${esc(carName(ci))}</button>`).join("")}</div>`;
   const head = `<div class="sc-hrow"><h2 class="sc-h">Discovery</h2>${carChips}</div>`;
