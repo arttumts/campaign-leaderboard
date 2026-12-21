@@ -362,6 +362,7 @@
   ::selection { background: rgba(143, 220, 198, .28); color: var(--strong); }
   .r1 { color: var(--gold); text-shadow: 0 0 9px color-mix(in srgb, var(--gold) 45%, transparent); font-weight: 700; } .r2 { color: var(--silver); text-shadow: 0 0 9px color-mix(in srgb, var(--silver) 45%, transparent); font-weight: 700; } .r3 { color: var(--bronze); text-shadow: 0 0 9px color-mix(in srgb, var(--bronze) 45%, transparent); font-weight: 700; }
   .r45 { text-shadow: 0 0 10px rgba(255, 255, 255, .55); }
+  .pn-rk:is(.r1, .r2, .r3) :is(a, span) { color: inherit; }   /* top 3 names in their medal colour, like the points */
   .pts { color: var(--accent); font-weight: 600; }
   .pts-plain { font-weight: 600; }
   .sub-rank { color: var(--muted); font-size: 12px; font-weight: 400; }
@@ -2792,7 +2793,7 @@ function renderRanking() {
         : r[R.crank] && r[R.code] ? ` data-tip="${esc(countryName(r[R.code]))} #${fmt(r[R.crank])}"` : "";
       return `<tr class="click" data-i="${i}">
         <td class="num ${rkc(x.pos)}"><span class="rk"${tip}>${x.pos}</span></td>
-        <td>${who(r)}</td>
+        <td class="pn-rk ${rkc(x.pos)}">${who(r)}</td>
         <td class="num pts-plain ${rkc(x.pos)}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
         ${single ? `<td class="num">${x.t25 || dash}</td>` : `<td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, avgNeed, avgUnit)}</td>`}
