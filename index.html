@@ -986,11 +986,11 @@
   @media (max-width: 600px) { .campgrid .card.up-grid { min-height: 230px; }
     .up-grid .upg-img { width: 100%; -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 40%, #000 100%); mask-image: linear-gradient(90deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 40%, #000 100%); }
     .upg-body b { font-size: 34px; } .up-grid .upg-txt { text-shadow: 0 1px 12px rgba(0, 0, 0, .6); } }
-  .camp-nav { margin-left: auto; display: flex; border-radius: 999px; overflow: hidden; background: var(--panel2); }
+  .camp-nav { margin-left: auto; display: flex; gap: 3px; }
   .cn-btn { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 0; font: inherit; font-size: 13px; font-weight: 600;
-    color: var(--text); background: transparent; border: 0; cursor: pointer; transition: background .15s, color .15s; }
-  .cn-btn:hover { background: rgba(var(--c), .18); color: var(--strong); }
-  .cn-btn + .cn-btn { box-shadow: inset 1px 0 0 rgba(var(--ink), .08); }
+    color: var(--text); background: var(--panel2); border: 0; cursor: pointer; transition: background .15s, color .15s; }
+  .cn-btn:first-child { border-radius: 999px 0 0 999px; } .cn-btn:last-child { border-radius: 0 999px 999px 0; } .cn-btn:only-child { border-radius: 999px; }
+  .cn-btn:hover { background: linear-gradient(rgba(var(--c), .18), rgba(var(--c), .18)), var(--panel2); color: var(--strong); }
   .cn-btn .ci-ic { width: 14px; height: 14px; fill: rgb(var(--c)); stroke: rgb(var(--c)); }
   .cn-arr { font-size: 18px; line-height: 1; color: var(--muted); margin-top: -2px; }
   @media (max-width: 560px) { .camp-h { gap: 4px 12px; } .camp-nav { margin: 2px 0 2px; } }
@@ -998,6 +998,13 @@
   #playerBody .back { display: none; }
   .maptabs button.on { color: #101010; background: var(--accent); font-weight: 600; }
   /* the Campaign button in the campaign's own colour (Fall orange, Winter blue …): filled on the campaign view, tinted on a map */
+  #campBody > .maptabs { flex-wrap: nowrap; gap: 10px; }
+  .mt-g { display: flex; flex: 1; gap: 3px; min-width: 0; }
+  .mt-g button { flex: 1; min-width: 0; height: 34px; padding: 0; border-radius: 0; font-size: 13px; }
+  .mt-g button:first-child { border-radius: 8px 0 0 8px; } .mt-g button:last-child { border-radius: 0 8px 8px 0; } .mt-g button:only-child { border-radius: 8px; }
+  #campBody > .maptabs .camp-chip { flex: none; height: 34px; padding: 0 14px; border-radius: 8px; }
+  @media (max-width: 900px) { #campBody > .maptabs { flex-wrap: wrap; gap: 8px; } .mt-g { flex: 1 1 26%; } }
+  @media (max-width: 600px) { #campBody > .maptabs .camp-chip { flex: 1 1 100%; } .mt-g { flex: 1 1 40%; } }
   .maptabs button.camp-chip { background: rgba(var(--c), .18); color: rgb(var(--c)); font-weight: 600; }
   .maptabs button.camp-chip:hover { background: rgba(var(--c), .3); color: rgb(var(--c)); }
   .maptabs button.camp-chip.on { background: rgb(var(--c)); color: #101010; }
@@ -3534,7 +3541,11 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const fake = []; fake[R.code] = p[1]; fake[R.tag] = p[2]; fake[R.name] = p[0];
     return row ? `<a href="#" class="plink" data-wr="${wr}">${who(row)}</a>` : who(fake); };
   const tabs = `<div class="maptabs"><button type="button" data-k="-1" class="camp-chip${k < 0 ? " on" : ""}" style="--c:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}">${esc(c.name)}</button>${
-    d.maps.map((mi, j) => { const dc = mapDiff(M.maps[mi]); return `<button type="button" data-k="${j}" class="${dc === "none" ? "" : `dc d-${dc}`}${k === j ? " on" : ""}" style="--dc:${DIFF[dc]}" title="${esc(M.maps[mi].name)}">${String(j + 1).padStart(2, "0")}</button>`; }).join("")}</div>`;
+    // maps of one difficulty side by side in one bar; the bars stretch to the row's end
+    d.maps.reduce((gs, mi, j) => { const dc = mapDiff(M.maps[mi]);
+      if (!gs.length || gs[gs.length - 1].dc !== dc) gs.push({dc, h: ""});
+      gs[gs.length - 1].h += `<button type="button" data-k="${j}" class="${dc === "none" ? "" : `dc d-${dc}`}${k === j ? " on" : ""}" style="--dc:${DIFF[dc]}" title="${esc(M.maps[mi].name)}">${String(j + 1).padStart(2, "0")}</button>`;
+      return gs; }, []).map(g => `<div class="mt-g">${g.h}</div>`).join("")}</div>`;
   let body;
   if (k < 0) {
     // with the country filter on: the selected countries' top 100 in this campaign, with each player's world campaign rank;
