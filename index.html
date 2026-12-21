@@ -747,6 +747,8 @@
   .maptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
   #setCard .set-card { margin: 14px 0 18px; }
   #setCard .sc-h { margin: 0 0 14px; font-size: 26px; }
+  /* the card keeps one height whichever cars are on: the three numbers share a row, so the body never outgrows the picture */
+  #setCard .set-card .mi-stats { grid-template-columns: repeat(3, minmax(0, max-content)); column-gap: 44px; }
   #setCard .sc-tabs { display: grid; grid-template-columns: 112px repeat(var(--n), minmax(0, 1fr)); gap: 3px; margin: 0 0 6px; }
   #setCard .sc-tabs button { height: 34px; border: 0; padding: 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
   #setCard .sc-camp { margin-right: 7px; border-radius: 8px; background: rgb(var(--c)); color: #101010; }
