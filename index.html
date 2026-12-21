@@ -1128,6 +1128,8 @@
   .cc-line { stroke: rgba(var(--ink), .32); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
   #tip .tt-h { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--strong); margin-bottom: 4px; }
   #tip .tt-h i { width: 8px; height: 8px; border-radius: 50%; }
+  #tip .tt-hv { justify-content: space-between; gap: 16px; } #tip .tt-hv b { font-variant-numeric: tabular-nums; }
+  #tip .tt-l { color: var(--text); line-height: 1.55; } #tip .tt-l div { white-space: nowrap; }
   #tip .tt-g { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 1px; }
   #tip .tt-g span { color: var(--muted); } #tip .tt-g b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   .cc-pt { fill: var(--text); stroke: var(--panel); stroke-width: 2; transition: r .15s; }
@@ -3368,13 +3370,15 @@ function playerBadges(r, hasTop, bestCi, topCamp) {
 // times), then the counts (WRs, top 3/10/100, best and average campaign rank,
 // most points); scrolls sideways when it doesn't fit. Each tile names itself on hover and opens its list.
 function playerTrophies(r, hasTop, bestCi, topCamp) {
-  const tile = (icon, bubble, label, view, extra = "") => `<button type="button" class="tro"${view ? ` data-view="${view}"` : " disabled"} data-tip="${esc(label)}" aria-label="${esc(label)}"${extra}>${icon}${bubble != null && bubble !== "" ? `<i class="tro-n">${bubble}</i>` : ""}</button>`;
+  // hover card: the title with the value beside it, then (for the podium places) the campaigns, one per line
+  const tipCard = (label, val, lines = []) => `<div class="tt-h tt-hv"><span>${esc(label)}</span><b>${val}</b></div>${lines.length ? `<div class="tt-l">${lines.map(l => `<div>${esc(l)}</div>`).join("")}</div>` : ""}`;
+  const tile = (icon, bubble, label, view, lines = [], val = bubble) => `<button type="button" class="tro"${view ? ` data-view="${view}"` : " disabled"} data-tip="${esc(label)}" data-tip-html="${esc(tipCard(label, val, lines))}" aria-label="${esc(label)}">${icon}${bubble != null && bubble !== "" ? `<i class="tro-n">${bubble}</i>` : ""}</button>`;
   const out = [], cr = r[R.cranks] || [];
   const PLACE = {1: ["#f2c94c", "#5a4300", "Campaign win"], 2: ["#d5dbe2", "#3d4550", "Campaign 2nd place"], 3: ["#d39a6a", "#4a2a12", "Campaign 3rd place"]};
   // a tile per place (1st, 2nd, 3rd) with how many times; the hover names the campaigns, a click lists them
   [1, 2, 3].forEach(n => { const at = M.campaigns.map((_, i) => i).filter(i => cr[i] === n).reverse(); if (!at.length) return;
     const [c1, c2, lab] = PLACE[n];
-    out.push(tile(coinIcon(n, c1, c2), "×" + at.length, `${lab}${at.length > 1 ? "s" : ""}: ${at.map(i => M.campaigns[i].name).join(", ")}`, `places:${n}`)); });
+    out.push(tile(coinIcon(n, c1, c2), "×" + at.length, `${lab}${at.length > 1 ? "s" : ""}`, `places:${n}`, at.map(i => M.campaigns[i].name), at.length)); });
   if (r[R.wr]) out.push(tile(BADGE_ICON.wr, fmt(r[R.wr]), `World record${r[R.wr] === 1 ? "" : "s"}`, hasTop ? "list:1" : null));
   if (r[R.t3]) out.push(tile(BADGE_ICON.t3, fmt(r[R.t3]), "Top 3 times", hasTop ? "list:3" : null));
   if (r[R.t10]) out.push(tile(BADGE_ICON.t10, fmt(r[R.t10]), "Top 10 times", hasTop ? "list:10" : null));
@@ -3382,7 +3386,7 @@ function playerTrophies(r, hasTop, bestCi, topCamp) {
   const best = r[R.best][0];
   if (best > 3) out.push(tile(BADGE_ICON.camp, "#" + fmt(best), "Best campaign rank", bestCi >= 0 ? `camp:${bestCi}` : null));
   if (r[R.best][2]) { const a = r[R.best][2]; out.push(tile(BADGE_ICON.avg, a < 100 ? a.toFixed(1) : fmt(a), `Average campaign rank (${campsPlayed(r)} campaigns)`, "scroll:pcamps")); }
-  if (r[R.camp][topCamp] > 0) out.push(tile(BADGE_ICON.most, "’" + (M.campaigns[topCamp].name.split(" ")[1] || "").slice(-2), `Most points: ${fmt(r[R.camp][topCamp])} in ${M.campaigns[topCamp].name}`, `camp:${topCamp}`));
+  if (r[R.camp][topCamp] > 0) out.push(tile(BADGE_ICON.most, "’" + (M.campaigns[topCamp].name.split(" ")[1] || "").slice(-2), "Most points", `camp:${topCamp}`, [M.campaigns[topCamp].name], fmt(r[R.camp][topCamp])));
   return out.length ? `<div class="tros">${out.join("")}</div>` : "";
 }
 // profile count columns: [position limit, heading]; 250-750 come from data/ph/<n>.json (PH_ROWS players per file)
