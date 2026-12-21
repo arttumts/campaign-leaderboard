@@ -980,7 +980,8 @@
   #campBody h2 { margin: 0 0 4px; font-size: 26px; }
   .camp-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .camp-top { min-height: 40px; margin-bottom: 14px; }
-  #playerNav { margin-left: auto; } #playerNav .camp-nav { margin-left: 0; } .pn-pos { color: var(--muted); font-weight: 500; }
+  #playerNav, .pf-nav { margin-left: auto; } .pf-nav .camp-nav { margin-left: 0; }
+  #playerNav .cn-btn, .pf-nav .cn-btn { --c: var(--ink); }   /* player buttons: a neutral hover */ #playerNav .camp-nav { margin-left: 0; } .pn-pos { color: var(--muted); font-weight: 500; }
   .pn-flag { display: inline-flex; } .pn-flag .flag { width: 18px; height: 13px; border-radius: 2px; margin: 0; }
   .pagetop { margin-bottom: 14px; } .tools > .homebtn { justify-self: start; align-self: start; width: auto; }
   .camp-top .backlink, .backlink.pillback { margin: 0; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--panel2);
@@ -2835,8 +2836,9 @@ function renderRanking() {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
   if (meterAnim) runMeterAnimation();
   meterAnim = null;
-  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => rankFilter ? playerPage(view[tr.dataset.i].r, {...rankFilter, pts: view[tr.dataset.i].s})
-    : openPlayer(view[tr.dataset.i].r, true, {rows: view.map(x => x.r), pos: view.map(x => x.pos)}));
+  const nav = {rows: view.map(x => x.r), pos: view.map(x => x.pos), pts: view.map(x => x.s)};
+  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => rankFilter ? playerPage(view[tr.dataset.i].r, {...rankFilter, pts: view[tr.dataset.i].s, nav})
+    : openPlayer(view[tr.dataset.i].r, true, nav));
 }
 
 // change in maps in the top 1000 over the last week (green +, red −; nothing when unchanged)
@@ -3199,6 +3201,10 @@ let rankFilter = null;
 // the player profile, as a page in place of the tab content
 // the list the profile was opened from (the ranking as it was sorted and filtered): previous / next player buttons
 let pnav = null;
+const pnavBar = (nav, r) => { const k = nav ? nav.rows.indexOf(r) : -1; if (k < 0) return "";
+  const nb = (j, dir) => { const x = nav.rows[j]; if (!x) return "";
+    return `<button type="button" class="cn-btn" data-pj="${j}">${dir < 0 ? `<span class="cn-arr">‹</span>` : ""}<span class="pn-pos">#${fmt(nav.pos[j])}</span><span class="pn-flag">${flag(x[R.code])}</span>${esc(x[R.name])}${dir > 0 ? `<span class="cn-arr">›</span>` : ""}</button>`; };
+  return `<div class="camp-nav">${nb(k - 1, -1)}${nb(k + 1, 1)}</div>`; };
 function openPlayer(r, push = true, nav = null) {
   pnav = nav && nav.rows.includes(r) ? nav : null;
   playerRow = r; pcSort = {k: "camp", dir: -1}; compSort = {k: "", dir: 1}; compFilter = {camp: "all", style: ""}; showPage("player");
@@ -3221,13 +3227,16 @@ async function playerPage(r, f, push = true) {
   scrollTo({top: 0});
   const B = $("campBody");
   const back = `<button type="button" class="backlink">${backHtml("Back")}</button>`;
-  const head = `${back}<div class="fhead"><div>${playerHead(r)}</div><button type="button" class="fullprof">View full profile →</button></div>
+  // previous / next player in the filtered ranking, with the same filter
+  const head = `<div class="camp-h camp-top">${back}<div class="pf-nav">${pnavBar(f.nav, r)}</div></div><div class="fhead"><div>${playerHead(r)}</div><button type="button" class="fullprof">View full profile →</button></div>
     <div class="pf-what">${f.picks.map(p => `<span class="pf-pick"${p.title ? ` title="${esc(p.title)}"` : ""}><em>${p.k}</em>${esc(p.txt)}</span>`).join("")}
       <span class="pf-n">${fmt(f.sel.length)} map${f.sel.length === 1 ? "" : "s"}</span></div>`;
   const wire = () => {
     B.querySelector(".fullprof").onclick = () => openPlayer(r);
     const nm = B.querySelector(".fhead h2"); if (nm) { nm.classList.add("tofull"); nm.title = "Full profile"; nm.onclick = () => openPlayer(r); }
-    B.querySelector(".backlink").onclick = () => { goBackToTab(); requestAnimationFrame(() => scrollTo({top: pfScroll})); }; };
+    B.querySelector(".backlink").onclick = () => { goBackToTab(); requestAnimationFrame(() => scrollTo({top: pfScroll})); };
+    B.querySelectorAll(".pf-nav [data-pj]").forEach(b => b.onclick = () => { const j = +b.dataset.pj;
+      playerPage(f.nav.rows[j], {...f, pts: f.nav.pts[j]}); }); };
   B.innerHTML = head + `<div class="muted">Loading …</div>`; wire();
   const cis = [...new Set(f.sel.map(mi => M.maps[mi].c))];
   let ds;
@@ -3436,9 +3445,7 @@ function playerMain() {
     ${campChartHtml(r)}${styles}${latestTop10(r)}${campTable}`;
   drawCampChart(r);
   // previous / next player in the list the profile came from
-  const k = pnav ? pnav.rows.indexOf(r) : -1, nb = (j, dir) => { const x = pnav.rows[j]; if (!x) return "";
-    return `<button type="button" class="cn-btn" data-pj="${j}">${dir < 0 ? `<span class="cn-arr">‹</span>` : ""}<span class="pn-pos">#${fmt(pnav.pos[j])}</span><span class="pn-flag">${flag(x[R.code])}</span>${esc(x[R.name])}${dir > 0 ? `<span class="cn-arr">›</span>` : ""}</button>`; };
-  $("playerNav").innerHTML = k >= 0 ? `<div class="camp-nav">${nb(k - 1, -1)}${nb(k + 1, 1)}</div>` : "";
+  $("playerNav").innerHTML = pnavBar(pnav, r);
   $("playerNav").querySelectorAll("[data-pj]").forEach(b => b.onclick = () => openPlayer(pnav.rows[+b.dataset.pj], true, pnav));
   $("playerBody").querySelectorAll("[data-cc]").forEach(b => b.onclick = () => { pcMode = b.dataset.cc;
     try { localStorage.setItem("pcChart", pcMode); } catch (e) {}
