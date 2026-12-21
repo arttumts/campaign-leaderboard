@@ -3226,7 +3226,7 @@ async function playerPage(r, f, push = true) {
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
   scrollTo({top: 0});
   const B = $("campBody");
-  const back = `<button type="button" class="backlink">${backHtml("Back")}</button>`;
+  const back = `<button type="button" class="backlink">${backHtml(f.backLabel || "Back")}</button>`;
   // previous / next player in the filtered ranking, with the same filter
   const head = `<div class="camp-h camp-top">${back}<div class="pf-nav">${pnavBar(f.nav, r)}</div></div><div class="fhead"><div>${playerHead(r)}</div><button type="button" class="fullprof">View full profile →</button></div>
     <div class="pf-what">${f.picks.map(p => `<span class="pf-pick"${p.title ? ` title="${esc(p.title)}"` : ""}><em>${p.k}</em>${esc(p.txt)}</span>`).join("")}
@@ -3234,7 +3234,7 @@ async function playerPage(r, f, push = true) {
   const wire = () => {
     B.querySelector(".fullprof").onclick = () => openPlayer(r);
     const nm = B.querySelector(".fhead h2"); if (nm) { nm.classList.add("tofull"); nm.title = "Full profile"; nm.onclick = () => openPlayer(r); }
-    B.querySelector(".backlink").onclick = () => { goBackToTab(); requestAnimationFrame(() => scrollTo({top: pfScroll})); };
+    B.querySelector(".backlink").onclick = () => { if (f.back) return f.back(); goBackToTab(); requestAnimationFrame(() => scrollTo({top: pfScroll})); };
     B.querySelectorAll(".pf-nav [data-pj]").forEach(b => b.onclick = () => { const j = +b.dataset.pj;
       playerPage(f.nav.rows[j], {...f, pts: f.nav.pts[j]}); }); };
   B.innerHTML = head + `<div class="muted">Loading …</div>`; wire();
@@ -3772,9 +3772,9 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const topTitle = !byCountry ? "Campaign top 100" : cst.mode === "exclude" ? "Campaign top 100 <span class=\"muted\" style=\"font-weight:400;font-size:13px\">· countries excluded</span>"
       : `${cname ? esc(cname) : `${cst.set.size} countries`} <span class="muted" style="font-weight:400;font-size:13px">· top 100 in this campaign</span>`;
     const ctryRow = (r, i) => { const cr = r[R.cranks]?.[ci] ?? 0;
-          return `<tr><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td><a href="#" class="plink" data-wr="${r[R.rank]}">${who(r)}</a></td>
+          return `<tr class="click" data-wr="${r[R.rank]}" data-pos="${i + 1}" data-pts="${r[R.camp][ci]}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td><a href="#" class="plink" data-wr="${r[R.rank]}">${who(r)}</a></td>
             <td class="num muted">${cr ? "#" + fmt(cr) : dash}</td><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${fmt(r[R.camp][ci])}</td></tr>`; };
-    const campRow = ([wr, pts, cr]) => `<tr><td class="num ${rkc(cr)}">${cr}</td><td>${person(wr)}</td><td class="num ${rkc(cr)}">${fmt(pts)}</td></tr>`;
+    const campRow = ([wr, pts, cr]) => `<tr class="click" data-wr="${wr}" data-pos="${cr}" data-pts="${pts}"><td class="num ${rkc(cr)}">${cr}</td><td>${person(wr)}</td><td class="num ${rkc(cr)}">${fmt(pts)}</td></tr>`;
     const campAll = () => [...(d.top || []), ...(d.topMore || [])];
     const topRows = byCountry ? ctop.map(ctryRow).join("") : campAll().slice(0, nShow).map(campRow).join("");
     // more rows to show: the country list from the loaded players, the world list up to the campaign top 1000
@@ -3847,6 +3847,15 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const rowOf = wr => TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr);
   B.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation();
     const row = rowOf(+a.dataset.wr); if (row) openPlayer(row); });
+  // Campaign TOP 100: a row (not the name, which opens the profile) opens the player's results in this campaign, with
+  // previous / next buttons through the rows shown
+  const ctb = B.querySelector("table.ctop tbody");
+  if (ctb) ctb.onclick = e => { if (e.target.closest("a")) return; const tr = e.target.closest("tr[data-wr]"); if (!tr) return;
+    const trs = [...ctb.querySelectorAll("tr[data-wr]")].map(t => ({r: rowOf(+t.dataset.wr), pos: +t.dataset.pos, s: +t.dataset.pts})).filter(x => x.r);
+    const me = rowOf(+tr.dataset.wr); if (!me) return;
+    const nav = {rows: trs.map(x => x.r), pos: trs.map(x => x.pos), pts: trs.map(x => x.s)};
+    const y0 = scrollY, back = () => { openCampaign(ci); requestAnimationFrame(() => scrollTo({top: y0})); };
+    playerPage(me, {sel: M.maps.map((m, i) => m.c === ci ? i : -1).filter(i => i >= 0), picks: [{k: "Campaign", txt: M.campaigns[ci].name}], pts: +tr.dataset.pts, nav, back, backLabel: M.campaigns[ci].name}); };
   // the card's top 5: a row opens that player's results in this campaign (the name itself opens their profile)
   B.querySelectorAll(".campinfo .ci-top li[data-wr]").forEach(li => { const row = rowOf(+li.dataset.wr); if (!row) return;
     li.classList.add("click"); li.onclick = () => { openPlayer(row); playerCampaign(ci); }; });
