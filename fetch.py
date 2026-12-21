@@ -302,12 +302,12 @@ def all_sets(campaigns, extra):
     return [(OUT, campaigns)] + [(OUT / "x" / k, cs) for k, cs in extra.items() if cs]
 
 
-def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags=None):
+def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags=None, ech=None):
     """Build every set; returns the seasonal meta and the accounts any set shows (for display names)."""
     meta, wanted, seen = None, [], set()
     for out, cs in all_sets(campaigns, extra):
         m, w = build(cs, map_states, acc["ids"], acc["zones"], countries, names, generated, now, mapinfo, tmx, tags,
-                     out=out, snap="mapcount_hist" if out == OUT else f"mapcount_hist_{out.name}")
+                     out=out, ech=ech, snap="mapcount_hist" if out == OUT else f"mapcount_hist_{out.name}")
         meta = meta or m
         wanted += [a for a in w if a not in seen]
         seen.update(w)
@@ -590,6 +590,39 @@ def zone_countries(api):
     return result
 
 
+ECH_PER_RUN = int(os.getenv("ECH_PER_RUN", "200"))    # trophy requests per daily/weekly run (100 players each)
+ECH_MAX_AGE = 7 * 86400
+
+
+def update_echelons(api, account_ids, now):
+    """Trophy echelons (0-9) from Nadeo's player trophy endpoint, 100 players a request: players never fetched first,
+    then the oldest; each refreshed after a week. state/echelons.json.gz: {accountId: [echelon, fetched at]}"""
+    path = STATE / "echelons.json.gz"
+    ech = load_json(path, {})
+    if not (RANKS in ("top100", "all") or os.getenv("ECHELON") == "1"):
+        return ech
+    due = [a for a in account_ids if now - ech.get(a, [0, 0])[1] > ECH_MAX_AGE]
+    due.sort(key=lambda a: ech.get(a, [0, 0])[1])
+    due = due[: ECH_PER_RUN * 100]
+    print(f"Fetching trophy echelons for {len(due)} players …", flush=True)
+    got = 0
+    try:
+        for i in range(0, len(due), 100):
+            if api.requests + 1 > MAX_REQUESTS:
+                break
+            chunk = due[i:i + 100]
+            res = api.get(f"{LIVE}/api/token/leaderboard/trophy/player", body={"listPlayer": [{"accountId": a} for a in chunk]})
+            for p in res.get("rankings", []):
+                if p.get("accountId") and p.get("echelon") is not None:
+                    ech[p["accountId"]] = [int(p["echelon"]), int(now)]
+                    got += 1
+    except requests.HTTPError as e:
+        print(f"  trophy request failed ({e}), the rest waits for the next run", flush=True)
+    save_json(path, ech, compress=True)
+    print(f"  {got} echelons updated, {len(ech)} known", flush=True)
+    return ech
+
+
 def display_names(account_ids):
     path = STATE / "names.json.gz"
     names = load_json(path, {})
@@ -630,7 +663,7 @@ def merged_entries(state):
 
 
 def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now, mapinfo=None, tmx=None, tags=None,
-          out=OUT, snap="mapcount_hist"):
+          out=OUT, snap="mapcount_hist", ech=None):
     videos = load_json(STATE / "youtube.json", {"videos": {}})["videos"]
     mapinfo = mapinfo or {}
     tmx = tmx or {"maps": {}, "tags": {}}
@@ -827,7 +860,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
              crank or 0, (tags or {}).get(aid, ""), top100.get(i, []), camp_rank[i].tolist(),
              base64.b64encode(map_bits[i].tobytes()).decode(), int(stats["t3"][i]), int(maps_delta[i]),
              # short, stable player id for links (first 10 hex digits of the account id), so a link survives rank and name changes
-             aid.replace("-", "")[:10], camp_delta_row(i)]
+             aid.replace("-", "")[:10], camp_delta_row(i),
+             # trophy echelon (0-9), shown on the profile; None until fetched
+             (ech or {}).get(aid, [None])[0]]
         return r
 
     by_country = {}
@@ -1484,7 +1519,8 @@ def wr_only():
     countries, tmx = zone_countries(None), load_json(STATE / "tmx.json", {})
     _, wanted = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx)
     names = display_names(wanted)          # names for WR holders that aren't on the site yet
-    build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx)
+    build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx,
+              ech=load_json(STATE / "echelons.json.gz", {}))
     meta = load_json(OUT / "meta.json", {})
     print(f"WR videos matched: {sum(1 for m in meta.get('maps', []) if m.get('yt'))}/{len(meta.get('maps', []))} maps.", flush=True)
     print(f"Done ({api.requests} Nadeo requests).", flush=True)
@@ -1667,8 +1703,9 @@ def main():
     acc = {"ids": accounts.ids, "zones": accounts.zones}
     _, wanted = build_all(campaigns, extra, map_states, acc, countries, names, "", now, mapinfo, tmx)
     names = display_names(wanted)
+    ech = update_echelons(api, wanted, now)
     generated = datetime.now(timezone.utc).isoformat(timespec="minutes")
-    meta, _ = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx)
+    meta, _ = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, ech=ech)
     print(f"Done: {meta['players']} players with points, {len(meta['countries'])} countries.", flush=True)
     write_status(campaigns, extra_maps, map_states, now, t_start, {
         "mode": RANKS or "default", "segments": got, "due": len(jobs), "requests": api.requests, "budgetHit": budget_hit})
