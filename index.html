@@ -974,11 +974,13 @@
   .st-q svg { width: 16px; height: 16px; display: block; }
   .st-q:hover, .st-q:focus-visible { color: var(--text); }
   .statfull { table-layout: fixed; } .statfull .c-n { width: 60px; } .statfull .c-v { width: 190px; }
-  .backlink { background: none; border: 0; padding: 4px 0; margin: 2px 0 10px; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; }
-  .backlink:hover { color: var(--text); }
+  .backlink { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; margin: 0 0 14px; border: 0; border-radius: 999px;
+    background: var(--panel2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+  .backlink:hover { background: rgba(var(--ink), .08); color: var(--strong); }
   #campBody h2 { margin: 0 0 4px; font-size: 26px; }
   .camp-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .camp-top { min-height: 40px; margin-bottom: 14px; }
+  #playerNav { margin-left: auto; } #playerNav .camp-nav { margin-left: 0; } .pn-pos { color: var(--muted); font-weight: 500; }
   .pagetop { margin-bottom: 14px; } .tools > .homebtn { justify-self: start; align-self: start; width: auto; }
   .camp-top .backlink, .backlink.pillback { margin: 0; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--panel2);
     color: var(--text); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
@@ -1458,7 +1460,7 @@
   </section>
 
   <section id="campview" class="hidden"><div id="campBody"></div>
-    <div id="playerPage" hidden><button type="button" class="backlink" id="playerBackLink"></button><div id="playerBody"></div></div></section>
+    <div id="playerPage" hidden><div class="camp-h camp-top"><button type="button" class="backlink" id="playerBackLink"></button><div id="playerNav"></div></div><div id="playerBody"></div></div></section>
   <section id="countries" class="hidden">
     <div class="tools"><div id="ctryCampMS"></div><div id="ctryStyleMS"></div><select id="ctryTop" aria-label="Players counted"><option value="0">All players</option><option value="5">Top 5 players</option><option value="10">Top 10 players</option><option value="25">Top 25 players</option><option value="50">Top 50 players</option><option value="100">Top 100 players</option></select><span class="push-right"></span><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select></div>
     <div class="wrap"><table id="countryTable"></table></div></section>
@@ -2128,6 +2130,8 @@ function showTab(tab) {
 }
 // pages that take the place of the tab content: "camp" (campaign), "pf" (filtered player), "player" (player profile)
 const backLabel = () => `← ${$("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? "Ranking"}`;
+// a back button's inside: the ‹ arrow of the previous / next bars, then the label (without the old ← )
+const backHtml = (label = backLabel()) => `<span class="cn-arr">‹</span>${esc(label.replace(/^← /, ""))}`;
 function showPage(kind) {
   document.querySelectorAll("dialog[open]").forEach(dl => dl.close());
   TABS.forEach(id => $(id).classList.add("hidden"));
@@ -2830,7 +2834,8 @@ function renderRanking() {
     sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
   if (meterAnim) runMeterAnimation();
   meterAnim = null;
-  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => rankFilter ? playerPage(view[tr.dataset.i].r, {...rankFilter, pts: view[tr.dataset.i].s}) : openPlayer(view[tr.dataset.i].r));
+  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => rankFilter ? playerPage(view[tr.dataset.i].r, {...rankFilter, pts: view[tr.dataset.i].s})
+    : openPlayer(view[tr.dataset.i].r, true, {rows: view.map(x => x.r), pos: view.map(x => x.pos)}));
 }
 
 // change in maps in the top 1000 over the last week (green +, red −; nothing when unchanged)
@@ -2951,7 +2956,7 @@ function openUpcoming(push = true) {
   showPage("camp");
   if (location.hash !== "#upcoming") try { history[push ? "pushState" : "replaceState"](null, "", "#upcoming"); } catch (e) {}
   const B = $("campBody"), col = SEASON_RGB[u.key] || "143, 220, 198";
-  B.innerHTML = `<button type="button" class="backlink">${backLabel()}</button><div class="camp-h"><h2>${esc(u.name)}</h2>${campNav(u.prev, true)}</div>
+  B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div class="camp-h"><h2>${esc(u.name)}</h2>${campNav(u.prev, true)}</div>
     <div class="mapinfo campinfo up-card" style="--cc:${col}">
       <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[u.key] ?? SEASON_ART.fall).src}"></div>
       <div class="mi-body">
@@ -3191,13 +3196,16 @@ let playerRow = null, pcSort = {k: "camp", dir: -1}, compSort = {k: "", dir: 1},
 
 let rankFilter = null;
 // the player profile, as a page in place of the tab content
-function openPlayer(r, push = true) {
+// the list the profile was opened from (the ranking as it was sorted and filtered): previous / next player buttons
+let pnav = null;
+function openPlayer(r, push = true, nav = null) {
+  pnav = nav && nav.rows.includes(r) ? nav : null;
   playerRow = r; pcSort = {k: "camp", dir: -1}; compSort = {k: "", dir: 1}; compFilter = {camp: "all", style: ""}; showPage("player");
   const hash = playerHash(r);
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
   playerMain(); scrollTo({top: 0});
 }
-const resetBackLink = () => { const b = $("playerBackLink"); b.textContent = backLabel(); b.onclick = goBackToTab; };
+const resetBackLink = () => { const b = $("playerBackLink"); b.innerHTML = backHtml(); b.onclick = goBackToTab; };
 
 // the player's results on only the maps matching the ranking filters (style or campaign), as a page in place of the
 // tab content (like the campaign page), with a button for the full profile
@@ -3211,7 +3219,7 @@ async function playerPage(r, f, push = true) {
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
   scrollTo({top: 0});
   const B = $("campBody");
-  const back = `<button type="button" class="backlink">← Back</button>`;
+  const back = `<button type="button" class="backlink">${backHtml("Back")}</button>`;
   const head = `${back}<div class="fhead"><div>${playerHead(r)}</div><button type="button" class="fullprof">View full profile →</button></div>
     <div class="pf-what">${f.picks.map(p => `<span class="pf-pick"${p.title ? ` title="${esc(p.title)}"` : ""}><em>${p.k}</em>${esc(p.txt)}</span>`).join("")}
       <span class="pf-n">${fmt(f.sel.length)} map${f.sel.length === 1 ? "" : "s"}</span></div>`;
@@ -3426,6 +3434,11 @@ function playerMain() {
   $("playerBody").innerHTML = `${playerHead(r, true, playerBadges(r, hasTop, bestCi, topCamp))}
     ${campChartHtml(r)}${styles}${latestTop10(r)}${campTable}`;
   drawCampChart(r);
+  // previous / next player in the list the profile came from
+  const k = pnav ? pnav.rows.indexOf(r) : -1, nb = (j, dir) => { const x = pnav.rows[j]; if (!x) return "";
+    return `<button type="button" class="cn-btn" data-pj="${j}">${dir < 0 ? `<span class="cn-arr">‹</span>` : ""}<span class="pn-pos">#${fmt(pnav.pos[j])}</span>${esc(x[R.name])}${dir > 0 ? `<span class="cn-arr">›</span>` : ""}</button>`; };
+  $("playerNav").innerHTML = k >= 0 ? `<div class="camp-nav">${nb(k - 1, -1)}${nb(k + 1, 1)}</div>` : "";
+  $("playerNav").querySelectorAll("[data-pj]").forEach(b => b.onclick = () => openPlayer(pnav.rows[+b.dataset.pj], true, pnav));
   $("playerBody").querySelectorAll("[data-cc]").forEach(b => b.onclick = () => { pcMode = b.dataset.cc;
     try { localStorage.setItem("pcChart", pcMode); } catch (e) {}
     $("playerBody").querySelectorAll("[data-cc]").forEach(x => x.classList.toggle("on", x === b));
@@ -3465,7 +3478,7 @@ const campThumb = ci => SET ? mapThumb(M.maps.find(m => m.c === ci) || {})
 
 const backBtn = `<button type="button" class="back">${ARROW}Back</button>`;
 // sub-views (lists, one campaign): the page's back link returns to the profile instead of the tab
-const wireBack = () => { const b = $("playerBackLink"); b.textContent = "← Profile"; b.onclick = playerMain; scrollTo({top: 0}); };
+const wireBack = () => { const b = $("playerBackLink"); b.innerHTML = backHtml("Profile"); b.onclick = playerMain; $("playerNav").innerHTML = ""; scrollTo({top: 0}); };
 
 // every map where the player has a time in the top `lim` (1 = world records)
 // the campaigns the player finished 1st, 2nd or 3rd in; a row opens that campaign's maps
@@ -3689,7 +3702,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const c = M.campaigns[ci], seq = ++campSeq, body0 = $("campBody");
   const wasOpen = !$("campview").classList.contains("hidden") && $("campview").dataset.kind === "camp";
   showPage("camp");
-  const back = SOLO ? "" : `<button type="button" class="backlink"><span class="cn-arr">‹</span>${backLabel().replace(/^← /, "")}</button>`;     // Learn / Training: the campaign page is the page
+  const back = SOLO ? "" : `<button type="button" class="backlink">${backHtml()}</button>`;     // Learn / Training: the campaign page is the page
   if (!wasOpen) body0.innerHTML = `${back}<h2>${campTitle(c)}</h2>${SK_PAGE}`;
   let d;
   try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
@@ -4507,7 +4520,7 @@ function openStat(id, push = true) {
   const hash = `#stat=${id}`;
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
   const B = $("campBody");
-  B.innerHTML = `<button type="button" class="backlink">${backLabel()}</button><h2>${st.title}</h2>
+  B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><h2>${st.title}</h2>
     <div class="muted" style="margin-bottom:6px">${[st.sub, $("statsNote").textContent.replace(/^Stats for /, "").replace(/\.$/, "")].filter(Boolean).map(esc).join(" · ")}</div>
     <div class="wrap"><table class="ptable statfull"><colgroup><col class="c-n"><col><col class="c-v"></colgroup>
     <thead><tr><th class="num">#</th><th>Player</th><th class="num">${st.col}</th></tr></thead><tbody>${st.items.map((it, i) =>
