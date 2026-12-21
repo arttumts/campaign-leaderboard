@@ -781,6 +781,39 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         cutoff = time.strftime("%Y-%m-%d", time.gmtime(now - 9 * 86400))
         save_json(STATE / f"{snap}.json.gz", {d: v for d, v in hist.items() if d >= cutoff}, compress=True)
 
+    # the same per campaign ({day: {account: {campaign index: maps}}}), so the site can show the change with a campaign
+    # filter on. None (not shown) until a snapshot from a week ago exists.
+    camp_maps = np.zeros((n_acc, n_camp), np.int32)
+    for mi, me in enumerate(map_entries):
+        if me is not None:
+            np.add.at(camp_maps, (me[0], maps_out[mi]["c"]), 1)
+    hist_c = load_json(STATE / f"{snap}_camp.json.gz", {})
+    base_c_day = min((d for d in hist_c if week_ago <= d < day), default=None)
+    camp_delta = None
+    if base_c_day:
+        aidx = {aid: i for i, aid in enumerate(account_ids)}
+        base_arr = np.zeros((n_acc, n_camp), np.int32)
+        for aid, per in hist_c[base_c_day].items():
+            i = aidx.get(aid)
+            if i is not None:
+                for ci, n in per.items():
+                    if int(ci) < n_camp:
+                        base_arr[i, int(ci)] = n
+        camp_delta = camp_maps - base_arr
+    if WRITE_SNAPSHOT:
+        snap_c = {}
+        for i, ci in zip(*np.nonzero(camp_maps)):
+            snap_c.setdefault(account_ids[i], {})[str(int(ci))] = int(camp_maps[i, ci])
+        hist_c[day] = snap_c
+        save_json(STATE / f"{snap}_camp.json.gz", {d: v for d, v in hist_c.items() if d >= cutoff}, compress=True)
+
+    def camp_delta_row(i):
+        """[campaign, change, campaign, change, …] for the campaigns whose count changed; None without a base"""
+        if camp_delta is None:
+            return None
+        nz = np.nonzero(camp_delta[i])[0]
+        return [x for ci in nz for x in (int(ci), int(camp_delta[i, ci]))]
+
     def row(i, crank=None):
         aid = account_ids[i]
         name, code = zone_info[i]
@@ -794,7 +827,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
              crank or 0, (tags or {}).get(aid, ""), top100.get(i, []), camp_rank[i].tolist(),
              base64.b64encode(map_bits[i].tobytes()).decode(), int(stats["t3"][i]), int(maps_delta[i]),
              # short, stable player id for links (first 10 hex digits of the account id), so a link survives rank and name changes
-             aid.replace("-", "")[:10]]
+             aid.replace("-", "")[:10], camp_delta_row(i)]
         return r
 
     by_country = {}

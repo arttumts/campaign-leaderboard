@@ -1466,7 +1466,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18, id: 19};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18, id: 19, dmc: 20};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -2744,7 +2744,7 @@ function renderRanking() {
         <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
         ${single ? `<td class="num">${x.t25 || dash}</td>` : `<td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, avgNeed, avgUnit)}</td>`}
         <td class="num"><span class="compcell">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(M.depth)}`, meterAnim === "zero" ? 0 : null, selN, compMode === "count")}${
-          sel ? "" : weekDelta(r)}</span></td></tr>`; }).join("")}</tbody>`;
+          !sel ? weekDelta(r) : campOn && !styleOn ? weekDelta(r, camps) : ""}</span></td></tr>`; }).join("")}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("[data-cmode]").forEach(b => b.onclick = e => { e.stopPropagation();
     compMode = b.dataset.cmode; try { localStorage.setItem("compMode", compMode); } catch (e2) {} renderRanking(); });
@@ -2756,7 +2756,9 @@ function renderRanking() {
 }
 
 // change in maps in the top 1000 over the last week (green +, red −; nothing when unchanged)
-const weekDelta = r => { const d = r[R.dm] || 0;
+// with a campaign filter (camps = which campaigns count), the change in those campaigns' maps; none until the data has it
+const weekDelta = (r, camps = null) => { let d = r[R.dm] || 0;
+  if (camps) { const c = r[R.dmc]; if (!c) return ""; d = 0; for (let j = 0; j < c.length; j += 2) if (camps[c[j]]) d += c[j + 1]; }
   return `<span class="wdelta ${d > 0 ? "up" : d < 0 ? "down" : ""}"${d ? ` data-tip="${d > 0 ? "+" : "−"}${Math.abs(d)} map${Math.abs(d) === 1 ? "" : "s"} in the top ${fmt(M.depth)} this week"` : ""}>${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</span>`; };
 // points for one map position (same formula as fetch.py)
 const mapPts = p => { if (p <= 10) return 40000 / p; const t = Math.ceil(Math.log10(p));
