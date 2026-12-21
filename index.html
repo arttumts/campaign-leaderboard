@@ -3383,13 +3383,16 @@ function drawCampChart(r) {
   const W = box.clientWidth, h = 244, pl = 52, pr = 18, top = 14, pt = 36, pb = 34, iw = W - pl - pr, ih = h - pt - pb;
   const pts = r[R.camp], rks = r[R.cranks] || [], N = M.campaigns.length, byRank = pcMode === "rank";
   const val = i => byRank ? rks[i] || 0 : pts[i] || 0;
-  const maxRk = Math.max(10, ...M.campaigns.map((_, i) => rks[i] || 0)), rkTop = Math.pow(10, Math.ceil(Math.log10(maxRk)));
+  // rank axis (log): from #1 down to a little past the player's worst campaign, so the curve fills the height
+  const maxRk = Math.max(3, ...M.campaigns.map((_, i) => rks[i] || 0)), rkTop = maxRk * 1.35;
   // points axis: the smallest round step (1, 2, 2.5 or 5 × a power of ten) that covers the best campaign in 5 steps or fewer
   const maxP = Math.max(1, ...pts), mag = Math.pow(10, Math.floor(Math.log10(maxP / 5)));
   const stepP = [1, 2, 2.5, 5, 10].map(f => f * mag).find(st => Math.ceil(maxP / st) <= 5), topP = Math.ceil(maxP / stepP) * stepP;
   const y = v => byRank ? pt + Math.log10(v) / Math.log10(rkTop) * ih : pt + ih - v / topP * ih;
   const x = i => pl + (N > 1 ? i * iw / (N - 1) : iw / 2);
-  const ticks = byRank ? [1, 10, 100, 1000, 10000].filter(v => v <= rkTop) : Array.from({length: Math.round(topP / stepP) + 1}, (_, k) => k * stepP);
+  // rank ticks: #1, #2, #5, #10, #20 for a short range; powers of ten once it spans more (closer ticks would crowd)
+  const rkTicks = () => rkTop < 30 ? [1, 2, 5, 10, 20].filter(v => v <= rkTop) : [1, 10, 100, 1000, 10000].filter(v => v <= rkTop);
+  const ticks = byRank ? rkTicks() : Array.from({length: Math.round(topP / stepP) + 1}, (_, k) => k * stepP);
   const tickLab = v => byRank ? "#" + fmt(v) : v >= 1000 ? fmt(v / 1000) + "k" : fmt(v);
   const grid = ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="cc-grid"/><text x="${pl - 10}" y="${y(v) + 4}" text-anchor="end" class="cc-tick">${tickLab(v)}</text>`).join("");
   // runs of campaigns with a value (the line breaks over a gap), drawn as a smooth monotone curve: it bends between
