@@ -2729,8 +2729,10 @@ const tmioPath = c => SET === "training" ? "25/103110" : !c?.id ? "" : SET === "
   : SET === "learn" ? `learn/${encodeURIComponent(c.id)}` : `seasonal/${encodeURIComponent(c.id)}`;
 // a YouTube playlist of every map's WR for the sets that have one (Training)
 const SET_PLAYLIST = {training: "https://www.youtube.com/playlist?list=PLmaxLy04iiBk6h7xxJ1rDSG1YN3abtK2N"};
-// Discovery WR video playlists per car (filled in when the owner sends the links)
-const DISC_PLAYLIST = {snow: "", rally: "", desert: ""};
+// Discovery WR video playlists per car
+const DISC_PLAYLIST = {snow: "https://www.youtube.com/playlist?list=PLmaxLy04iiBmA2KORqxj6uOSejUNmQwYj",
+  rally: "https://www.youtube.com/playlist?list=PLmaxLy04iiBlmYznMzmRn1tbzCDqr29J-",
+  desert: "https://www.youtube.com/playlist?list=PLmaxLy04iiBkBV8OzxGKO6uvBLkZpPAfa"};
 // "Next update in …" on the campaign page. The running campaign (and Learn) is fetched every hour, the others
 // in the nightly run (00:17 UTC, Sunday's at 22:17 UTC). GitHub starts scheduled runs late, often by 30-45 min, so
 // the times are estimates: the hourly one counts from the last fetch, the nightly one from the schedule + 40 min.
