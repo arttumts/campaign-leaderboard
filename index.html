@@ -1541,6 +1541,25 @@ const KNOWN_PLAYERS = ["WirtualTM", "Spammiej", "Pug_TM", "Nikolech", "Zypher.TM
 // search box: shows "Search"; when focused, "Search" slides up and away and a random example name
 // ("e.g. WirtualTM") slides in from below; on blur the example slides up and "Search" comes back from below.
 // The hint hides while there is text in the box.
+// the visitor's country, from the device's time zone (or the browser language's region as a fallback); nothing is sent anywhere
+const TZ_CC = {"Europe/Helsinki": "fi", "Europe/Stockholm": "se", "Europe/Oslo": "no", "Europe/Copenhagen": "dk", "Atlantic/Reykjavik": "is",
+  "Europe/Berlin": "de", "Europe/Paris": "fr", "Europe/London": "gb", "Europe/Amsterdam": "nl", "Europe/Brussels": "be", "Europe/Luxembourg": "lu",
+  "Europe/Warsaw": "pl", "Europe/Prague": "cz", "Europe/Bratislava": "sk", "Europe/Vienna": "at", "Europe/Zurich": "ch", "Europe/Budapest": "hu",
+  "Europe/Madrid": "es", "Europe/Lisbon": "pt", "Europe/Rome": "it", "Europe/Dublin": "ie", "Europe/Tallinn": "ee", "Europe/Riga": "lv",
+  "Europe/Vilnius": "lt", "Europe/Zagreb": "hr", "Europe/Ljubljana": "si", "Europe/Belgrade": "rs", "Europe/Bucharest": "ro", "Europe/Sofia": "bg",
+  "Europe/Athens": "gr", "Europe/Istanbul": "tr", "Europe/Kyiv": "ua", "Europe/Kiev": "ua", "Europe/Malta": "mt", "Asia/Jerusalem": "il",
+  "America/New_York": "us", "America/Chicago": "us", "America/Denver": "us", "America/Phoenix": "us", "America/Los_Angeles": "us",
+  "America/Anchorage": "us", "Pacific/Honolulu": "us", "America/Detroit": "us", "America/Indiana/Indianapolis": "us", "America/Boise": "us",
+  "America/Toronto": "ca", "America/Vancouver": "ca", "America/Edmonton": "ca", "America/Winnipeg": "ca", "America/Halifax": "ca",
+  "America/St_Johns": "ca", "America/Regina": "ca", "America/Montreal": "ca", "America/Mexico_City": "mx", "America/Sao_Paulo": "br",
+  "America/Argentina/Buenos_Aires": "ar", "America/Buenos_Aires": "ar", "America/Santiago": "cl", "America/Bogota": "co", "America/Lima": "pe",
+  "Australia/Sydney": "au", "Australia/Melbourne": "au", "Australia/Brisbane": "au", "Australia/Perth": "au", "Australia/Adelaide": "au",
+  "Australia/Hobart": "au", "Australia/Darwin": "au", "Pacific/Auckland": "nz", "Asia/Tokyo": "jp", "Asia/Seoul": "kr", "Asia/Shanghai": "cn",
+  "Asia/Hong_Kong": "hk", "Asia/Taipei": "tw", "Asia/Singapore": "sg", "Asia/Kuala_Lumpur": "my", "Asia/Manila": "ph", "Asia/Bangkok": "th",
+  "Asia/Jakarta": "id", "Asia/Kolkata": "in", "Asia/Calcutta": "in", "Asia/Dubai": "ae", "Africa/Johannesburg": "za", "Africa/Casablanca": "ma"};
+const visitorCountry = () => { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (TZ_CC[tz]) return TZ_CC[tz]; } catch (e) {}
+  for (const l of navigator.languages || []) { const m = /-([A-Za-z]{2})$/.exec(l); if (m && !/^(US|GB)$/i.test(m[1])) return m[1].toLowerCase(); }
+  return null; };
 function setSearchHint() {
   const q = $("q"), A = $("qphA"), B = $("qphB"), ph = q.parentElement.querySelector(".qph");
   const finns = TOP.filter(r => r[R.code] === "fi").slice(0, 10);   // + Finland's top 10
@@ -1561,8 +1580,12 @@ function setSearchHint() {
     inn.style.transition = ""; inn.style.transform = CENTER; inn.style.opacity = 1;
     out.style.transform = UP; out.style.opacity = 0; };
   const sync = () => ph.classList.toggle("gone", q.value !== "");
+  // the first example is one of the visitor's own country's top 10 (when it has players); after that any name from the pool
+  const cc = visitorCountry();
+  let own = cc && cc !== "ru" ? TOP.filter(r => r[R.code] === cc).slice(0, 10).map(r => r[R.name]).filter(Boolean) : [];
   q.addEventListener("focus", () => {
-    const ok = pool.filter(fits), list = ok.length ? ok : pool;
+    const mine = own.filter(fits); own = [];
+    const ok = mine.length ? mine : pool.filter(fits), list = ok.length ? ok : pool;
     B.textContent = `e.g. ${list[Math.floor(Math.random() * list.length)]}`;
     swap(A, B); });
   q.addEventListener("blur", () => swap(B, A));
