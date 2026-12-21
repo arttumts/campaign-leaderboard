@@ -1,0 +1,29 @@
+name: Probe trophies
+
+# Manual one-off: tries Nadeo's player trophy endpoint (echelon) on a map's top players (Actions → Probe trophies).
+on:
+  workflow_dispatch:
+    inputs:
+      uid:
+        description: "Map UID (empty: the current campaign's first map)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pillow
+      - run: python tools/probe_trophy.py "${{ inputs.uid }}"
+        env:
+          NADEO_LOGIN: ${{ secrets.NADEO_LOGIN }}
+          NADEO_PASSWORD: ${{ secrets.NADEO_PASSWORD }}
+          NADEO_USER_AGENT: ${{ secrets.NADEO_USER_AGENT }}
