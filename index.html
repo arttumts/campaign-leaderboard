@@ -2764,7 +2764,6 @@ function renderSetCard(top5) {
   if (!selC.length) { box.innerHTML = ""; return; }
   const key = ci => seasonOf(ci), col = ci => SEASON_RGB[key(ci)] || "143, 220, 198";
   const names = selC.map(ci => M.campaigns[ci].name.replace(/ Discovery$/, ""));
-  const starts = selC.map(campStart).filter(Boolean), up = starts.length ? new Date(Math.min(...starts)) : null;
   const sel = new Set(selC), mis = M.maps.map((m, i) => i).filter(i => sel.has(M.maps[i].c));
   const wrSum = mis.length && mis.every(i => M.maps[i].wrTime) ? mis.reduce((t, i) => t + M.maps[i].wrTime, 0) : null;
   // slices: every car keeps its element (collapsed when off) so the change can slide
@@ -2793,7 +2792,7 @@ function renderSetCard(top5) {
     <div class="mi-body">
       <h3 class="mi-name"><span>Discovery${n < all.length ? ` <span class="dimyr">(${names.map(esc).join(" + ")})</span>` : ""}</span></h3>
       <div class="mi-stats">
-        <div><small>Released</small><b>${up ? relBtn(up) : dash}</b></div>
+        <div><small>Maps</small><b>${mis.length}</b></div>
         <div><small>Last update</small><b id="${updId}">${dash}</b></div>
         <div><small>All WRs combined</small><b>${wrSum != null ? fmtTime(wrSum) : dash}</b></div>
       </div>
