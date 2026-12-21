@@ -355,6 +355,9 @@
   th.sortable:hover::after { color: rgba(var(--ink), .38); }
   th.sorted::after, th.sorted:hover::after { color: var(--accent); }
   th.sorted.asc::after { content: "▴"; }
+  /* sorted by Avg rank: the arrow is a real element, so the "?" can follow it */
+  th.own-arr::after { content: none !important; }
+  th .sort-arr { display: inline-block; margin-left: 4px; font-size: 16px; line-height: 0; vertical-align: -1px; color: var(--accent); }
   #rankTable th[data-k="rank"]::after { content: none; }   /* # is the order itself: no arrow */
   th.num.sortable::after { position: absolute; right: 0; top: 46%; margin: 0; transform: translateY(-50%); line-height: 1; }
   tbody tr.click { cursor: pointer; }
@@ -2783,11 +2786,11 @@ function renderRanking() {
       if (single && k === "best") [k, l] = ["t25", "Top 25"];
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
-      const lab = k === "avg" ? `${l}<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(avgTip)}" aria-label="${esc(avgTip)}" onclick="event.stopPropagation()">${QMARK}</span>`
+      const lab = k === "avg" && sortKey === "avg" ? `${l}<span class="sort-arr" aria-hidden="true">▾</span><span class="st-q qin avg-q" tabindex="0" role="img" data-tip="${esc(avgTip)}" aria-label="${esc(avgTip)}" onclick="event.stopPropagation()">${QMARK}</span>`
         : k === "completion" ? `${l}${compHelp()}<span class="cmode" role="group" aria-label="Show completion as">${
         [["pct", "%", "Percentage"], ["count", "#", "Number of maps"]].map(([m, t, a]) => `<button type="button" data-cmode="${m}" class="${compMode === m ? "on" : ""}" title="${a}" aria-label="${a}">${t}</button>`).join("")}</span>${
         M.deep > M.depth ? `<span class="cmode" role="group" aria-label="Count maps in">${[["1k", `Top ${fmt(M.depth)}`], ["10k", `Top ${fmt(M.deep)}`]].map(([m, a]) => `<button type="button" data-cdepth="${m}" class="${compDepth === m ? "on" : ""}" title="${a}" aria-label="${a}">${m}</button>`).join("")}</span>` : ""}` : l;
-      return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
+      return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}${k === "avg" && on ? " own-arr" : ""}">${lab}</th>`; }).join("")}</tr></thead>
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
       // country view: the world rank shows as a tooltip when hovering the rank,
       // and in the world view, the player's rank in their own country
