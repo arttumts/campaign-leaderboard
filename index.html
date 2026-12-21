@@ -590,6 +590,12 @@
   .ph-ech { width: 44px; height: 44px; vertical-align: -11px; margin-right: 12px; }
   @media (max-width: 600px) { .ph-ech { width: 36px; height: 36px; vertical-align: -9px; margin-right: 10px; } }
   .ph-left .ph-side { margin: 14px 0 0; gap: 22px; }
+  /* the profile card's head on one row: echelon, flag and name, the ranks, then points and completion on the right */
+  .pcard .ph-left { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  .pcard .ph-left h2 { margin: 0; }
+  .pcard .ph-left > .muted { padding-top: 4px; }
+  .pcard .ph-left .ph-side { margin: 0 0 0 auto; }
+  @media (max-width: 900px) { .pcard .ph-left .ph-side { margin: 4px 0 0; flex-basis: 100%; } }
   .phead .badges { flex-direction: column; align-items: flex-end; margin: 4px 0 0; }
   .brow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
   @media (max-width: 900px) { .phead { flex-direction: column; } .phead .badges { align-items: flex-start; } .brow { justify-content: flex-start; } }
