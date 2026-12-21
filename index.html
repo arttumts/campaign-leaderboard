@@ -2787,7 +2787,7 @@ function renderSetCard(top5) {
   // per car, named after it
   const carName = ci => M.campaigns[ci].name.replace(/ Discovery$/, "");
   const links = [
-      n === 1 ? `<a class="mi-btn brand ytlink" href="${c1.cv ? `https://www.youtube.com/watch?v=${encodeURIComponent(c1.cv)}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(`Trackmania ${c1.name} world records comparison day 1 7 90`)}`}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : "",
+      n === 1 && c1.cv ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(c1.cv)}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : "",
       ...selC.map(ci => DISC_PLAYLIST[key(ci)] ? `<a class="mi-btn brand ytlink" href="${DISC_PLAYLIST[key(ci)]}" target="_blank" rel="noopener">${PLAY_ICON}${n === 1 ? "WR videos" : carName(ci) + " WRs"} ${ARROW_OUT}</a>` : ""),
       ...selC.map(ci => tmioPath(M.campaigns[ci]) ? `<a class="mi-btn brand tmio" href="https://trackmania.io/#/campaigns/${tmioPath(M.campaigns[ci])}" target="_blank" rel="noopener"><i class="bico"></i>${n === 1 ? "trackmania.io" : carName(ci)} ${ARROW_OUT}</a>` : "")].join("");
   const updId = "scUpd";
@@ -2820,11 +2820,9 @@ function campInfoCard(ci, d, person) {
   const top5 = (d.top || []).slice(0, 5);
   // every map's WR added up (only when all of them are known)
   const wrSum = d.maps.every(mi => M.maps[mi].wrTime) ? d.maps.reduce((t, mi) => t + M.maps[mi].wrTime, 0) : null;
-  // the campaign's WR comparison video (day 1 / 7 / 90) when it's listed, otherwise a YouTube search for it
-  // (none for the running campaign: its video comes after the season ends and is added by hand)
-  const running = M.campaigns.every((x, i) => i === ci || (x.start || 0) < (c.start || 0));
-  const yt = c.cv ? `https://www.youtube.com/watch?v=${encodeURIComponent(c.cv)}` : running ? null
-    : `https://www.youtube.com/results?search_query=${encodeURIComponent(`Trackmania ${c.name} world records comparison day 1 7 90`)}`;
+  // the campaign's WR comparison video (day 1 / 7 / 90), only when one is listed (the running campaign's is added by
+  // hand after the season)
+  const yt = c.cv ? `https://www.youtube.com/watch?v=${encodeURIComponent(c.cv)}` : null;
   return `<div class="mapinfo campinfo" style="--cc: ${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}">
     <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}"></div>
     <div class="mi-body">
