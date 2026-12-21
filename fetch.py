@@ -590,13 +590,13 @@ def zone_countries(api):
     return result
 
 
-ECH_PER_RUN = int(os.getenv("ECH_PER_RUN", "200"))    # trophy requests per daily/weekly run (100 players each)
-ECH_MAX_AGE = 7 * 86400
+ECH_PER_RUN = int(os.getenv("ECH_PER_RUN", "200"))    # trophy requests per daily/weekly run (100 players each); each player monthly
+ECH_MAX_AGE = 30 * 86400
 
 
 def update_echelons(api, account_ids, now):
     """Trophy echelons (0-9) from Nadeo's player trophy endpoint, 100 players a request: players never fetched first,
-    then the oldest; each refreshed after a week. state/echelons.json.gz: {accountId: [echelon, fetched at]}"""
+    then the oldest; each refreshed after a month. state/echelons.json.gz: {accountId: [echelon, fetched at]}"""
     path = STATE / "echelons.json.gz"
     ech = load_json(path, {})
     if not (RANKS in ("top100", "all") or os.getenv("ECHELON") == "1"):

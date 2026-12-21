@@ -587,6 +587,8 @@
   .phead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px 32px; margin-bottom: 18px; }
   .ph-left { flex: none; }
   .ph-left h2 { margin: 0 0 2px; }
+  .ph-ech { width: 44px; height: 44px; vertical-align: -11px; margin-right: 12px; }
+  @media (max-width: 600px) { .ph-ech { width: 36px; height: 36px; vertical-align: -9px; margin-right: 10px; } }
   .ph-left .ph-side { margin: 14px 0 0; gap: 22px; }
   .phead .badges { flex-direction: column; align-items: flex-end; margin: 4px 0 0; }
   .brow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -1536,7 +1538,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18, id: 19, dmc: 20};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18, id: 19, dmc: 20, ech: 21};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -3339,7 +3341,10 @@ function playerHead(r, full = false, badges = "") {
         <span class="bar"><i class="${p >= 100 ? "full" : ""}" style="width:${p}%;background-color:${p >= 100 ? "" : meterColor(p)}"></i></span>
         <small>completion</small>${compHelp()}${mapBits(r) ? `<span class="go">${ARROW}</span></button>` : "</span>"}</div>` : "";
   const ranks = `<div class="muted">World #${fmt(r[R.rank])}${r[R.code] ? ` · ${esc(countryName(r[R.code]))}${r[R.crank] ? ` #${fmt(r[R.crank])}` : ""}` : ""}</div>`;
-  if (full) return `<div class="phead"><div class="ph-left"><h2>${who(r)}</h2>${ranks}${side}</div>${badges ? `<div class="badges">${badges}</div>` : ""}</div>`;
+  // the player's trophy echelon (0-9, Nadeo's trophy ranking) before the flag; none until it's been fetched
+  const ech = r[R.ech] ?? null;
+  const echIc = ech === null ? "" : `<img class="ph-ech" src="img/echelon/${ech}.png" width="44" height="44" alt="Echelon ${ech}" data-tip="Echelon ${ech}">`;
+  if (full) return `<div class="phead"><div class="ph-left"><h2>${echIc}${who(r)}</h2>${ranks}${side}</div>${badges ? `<div class="badges">${badges}</div>` : ""}</div>`;
   return `<div class="ph"><h2>${who(r)}</h2>${side}</div>${ranks}`;
 }
 
