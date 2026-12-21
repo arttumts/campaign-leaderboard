@@ -2924,7 +2924,7 @@ function renderSetCard(top5) {
   const rowsHtml = all.map(ci => { const ms = M.maps.map((m, i) => [m, i]).filter(([m]) => m.c === ci), on = sel.has(ci);
     return `<div class="sc-tabs${on ? "" : " off"}" style="--c:${col(ci)};--n:${nMax}"><button type="button" class="sc-camp" data-tog="${ci}" aria-pressed="${on}">${esc(carName(ci))}</button>${
       on ? ms.map(([m, mi], j) => `<button type="button" class="sc-map" data-ci="${ci}" data-mi="${mi}" title="${esc(m.name)}">${String(j + 1).padStart(2, "0")}</button>`).join("") : ""}</div>`; }).join("");
-  const head = `<h2 class="sc-h">Discovery</h2>`;
+  const head = "";
   if (!selC.length) { box.innerHTML = head + rowsHtml; wireSetCard(box); return; }
   box.innerHTML = `${head}${rowsHtml}<div class="mapinfo campinfo set-card" style="--cc:${cols[0]};--edge:${edge}">
     <div class="mi-img sc-img">${slices}</div>
