@@ -3542,6 +3542,14 @@ function playerMain() {
   $("playerBody").innerHTML = `<div class="pcard">${playerHead(r, true)}${playerTrophies(r, hasTop, bestCi, topCamp)}</div>
     ${campChartHtml(r)}${pkGrid}${campTable}`;
   drawCampChart(r);
+  // Latest top 10s: a WR shows how much it took off the WR before it, from the campaign's WR history
+  $("playerBody").querySelectorAll("[data-wrg]").forEach(el => { const [mi, t] = el.dataset.wrg.split(":").map(Number);
+    loadCamp(M.maps[mi].c).then(d => { const h = d.wrh?.[d.maps.indexOf(mi)] || [], j = h.findIndex(e => e[3] === t);
+      const prev = j > 0 ? h[j - 1][3] : M.maps[mi].wrTime === t && M.maps[mi].wrPrev > t ? M.maps[mi].wrPrev : null;
+      if (prev > t) { el.textContent = `−${((prev - t) / 1000).toFixed(3)}`; el.dataset.tip = `Improvement on the previous WR (${fmtTime(prev)})`; return; }
+      // the map's first recorded WR: how far ahead of #2 it is instead
+      const second = (d.e[d.maps.indexOf(mi)] || []).find(e => e[0] === 2);
+      if (second && second[1] > t) { el.textContent = `−${((second[1] - t) / 1000).toFixed(3)}`; el.dataset.tip = `Ahead of #2 (${fmtTime(second[1])})`; } }).catch(() => {}); });
   // previous / next player in the list the profile came from
   $("playerNav").innerHTML = pnavBar(pnav, r);
   $("playerNav").querySelectorAll("[data-pj]").forEach(b => b.onclick = () => openPlayer(pnav.rows[+b.dataset.pj], true, pnav));
@@ -3574,7 +3582,8 @@ function latestTop10(r) {
   return `<div class="lk-card pk-card"><h3>${ICON.podium}Latest top 10s</h3>${list.map(x => {
     const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : null;
     return `<div class="pk-row click" data-mi="${x.mi}">${mapThumb(m)}<span class="lk-map">${tag(x.p)}<span class="lk-nm">${esc(m.name)}</span></span>
-      <span class="pk-tg"><span class="lk-tm">${fmtTime(x.t)}</span><span class="lk-dl behind">${gap > 0 ? `+${(gap / 1000).toFixed(3)}` : ""}</span></span><span class="lk-dr">${wrWhen(x.ts, 0)}</span></div>`; }).join("")}</div>`;
+      <span class="pk-tg"><span class="lk-tm">${fmtTime(x.t)}</span>${gap > 0 ? `<span class="lk-dl behind">+${(gap / 1000).toFixed(3)}</span>`
+        : x.p === 1 ? `<span class="lk-dl gain" data-wrg="${x.mi}:${x.t}"></span>` : ""}</span><span class="lk-dr">${wrWhen(x.ts, 0)}</span></div>`; }).join("")}</div>`;
 }
 // a campaign's picture next to its name: the season artwork, or (Discovery, Training) its first map's thumbnail
 const campThumb = ci => SET ? mapThumb(M.maps.find(m => m.c === ci) || {})
