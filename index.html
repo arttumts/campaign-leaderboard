@@ -839,16 +839,19 @@
   .lk-card.nogap .lk-row { grid-template-columns: 44px minmax(0, 1.1fr) minmax(0, .9fr) 60px 100px; }
   .lk-dr { text-align: right; color: var(--muted); white-space: nowrap; }
   /* profile: the same cards for Strongest styles and Latest top 10s */
-  .pk-grid { margin: 18px 0 22px; }
-  .pk-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 64px 56px 92px; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .pk-grid { margin: 18px 0 22px; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
+  .pk-row { display: grid; grid-template-columns: 54px minmax(0, 1fr) 64px 56px 92px; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
   .pk-row.click { cursor: pointer; } .pk-row.click:hover .lk-nm { color: var(--accent); }
   .lk-card h3 + .pk-row { border-top: 0; }
-  .pk-srow { grid-template-columns: minmax(0, 1fr) 90px 70px; padding: 9px 0; }
+  .pk-srow { grid-template-columns: minmax(0, 1fr) auto 150px; column-gap: 18px; padding: 9px 0; }
+  .pk-u { color: var(--muted); font-size: 12px; font-weight: 400; }
+  .pk-row .mthumb { width: 54px; height: 30px; margin: 0; border-radius: 5px; }
   .pk-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; margin-right: 3px; }
   .pk-st { --bc: 143, 220, 198; --ba: .55; --ga: .07; }
   .pk-st h3 { color: var(--strong); }
   .pk-row > * { grid-area: auto !important; }   /* the campaign cards' phone layout names grid areas; these rows keep their columns */
-  @media (max-width: 760px) { .pk-row:not(.pk-srow) { grid-template-columns: 44px minmax(0, 1fr) 62px; } .pk-row:not(.pk-srow) .lk-dl, .pk-row:not(.pk-srow) .lk-dr { display: none; } }
+  @media (max-width: 1300px) { .pk-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .pk-row:not(.pk-srow) { grid-template-columns: 54px minmax(0, 1fr) 62px; } .pk-row:not(.pk-srow) .lk-dl, .pk-row:not(.pk-srow) .lk-dr { display: none; } }
   .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px; }   /* room for the rank tag */
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
   /* the WR card: a gold crown before its gold title and a thin gold edge and a faint gold glow from the top left corner */
@@ -3530,7 +3533,7 @@ function playerMain() {
     ? [0, 1, 2, 3, 4].map(() => `<div class="pk-row"><span class="sk-pill" style="width:150px"></span></div>`).join("")
     : Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5).map(([t, [p, w]]) => { const st = styleById(+t);
       return `<div class="pk-row pk-srow"><span class="lk-map"><i class="pk-dot" style="background:${styleColor(st)}"></i><span class="lk-nm">${esc(st.name)}</span></span>
-        <span class="lk-tm">${fmt(p)}</span><span class="lk-dr">${w ? `${w} WR${w > 1 ? "s" : ""}` : ""}</span></div>`; }).join("")}</div>`;
+        <span class="lk-dr">${w ? `${w} WR${w > 1 ? "s" : ""}` : ""}</span><span class="lk-tm">${fmt(p)} <small class="pk-u">points</small></span></div>`; }).join("")}</div>`;
   const pkGrid = styles || latestTop10(r) ? `<div class="lk-grid pk-grid">${styles}${latestTop10(r)}</div>` : "";
   $("playerBody").innerHTML = `<div class="pcard">${playerHead(r, true)}${playerTrophies(r, hasTop, bestCi, topCamp)}</div>
     ${campChartHtml(r)}${pkGrid}${campTable}`;
