@@ -962,6 +962,10 @@
   #playerBody h2 { margin: 0 0 2px; font-size: 26px; }
   #playerBody .back { display: none; }
   .maptabs button.on { color: #101010; background: var(--accent); font-weight: 600; }
+  /* the Campaign button in the campaign's own colour (Fall orange, Winter blue …): filled on the campaign view, tinted on a map */
+  .maptabs button.camp-chip { background: rgba(var(--c), .18); color: rgb(var(--c)); font-weight: 600; }
+  .maptabs button.camp-chip:hover { background: rgba(var(--c), .3); color: rgb(var(--c)); }
+  .maptabs button.camp-chip.on { background: rgb(var(--c)); color: #101010; }
   /* map buttons in their difficulty colour (01-05 white, 06-10 green, 11-15 blue, 16-20 red, 21-25 / country maps
      black): a tinted button with the number in the colour, the selected one filled with it */
   .maptabs button.dc { background: rgba(var(--dc), .18); color: rgb(var(--dc)); font-weight: 600; }
@@ -3402,7 +3406,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const row = TOP.find(r => r[R.rank] === wr && r[R.name] === p[0]);
     const fake = []; fake[R.code] = p[1]; fake[R.tag] = p[2]; fake[R.name] = p[0];
     return row ? `<a href="#" class="plink" data-wr="${wr}">${who(row)}</a>` : who(fake); };
-  const tabs = `<div class="maptabs"><button type="button" data-k="-1" class="${k < 0 ? "on" : ""}">Campaign</button>${
+  const tabs = `<div class="maptabs"><button type="button" data-k="-1" class="camp-chip${k < 0 ? " on" : ""}" style="--c:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}">Campaign</button>${
     d.maps.map((mi, j) => { const dc = mapDiff(M.maps[mi]); return `<button type="button" data-k="${j}" class="${dc === "none" ? "" : `dc d-${dc}`}${k === j ? " on" : ""}" style="--dc:${DIFF[dc]}" title="${esc(M.maps[mi].name)}">${String(j + 1).padStart(2, "0")}</button>`; }).join("")}</div>`;
   let body;
   if (k < 0) {
