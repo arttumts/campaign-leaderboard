@@ -1100,7 +1100,7 @@
   #tip .tt-h i { width: 8px; height: 8px; border-radius: 50%; }
   #tip .tt-g { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 1px; }
   #tip .tt-g span { color: var(--muted); } #tip .tt-g b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .cc-pt { stroke: var(--panel); stroke-width: 2; transition: r .15s; }
+  .cc-pt { fill: var(--text); stroke: var(--panel); stroke-width: 2; transition: r .15s; }
   .cc-dot { cursor: pointer; } .cc-dot:hover .cc-pt { r: 7; }
   .ms-presets { display: flex; gap: 4px; padding: 0 2px 8px; }
   .ms-presets button { flex: 1; height: 28px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -1111,12 +1111,11 @@
   .ms-opt.pin-end { position: relative; margin-bottom: 9px; }
   .ms-opt.pin-end::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 1px; background: var(--line); }
   .ctag { font-size: .86em; font-weight: 500; color: var(--muted); margin-right: 5px; white-space: nowrap; }
-  /* hover tooltip that follows the mouse, above the cursor (fixed, so the sticky header never covers it) */
+  /* hover tooltip that follows the mouse, right of and below the cursor (fixed, so the sticky header never covers it) */
   #tip { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; white-space: nowrap;
          background: var(--panel2); color: var(--text); font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: 6px;
-         box-shadow: 0 4px 14px rgba(0, 0, 0, .45); transform: translate(-50%, 22px); }
+         box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
   #tip.long { white-space: normal; width: max-content; max-width: 320px; line-height: 1.45; padding: 7px 10px; }
-  #tip.above { transform: translate(-50%, calc(-100% - 12px)); }
   .ms-mode { display: inline-flex; background: var(--panel2); border: 0; border-radius: 999px; padding: 2px; }
   .ms-mode button { display: grid; place-items: center; width: 34px; height: 26px; background: none; border: 0; color: var(--muted); padding: 0;
                     border-radius: 999px; cursor: pointer; transition: background-color .2s, color .2s; }
@@ -1546,10 +1545,11 @@ if (window.ResizeObserver) {
     if (el.dataset.tipHtml) tip.innerHTML = el.dataset.tipHtml; else tip.textContent = el.dataset.tip;
     tip.hidden = false;
     tip.classList.toggle("long", !el.dataset.tipHtml && el.dataset.tip.length > 70);      // long explanations wrap instead of running off the screen
-    // below the pointer (like the browser's own tooltips); above it near the bottom of the window
-    tip.classList.toggle("above", e.clientY + tip.offsetHeight + 34 > innerHeight);
-    const half = tip.offsetWidth / 2 + 8;                          // keep the whole tip inside the window
-    tip.style.left = Math.min(Math.max(e.clientX, half), innerWidth - half) + "px"; tip.style.top = e.clientY + "px";
+    // to the right of the pointer and a little below; flipped to the left or above where it would leave the window
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    const left = e.clientX + 16 + w + 8 > innerWidth ? e.clientX - 16 - w : e.clientX + 16;
+    const top = e.clientY + 16 + h + 8 > innerHeight ? e.clientY - 12 - h : e.clientY + 16;
+    tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
   });
   document.addEventListener("scroll", () => tip.hidden = true, true);
   document.addEventListener("click", () => tip.hidden = true, true);     // the element may be replaced by the click
@@ -3362,10 +3362,10 @@ function drawCampChart(r) {
   const path = runs.map(smooth).join("");
   const have = M.campaigns.map((_, i) => i).filter(i => val(i));
   const tipHtml = i => { const c = SEASON_RGB[seasonOf(i)] || "143, 220, 198";
-    return `<div class="tt-h"><i style="background:rgb(${c})"></i>${esc(M.campaigns[i].name)}</div><div class="tt-g"><span>Rank</span><b>${rks[i] ? "#" + fmt(rks[i]) : "–"}</b><span>Points</span><b>${fmt(pts[i] || 0)}</b></div>`; };
+    return `<div class="tt-h">${esc(M.campaigns[i].name)}</div><div class="tt-g"><span>Rank</span><b>${rks[i] ? "#" + fmt(rks[i]) : "–"}</b><span>Points</span><b>${fmt(pts[i] || 0)}</b></div>`; };
   const dots = have.map(i => { const c = SEASON_RGB[seasonOf(i)] || "143, 220, 198";
     return `<g class="cc-dot" data-ci="${i}" data-tip="${esc(M.campaigns[i].name)}" data-tip-html="${esc(tipHtml(i))}"><circle cx="${x(i)}" cy="${y(val(i))}" r="12" fill="transparent"/>
-      <circle cx="${x(i)}" cy="${y(val(i))}" r="4.5" fill="rgb(${c})" class="cc-pt"/></g>`; }).join("");
+      <circle cx="${x(i)}" cy="${y(val(i))}" r="4.5" class="cc-pt"/></g>`; }).join("");
   // year labels at each winter, left out where they'd crowd the previous one
   let lastX = -99;
   const years = M.campaigns.map((c, i) => { if (i !== 0 && seasonOf(i) !== "winter" || x(i) - lastX < 40) return ""; lastX = x(i);
