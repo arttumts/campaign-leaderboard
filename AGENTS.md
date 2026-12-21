@@ -16,6 +16,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - Ranks 1001–10,000 are fetched only to show a player's position on maps where they are outside the top 1000.
   - Segments: A (ranks 1–100) every run; B (101–1000) for the current campaign every run and older maps on a 7-day rotation;
     C (1001–10k) on a 90-day rotation, `C_PER_RUN` maps per run.
+  - Trophy echelons (0–9) for the players on the site: daily and weekly runs, 100 players a request, `ECH_PER_RUN` requests a run,
+    each player refreshed monthly (`state/echelons.json.gz`, row field 21). Shown before the flag on the profile; icons in `img/echelon/`.
   - It also fetches record dates, WR history, display names (api.trackmania.com OAuth), TMX info, WR videos (YouTube API),
     speedrun.com records, and the campaign WR comparison videos.
 - **Saved state:** fetched data lives in `state/` and is not in git. It is stored as **encrypted** assets of the GitHub
