@@ -3379,7 +3379,7 @@ function playerTrophies(r, hasTop, bestCi, topCamp) {
   // a tile per place (1st, 2nd, 3rd) with how many times; the hover names the campaigns, a click lists them
   [1, 2, 3].forEach(n => { const at = M.campaigns.map((_, i) => i).filter(i => cr[i] === n).reverse(); if (!at.length) return;
     const [c1, c2] = PLACE[n];
-    out.push(tile(coinIcon(n, c1, c2), "×" + at.length, `Rank #${n} campaigns`, `places:${n}`, at.map(i => M.campaigns[i].name), "")); });
+    out.push(tile(coinIcon(n, c1, c2), "×" + at.length, `Campaign rank #${n}s`, `places:${n}`, at.map(i => M.campaigns[i].name), "")); });
   if (r[R.wr]) out.push(tile(BADGE_ICON.wr, fmt(r[R.wr]), `World record${r[R.wr] === 1 ? "" : "s"}`, hasTop ? "list:1" : null));
   if (r[R.t3]) out.push(tile(BADGE_ICON.t3, fmt(r[R.t3]), "Top 3 times", hasTop ? "list:3" : null));
   if (r[R.t10]) out.push(tile(BADGE_ICON.t10, fmt(r[R.t10]), "Top 10 times", hasTop ? "list:10" : null));
@@ -3581,7 +3581,7 @@ function playerPlaces(n) {
   const per = M.campaigns.map(() => [0, 0]);
   (Array.isArray(r[R.top]) ? r[R.top] : []).forEach(([mi, p]) => { const c = per[M.maps[mi].c]; c[0] += p === 1; c[1] += p <= 10; });
   const list = cr.map((v, i) => v === n ? i : -1).filter(i => i >= 0).reverse();
-  const title = `Rank #${n} campaigns`;
+  const title = `Campaign rank #${n}s`;
   $("playerBody").innerHTML = `${backBtn}${playerHead(r)}
     <h3 class="sub-h">${title} <span class="muted">· ${list.length}</span></h3>
     <div class="wrap"><table class="ptable pcamps"><colgroup><col><col class="c-pt"><col class="c-n"><col class="c-n"></colgroup>
