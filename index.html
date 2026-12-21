@@ -968,7 +968,7 @@
   #campBody h2 { margin: 0 0 4px; font-size: 26px; }
   .camp-h { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .camp-top { min-height: 40px; margin-bottom: 14px; }
-  .camp-top .backlink { margin: 0; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--panel2);
+  .camp-top .backlink { margin: 0; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; border-radius: 999px; background: var(--panel2);
     color: var(--text); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
   .camp-top .backlink:hover { background: rgba(var(--ink), .08); color: var(--strong); }
   .up-card { margin-top: 14px; }
@@ -3489,7 +3489,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const c = M.campaigns[ci], seq = ++campSeq, body0 = $("campBody");
   const wasOpen = !$("campview").classList.contains("hidden") && $("campview").dataset.kind === "camp";
   showPage("camp");
-  const back = SOLO ? "" : `<button type="button" class="backlink">${backLabel()}</button>`;     // Learn / Training: the campaign page is the page
+  const back = SOLO ? "" : `<button type="button" class="backlink"><span class="cn-arr">‹</span>${backLabel().replace(/^← /, "")}</button>`;     // Learn / Training: the campaign page is the page
   if (!wasOpen) body0.innerHTML = `${back}<h2>${campTitle(c)}</h2>${SK_PAGE}`;
   let d;
   try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
