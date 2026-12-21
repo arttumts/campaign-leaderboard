@@ -1146,7 +1146,6 @@
   #tip .tt-g { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 1px; }
   #tip .tt-g span { color: var(--muted); } #tip .tt-g b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
   .cc-bar { cursor: pointer; } .cc-b { opacity: .8; transition: opacity .15s; } .cc-bar:hover .cc-b { opacity: 1; }
-  .cc-best { fill: rgb(242, 201, 76); }
   .ms-presets { display: flex; gap: 4px; padding: 0 2px 8px; }
   .ms-presets button { flex: 1; height: 28px; border: 0; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
     background: rgba(var(--pc), .18); color: rgb(var(--pc)); transition: background .15s; }
@@ -3418,7 +3417,7 @@ function profileExtras(r) {
   return phCache[k].d ? phCache[k].d[i % PH_ROWS] || [] : null;
 }
 // the profile's campaign chart: a bar per campaign, oldest to newest, taller for a better rank (log scale, #1 at the
-// top); one colour, the player's best rank marked with a small gold dot; hover shows the campaign, click opens it
+// top), in one colour; hover shows the campaign, click opens it
 function campChartHtml(r) {
   const n = M.campaigns.filter((_, i) => r[R.camp][i] > 0).length;
   if (n < 3) return "";
@@ -3430,18 +3429,17 @@ function drawCampChart(r) {
   const pts = r[R.camp], rks = r[R.cranks] || [], N = M.campaigns.length, step = iw / N;
   const have = M.campaigns.map((_, i) => i).filter(i => rks[i]);
   // rank axis (log): from #1 down to a little past the player's worst campaign, so the bars use the height
-  const maxRk = Math.max(3, ...have.map(i => rks[i])), rkTop = maxRk * 1.35, best = Math.min(...have.map(i => rks[i]));
+  const maxRk = Math.max(3, ...have.map(i => rks[i])), rkTop = maxRk * 1.35;
   const y = v => pt + Math.log10(v) / Math.log10(rkTop) * ih;
   // ticks: #1, #2, #5, #10, #20 for a short range; powers of ten once it spans more (closer ticks would crowd)
   const ticks = rkTop < 30 ? [1, 2, 5, 10, 20].filter(v => v <= rkTop) : [1, 10, 100, 1000, 10000].filter(v => v <= rkTop);
   const grid = ticks.map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="cc-grid"/><text x="${pl - 10}" y="${y(v) + 4}" text-anchor="end" class="cc-tick">#${fmt(v)}</text>`).join("");
   const bw = step * .56, rad = Math.min(3, bw / 2);
   const tipHtml = i => `<div class="tt-h">${esc(M.campaigns[i].name)}</div><div class="tt-g"><span>Rank</span><b>#${fmt(rks[i])}</b><span>Points</span><b>${fmt(pts[i] || 0)}</b></div>`;
-  const bars = have.map(i => { const x = pl + step * i + (step - bw) / 2, hh = Math.max(base - y(rks[i]), rad * 2), cx = x + bw / 2;
+  const bars = have.map(i => { const x = pl + step * i + (step - bw) / 2, hh = Math.max(base - y(rks[i]), rad * 2);
     return `<g class="cc-bar" data-ci="${i}" data-tip="${esc(M.campaigns[i].name)}" data-tip-html="${esc(tipHtml(i))}">
       <rect x="${pl + step * i}" y="${pt - 20}" width="${step}" height="${ih + 20}" fill="transparent"/>
-      <rect x="${x}" y="${base - hh}" width="${bw}" height="${hh}" rx="${rad}" fill="url(#ccBar)" class="cc-b"/>${
-      rks[i] === best ? `<circle cx="${cx}" cy="${base - hh - 10}" r="3" class="cc-best"/>` : ""}</g>`; }).join("");
+      <rect x="${x}" y="${base - hh}" width="${bw}" height="${hh}" rx="${rad}" fill="url(#ccBar)" class="cc-b"/></g>`; }).join("");
   // years: a year starts with its Winter campaign; a divider before each, the name centred under its bars
   const yrs = []; M.campaigns.forEach((c, i) => { const yv = c.name.split(" ")[1] || "";
     if (!yrs.length || yrs[yrs.length - 1].y !== yv) yrs.push({y: yv, a: i, b: i}); else yrs[yrs.length - 1].b = i; });
