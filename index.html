@@ -963,9 +963,17 @@
   .up-card { margin-top: 14px; }
   .up-cd { margin-top: 18px; } .up-cd small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; margin-bottom: 2px; }
   .up-cd b, .upg-body b { display: block; color: var(--strong); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-  .upg-body { display: flex; flex-direction: column; justify-content: center; min-height: 160px; padding: 6px 2px 4px; }
-  .upg-body small { color: var(--muted); font-size: 12px; font-weight: 500; }
-  .upg-body b { font-size: 26px; margin: 2px 0 6px; } .upg-date { color: var(--muted); font-size: 12.5px; }
+  .campgrid .card.up-grid { grid-column: 1 / -1; padding: 0; overflow: hidden; min-height: 250px; display: flex; }
+  .up-grid .upg-img { position: absolute; top: 0; right: 0; bottom: 0; width: 72%; height: 100%; object-fit: cover; object-position: 88% center; z-index: 0; pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 45%); mask-image: linear-gradient(90deg, transparent 0, #000 45%); transition: transform .4s ease; }
+  .up-grid:hover .upg-img { transform: scale(1.025); }
+  .up-grid .upg-txt { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 18px 24px 22px; }
+  .upg-body { display: flex; flex-direction: column; justify-content: center; flex: 1; padding-top: 18px; }
+  .upg-body small { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .upg-body b { font-size: 46px; margin: 2px 0 8px; } .upg-date { color: var(--muted); font-size: 13.5px; }
+  @media (max-width: 600px) { .campgrid .card.up-grid { min-height: 230px; }
+    .up-grid .upg-img { width: 100%; -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 40%, #000 100%); mask-image: linear-gradient(90deg, rgba(0,0,0,.18) 0, rgba(0,0,0,.18) 40%, #000 100%); }
+    .upg-body b { font-size: 34px; } .up-grid .upg-txt { text-shadow: 0 1px 12px rgba(0, 0, 0, .6); } }
   .camp-nav { margin-left: auto; display: flex; gap: 8px; }
   .cn-btn { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600;
     color: var(--text); background: var(--panel2); border: 1px solid rgba(var(--c), .35); cursor: pointer; transition: background .15s, border-color .15s; }
@@ -3410,8 +3418,8 @@ function renderCampaigns() {
   M.campaigns.forEach((c, i) => { const [season, year] = c.name.split(" "); (years[year] ??= {})[season] = i; });
   const up = upcoming();
   if (up) { const [se, yr] = up.name.split(" "); (years[yr] ??= {})[se] = "up"; }
-  const upCard = () => `<div class="card click up-grid season-${up.key}" style="--sc: ${SEASON_RGB[up.key]}" data-up="1" tabindex="0" role="button" aria-label="${esc(up.name)}: release countdown"><h3><span class="cg-name">${ICON[up.key] || ""}${esc(up.name)}</span></h3>
-      <div class="upg-body"><small>Starts in</small><b class="cdown" data-at="${up.at}">${cdText(up.at)}</b><span class="upg-date">${esc(releaseDate(up.at))}</span></div></div>`;
+  const upCard = () => `<div class="card click up-grid season-${up.key}" style="--sc: ${SEASON_RGB[up.key]}" data-up="1" tabindex="0" role="button" aria-label="${esc(up.name)}: release countdown"><img class="upg-img" alt="" decoding="async" src="${(SEASON_ART[up.key] ?? SEASON_ART.fall).src}"><div class="upg-txt"><h3><span class="cg-name">${ICON[up.key] || ""}${esc(up.name)}</span></h3>
+      <div class="upg-body"><small>Starts in</small><b class="cdown" data-at="${up.at}">${cdText(up.at)}</b><span class="upg-date">${esc(releaseDate(up.at))}</span></div></div></div>`;
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => years[y][se] === "up" ? upCard() : card(years[y][se])).join("")).join("")
     // after the very first campaigns: ways to the separate Training and Discovery campaigns
