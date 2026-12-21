@@ -2775,14 +2775,16 @@ function renderRanking() {
 
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
-  if (sortKey === "avg") notes.push(`Only players with ${avgNeed}+ ${avgUnit}s${byMap ? " in the top 1,000" : ""} get an avg rank.`);
+  // who gets an avg rank: a "?" beside the Avg rank heading
+  const avgTip = `Only players with ${avgNeed}+ ${avgUnit}s${byMap ? " in the top 1,000" : ""} get an avg rank.`;
   $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
 
   $("rankTable").innerHTML = `<thead><tr>${cols.filter(([k]) => !(single && k === "avg")).map(([k, l, c]) => {
       if (single && k === "best") [k, l] = ["t25", "Top 25"];
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
-      const lab = k === "completion" ? `${l}${compHelp()}<span class="cmode" role="group" aria-label="Show completion as">${
+      const lab = k === "avg" ? `${l}<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(avgTip)}" aria-label="${esc(avgTip)}" onclick="event.stopPropagation()">${QMARK}</span>`
+        : k === "completion" ? `${l}${compHelp()}<span class="cmode" role="group" aria-label="Show completion as">${
         [["pct", "%", "Percentage"], ["count", "#", "Number of maps"]].map(([m, t, a]) => `<button type="button" data-cmode="${m}" class="${compMode === m ? "on" : ""}" title="${a}" aria-label="${a}">${t}</button>`).join("")}</span>${
         M.deep > M.depth ? `<span class="cmode" role="group" aria-label="Count maps in">${[["1k", `Top ${fmt(M.depth)}`], ["10k", `Top ${fmt(M.deep)}`]].map(([m, a]) => `<button type="button" data-cdepth="${m}" class="${compDepth === m ? "on" : ""}" title="${a}" aria-label="${a}">${m}</button>`).join("")}</span>` : ""}` : l;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}">${lab}</th>`; }).join("")}</tr></thead>
