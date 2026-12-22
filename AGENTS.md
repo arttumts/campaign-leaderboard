@@ -65,7 +65,11 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Text and filters:**
   - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
-- **Search in the top bar** (`#gsBtn`, `#gs`, `gs*` functions; also "/" and Ctrl+K): every player of the open ranking (those below the 10,000 of `top.json`
+- **Top bar menus:** Leaderboards (`#lbMenu`) and More (`#moreMenu`: Points calculator, Timeline); both `.tabmenu`, one script for all.
+- **Points calculator** (`#calculator`, `renderCalc`, `calcSum`): a rank for each map gives its points (`mapPts`, any rank) and the campaign's
+  total. The ranks are kept in the browser (`localStorage` "calc").
+- **Search in the top bar** (`#gsBtn`, `#gs`, `gs*` functions; also "/" and Ctrl+K). A round button that opens into a field towards the left, the
+  results under it (not a window in the middle: the owner's choice). It finds every player of the open ranking (those below the 10,000 of `top.json`
   come from `players.json`; `openFar` fetches their row from the country's file or `nocc.json`), players with ranks 1,001–10,000 only
   (seasonal; found by the start of any word in the name, `data/dn/`, small profile `openDeep` from `data/dp/`, both written by `build_deep`;
   nightly runs fetch their names, best rank first), and campaigns
@@ -133,8 +137,6 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   to turn a time into a rough rank, plus the top 10,000 players' missing times (~43,000 requests). Ranks come out too good, since
   players without any top 10,000 rank are unknown; mark such points as estimates.
 - **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
-- **Planned feature:** a points calculator on the site: enter a rank for each map of a campaign and get the campaign
-  points (same `map_points` formula as fetch.py).
 - **Planned feature:** show on campaign pages the points needed for the top 100 (the cutoff), or similar.
 - **Planned feature (22.12.2026, no work yet):** hand-kept map tags: "cut" for maps with a shortcut, maybe a separate "trick" for maps
   with a harder trick that may not count as a cut, and maybe a tag for maps where a top 1000 time is no longer

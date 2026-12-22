@@ -101,7 +101,7 @@
   .tabmenu-sep.mob-only { display: none; }
   .tabmenu-label { display: none; }
   @media (max-width: 900px) {   /* the phone menu takes over where the top bar tabs no longer fit next to the title */
-    .tabmenu, .tabmenu-pop { display: contents; visibility: visible; }
+    .tabmenu, .tabmenu-pop { display: contents; visibility: inherit; }
   }          /* trying the chosen tab as plain white text */
   #tabs button.on, #tabs .settab.on { font-weight: 600; }
   .lhero { text-align: center; padding: 42px 0 8px; }
@@ -220,21 +220,49 @@
   html[data-theme="light"] .tl-camp span { color: #fff; }   /* campaign name on its coloured bar */
   html[data-theme="light"] .tl-camp.on { box-shadow: 0 0 0 2px rgba(24, 24, 27, .75); }
   .burger { display: none; }
-  /* search in the top bar: a pill at its end that opens the search window */
-  .gsbtn { order: 3; flex: none; display: inline-flex; align-items: center; gap: 9px; width: 150px; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
-    font: inherit; font-size: 14px; color: var(--muted); background: rgba(var(--ink), .06); transition: color .2s, background .2s; }
-  .gsbtn:hover, .gsbtn:focus-visible { color: var(--strong); background: rgba(var(--ink), .1); outline: none; }
-  .gsbtn svg, .gs-in svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-  @media (max-width: 1100px) { .gsbtn { width: 38px; padding: 0; justify-content: center; } .gsbtn span { display: none; } }
-  @media (max-width: 900px) { .gsbtn { order: 0; margin-left: auto; width: 40px; height: 40px; color: var(--strong); } .gsbtn + .burger { margin-left: 0 !important; } .topbar { gap: 6px !important; } }
-  @media (max-width: 430px) { .topbar { gap: 4px !important; padding-left: 14px !important; } .gsbtn, .burger { flex: none; width: 36px !important; height: 36px !important; } }
+  /* points calculator */
+  .calcsum.mapinfo { display: flex; align-items: center; gap: 40px; min-height: 0; padding: 18px 24px; margin-bottom: 14px; }
+  .calcsum .mi-name { margin: 0 auto 0 0; }
+  .cs-v { text-align: right; font-variant-numeric: tabular-nums; } .cs-v small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .cs-v b { font-size: 20px; font-weight: 600; color: var(--strong); } .cs-pts { min-width: 150px; } .cs-pts b { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+  .calcgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .cc { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; cursor: text; border: 1px solid transparent;
+    background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, rgba(var(--dc), .55), rgba(var(--dc), .1) 45%, rgba(var(--ink), .04)) border-box; }
+  .cc:focus-within { background: linear-gradient(var(--panel2), var(--panel2)) padding-box, linear-gradient(135deg, rgba(var(--dc), .9), rgba(var(--dc), .4)) border-box; }
+  .cc .mthumb { flex: none; width: 52px; height: 32px; margin: 0; border-radius: 6px; object-fit: cover; }
+  .cc-t { flex: 1; min-width: 0; } .cc-n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
+  .cc-p { display: block; font-size: 15px; font-weight: 600; color: var(--idle); font-variant-numeric: tabular-nums; } .cc.has .cc-p { color: var(--strong); }
+  .cc input { width: 62px; height: 36px; padding: 0 8px; box-sizing: border-box; text-align: center; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; border-radius: 9px; }
+  @media (max-width: 760px) { #calculator .tools > .dd { grid-column: 1 / -1; } #calculator .resetbtn { justify-self: end; width: auto; } }
+  @media (max-width: 480px) { .calcsum.campinfo .mi-name { display: none; } .calcsum.mapinfo { justify-content: space-between; } .cs-v { text-align: left; } .cs-pts { text-align: right; } }
+  @media (max-width: 1200px) { .calcgrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
+  @media (max-width: 900px) { #calcSum { position: sticky; top: 8px; z-index: 5; } .cc input { font-size: 16px; } }
+  @media (max-width: 640px) { .calcgrid { grid-template-columns: 1fr; gap: 8px; } .calcsum.mapinfo { gap: 18px; padding: 12px 16px; } .calcsum .mi-name { font-size: 17px; } .cs-v { white-space: nowrap; } .cs-v b { font-size: 16px; } .cs-pts { min-width: 0; } .cs-pts b { font-size: 24px; } .cc input { width: 84px; height: 40px; } .cc-n { font-size: 14px; } }
+  /* search in the top bar: a round button at its end that opens into a field towards the left, with the results under it */
+  .topbar { --gs: 38px; --gr: 6px; }
+  .gsslot { order: 3; flex: none; width: calc(var(--gs) - 2px); height: var(--gs); }      /* keeps the closed button's place in the bar */
+  .gsf { position: absolute; z-index: 3; right: var(--gr); top: 50%; margin-top: calc(var(--gs) / -2); display: flex; align-items: center; width: var(--gs); height: var(--gs); overflow: hidden; border-radius: 999px;
+    color: var(--muted); background: #28282c; transition: width .28s cubic-bezier(.3, .7, .2, 1), right .28s cubic-bezier(.3, .7, .2, 1), background .2s; }
+  .gsf:hover { background: #323237; }
+  .gsbtn { flex: none; display: grid; place-items: center; width: var(--gs); height: var(--gs); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .gsbtn:hover, .gsbtn:focus-visible { color: var(--strong); outline: none; } .gsbtn:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  .gsbtn svg, .gsx svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .gsf input, .gsf input:is(:hover, :focus, :focus-visible) { flex: 1; min-width: 0; width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; font: inherit; font-size: 14.5px; color: var(--strong); }
+  .gsf input::-webkit-search-cancel-button { display: none; }
+  .gsx { flex: none; display: grid; place-items: center; width: var(--gs); height: var(--gs); padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; } .gsx:hover { color: var(--strong); }
+  .topbar:not(.gs-on) :is(.gsf input, .gsx) { visibility: hidden; }
+  .topbar.gs-on .gsf { width: min(420px, calc(100% - 12px)); right: 6px; background: #28282c; }
+  .topbar.gs-on .gsbtn { color: var(--muted); cursor: default; }
+  #tabs, .topbar h1, .burger { transition: opacity .2s ease, visibility .2s; } .topbar.gs-on #tabs { opacity: 0; visibility: hidden; }
+  @media (max-width: 900px) { .topbar { --gs: 40px; --gr: 52px; gap: 6px !important; } .gsslot { order: 0; margin-left: auto; width: var(--gs); } .gsslot ~ .burger { margin-left: 0 !important; } .gsf { color: var(--strong); }
+    .topbar.gs-on .gsf { width: calc(100% - 12px); } .gsf input { font-size: 16px !important; } }
+  @media (max-width: 430px) { .topbar { --gs: 36px; --gr: 46px; gap: 4px !important; padding-left: 14px !important; } .burger { flex: none; width: 36px !important; height: 36px !important; } }
   @media (max-width: 385px) { .topbar h1 .beta { display: none; } }
-  #gs { width: min(600px, calc(100vw - 24px)); max-width: none; max-height: min(620px, calc(100dvh - 90px)); margin: 76px auto auto; padding: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 70px rgba(0, 0, 0, .55); }
-  #gs[open] { display: flex; flex-direction: column; }
-  .gs-in { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 18px; color: var(--muted); }
-  .gs-in input { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--strong); outline: none; }
-  #gs .gs-in input:is(*, :hover, :focus, :focus-visible) { background: none; border: 0; border-radius: 0; box-shadow: none; }      /* no field hover: the whole row is the field */
-  .gs-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; } .gs-list:not(:empty) { padding: 4px 8px 10px; border-top: 1px solid var(--line); }
+  .gs-list { position: absolute; z-index: 60; top: calc(100% + 8px); right: 0; width: min(432px, 100%); max-height: min(560px, calc(100dvh - 130px)); overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 10px;
+    border: 1px solid rgba(var(--ink), .1); border-radius: 20px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); scrollbar-width: thin; scrollbar-color: var(--field-line) transparent; }
+  .topbar:not(.gs-on) .gs-list, .gs-list:empty { display: none; }
+  @media (max-width: 900px) { .gs-list { width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .gsf { transition: none; } }
   .gs-h { padding: 10px 10px 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .gs-o { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 10px; border-radius: 9px; cursor: pointer; color: var(--text); font-size: 14.5px; }
   .gs-o.act { background: rgba(var(--ink), .08); } .gs-o.act .gs-n { color: var(--strong); }
@@ -261,7 +289,7 @@
     #tabs button, #tabs .settab { width: 100%; text-align: left; padding: 11px 14px; font-size: 16px; font-weight: 500; color: var(--text); border-radius: 12px; }
     #tabs button:active, #tabs .settab:active { background: rgba(var(--ink), .05); }
     #tabs button.on::after, #tabs .settab.on::after { content: none; }
-    .tabmenu, .tabmenu-pop { display: contents; visibility: visible; }
+    .tabmenu, .tabmenu-pop { display: contents; visibility: inherit; }
     .tabmenu-btn { display: none !important; }
     .tabmenu-sep.mob-only { display: block; }
     /* the Leaderboards group: a small heading, its pages set in under it */
@@ -1054,7 +1082,7 @@
   .viewall { position: absolute; right: 0; top: 1px; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 12px;
              font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .viewall:hover { color: var(--accent); }
-  #statGrid .card h3 .viewall { right: 26px; }
+  #statGrid .card h3 .st-q { position: static; display: inline-block; margin-left: 7px; vertical-align: -3px; }
   .st-q { position: absolute; right: 0; top: 0; width: 16px; height: 16px; color: var(--muted); cursor: help; outline: none; }
   .st-q svg { width: 16px; height: 16px; display: block; }
   .st-q:hover, .st-q:focus-visible { color: var(--text); }
@@ -1503,7 +1531,11 @@
 <header>
   <div class="topbar">
     <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
-  <button type="button" class="gsbtn" id="gsBtn" aria-label="Search players, campaigns and maps" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Search</span></button>
+  <span class="gsslot" aria-hidden="true"></span>
+  <div class="gsf" id="gs" role="search"><button type="button" class="gsbtn" id="gsBtn" aria-label="Search players, campaigns and maps" aria-expanded="false" aria-controls="gsList"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+    <input type="search" id="gsQ" placeholder="Search players, campaigns or maps" aria-label="Search players, campaigns or maps" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="gsList">
+    <button type="button" class="gsx" id="gsX" aria-label="Close search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="gs-list" id="gsList" role="listbox"></div>
   <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><i></i></button>
   <nav id="tabs">
     <button data-tab="home" class="on" hidden>Home</button>
@@ -1511,7 +1543,6 @@
     <a class="settab" href="?set=learn" data-set="learn">Learn<em class="newtag">New</em></a>
     <button data-tab="campaigns">Campaigns</button>
     <button data-tab="stats">Stats</button>
-    <button data-tab="timeline">Timeline</button>
     <span class="tabmenu-sep mob-only" aria-hidden="true"></span>
     <div class="tabmenu" id="lbMenu">
       <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">Leaderboards<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1521,6 +1552,15 @@
         <button data-tab="countries">Countries</button>
         <span class="tabmenu-sep" aria-hidden="true"></span>
         <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training <span class="dimyr">(2020)</span></a>
+      </div>
+    </div>
+    <span class="tabmenu-sep mob-only" aria-hidden="true"></span>
+    <div class="tabmenu" id="moreMenu">
+      <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">More<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="tabmenu-pop" role="menu">
+        <span class="tabmenu-label" aria-hidden="true">More</span>
+        <button data-tab="calculator">Points calculator</button>
+        <button data-tab="timeline">Timeline</button>
       </div>
     </div>
     <span class="tab-ind" aria-hidden="true"></span>
@@ -1581,12 +1621,16 @@
       <div class="tl-zoom"><button type="button" id="tlZoomOut" aria-label="Zoom out">−</button><button type="button" id="tlZoomIn" aria-label="Zoom in">+</button></div></div>
     <div id="tlDetail"></div>
   </section>
+  <section id="calculator" class="hidden">
+    <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><select id="calcCamp" aria-label="Campaign"></select></div>
+    <div id="calcSum"></div>
+    <div class="calcgrid" id="calcGrid"></div>
+  </section>
   <section id="status" class="hidden"><div class="pagetop"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button></div><div id="statusBody"></div></section>
 </main>
 <footer id="siteFoot" class="sitefoot"></footer>
 <button type="button" id="toTop" aria-label="Back to top" data-tip="Back to top"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
-<dialog id="gs" aria-label="Search"><div class="gs-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" id="gsQ" placeholder="Search players, campaigns or maps" aria-label="Search players, campaigns or maps" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="gsList"></div><div class="gs-list" id="gsList" role="listbox"></div></dialog>
 <dialog id="video" class="video-dlg">
   <button class="close" onclick="this.closest('dialog').close()" aria-label="Close">×</button>
   <div id="videoBody"></div>
@@ -1932,11 +1976,11 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   $("countryTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i + 4))}`], [skBar("60px"), "num"], [skBar("80px"), "num"], [skBar("70px"), "num"]])}</tbody>`;
   $("statGrid").innerHTML = Array.from({length: 6}, () => `<div class="card sk-card">${skBar("50%", "big")}${skBar("90%")}${skBar("84%")}${skBar("88%")}${skBar("76%")}</div>`).join("");
   let tab = SET ? "ranking" : null; try { if (!SET) tab = sessionStorage.getItem("openTab"); } catch (e) {}
-  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"].includes(hk);
+  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline", "calculator", "status"].includes(hk);
   if (byHash) tab = hk;
   if (tab && tab !== "home") document.body.dataset.tab = tab;
   if (tab && tab !== "home" && document.getElementById(tab) && (byHash || !(location.hash && location.hash !== "#"))) {
-    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
+    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "calculator", "status"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
     if (!SET) document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab)); lbMenuOn();
     moveTabInd(true);
   }
@@ -2027,12 +2071,12 @@ function init() {
     onChange: st => { if (st.set.size) MS.ccamp.clear(); renderCountries(); }});
   fancySelect($("ctryTop"));
 
-  // "‹ Home" on the Campaigns, Stats, Timeline and Status pages
+  // "‹ Home" on the Campaigns, Stats, Timeline, Points calculator and Status pages
   document.querySelectorAll(".homebtn").forEach(b => b.onclick = () => {
     showTab("home"); scrollTo({top: 0}); const to = listHash();
     if (to !== (location.hash || location.pathname + location.search)) try { history.pushState(null, "", to); } catch (e) {} });
   document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.onclick = () => {
-    closeLbMenu();
+    document.querySelectorAll("#tabs .tabmenu.open").forEach(m => m._close());
     if (SET) {                                   // Discovery / Training: back to the seasonal site, on this tab
       try { sessionStorage.setItem("openTab", b.dataset.tab); sessionStorage.setItem("setSwitch", "1"); } catch (e) {}
       document.body.classList.add("leaving"); setTimeout(() => { location.href = setHref("") + "#" + b.dataset.tab; }, 220); return;
@@ -2075,9 +2119,9 @@ function init() {
 }
 
 // tabs, and the campaign page that takes the place of the tab content
-const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "status"];
+const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "calculator", "status"];
 let lastTab = "home";
-// "Leaderboards" menu in the top bar: Maps, Countries, Discovery, Training. Opens on hover or click (on phones its items sit in the row)
+// the menus in the top bar (Leaderboards: Maps, Countries, Discovery, Training; More: Points calculator, Timeline). They open on hover or click (on phones its items sit in the row)
 const DISC_POS = { "desert.jpg": "--cx:.30;--cy:.53", "rally.jpg": "--cx:.38;--cy:.53", "snow.jpg": "--cx:.31;--cy:.49" };   // where the car sits in each picture
 // Training & Learn card: the Training key art or the Learn picture, random on load, the other one next time
 const TRAIN_POS = { training: "background-image:url(img/training.jpg);--cx:.62;--cy:.62", learn: "background-image:url(img/learn.jpg);--cx:.74;--cy:.72" };
@@ -2093,21 +2137,22 @@ function nextDiscCar() {
   t.classList.toggle("tr-learn", TRAIN_BG === "learn");
   const tb = t.querySelector(".tl-bg"); if (tb) tb.setAttribute("style", TRAIN_POS[TRAIN_BG]);
 }
-function lbMenuOn() { const m = document.getElementById("lbMenu"); if (m) m.classList.toggle("on", !!m.querySelector(".tabmenu-pop .on")); }
-function closeLbMenu() { const m = document.getElementById("lbMenu"); if (!m) return; m.classList.remove("open"); m.querySelector(".tabmenu-btn").setAttribute("aria-expanded", "false"); }
-(() => {
-  const m = document.getElementById("lbMenu"), btn = m.querySelector(".tabmenu-btn"); let t = null;
-  const open = () => { clearTimeout(t); m.classList.add("open"); btn.setAttribute("aria-expanded", "true"); };
+function lbMenuOn() { document.querySelectorAll("#tabs .tabmenu").forEach(m => m.classList.toggle("on", !!m.querySelector(".tabmenu-pop .on"))); }
+document.querySelectorAll("#tabs .tabmenu").forEach(m => {
+  const btn = m.querySelector(".tabmenu-btn"); let t = null;
+  const close = () => { clearTimeout(t); m.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  const open = () => { clearTimeout(t); document.querySelectorAll("#tabs .tabmenu.open").forEach(x => x !== m && x._close()); m.classList.add("open"); btn.setAttribute("aria-expanded", "true"); };
+  m._close = close;
   const hover = matchMedia("(hover: hover)").matches;
   // with a mouse the menu already opened on hover, so a click keeps it open; on touch a tap toggles it
-  btn.onclick = e => { e.stopPropagation(); !hover && m.classList.contains("open") ? closeLbMenu() : open(); };
+  btn.onclick = e => { !hover && m.classList.contains("open") ? close() : open(); };
   if (hover) {
     m.addEventListener("mouseenter", open);
-    m.addEventListener("mouseleave", () => { t = setTimeout(closeLbMenu, 180); });
+    m.addEventListener("mouseleave", () => { t = setTimeout(close, 180); });
   }
-  document.addEventListener("click", e => { if (!m.contains(e.target)) closeLbMenu(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeLbMenu(); });
-})();
+  document.addEventListener("click", e => { if (!m.contains(e.target)) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+});
 // front page: the header turns solid from the point where the ranking's filter row meets it
 addEventListener("scroll", () => {
   const r = $("ranking"), on = document.body.dataset.tab === "home" && !r.classList.contains("hidden")
@@ -2135,14 +2180,17 @@ const GS_NORM = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u
 const GS_LEET = {0: "o", 1: "i", l: "i", 2: "z", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", 9: "g"};
 const gsFold = t => { const lo = String(t).toLowerCase().normalize("NFKD").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ß/g, "ss").replace(/ł/g, "l");
   return [lo.replace(/[^\p{L}\p{N}]/gu, ""), lo.replace(/@/g, "a").replace(/\$/g, "s").replace(/!/g, "i").replace(/[^\p{L}\p{N}]/gu, "").replace(/[0-57-9l]/g, c => GS_LEET[c])]; };
+const gsIsOpen = () => document.querySelector(".topbar").classList.contains("gs-on");
+const gsShow = on => { document.querySelector(".topbar").classList.toggle("gs-on", on); ["gsBtn", "gsQ"].forEach(k => $(k).setAttribute("aria-expanded", String(on))); };
+const gsClose = () => { gsShow(false); $("gsQ").blur(); };
 let gsNames = null, gsSets = null, gsHits = [], gsAct = 0;
 // campaigns and maps to look in: this page's at once, the other sets' as their small meta files arrive
 function gsLoad() {
   if (gsSets) return;
   const add = (k, m) => gsSets.push({k, camps: m.campaigns, maps: m.maps, cn: m.campaigns.map(c => GS_NORM(c.name)), mn: m.maps.map(x => { const c = GS_NORM(m.campaigns[x.c].name), n = GS_NORM(x.name); return n.startsWith(c) ? n : c + " " + n; })});
   gsSets = []; add(SET || "", M);
-  loadFar().then(() => { if ($("gs").open) gsRender(); });
-  ["", "training", "learn", "discovery"].filter(k => k !== (SET || "")).forEach(k => getJson(k ? `data/x/${k}/meta.json` : "data/meta.json").then(m => { add(k, m); if ($("gs").open) gsRender(); }).catch(() => {}));
+  loadFar().then(() => { if (gsIsOpen()) gsRender(); });
+  ["", "training", "learn", "discovery"].filter(k => k !== (SET || "")).forEach(k => getJson(k ? `data/x/${k}/meta.json` : "data/meta.json").then(m => { add(k, m); if (gsIsOpen()) gsRender(); }).catch(() => {}));
 }
 // every word typed starts a word of the name; one or two digits are a whole number (map 5) or a year's end (25)
 const gsMatch = (name, toks) => { const ws = name.split(" ");
@@ -2187,24 +2235,67 @@ function gsRender() {
 }
 const gsMark = () => $("gsList").querySelectorAll(".gs-o").forEach((el, i) => { el.classList.toggle("act", i === gsAct); el.setAttribute("aria-selected", i === gsAct); });
 function gsGo(h) {
-  if (!h) return; $("gs").close();
+  if (!h) return; gsClose();
   if (h.t === "p") return h.r.far ? openFar(h.r[R.id], h.r[R.name], -1, true) : openPlayer(h.r);
   if (h.s.k === (SET || "")) return openCampaign(h.ci, -1, h.t === "m" ? h.mi : null);
   location.href = `${setHref(h.s.k)}#campaign=${h.ci}${h.t === "m" ? `&map=${h.mi}` : ""}`;
 }
-const gsOpen = () => whenReady(() => { if ($("gs").open) return; closeBurger(); gsLoad(); gsAct = 0; $("gsQ").value = ""; gsRender(); $("gs").showModal(); $("gsQ").focus(); });
-$("gsBtn").onclick = e => { e.stopPropagation(); gsOpen(); };
+const gsOpen = () => whenReady(() => { if (gsIsOpen()) return $("gsQ").focus(); closeBurger(); document.querySelectorAll("#tabs .tabmenu.open").forEach(m => m._close());
+  const h = document.querySelector("header"); if (h.getBoundingClientRect().bottom < 40) scrollTo(0, 0);      // phones: the bar scrolls away with the page
+  gsLoad(); gsAct = 0; $("gsQ").value = ""; gsRender(); gsShow(true); $("gsQ").focus(); });
+$("gsBtn").onclick = gsOpen; $("gsX").onclick = () => gsClose();
+document.addEventListener("pointerdown", e => { if (gsIsOpen() && !e.target.closest("#gs, #gsList")) gsClose(); });
 $("gsQ").oninput = () => { gsAct = 0; gsRender(); $("gsList").scrollTop = 0; };
 $("gsQ").onkeydown = e => {
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = gsHits.length; if (!n) return;
     gsAct = (gsAct + (e.key === "ArrowDown" ? 1 : n - 1)) % n; gsMark(); $("gsList").querySelector(".act")?.scrollIntoView({block: "nearest"}); }
   else if (e.key === "Enter") { e.preventDefault(); gsGo(gsHits[gsAct]); }
-  else if (e.key === "Escape") { e.preventDefault(); $("gs").close(); } };      // Escape closes at once, also with text typed in
+  else if (e.key === "Tab" && !e.shiftKey) gsClose();
+  else if (e.key === "Escape") { e.preventDefault(); gsClose(); $("gsBtn").focus(); } };      // Escape closes at once, also with text typed in
 $("gsList").onmousemove = e => { const o = e.target.closest(".gs-o"); if (o && +o.dataset.i !== gsAct) { gsAct = +o.dataset.i; gsMark(); } };
-$("gs").onclick = e => { const o = e.target.closest(".gs-o"); if (o) gsGo(gsHits[+o.dataset.i]); else if (e.target === $("gs")) $("gs").close(); };
+$("gsList").onmousedown = e => e.preventDefault();      // the field keeps the focus
+$("gsList").onclick = e => { const o = e.target.closest(".gs-o"); if (o) gsGo(gsHits[+o.dataset.i]); };
 document.addEventListener("keydown", e => {
   const typing = e.target.closest?.("input, textarea, select, [contenteditable]"), k = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
   if (k || e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector("dialog[open]")) { e.preventDefault(); gsOpen(); } });
+// Points calculator: a rank for each map of a campaign -> its points and the campaign's total. The ranks are kept in this browser
+const CALC = (() => { try { return JSON.parse(localStorage.getItem("calc")) || {}; } catch (e) { return {}; } })();
+CALC.r ??= {};
+const calcSave = () => { try { localStorage.setItem("calc", JSON.stringify(CALC)); } catch (e) {} };
+function calcSum() {
+  const ci = +$("calcCamp").value, ps = M.maps.filter(m => m.c === ci), rk = ps.map(m => CALC.r[m.uid]).filter(Boolean);
+  const total = Math.round(rk.reduce((t, p) => t + mapPts(p), 0)), avg = rk.length ? rk.reduce((t, p) => t + p, 0) / rk.length : 0;
+  const v = {pts: fmt(total), maps: `${rk.length}/${ps.length}`, avg: rk.length ? "#" + (avg < 100 ? +avg.toFixed(1) : fmt(Math.round(avg))) : "–"};
+  for (const k in v) $("calcSum").querySelector(`[data-v="${k}"]`).textContent = v[k];
+  syncResets();
+}
+function renderCalc() {
+  const sel = $("calcCamp");
+  if (!sel.options.length) {
+    sel.innerHTML = M.campaigns.map((c, i) => [c, i]).reverse().map(([c, i]) => `<option value="${i}">${esc(c.name)}</option>`).join("");
+    const last = M.campaigns.findIndex(c => c.id === CALC.c); if (last >= 0) sel.value = last;
+    fancySelect(sel, {clear: false});
+    sel.addEventListener("input", () => { CALC.c = M.campaigns[+sel.value].id; calcSave(); renderCalc(); });
+    addReset(document.querySelector("#calculator .push-right"), () => M.maps.some(m => m.c === +sel.value && CALC.r[m.uid]),
+      () => { M.maps.forEach(m => { if (m.c === +sel.value) delete CALC.r[m.uid]; }); calcSave(); renderCalc(); });
+    const grid = $("calcGrid"), inputs = () => [...grid.querySelectorAll("input")];
+    grid.oninput = e => { const el = e.target, p = +el.value.replace(/\D/g, "").slice(0, 7), cell = el.closest(".cc");
+      el.value = p || "";
+      if (p) CALC.r[el.dataset.uid] = p; else delete CALC.r[el.dataset.uid];
+      cell.querySelector(".cc-p").textContent = p ? fmt(Math.round(mapPts(p))) : "–"; cell.classList.toggle("has", p > 0); calcSave(); calcSum(); };
+    // Enter and the down arrow go to the next map, the up arrow to the one before
+    grid.onkeydown = e => { const d = {Enter: 1, ArrowDown: 1, ArrowUp: -1}[e.key]; if (!d || !e.target.matches("input")) return;
+      e.preventDefault(); const all = inputs(), n = all[all.indexOf(e.target) + d]; if (n) n.focus(); else if (d > 0) e.target.blur(); };
+    grid.addEventListener("focusin", e => { if (e.target.matches("input")) e.target.select(); });
+  }
+  const ci = +sel.value, c = M.campaigns[ci], maps = M.maps.filter(m => m.c === ci);
+  $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><div class="mi-name">${seasonIcon(ci)}<span>${esc(c.name)}</span></div>
+    <div class="cs-v"><small>Average rank</small><b data-v="avg"></b></div><div class="cs-v"><small>Maps</small><b data-v="maps"></b></div><div class="cs-v cs-pts"><small>Points</small><b data-v="pts"></b></div></div>`;
+  $("calcGrid").innerHTML = maps.map((m, j) => { const p = CALC.r[m.uid], dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
+    return `<label class="cc${p ? " has" : ""}" style="--dc:${dc === "black" ? "110, 110, 120" : DIFF[dc]}">${mapThumb(m)}<span class="cc-t"><span class="cc-n">${esc(m.name)}</span><b class="cc-p">${p ? fmt(Math.round(mapPts(p))) : "–"}</b></span>
+      <span class="cc-i"><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Rank" data-uid="${esc(m.uid)}" value="${p || ""}" aria-label="Rank on ${esc(m.name)}"></span></label>`; }).join("");
+  calcSum();
+}
 // Status page: how up to date each part of the fetch is, and the latest update runs (data/status.json, written by every run)
 async function renderStatus() {
   const box = $("statusBody");
@@ -2238,7 +2329,7 @@ async function renderStatus() {
 }
 // slide the pill behind the chosen tab (instantly when the page opens or the window is resized)
 function moveTabInd(still) {
-  const ind = document.querySelector("#tabs .tab-ind"), on = document.querySelector("#tabs > button.on:not([hidden])") || (document.querySelector("#lbMenu.on") && document.querySelector("#lbMenu .tabmenu-btn"));
+  const ind = document.querySelector("#tabs .tab-ind"), on = document.querySelector("#tabs > button.on:not([hidden])") || document.querySelector("#tabs .tabmenu.on .tabmenu-btn");
   if (!ind) return;
   ind.classList.toggle("still", !!still || !ind.style.width);
   if (!on || !on.offsetWidth) { ind.style.opacity = 0; return; }
@@ -2297,6 +2388,7 @@ function showTab(tab) {
     requestAnimationFrame(() => { alignRank(); $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
   if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
   if (tab === "timeline") whenReady(renderTimeline);
+  if (tab === "calculator") whenReady(renderCalc);
   if (tab === "status") renderStatus();
 }
 // pages that take the place of the tab content: "camp" (campaign), "pf" (filtered player), "player" (player profile)
@@ -2369,7 +2461,7 @@ function deepRows(q) {
   if (dnCache[k]) return dnCache[k];
   if (dnCache[k] === undefined) { dnCache[k] = null;
     getJson(`data/dn/${k}.json`).catch(() => []).then(a => { dnCache[k] = a.map(([name, code, id]) => { const r = []; r[R.name] = name; r[R.code] = code; r[R.id] = id; r[R.rank] = 0; r.far = true;
-      return [r, name.toLowerCase(), ...gsFold(name)]; }); if ($("gs").open) gsRender(); }); }
+      return [r, name.toLowerCase(), ...gsFold(name)]; }); if (gsIsOpen()) gsRender(); }); }
   return [];
 }
 async function deepPlayer(id) {
@@ -2454,7 +2546,7 @@ async function loadCountry() {
 }
 
 const CHEVRON = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function fancySelect(sel, {search = false, deco = () => "", count = () => null} = {}) {
+function fancySelect(sel, {clear = true, search = false, deco = () => "", count = () => null} = {}) {
   sel.classList.add("native-hidden");
   const wrap = document.createElement("div"); wrap.className = "dd";
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "dd-btn";
@@ -2466,7 +2558,7 @@ function fancySelect(sel, {search = false, deco = () => "", count = () => null} 
   pop.append(list); wrap.append(btn, pop); sel.after(wrap);
   let items = [], active = -1;
   // something other than the first option ("All …") chosen: an × next to the arrow goes back to it, like the multi-selects
-  const label = () => { const o = sel.selectedOptions[0], x = sel.options.length > 1 && sel.selectedIndex > 0;
+  const label = () => { const o = sel.selectedOptions[0], x = clear && sel.options.length > 1 && sel.selectedIndex > 0;
     btn.innerHTML = `<span>${o ? deco(o.value) + esc(o.textContent) : ""}</span><span class="dd-end">${x ? `<span class="dd-x" title="Clear" aria-label="Clear"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>` : ""}${CHEVRON}</span>`; };
   const mark = scroll => { [...list.children].forEach((el, i) => el.classList.toggle("act", i === active));
     if (scroll) list.children[active]?.scrollIntoView({block: "nearest"}); };
