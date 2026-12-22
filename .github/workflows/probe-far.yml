@@ -1,0 +1,24 @@
+name: Probe far ranks
+
+# Manual one-off: tests positions beyond rank 10,000 (Actions → Probe far ranks). Saves nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy pillow
+      - run: python tools/probe_far.py
+        env:
+          NADEO_LOGIN: ${{ secrets.NADEO_LOGIN }}
+          NADEO_PASSWORD: ${{ secrets.NADEO_PASSWORD }}
+          NADEO_USER_AGENT: ${{ secrets.NADEO_USER_AGENT }}
