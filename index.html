@@ -4041,7 +4041,7 @@ const wrDateCell = d => d ? wrWhen(d[0], d[1]) : dash;
 // the banner on top of the Maps page: how many maps the filters show, and facts about their world records;
 // season pictures on the right, or the chosen campaign's own
 function mapBanner(maps, ci) {
-  const wm = maps.filter(m => m.wrTime != null), dated = wm.filter(m => m.wrDate), by = {}, now = Date.now() / 1000;
+  const wm = maps.filter(m => m.wrTime != null), dated = wm.filter(m => m.wrDate), by = {};
   wm.forEach(m => { const k = m.wrName + "|" + m.wrCode; (by[k] ??= {n: 0, m}).n++; });
   const min = (a, f) => a.reduce((x, m) => !x || f(m) < f(x) ? m : x, null);
   const lead = Object.values(by).sort((a, b) => b.n - a.n)[0], total = wm.reduce((t, m) => t + m.wrTime, 0) / 6e4;
@@ -4056,7 +4056,7 @@ function mapBanner(maps, ci) {
     <div class="mb-n"><b>${fmt(maps.length)}</b><span>map${maps.length === 1 ? "" : "s"}</span></div>
     ${wm.length ? `<div class="mb-g">${stat("WR holders", fmt(Object.keys(by).length))}
       ${leadRow ? `<button type="button" class="mb-s" data-lead="1"><small>Most WRs</small><b>${esc(lead.m.wrName)} (${lead.n})</b></button>` : stat("Most WRs", `${esc(lead.m.wrName)} (${lead.n})`)}
-      ${stat("New WRs in 30 days", fmt(dated.filter(m => now - m.wrDate[0] < 30 * 86400).length))}
+      ${stat("Campaigns", fmt(new Set(maps.map(m => m.c)).size))}
       ${stat("Total WR time", total < 60 ? `${Math.floor(total)} min ${Math.round(total % 1 * 60)} s` : `${Math.floor(total / 60)} h ${Math.floor(total % 60)} min`)}
       ${newest ? stat("Newest WR", esc(newest.name), newest, day(newest)) : ""}${old ? stat("Oldest WR", esc(old.name), old, day(old)) : ""}
       ${stat("Shortest WR", fmtTime(short.wrTime), short, rec(short))}${stat("Longest WR", fmtTime(long.wrTime), long, rec(long))}</div>` : ""}</div>`;
