@@ -2240,11 +2240,12 @@ function fillXc(r) {
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); all(); } }, {rootMargin: "300px"});
   io.observe(box);
 }
+const campsHead = r => SET ? `<span>Campaigns</span>${setSwitch(r)}` : "<span>Seasonal campaigns</span>";
 function openMissingPlayer(name) {
   playerRow = null; showPage("player"); resetBackLink();
   $("playerBody").innerHTML = `<div class="ph"><h2>${esc(name || "Player")}</h2></div>
     <div class="muted">Not in the ${esc(SET_SW.find(x => x[0] === SET)?.[1] ?? "")} ranking</div>
-    <h3 class="sub-h sub-h-sw" id="pcamps"><span>Campaigns</span>${setSwitch(null)}</h3>`;
+    <h3 class="sub-h sub-h-sw" id="pcamps">${campsHead(null)}</h3>`;
   scrollTo({top: 0});
 }
 // the URL decides the page: #campaign=…, #player=N (profile) or #player=N&f (filtered results, only within a visit)
@@ -3538,7 +3539,7 @@ function playerMain() {
   // campaigns without points stay at the bottom whichever way a column is sorted
   const campOrder = M.campaigns.map((_, i) => i).sort((a, b) => pcSort.k !== "camp" && !camp[a] !== !camp[b] ? (camp[a] ? -1 : 1)
     : (sv(a) - sv(b)) * pcSort.dir || b - a);
-  const campTable = `<h3 class="sub-h sub-h-sw" id="pcamps"><span>Campaigns</span>${setSwitch(r)}</h3><div class="wrap"><table class="ptable pcamps">
+  const campTable = `<h3 class="sub-h sub-h-sw" id="pcamps">${campsHead(r)}</h3><div class="wrap"><table class="ptable pcamps">
     <colgroup><col><col><col><col><col><col><col></colgroup>
     <thead><tr>${[["camp", "Campaign", ""], ["rank", "Rank", "num"], ["pts", "Points", "num"], ...shownT.map(j => ["t" + j, TIERS[j][1], "num"]), ["maps", "Maps", "num"]]
       .map(([k, l, cls]) => `<th class="${cls} sortable${pcSort.k === k ? " sorted" + (pcSort.dir > 0 ? " asc" : "") : ""}" data-pk="${k}">${l}</th>`).join("")}</tr></thead>
