@@ -616,6 +616,10 @@ def update_echelons(api, account_ids, now):
                 if p.get("accountId") and p.get("echelon") is not None:
                     ech[p["accountId"]] = [int(p["echelon"]), int(now)]
                     got += 1
+            # players the endpoint leaves out (no trophy ranking) wait a month too, instead of being asked every run
+            for a in chunk:
+                if ech.get(a, [0, 0])[1] != int(now):
+                    ech[a] = [ech.get(a, [None])[0], int(now)]
     except requests.HTTPError as e:
         print(f"  trophy request failed ({e}), the rest waits for the next run", flush=True)
     save_json(path, ech, compress=True)
