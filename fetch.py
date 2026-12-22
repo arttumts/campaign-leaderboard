@@ -1049,6 +1049,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     for old in (out / "ph").glob("*.json"):
         old.unlink()
     shown_ix = order[:TOP_ROWS]
+    # the rest of each account id after the 10 characters in the player's row (same order as top.json), for trackmania.io links
+    save_json(out / "ids.json", [account_ids[i].replace("-", "")[10:] for i in shown_ix])
     for k in range(0, len(shown_ix), PH_ROWS):
         save_json(out / "ph" / f"{k // PH_ROWS}.json",
                   [[[ci, *map(int, tiers[i, ci])] for ci in range(n_camp) if tiers[i, ci, -1]] for i in shown_ix[k:k + PH_ROWS]])
