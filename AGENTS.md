@@ -69,7 +69,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
 - **Top bar menus:** Leaderboards (`#lbMenu`) and More (`#moreMenu`: Calculator, Timeline); both `.tabmenu`, one script for all.
 - **Calculator** (`#calculator`, `renderCalc`, `calcSum`): without a player, 25 generic maps (01–25, a column per difficulty): a rank gives
-  its points (`mapPts`, any rank) and the total. With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
+  its points (`mapPts`, any rank), the total and the rank it would give in the chosen campaign (`calcCamp`, `calcPlace`). With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
   and lists all their campaigns, each opening to its 25 maps, under a card with the totals. There points count as on the site (`M.depth`);
   without a player every rank counts. Kept in the browser (`localStorage` "calc"). The preview has no `rk/`.
 - **Search in the top bar** (`#gsBtn`, `#gs`, `gs*` functions; also "/" and Ctrl+K). A round button that opens into a field towards the left, the

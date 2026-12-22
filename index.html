@@ -228,6 +228,7 @@
   .calcsum i, .cc-d i { font-style: normal; font-weight: 600; } .calcsum small i { margin-left: 6px; } :is(.calcsum, .cc-d) i.up { color: #6fd8a4; } :is(.calcsum, .cc-d) i.down { color: #ef8a8a; }
   .cc-d { position: absolute; top: -9px; right: 10px; display: flex; gap: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; line-height: 16px; background: #28282c; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); font-variant-numeric: tabular-nums; }
   .cc-d:empty { display: none; } .cc-d s { color: var(--muted); }
+  #calculator.pl .tools > .dd { display: none; }
   /* a player's campaigns: a line each, opening to its maps */
   .calcsum .mi-name .flag { width: 28px; height: 21px; margin: 0; }
   .pl .calcsum.mapinfo { padding-right: 44px; } .pl .cs-all { gap: 0; } .pl .cs-v { white-space: nowrap; } .pl .cs-v :is(small, b) { display: flex; justify-content: flex-end; }
@@ -266,7 +267,7 @@
   .cc-t { flex: 1; min-width: 0; } .cc-n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
   .cc-p { display: block; font-size: 15px; font-weight: 600; color: var(--idle); font-variant-numeric: tabular-nums; } .cc.has .cc-p { color: var(--strong); }
   .cc input { width: 62px; height: 36px; padding: 0 8px; box-sizing: border-box; text-align: center; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; border-radius: 9px; }
-  @media (max-width: 760px) { #calculator .cp { grid-column: 1 / -1; width: 100%; } #calculator .resetbtn { justify-self: end; width: auto; } }
+  @media (max-width: 760px) { #calculator .tools > .dd, #calculator .cp { grid-column: 1 / -1; width: 100%; } #calculator .resetbtn { justify-self: end; width: auto; } }
   .calcsum :is(small, .mi-name) { white-space: nowrap; } @media (max-width: 900px) { .cs-all { gap: 26px; } .pl .cs-avg { display: none; } .pl :is(.cs-maps, .cs-tot) { width: 110px; } .pl .cs-pts { width: 150px; } .pl .cs-pts b { font-size: 26px; } .cl-m, .cl-k { width: 110px; } .cl-t { width: 150px; } .cl-top { grid-template-columns: minmax(0, 1fr) 110px 110px 150px; } }
   @media (max-width: 480px) { .pl .calcsum.mapinfo { padding-right: 34px; } .pl .cs-v:not(.cs-avg, .cs-maps) { width: auto; } .pl .cs-v small { min-height: 34px; flex-direction: column; justify-content: flex-start; align-items: flex-end; } .pl .cs-tot :is(small, b) { align-items: flex-start; justify-content: flex-start; } .calcsum.campinfo .mi-name { display: none; } .cs-all { flex: 1; justify-content: space-between; gap: 12px; } .cs-v { text-align: left; } .cs-pts { text-align: right; } .cs-maps, .pl :is(.cs-avg, .cs-maps) { display: none; } .pl .calcsum.campinfo .mi-name { display: none; } .cl-m { display: none; } .cl-h { padding: 0 12px; gap: 9px; } .cl-top { grid-template-columns: minmax(0, 1fr) 62px 92px; padding: 4px 35px 6px 12px; } .cl-k { width: 62px; } .cl-t { width: 92px; } .cl-h { height: 56px; font-size: 14.5px; } .cl-s { align-items: center; } .cl-s i { display: block; margin: 0; font-size: 11.5px; } .cl-p .calcgrid { padding: 12px 8px; } .cs-v small i { display: block; margin: 0; } .cs-v small { font-size: 11.5px; } }
   @media (min-width: 641px) and (max-width: 1200px) { .cc :is(.mthumb, .cc-no) { display: none; } .cc-no + .cc-t .cc-n { display: block !important; } }
@@ -1663,7 +1664,7 @@
     <div id="tlDetail"></div>
   </section>
   <section id="calculator" class="hidden">
-    <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div class="cp" id="calcPl"></div></div>
+    <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div class="cp" id="calcPl"></div><select id="calcCamp" aria-label="Campaign"></select></div>
     <div id="calcSum"></div>
     <div class="calcgrid" id="calcGrid"></div>
   </section>
@@ -2310,11 +2311,11 @@ $("gsList").onclick = e => { const o = e.target.closest(".gs-o"); if (o) gsGo(gs
 document.addEventListener("keydown", e => {
   const typing = e.target.closest?.("input, textarea, select, [contenteditable]"), k = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
   if (k || e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector("dialog[open]")) { e.preventDefault(); gsOpen(); } });
-// Points calculator: a rank for each of 25 maps (no campaign in particular) -> their points and the total. With a player chosen it lists all
+// Points calculator: a rank for each of 25 maps -> their points, the total and the rank it would give in the chosen campaign. With a player chosen it lists all
 // their campaigns, each opening to its maps; the ranks start from theirs, points count as on the site, and every number shows its change. Kept in this browser: g = ranks typed without a player (by map number), p = the player [id, name,
-// country], e = the changed ranks of that player (0 = no time)
+// country], c = the campaign, e = the changed ranks of that player (0 = no time)
 const CALC = (() => { try { return JSON.parse(localStorage.getItem("calc")) || {}; } catch (e) { return {}; } })();
-CALC.g ??= {}; CALC.e ??= {}; delete CALC.r; delete CALC.c;
+CALC.g ??= {}; CALC.e ??= {}; delete CALC.r;
 const calcSave = () => { try { localStorage.setItem("calc", JSON.stringify(CALC)); } catch (e) {} };
 const calcOpen = new Set();      // campaigns open in a player's list
 let calcBase = null, calcRow = null, calcHits = [], calcAct = 0;      // the player's own ranks (map -> rank, null while loading) and their row
@@ -2387,7 +2388,8 @@ const calcRk = n => n ? `<span class="${rkc(n)}">#${fmt(n)}</span>` : "–";
 // without a player: the 25 maps' numbers
 function calcSum() {
   const now = CALC_NOS.map(calcNow), a = calcAvg(now);
-  $("calcSum").querySelector(".cs-all").innerHTML = calcSt("avg", "Average rank", a ? calcAvgText(a) : "–") + calcSt("maps", "Maps", `${now.filter(Boolean).length}/25`) + calcSt("pts", "Points", fmt(Math.round(calcPts(now))));
+  $("calcSum").querySelector(".cs-all").innerHTML = calcSt("avg", "Average rank", a ? calcAvgText(a) : "–") + calcSt("maps", "Maps", `${now.filter(Boolean).length}/25`)
+    + calcSt("camp", "Campaign rank", calcRk(calcCampRank(+$("calcCamp").value, calcPts(now, M.depth)))) + calcSt("pts", "Points", fmt(Math.round(calcPts(now))));
   syncResets();
 }
 // a player's campaign: maps in the top 1,000, points and campaign rank, theirs now and with the changes
@@ -2462,6 +2464,11 @@ function renderCalc() {
       const el = e.target.closest(".cl"); if (!el) return;
       if (e.target.closest(".cl-h")) calcToggle(el, !el.classList.contains("open"));
       else if (e.target.closest(".cl-r")) { const ci = +el.dataset.ci; calcMaps(ci).forEach(mi => { delete CALC.e[M.maps[mi].uid]; }); calcSave(); calcToggle(el, true); calcLine(ci); calcPlSum(); } });
+    const sel = $("calcCamp");
+    sel.innerHTML = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
+    const last = M.campaigns.findIndex(c => c.id === CALC.c); if (last >= 0) sel.value = last;
+    fancySelect(sel, {clear: false});
+    sel.addEventListener("input", () => { CALC.c = M.campaigns[+sel.value].id; calcSave(); calcSum(); });
     calcPlayer(); calcLoad();
   }
   const p = CALC.p;
@@ -2729,7 +2736,7 @@ async function loadCountry() {
 }
 
 const CHEVRON = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function fancySelect(sel, {search = false, deco = () => "", count = () => null} = {}) {
+function fancySelect(sel, {clear = true, search = false, deco = () => "", count = () => null} = {}) {
   sel.classList.add("native-hidden");
   const wrap = document.createElement("div"); wrap.className = "dd";
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "dd-btn";
@@ -2741,7 +2748,7 @@ function fancySelect(sel, {search = false, deco = () => "", count = () => null} 
   pop.append(list); wrap.append(btn, pop); sel.after(wrap);
   let items = [], active = -1;
   // something other than the first option ("All …") chosen: an × next to the arrow goes back to it, like the multi-selects
-  const label = () => { const o = sel.selectedOptions[0], x = sel.options.length > 1 && sel.selectedIndex > 0;
+  const label = () => { const o = sel.selectedOptions[0], x = clear && sel.options.length > 1 && sel.selectedIndex > 0;
     btn.innerHTML = `<span>${o ? deco(o.value) + esc(o.textContent) : ""}</span><span class="dd-end">${x ? `<span class="dd-x" title="Clear" aria-label="Clear"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>` : ""}${CHEVRON}</span>`; };
   const mark = scroll => { [...list.children].forEach((el, i) => el.classList.toggle("act", i === active));
     if (scroll) list.children[active]?.scrollIntoView({block: "nearest"}); };
