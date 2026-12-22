@@ -56,10 +56,11 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `SET_PLAYLIST` holds the WR video playlists.
 - **Card edges:** shared system using `--bc` / `--ba` / `--ga`: a gradient edge from the top-left corner plus a corner glow.
   Gold for Latest WRs, silver for TOP 10s, the season colour (`--cc`) for campaigns. Used by `.lk-card`, `.campinfo` and `.hcard.hc`.
-- **Theme:**
+- **Theme:** dark only. The owner switched the light mode off on 22.12.2026 (it may come back if someone asks). Its CSS is
+  still there but dormant; new work doesn't need light-mode rules or checks.
   - `html[data-theme="light"]` overrides the CSS variables.
   - `--ink` is "255, 255, 255" in dark and "24, 24, 27" in light, so white tints are written `rgba(var(--ink), x)`.
-  - The toggle (`#themeBtn`) is in the footer next to the site name. An early head script applies the theme before paint.
+  - The toggle (footer) and the early head script that applied the saved theme were removed; see the commit "Dark theme only".
 - **Text and filters:**
   - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
@@ -69,7 +70,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 ## Working setup
 - **Local preview:** double-click `preview.bat` (Windows) or run `python tools/local_preview.py`, then open the address it prints (default http://localhost:8000/, or the next free port; `?set=training|discovery|learn` for
   the other sets). It serves `index.html`, `img/` and `flags/` from disk and fetches `data/` from the live site, since
-  `data/` is built by the workflows and is not in git. Check changes at about 1440, 820 and 390 px wide, in both themes.
+  `data/` is built by the workflows and is not in git. Check changes at about 1440, 820 and 390 px wide.
 - **Syntax check** for the inline scripts: `node -e 'const s=require("fs").readFileSync("index.html","utf8");for(const m of s.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1]);console.log("ok")'`
 - **Going live:** commit to `main` and push. `deploy.yml` rebuilds and deploys the site in a few minutes (it can wait
   behind a long nightly Update run; see Workflows). Pull first: other tools also push to this repo.
@@ -122,6 +123,5 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   after physics updates, and show the "current physics WR".
 - **Open questions:**
   - Should the player's campaign view (`.pcampinfo`) also get the season icon?
-  - The Campaigns-grid icons have not been checked in the light theme.
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the
   campaign page's Latest cards.

@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <title>NADEO CAMPAIGN POINTS</title>
-<script>try { if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) {}</script>
 <style>
   :root {
     /* zinc palette (after passes.com): grey ground, cards a shade darker than it, faint lines */
@@ -201,14 +200,10 @@
   @media (max-width: 1320px) { .sitefoot { margin-left: 24px; margin-right: 24px; } }
   @media (max-width: 640px) { .sitefoot { margin-left: 16px; margin-right: 16px; flex-direction: column; align-items: flex-start; } }
   /* phones: the title and a menu button in the bar; every page opens from the menu */
-  /* light / dark mode button, in the footer next to the name: shows the mode it switches to */
-  .themebtn { flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-    color: var(--muted); background: transparent; transition: color .2s, background .2s; }
-  .themebtn:hover, .themebtn:focus-visible { color: var(--strong); background: rgba(var(--ink), .07); outline: none; }
   .sf-left { display: inline-flex; align-items: center; gap: 10px; }
-  .themebtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .themebtn .ic-moon { display: none; }
 
+  /* The light mode is switched off (22.12.2026): nothing sets data-theme="light", so its rules in this sheet are dormant,
+     kept in case it comes back. */
   /* light mode: white-difficulty maps and the beta badge need darker shades on a light ground */
   html[data-theme="light"] .maptabs button.d-white { --dc: 113, 113, 122 !important; color: #52525b; }
   html[data-theme="light"] .rc.d-white { --sc: 150, 150, 160; }
@@ -216,7 +211,6 @@
   /* light mode: no glow behind the medal-coloured numbers, softer shadows */
   html[data-theme="light"] :is(.r1, .r2, .r3, .r45, .times, .camprow .crk, .card ol > li > div > span:last-child) { text-shadow: none; }
   html[data-theme="light"] .topbar { box-shadow: 0 10px 28px -14px rgba(0, 0, 0, .28); }
-  html[data-theme="light"] .themebtn .ic-sun { display: none; } html[data-theme="light"] .themebtn .ic-moon { display: block; }
   /* light mode: fields white with a visible edge on the grey ground */
   html[data-theme="light"] :is(.dd-btn, input[type=search], input[type=text], #q, #mapQ) { background-color: #fff; border: 1px solid #dcdce0; }
   html[data-theme="light"] .dd-btn:hover, html[data-theme="light"] .dd.open .dd-btn { background: #fff; border-color: #c4c4ca; }
@@ -615,7 +609,7 @@
   /* the profile card: name, ranks and points, then the achievements strip along its bottom */
   .pcard { --f1: 163, 173, 186; --f2: var(--f1); border: 1px solid transparent;      /* edge: the flag's colours, fading out like the other cards' */
     background: radial-gradient(420px 220px at 0 0, rgba(var(--f1), .13), transparent) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box,
-      linear-gradient(110deg, rgba(var(--f1), .85), rgba(var(--f2), .7) 30%, rgba(var(--ink), .08) 75%) border-box; border-radius: 16px; padding: 20px 22px 0; margin-bottom: 8px; overflow: hidden; }
+      var(--fe, linear-gradient(110deg, rgba(var(--f1), .85), rgba(var(--f2), .7) 30%, rgba(var(--ink), .08) 75%)) border-box; border-radius: 16px; padding: 20px 22px 0; margin-bottom: 8px; overflow: hidden; }
   .pcard .phead { margin-bottom: 18px; }
   .tros { display: flex; gap: 6px; margin: 0 -22px; padding: 10px 22px 12px; background: rgba(var(--ink), .03); border-top: 1px solid rgba(var(--ink), .06);
     overflow-x: auto; scrollbar-width: thin; scrollbar-color: rgba(var(--ink), .18) transparent; }
@@ -1940,10 +1934,8 @@ Promise.all([metaP, getJson(DATA + "top.json")])
 function init() {
   const date = new Date(M.generated);
   // footer: last update time
-  $("siteFoot").innerHTML = `<span class="sf-left"><span class="sf-name">NADEO <span>CAMPAIGN POINTS</span></span>
-    <button type="button" class="themebtn" id="themeBtn" aria-label="Switch to light mode" title="Switch to light mode"> <svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg> <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 0 1 9.8 4a8 8 0 1 0 10.2 10.2z"/></svg> </button></span>
+  $("siteFoot").innerHTML = `<span class="sf-left"><span class="sf-name">NADEO <span>CAMPAIGN POINTS</span></span></span>
     <span class="sf-upd"><a class="sf-link" href="#status">Status</a> · Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
-  setupTheme();
   $("siteFoot").querySelector(".sf-link").onclick = e => { e.preventDefault();
     if (SET) { location.href = setHref("") + "#status"; return; }   // the status page lives on the seasonal site
     showTab("status"); scrollTo({top: 0});
@@ -2172,15 +2164,6 @@ new MutationObserver(ms => { for (const m of ms) {
   else m.addedNodes.forEach(capsTop); } })
   .observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "data-tip", "aria-label", "placeholder"]});
 // light / dark mode: dark is the default; the choice is remembered in this browser (the button sits in the footer)
-function setupTheme() {
-  const root = document.documentElement, btn = $("themeBtn");
-  const label = () => { const t = root.dataset.theme === "light" ? "Switch to dark mode" : "Switch to light mode"; btn.title = t; btn.setAttribute("aria-label", t); };
-  label();
-  btn.onclick = () => { const light = root.dataset.theme !== "light";
-    if (light) root.dataset.theme = "light"; else delete root.dataset.theme;
-    try { localStorage.setItem("theme", light ? "light" : "dark"); } catch (e) {}
-    label(); dispatchEvent(new Event("resize")); };   // redraws what is shaded per theme (the front page cards)
-}
 document.fonts?.ready.then(() => moveTabInd(true));
 // the ranking starts on a whole pixel (the front page above it can end on a fraction), so once scrolled to it its rows
 // sit exactly where the Countries rows sit
@@ -3411,7 +3394,13 @@ function linkTmio(r) {
     if (!rest) return a.remove();
     a.href = "https://trackmania.io/#/player/" + (r[R.id] + rest).replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-"); });
 }
-const flagEdge = code => { const c = FLAG_RGB[code]; return c ? ` style="--f1: ${c[0]}; --f2: ${c[1] || c[0]}"` : ""; };
+// flags with clearly some white in them: the edge gets white too, between the two colours or after the only one
+const FLAG_WHITE = new Set("ae aq ar as at bg bh bi bl bn bq bv bz ca cf ch ci cl cr cu cv cy cz dj dk do dz ee eg eh fi fo fr gb ge gf gg gi gl gm gp gq gr gt hn hr hu id ie il in io iq ir is it je jo jp ki km kr kw lb lr ls lu lv mc mf mg mh mt mx my ne nf ng ni nl no om pa pe pf ph pk pl pm pr ps py qa re rs ru sc sd sg sh si sj sk sl sm sr sv sx sy th tj to um us uy uz va vi wf ye yt zw".split(" "));
+const flagEdge = code => { const c = FLAG_RGB[code]; if (!c) return "";
+  const w = "rgba(255, 255, 255, .8)", end = "rgba(var(--ink), .08) 78%";
+  const edge = !FLAG_WHITE.has(code) ? "" : c[1] ? `; --fe: linear-gradient(110deg, rgba(${c[0]}, .9), ${w} 17%, rgba(${c[1]}, .85) 36%, ${end})`
+    : `; --fe: linear-gradient(110deg, rgba(${c[0]}, .9), rgba(${c[0]}, .8) 14%, ${w} 34%, ${end})`;
+  return ` style="--f1: ${c[0]}; --f2: ${c[1] || c[0]}${edge}"`; };
 function playerHead(r, full = false, badges = "") {
   const p = pct(r);
   const side = full ? `<div class="ph-side">
