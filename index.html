@@ -164,6 +164,7 @@
   #tabs .settab.soon em { margin-left: auto; font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--ink), .06); color: var(--muted); }
   .card.trainlink.tr-learn { --tc: 96, 214, 120; --tbg: #13201a; }      /* Learn picture: green */
   .card.trainlink.disc-desert { --tc: 236, 202, 62; --tbg: #201e12; }    /* Desert: yellow */
+  .xcards .card.disc-rally { --tc: 232, 166, 93; --tbg: #211b15; }
   .card.trainlink.disc-snow { --tc: 232, 78, 88; --tbg: #221416; }       /* Snow: red */
   /* a dim, blurred key art behind the text (Discovery: one of the three cars at random on each load) */
   .card.trainlink { position: relative; overflow: hidden; isolation: isolate; }
@@ -186,6 +187,15 @@
   .trainlink .tl-k { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .12em; color: rgb(var(--tc)); }
   .trainlink .tl-q { display: block; margin-top: 8px; font-size: 24px; line-height: 1.15; font-weight: 700; color: var(--strong); letter-spacing: -.02em; }
   .trainlink .tl-go { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--strong); }
+  /* the same cards on the profile, five in a row: name at the top, the player's rank and points at the bottom */
+  .xcards { --strong: #fff; --text: #ececef; --muted: #b4b4bc;      /* light text in both themes: the pictures are dark */
+    display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .xcards .card.trainlink { grid-column: span 6; min-height: 150px; padding: 18px 20px; margin: 0; }
+  .xcards .tl-q { margin: 0; font-size: 20px; }
+  .xc-n { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; min-height: 22px; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .xc-n b { font-size: 17px; } .xc-n b:not([class^="r"]) { color: var(--strong); } .xc-n small { font-size: 12px; color: var(--muted); }
+  @media (max-width: 1000px) { .xcards .card.trainlink { grid-column: span 10; min-height: 130px; } .xcards .card.trainlink:nth-child(-n+2) { grid-column: span 15; } }
+  @media (max-width: 600px) { .xcards { column-gap: 0; row-gap: 8px; margin-inline: -4px; } .xcards .card.trainlink { padding: 14px; min-height: 120px; margin: 0 4px; } .xcards .tl-q { font-size: 17px; } .xc-n { flex-direction: column; font-size: 13px; } }
   .trainlink .tl-go svg { transition: transform .2s; } .trainlink:hover .tl-go svg { transform: translateX(3px); }
   .sf-name { font-weight: 700; color: var(--strong); letter-spacing: -.01em; } .sf-name span { color: var(--accent); }
   @media (max-width: 1320px) { .sitefoot { margin-left: 24px; margin-right: 24px; } }
@@ -2037,10 +2047,10 @@ let DISC_BG = ["desert", "rally", "snow"][Math.floor(Math.random() * 3)] + ".jpg
 function nextDiscCar() {
   const cars = ["desert.jpg", "rally.jpg", "snow.jpg"].filter(c => c !== DISC_BG);
   DISC_BG = cars[Math.floor(Math.random() * cars.length)];
-  const a = document.querySelector(".trainlink.disc"); if (!a) return;
+  const a = document.querySelector("#campGrid .trainlink.disc"); if (!a) return;
   a.classList.remove("disc-desert", "disc-rally", "disc-snow"); a.classList.add("disc-" + DISC_BG.split(".")[0]);
   const bg = a.querySelector(".tl-bg"); if (bg) bg.setAttribute("style", `background-image:url(img/disc-${DISC_BG});${DISC_POS[DISC_BG]}`);
-  const t = document.querySelector(".trainlink:not(.disc)"); if (!t) return;
+  const t = document.querySelector("#campGrid .trainlink:not(.disc)"); if (!t) return;
   t.classList.toggle("tr-learn", TRAIN_BG === "learn");
   const tb = t.querySelector(".tl-bg"); if (tb) tb.setAttribute("style", TRAIN_POS[TRAIN_BG]);
 }
@@ -2206,9 +2216,31 @@ const playerHash = (r, f) => `#player=${pid(r)}${f ? "&f" : ""}&name=${encodeURI
 // or Discovery, each of which is its own page; a player not found there gets the "not found" profile below
 const SET_SW = [["", "Seasonal"], ["training", "Training"], ["learn", "Learn"], ["discovery", "Discovery"]];
 const setSwitch = r => `<span class="set-sw">${SET_SW.map(([k, l]) => k === SET ? `<span class="on">${l}</span>`
-  : `<a href="${setHref(k)}${(r ? playerHash(r) : location.hash.replace(/&c\b/, "")) + (ONE_CAMP_SETS.includes(k) ? "&c" : "")}">${l}</a>`).join("")}</span>`;
+  : `<a href="${setHref(k)}${(r ? playerHash(r) : location.hash.replace(/&c\b(=\d*)?/, "")) + (ONE_CAMP_SETS.includes(k) ? "&c" : "")}">${l}</a>`).join("")}</span>`;
 // Training and Learn are one finished campaign each: their link opens the player's campaign view straight away
 const ONE_CAMP_SETS = ["training", "learn"];
+// the profile's last section: a card per campaign outside the seasonal ones, with the player's rank and points in it;
+// a click opens the player's view of that campaign. [set, campaign index in the set, title, card class, picture]
+const XC = [["training", 0, "Training", "", TRAIN_POS.training], ["learn", 0, "Learn", "tr-learn", TRAIN_POS.learn],
+  ...[[1, "Rally"], [0, "Snow"], [2, "Desert"]].map(([i, l]) => { const k = l.toLowerCase();
+    return ["discovery", i, l, "disc-" + k, `background-image:url(img/disc-${k}.jpg);${DISC_POS[k + ".jpg"]}`]; })];
+const xcCache = {};     // set -> its ranking rows, fetched when the cards come near the screen
+const xcCards = r => SET ? "" : `<h3 class="sub-h">Other campaigns</h3><div class="xcards">${XC.map(([k, i, l, cls, bg]) =>
+  `<a class="card trainlink ${cls}" href="${setHref(k)}${playerHash(r)}&c=${i}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="${bg}"></span></span>
+    <span class="tl-q">${l}</span><span class="xc-n" data-xc="${k}:${i}"></span></a>`).join("")}</div>`;
+function fillXc(r) {
+  const box = $("playerBody").querySelector(".xcards"); if (!box) return;
+  const show = k => { const x = (xcCache[k].rows || []).find(x => x[R.id] === r[R.id]);
+    if (playerRow === r && box.isConnected) box.querySelectorAll(`[data-xc^="${k}:"]`).forEach(el => { const i = +el.dataset.xc.split(":")[1], pts = x?.[R.camp][i] || 0;
+      el.innerHTML = pts ? `<b class="${rkc(x[R.cranks]?.[i])}">#${fmt(x[R.cranks]?.[i] || 0)}</b><span>${fmt(Math.round(pts))} <small>points</small></span>` : dash;
+      if (!pts) el.parentNode.href = `${setHref(k)}#campaign=${i}`; }); };      // no results: the card opens the campaign's own page
+  const load = k => { const c = xcCache[k] ??= {p: getJson(`data/x/${k}/top.json`).then(d => { c0(k).rows = d; }).catch(() => { delete xcCache[k]; })};
+    c.rows ? show(k) : c.p.then(() => xcCache[k] && show(k)); };
+  const c0 = k => xcCache[k], all = () => [...new Set(XC.map(x => x[0]))].forEach(load);
+  if (Object.keys(xcCache).length) return all();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); all(); } }, {rootMargin: "300px"});
+  io.observe(box);
+}
 function openMissingPlayer(name) {
   playerRow = null; showPage("player"); resetBackLink();
   $("playerBody").innerHTML = `<div class="ph"><h2>${esc(name || "Player")}</h2></div>
@@ -2224,7 +2256,9 @@ function routeHash(push = false) {
   if (p.get("stat") && STATS.some(x => x.id === p.get("stat"))) { lastTab = "stats"; return openStat(p.get("stat"), push), true; }
   if (n && p.has("f") && lastPF && pid(lastPF.r) === n) return playerPage(lastPF.r, lastPF.f, push), true;
   const r = n && rowByPid(n);
-  if (r) { openPlayer(r, push); if (p.has("c") && M.campaigns.length === 1) playerCampaign(0); return true; }
+  const ci = SET && p.has("c") && M.campaigns[+p.get("c")] ? +p.get("c") : -1;      // &c=N: straight to the player's view of campaign N
+  if (r) { openPlayer(r, push); if (ci >= 0) playerCampaign(ci); return true; }
+  if (n && ci >= 0) return openCampaign(ci, -1, null, push), true;                   // no results there: the campaign's own page
   if (n && !/^\d+$/.test(n)) return openMissingPlayer(p.get("name")), true;   // came from another set's profile
   return false;
 }
@@ -3525,8 +3559,8 @@ function playerMain() {
         <span class="lk-dr">${w ? `${w} WR${w > 1 ? "s" : ""}` : ""}</span><span class="lk-tm">${fmt(p)} <small class="pk-u">points</small></span></div>`; }).join(""); })()}</div>`;
   const pkGrid = styles || latestTop10(r) ? `<div class="lk-grid pk-grid">${styles}${latestTop10(r)}</div>` : "";
   $("playerBody").innerHTML = `<div class="pcard">${playerHead(r, true)}${playerTrophies(r, hasTop, bestCi, topCamp)}</div>
-    ${campChartHtml(r)}${pkGrid}${campTable}`;
-  drawCampChart(r);
+    ${campChartHtml(r)}${pkGrid}${campTable}${xcCards(r)}`;
+  drawCampChart(r); fillXc(r);
   // Latest top 10s: a WR shows how much it took off the WR before it, from the campaign's WR history
   $("playerBody").querySelectorAll("[data-wrg]").forEach(el => { const [mi, t] = el.dataset.wrg.split(":").map(Number);
     loadCamp(M.maps[mi].c).then(d => { const h = d.wrh?.[d.maps.indexOf(mi)] || [], j = h.findIndex(e => e[3] === t);
