@@ -137,8 +137,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   points (same `map_points` formula as fetch.py).
 - **Planned feature:** show on campaign pages the points needed for the top 100 (the cutoff), or similar.
 - **Planned feature (22.12.2026, no work yet):** hand-kept map tags: "cut" for maps with a shortcut, maybe a separate "trick" for maps
-  with a harder trick that may not count as a cut, and maybe a tag for maps where the top 1000 is not possible (ask the owner what
-  makes it impossible: probably physics updates). Related to the "current physics WR" idea below.
+  with a harder trick that may not count as a cut, and maybe a tag for maps where a top 1000 time is no longer
+  possible after physics updates (confirmed by the owner). Do together with the "current physics WR" idea below.
 - **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. Needs a small
   server (e.g. Cloudflare Workers, on the owner's account) to take the requests; their times would come in the nightly run
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
