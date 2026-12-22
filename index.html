@@ -231,7 +231,9 @@
   /* a player's campaigns: a line each, opening to its maps */
   .calcsum .mi-name .flag { width: 28px; height: 21px; margin: 0; }
   .cl-top, .cl-h { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 14px; align-items: center; gap: 12px; padding: 0 18px; }
-  .cl-top { grid-template-columns: minmax(0, 1fr) 130px 150px 190px; gap: 0; padding: 6px 45px 8px 18px; font-size: 12.5px; color: var(--muted); text-align: right; } .cl-top span:first-child { text-align: left; }
+  .cl-top { grid-template-columns: minmax(0, 1fr) 130px 150px 190px; gap: 0; padding: 2px 45px 4px 18px; font-size: 12.5px; color: var(--muted); text-align: right; } .cl-top span:first-child { text-align: left; }
+  .cl-top button { position: relative; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; } .cl-top button:hover, .cl-top button.on { color: var(--strong); } .cl-top button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+  .cl-top button.on::after { content: "▾"; position: absolute; left: calc(100% + 4px); color: var(--accent); } .cl-top button.on.up::after { content: "▴"; }
   .cl { margin-bottom: 8px; border-radius: 12px; border: 1px solid transparent; background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, rgba(var(--cc), .6), rgba(var(--cc), .1) 30%, rgba(var(--ink), .04) 70%) border-box; }
   .cl-h { width: 100%; height: 50px; border: 0; border-radius: 11px; background: none; color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; transition: background .15s; }
   .cl-h:hover { background: rgba(var(--ink), .035); } .cl-h:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; } .cl-h:disabled { cursor: default; }
@@ -2393,6 +2395,15 @@ function calcCampOf(ci) {
   return {same, of: maps.length, n0: n(was), n1: n(now), w0: was.filter(p => p === 1).length, w1: now.filter(p => p === 1).length, p0, p1, r0, r1: p1 === p0 ? r0 : p1 ? calcCampRank(ci, p1) : 0, raw: same ? 0 : calcPts(now) - calcPts(was)};
 }
 let calcCs = [];
+// the player's list in the order of a heading: newest campaign, most maps, best rank or most points first; clicked again, the other way round.
+// It is put in order when a heading is clicked, not while ranks are typed
+let calcSort = {k: "camp", up: false};
+function calcOrder() {
+  const grid = $("calcGrid"), {k, up} = calcSort, v = {camp: i => i, maps: i => calcCs[i].n1, rank: i => calcCs[i].r1 ? -calcCs[i].r1 : null, pts: i => calcCs[i].p1 || null}[k];
+  [...grid.querySelectorAll(".cl")].map(el => [+el.dataset.ci, el]).sort(([a], [b]) => { const x = v(a), y = v(b);
+    return x === y ? b - a : x === null ? 1 : y === null ? -1 : up ? x - y : y - x; }).forEach(([, el]) => grid.append(el));
+  grid.querySelectorAll("[data-cs]").forEach(b => { b.classList.toggle("on", b.dataset.cs === k); b.classList.toggle("up", up); });
+}
 // the player's card: everything summed up
 function calcPlSum() {
   const box = $("calcSum").querySelector(".cs-all"), cs = calcCs, sum = f => cs.reduce((t, c) => t + f(c), 0), avg = k => { const x = cs.map(c => c[k]).filter(Boolean); return x.length ? x.reduce((t, v) => t + v, 0) / x.length : 0; };
@@ -2444,7 +2455,9 @@ function renderCalc() {
     grid.onkeydown = e => { const d = {Enter: 1, ArrowDown: 1, ArrowUp: -1}[e.key]; if (!d || !e.target.matches("input")) return;
       e.preventDefault(); const all = inputs(), n = all[all.indexOf(e.target) + d]; if (n) n.focus(); else if (d > 0) e.target.blur(); };
     grid.addEventListener("focusin", e => { if (e.target.matches("input")) e.target.select(); });
-    grid.addEventListener("click", e => { const el = e.target.closest(".cl"); if (!el) return;
+    grid.addEventListener("click", e => { const sb = e.target.closest("[data-cs]");
+      if (sb && calcBase) { const k = sb.dataset.cs; calcSort = {k, up: calcSort.k === k && !calcSort.up}; return calcOrder(); }
+      const el = e.target.closest(".cl"); if (!el) return;
       if (e.target.closest(".cl-h")) calcToggle(el, !el.classList.contains("open"));
       else if (e.target.closest(".cl-r")) { const ci = +el.dataset.ci; calcMaps(ci).forEach(mi => { delete CALC.e[M.maps[mi].uid]; }); calcSave(); calcToggle(el, true); calcLine(ci); calcPlSum(); } });
     calcPlayer(); calcLoad();
@@ -2457,11 +2470,11 @@ function renderCalc() {
   }
   $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="mi-name">${flag(p[2])}<span>${esc(p[1])}</span></div><div class="cs-all"></div></div>`;
   const order = M.campaigns.map((_, i) => i).reverse();
-  grid.innerHTML = `<div class="cl-top"><span>Campaign</span><span class="cl-m">Top ${fmt(M.depth)}</span><span class="cl-k">Rank</span><span class="cl-t">Points</span></div>` + order.map(i => `<div class="cl" data-ci="${i}" style="--cc:${SEASON_RGB[seasonOf(i)] || "143, 220, 198"}">
+  grid.innerHTML = `<div class="cl-top">${[["camp", "Campaign", ""], ["maps", `Top ${fmt(M.depth)}`, "cl-m"], ["rank", "Rank", "cl-k"], ["pts", "Points", "cl-t"]].map(([k, l, c]) => `<span class="${c}"><button type="button" data-cs="${k}">${l}</button></span>`).join("")}</div>` + order.map(i => `<div class="cl" data-ci="${i}" style="--cc:${SEASON_RGB[seasonOf(i)] || "143, 220, 198"}">
     <button type="button" class="cl-h" aria-expanded="false"${calcBase ? "" : " disabled"}>${seasonIcon(i)}<span class="cl-n">${esc(M.campaigns[i].name)}</span><span class="cl-s">${calcBase ? "" : skBar("120px")}</span>${CHEVRON}</button>
     <div class="cl-p"><div><div class="calcgrid"></div><button type="button" class="resetbtn cl-r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Reset</button></div></div></div>`).join("");
   if (!calcBase) return syncResets();
-  order.forEach(calcLine); calcPlSum();
+  order.forEach(calcLine); calcPlSum(); calcOrder();
   [...calcOpen].forEach(i => calcToggle(grid.querySelector(`.cl[data-ci="${i}"]`), true, true));
 }
 // Status page: how up to date each part of the fetch is, and the latest update runs (data/status.json, written by every run)
