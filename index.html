@@ -2130,7 +2130,12 @@ document.addEventListener("click", e => { if (!e.target.closest(".topbar") || e.
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeBurger(); });
 // search in the top bar (button, "/" or Ctrl+K): players of this ranking, and campaigns and maps of every set
 const GS_NORM = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s*-\s*/g, " ").replace(/\b0+(\d)/g, "$1").trim();
-let gsSets = null, gsHits = [], gsAct = 0;
+// a name without its marks ("a.legod" -> "alegod"), and the same with look-alike digits as letters ("eddiel33t" -> "eddieleet");
+// 1, l and i count as one letter, as 1 stands for either
+const GS_LEET = {0: "o", 1: "i", l: "i", 2: "z", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", 9: "g"};
+const gsFold = t => { const lo = String(t).toLowerCase().normalize("NFKD").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ß/g, "ss").replace(/ł/g, "l");
+  return [lo.replace(/[^\p{L}\p{N}]/gu, ""), lo.replace(/@/g, "a").replace(/\$/g, "s").replace(/!/g, "i").replace(/[^\p{L}\p{N}]/gu, "").replace(/[0-57-9l]/g, c => GS_LEET[c])]; };
+let gsNames = null, gsSets = null, gsHits = [], gsAct = 0;
 // campaigns and maps to look in: this page's at once, the other sets' as their small meta files arrive
 function gsLoad() {
   if (gsSets) return;
@@ -2145,8 +2150,13 @@ function gsFind(raw) {
   const q = GS_NORM(raw), lq = raw.trim().toLowerCase(); if (!q) return [];
   // "w25 5", "su24": the season's first letters with the year
   const toks = q.replace(/^(w|sp|su|f)(?=2\d\b)/, "$1 ").split(" "), P = [];
-  TOP.forEach(r => { const n = r[R.name].toLowerCase(), i = n.indexOf(lq), j = i < 0 ? GS_NORM(r[R.name]).indexOf(q) : i; if (j < 0) return;
-    P.push([n === lq || n.replace(/\W+$/, "") === lq ? 0 : j === 0 ? 1 : /\W|_/.test(n[j - 1]) ? 2 : 3, r]); });
+  // players: the name as typed first, then without its marks, then with digits read as letters
+  const [qb, ql] = gsFold(raw), leet = ql.length > 2 && /[a-z]/i.test(raw);
+  gsNames ??= TOP.map(r => [r[R.name].toLowerCase(), ...gsFold(r[R.name])]);
+  TOP.forEach((r, k) => { const [n, nb, nl] = gsNames[k], i = n.indexOf(lq), b = qb ? nb.indexOf(qb) : -1;
+    const sc = n === lq || qb && nb === qb ? 0 : i === 0 ? 1 : b === 0 ? 1.5 : leet && nl === ql ? 1.7 : i > 0 ? (/\W|_/.test(n[i - 1]) ? 2 : 3) : b > 0 ? 3.5
+      : leet && nl.startsWith(ql) ? 4 : leet && nl.includes(ql) ? 5 : -1;
+    if (sc >= 0) P.push([sc, r]); });
   const players = P.sort((a, b) => a[0] - b[0] || a[1][R.rank] - b[1][R.rank]).slice(0, 6).map(([, r]) => ({t: "p", r}));
   const camps = [], maps = [];
   gsSets.forEach(s => { s.cn.forEach((n, ci) => gsMatch(n, toks) && camps.push({t: "c", s, ci, at: s.camps[ci].start}));
