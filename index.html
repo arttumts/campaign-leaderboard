@@ -229,6 +229,16 @@
   .cc-d { position: absolute; top: -9px; right: 10px; display: flex; gap: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; line-height: 16px; background: #28282c; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); font-variant-numeric: tabular-nums; }
   .cc-d:empty { display: none; } .cc-d s { color: var(--muted); }
   #calculator.pl .tools > .dd { display: none; }
+  .calcboard { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; margin-top: 18px; font-size: 15px; font-variant-numeric: tabular-nums; } .calcboard[hidden] { display: none; }
+  .cb-l, .cb-g { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--panel); }
+  .cb-r { display: grid; grid-template-columns: 70px minmax(0, 1fr) 110px 110px; align-items: center; flex: none; width: 100%; height: 44px; padding: 0 20px 0 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; font-variant-numeric: inherit; }
+  .cb-r:first-child, .cb-r.me, .cb-r.me + .cb-r { border-top-color: transparent; } button.cb-r { cursor: pointer; } button.cb-r:hover { background: rgba(var(--ink), .035); } button.cb-r:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+  .cb-n { padding-right: 22px; text-align: right; } .cb-n:not(.r1, .r2, .r3) { color: var(--muted); } .cb-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cb-p, .cb-d { text-align: right; } .cb-d { font-size: 13px; color: var(--muted); }
+  .cb-r.me { height: 52px; font-weight: 700; color: var(--strong); background: linear-gradient(90deg, rgba(143, 220, 198, .2), rgba(143, 220, 198, .05)); box-shadow: inset 3px 0 0 var(--accent); } .cb-r.me .cb-n { color: var(--accent); }
+  .cb-g { padding: 0 20px; } .cb-g div { flex: 1; display: grid; grid-template-columns: 1fr auto 84px; gap: 16px; align-items: center; min-height: 36px; border-top: 1px solid var(--line); color: var(--muted); } .cb-g div:first-child { border-top: 0; }
+  .cb-g b { font-weight: 600; } .cb-g i { font-style: normal; font-size: 13px; text-align: right; } .cb-g .ok, .cb-g .next { color: var(--strong); } .cb-g .ok i, .cb-g .next i { font-weight: 600; color: var(--accent); }
+  @media (max-width: 900px) { .calcboard { grid-template-columns: minmax(0, 1fr) 270px; } .cb-g { padding: 0 16px; } .cb-g div { grid-template-columns: 1fr auto 70px; gap: 10px; } .cb-r { grid-template-columns: 54px minmax(0, 1fr) 80px 70px; padding-right: 16px; } .cb-n { padding-right: 16px; } }
+  @media (max-width: 700px) { .calcboard { grid-template-columns: 1fr; } .cb-g div { min-height: 40px; } }
   /* a player's campaigns: a line each, opening to its maps */
   .calcsum .mi-name .flag { width: 28px; height: 21px; margin: 0; }
   .pl .calcsum.mapinfo { padding-right: 44px; } .pl .cs-all { gap: 0; } .pl .cs-v { white-space: nowrap; } .pl .cs-v :is(small, b) { display: flex; justify-content: flex-end; }
@@ -1667,6 +1677,7 @@
     <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div class="cp" id="calcPl"></div><select id="calcCamp" aria-label="Campaign"></select></div>
     <div id="calcSum"></div>
     <div class="calcgrid" id="calcGrid"></div>
+    <div class="calcboard" id="calcBoard" hidden></div>
   </section>
   <section id="status" class="hidden"><div class="pagetop"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button></div><div id="statusBody"></div></section>
 </main>
@@ -2390,7 +2401,23 @@ function calcSum() {
   const now = CALC_NOS.map(calcNow), a = calcAvg(now);
   $("calcSum").querySelector(".cs-all").innerHTML = calcSt("avg", "Average rank", a ? calcAvgText(a) : "–") + calcSt("maps", "Maps", `${now.filter(Boolean).length}/25`)
     + calcSt("camp", "Campaign rank", calcRk(calcCampRank(+$("calcCamp").value, calcPts(now, M.depth)))) + calcSt("pts", "Points", fmt(Math.round(calcPts(now))));
+  calcBoard(+$("calcCamp").value, Math.round(calcPts(now, M.depth)));
   syncResets();
+}
+// under the maps: where the points would land in the campaign (two players on each side of "You"), and beside it the points its
+// top places take. A place too low to know: the campaign's first four, then You
+const calcLists = {};
+function calcBoard(ci, pts) {
+  const of = r => r[R.camp][ci], list = calcLists[ci] ??= TOP.filter(r => of(r) >= TOP[TOP.length - 1][R.total]).sort((a, b) => of(b) - of(a));
+  const place = calcPlace(pts, of), up = place ? list.filter(r => of(r) > pts).length : 0, d = n => (n > 0 ? "+" : n < 0 ? "−" : "") + fmt(Math.abs(n));
+  const from = place ? Math.max(0, Math.min(up - 2, list.length - 4)) : 0, near = list.slice(from, from + 4), before = place ? up - from : 4;
+  const row = r => { const n = r[R.cranks][ci] + (place && of(r) < pts ? 1 : 0);
+    return `<button type="button" class="cb-r" data-pid="${esc(r[R.id])}"><span class="cb-n ${rkc(n)}">${fmt(n)}</span><span class="cb-w">${who(r)}</span><span class="cb-p">${fmt(of(r))}</span><span class="cb-d">${d(of(r) - pts)}</span></button>`; };
+  const rows = near.map(row); rows.splice(before, 0, `<div class="cb-r me"><span class="cb-n">${place ? fmt(place) : "–"}</span><span class="cb-w">You</span><span class="cb-p">${fmt(pts)}</span><span class="cb-d"></span></div>`);
+  const goals = [1, 10, 50, 100, 250, 500].filter(n => list[n - 1]).map(n => [n, of(list[n - 1])]), next = goals.filter(g => pts < g[1]).pop();
+  $("calcBoard").innerHTML = `<div class="cb-l">${rows.join("")}</div><div class="cb-g">${goals.map(g => { const ok = pts >= g[1];
+    return `<div class="${ok ? "ok" : g === next ? "next" : ""}"><b>${g[0] === 1 ? "#1" : "Top " + g[0]}</b><span>${fmt(g[1])}</span><i>${ok ? "✓" : d(g[1] - pts)}</i></div>`; }).join("")}</div>`;
+  $("calcBoard").querySelectorAll("[data-pid]").forEach(b => b.onclick = () => { const x = TOP.find(r => r[R.id] === b.dataset.pid); if (x) openPlayer(x, true); });
 }
 // a player's campaign: maps in the top 1,000, points and campaign rank, theirs now and with the changes
 function calcCampOf(ci) {
@@ -2472,7 +2499,7 @@ function renderCalc() {
     calcPlayer(); calcLoad();
   }
   const p = CALC.p;
-  $("calculator").classList.toggle("pl", !!p); grid.className = p ? "calclist" : "calcgrid";
+  $("calculator").classList.toggle("pl", !!p); $("calcBoard").hidden = !!p; grid.className = p ? "calclist" : "calcgrid";
   if (!p) {
     $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="mi-name"><span>Calculator</span></div><div class="cs-all"></div></div>`;
     grid.innerHTML = calcCells(CALC_NOS); calcFill(grid); return calcSum();
