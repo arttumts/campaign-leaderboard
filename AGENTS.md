@@ -97,6 +97,10 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **champion-medals.com** asks not to be scraped. The owner supplies those times by hand, and the site credits them with a link.
 
 ## Tried and rejected / failed
+- **All-time ranks beyond 10,000 (tested 22.12.2026):** not available with the server account. "Positions by time" answers `[]`,
+  "surround" answers `{}`, and the map leaderboard stops at 10,000. What does work: a player's times on any map (`record_times`,
+  ~150 players a request), and `leaderboard/group/{seasonUid}?accountId=` = one player's official points and world rank in one
+  season's own leaderboard, all ranks counted (one request per player and campaign; `{}` for some players).
 - **Club tags:** the Ubisoft login was refused for both accounts, so club tags were removed from the site entirely.
 - **Thumbnails through an image proxy (wsrv.nl):** slow and sometimes empty. Replaced by `thumbs.py`.
 - **Card styles the owner rejected:**
