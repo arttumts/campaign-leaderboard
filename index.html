@@ -233,6 +233,7 @@
   #gs[open] { display: flex; flex-direction: column; }
   .gs-in { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 18px; color: var(--muted); }
   .gs-in input { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--strong); outline: none; }
+  #gs .gs-in input:is(*, :hover, :focus, :focus-visible) { background: none; border: 0; border-radius: 0; box-shadow: none; }      /* no field hover: the whole row is the field */
   .gs-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; } .gs-list:not(:empty) { padding: 4px 8px 10px; border-top: 1px solid var(--line); }
   .gs-h { padding: 10px 10px 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .gs-o { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 10px; border-radius: 9px; cursor: pointer; color: var(--text); font-size: 14.5px; }
