@@ -2155,11 +2155,14 @@ function gsFind(raw) {
   const [qb, ql] = gsFold(raw), leet = ql.length > 2 && /[a-z]/i.test(raw);
   const fold = r => [r[R.name].toLowerCase(), ...gsFold(r[R.name])];
   gsNames ??= TOP.map(fold); if (farRows && gsNames.length === TOP.length) gsNames.push(...farRows.map(fold));
-  (farRows ? TOP.concat(farRows) : TOP).forEach((r, k) => { const [n, nb, nl] = gsNames[k], i = n.indexOf(lq), b = qb ? nb.indexOf(qb) : -1;
+  const score = (r, n, nb, nl) => { const i = n.indexOf(lq), b = qb ? nb.indexOf(qb) : -1;
     const sc = n === lq || qb && nb === qb ? 0 : i === 0 ? 1 : b === 0 ? 1.5 : leet && nl === ql ? 1.7 : i > 0 ? (/\W|_/.test(n[i - 1]) ? 2 : 3) : b > 0 ? 3.5
       : leet && nl.startsWith(ql) ? 4 : leet && nl.includes(ql) ? 5 : -1;
-    if (sc >= 0) P.push([sc, r]); });
-  const players = P.sort((a, b) => a[0] - b[0] || a[1][R.rank] - b[1][R.rank]).slice(0, 6).map(([, r]) => ({t: "p", r}));
+    if (sc >= 0) P.push([sc, r]); };
+  (farRows ? TOP.concat(farRows) : TOP).forEach((r, k) => score(r, ...gsNames[k]));
+  deepRows(raw).forEach(d => score(...d));
+  const rk = r => r[R.rank] || 1e9;
+  const players = P.sort((a, b) => a[0] - b[0] || rk(a[1]) - rk(b[1])).slice(0, 6).map(([, r]) => ({t: "p", r}));
   const camps = [], maps = [];
   gsSets.forEach(s => { s.cn.forEach((n, ci) => gsMatch(n, toks) && camps.push({t: "c", s, ci, at: s.camps[ci].start}));
     s.mn.forEach((n, mi) => gsMatch(n, toks) && maps.push({t: "m", s, mi, ci: s.maps[mi].c, at: s.camps[s.maps[mi].c].start, no: toks.length > 1 && n.endsWith(" " + toks[toks.length - 1]) ? 0 : 1})); });
@@ -2171,7 +2174,7 @@ function gsFind(raw) {
 }
 function gsRow(h, i) {
   const nm = t => `<span class="gs-n">${t}</span>`, open = `<div class="gs-o${i === gsAct ? " act" : ""}" role="option" aria-selected="${i === gsAct}" data-i="${i}">`;
-  if (h.t === "p") return `${open}${flag(h.r[R.code])}${nm(esc(h.r[R.name]))}<span class="gs-r">#${fmt(h.r[R.rank])}</span></div>`;
+  if (h.t === "p") return `${open}${flag(h.r[R.code])}${nm(esc(h.r[R.name]))}<span class="gs-r">${h.r[R.rank] ? "#" + fmt(h.r[R.rank]) : ""}</span></div>`;
   if (h.t === "c") { const c = h.s.camps[h.ci], a = SEASON_ART[c.name.split(" ")[0].toLowerCase()];
     return `${open}${a ? `<img class="gs-t" alt="" src="${a.thumb}">` : ""}${nm(esc(c.name))}</div>`; }
   const m = h.s.maps[h.mi];
@@ -2311,9 +2314,9 @@ function showPage(kind) {
 const goBackToTab = () => { try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); };
 const rowByRank = n => TOP.find(r => r[R.rank] === n) || rows.find(r => r[R.rank] === n);
 // a player's link uses a short form of their account id, which stays the same when ranks move or the name changes;
-// plain numbers (older links, or data without ids) are still read as a rank
+// short plain numbers (older links, or data without ids) are still read as a rank; an id is always 10 characters, some all digits
 const pid = r => r[R.id] || String(r[R.rank]);
-const rowByPid = v => /^\d+$/.test(v) ? rowByRank(+v) : TOP.find(r => r[R.id] === v) || rows.find(r => r[R.id] === v)
+const rowByPid = v => /^\d{1,7}$/.test(v) ? rowByRank(+v) : TOP.find(r => r[R.id] === v) || rows.find(r => r[R.id] === v)
   || Object.values(countryCache).flat().find(r => r[R.id] === v);
 const playerHash = (r, f) => `#player=${pid(r)}${f ? "&f" : ""}&name=${encodeURIComponent(r[R.name])}`;
 // beside the profile's Campaigns heading: which ranking this is, and in Training, Learn or Discovery a link back to the
@@ -2357,6 +2360,37 @@ function openMissingPlayer(name) {
 let farP = null, farRows = null, farTok = 0;
 const loadFar = () => farP ??= getJson(DATA + "players.json").then(a => farRows = a.map(([name, code, id], k) => { const r = []; r[R.rank] = TOP.length + 1 + k; r[R.name] = name; r[R.code] = code; r[R.id] = id; r.far = true; return r; }))
   .catch(() => { farP = null; return []; });
+// players with ranks 1,001-10,000 only (seasonal): no points, so on no leaderboard; the search finds them in data/dn/<first two
+// letters>.json and a small profile lists their times (data/dp/, see build_deep in fetch.py)
+const dnCache = {}, dpCache = {};
+const deepKey = q => { const f = gsFold(q)[1]; return [...f].length < 2 ? "" : [...f].slice(0, 2).map(c => /[a-z6]/.test(c) ? c : "_").join(""); };
+function deepRows(q) {
+  const k = SET ? "" : deepKey(q); if (!k) return [];
+  if (dnCache[k]) return dnCache[k];
+  if (dnCache[k] === undefined) { dnCache[k] = null;
+    getJson(`data/dn/${k}.json`).catch(() => []).then(a => { dnCache[k] = a.map(([name, code, id]) => { const r = []; r[R.name] = name; r[R.code] = code; r[R.id] = id; r[R.rank] = 0; r.far = true;
+      return [r, name.toLowerCase(), ...gsFold(name)]; }); if ($("gs").open) gsRender(); }); }
+  return [];
+}
+async function deepPlayer(id) {
+  if (SET || !/^[0-9a-f]{10}$/.test(id)) return null;
+  const n = parseInt(id.slice(0, 3), 16) >> 2;
+  return (await (dpCache[n] ??= getJson(`data/dp/${n}.json`).catch(() => ({}))))[id] || null;
+}
+function openDeep(id, [name, code, rest, ts], push) {
+  const r = []; r[R.rank] = 0; r[R.name] = name; r[R.code] = code; r[R.id] = id; r[R.idr] = rest; r[R.camp] = []; r[R.top] = [];
+  playerRow = r;
+  const hash = playerHash(r); if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
+  const times = []; for (let i = 0; i < ts.length; i += 3) if (M.maps[ts[i]]) times.push([ts[i], ts[i + 1], ts[i + 2]]);
+  times.sort((a, b) => a[1] - b[1]);
+  $("playerBody").innerHTML = `<div class="pcard deep"${flagEdge(code)}><div class="phead"><div class="ph-left"><h2>${who(r)}</h2>${code ? `<div class="muted">${esc(countryName(code))}</div>` : ""}${tmioPlayer(r)}
+      <div class="ph-side"><span class="ph-pts"><b>#${fmt(times[0][1])}</b> <small>best map rank</small></span><span class="ph-pts"><b>${fmt(times.length)}</b> <small>${times.length === 1 ? "map" : "maps"} in the top 10,000</small></span></div></div></div></div>
+    <div class="lk-card pk-card sc-card"><h3>Times</h3><div class="wrap"><table class="ptable"><thead><tr><th>Map</th><th class="num">Rank</th><th class="num">Time</th><th class="num">To WR</th></tr></thead>
+    <tbody>${times.map(([mi, p, t]) => { const m = M.maps[mi], g = m.wrTime != null ? t - m.wrTime : 0;
+      return `<tr class="click" data-mi="${mi}"><td>${mapLink(m)}</td><td class="num">#${fmt(p)}</td><td class="num">${fmtTime(t)}</td><td class="num">${g > 0 ? `<span class="behind">+${(g / 1000).toFixed(3)}</span>` : dash}</td></tr>`; }).join("")}</tbody></table></div></div>${xcCards(r)}`;
+  $("playerBody").querySelectorAll("tr[data-mi]").forEach(tr => tr.onclick = () => openCampaign(M.maps[+tr.dataset.mi].c, -1, +tr.dataset.mi));
+  linkTmio(r); fillXc(r);
+}
 async function openFar(id, name, ci = -1, push = false) {
   const tok = ++farTok;
   playerRow = null; showPage("player"); resetBackLink(); $("playerNav").innerHTML = "";
@@ -2369,6 +2403,8 @@ async function openFar(id, name, ci = -1, push = false) {
     if (!row) try { row = (countryCache[""] ??= await getJson(DATA + "nocc.json")).find(r => r[R.id] === id); } catch (e) {} }
   if (gone()) return;
   if (row) { openPlayer(row, push); if (ci >= 0) playerCampaign(ci); return; }
+  const deep = await deepPlayer(id); if (gone()) return;
+  if (deep) return openDeep(id, deep, push);
   if (ci >= 0) return openCampaign(ci, -1, null, false);      // no results there: the campaign's own page
   openMissingPlayer(name);
 }
@@ -2382,7 +2418,7 @@ function routeHash(push = false) {
   const r = n && rowByPid(n);
   const ci = SET && p.has("c") && M.campaigns[+p.get("c")] ? +p.get("c") : -1;      // &c=N: straight to the player's view of campaign N
   if (r) { openPlayer(r, push); if (ci >= 0) playerCampaign(ci); return true; }
-  if (n && !/^\d+$/.test(n)) return openFar(n, p.get("name"), ci), true;             // below the world list, or not in this ranking
+  if (n && !/^\d{1,7}$/.test(n)) return openFar(n, p.get("name"), ci), true;             // below the world list, or not in this ranking
   return false;
 }
 // #campaign=25 (campaign page) or #campaign=25&map=640 (one map of it)

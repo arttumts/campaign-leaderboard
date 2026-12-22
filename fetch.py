@@ -37,6 +37,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -302,6 +303,76 @@ def all_sets(campaigns, extra):
     return [(OUT, campaigns)] + [(OUT / "x" / k, cs) for k, cs in extra.items() if cs]
 
 
+# --------------------------------------------------------------------------- players below every top 1000
+# Players with ranks 1001-10,000 only (no points, not on the leaderboards) are found by the top bar search and have a small
+# profile. There are far more of them than ranked players, so their data is split into small files (seasonal set only):
+#   data/dn/<2 letters>.json  search: [name, country, short id] of the names with a word starting with those letters
+#   data/dp/<n>.json          profiles: {short id: [name, country, rest of the id, [map, rank, time, map, rank, time, ...]]},
+#                             n = the first 10 bits of the account id
+LEET = str.maketrans("0123456789l", "oizeas6tbgi")      # look-alike digits as letters, as in the site's gsFold
+
+
+def fold_name(name):
+    """A name as the site's search compares it (gsFold in index.html, its second form): keep the two the same."""
+    t = unicodedata.normalize("NFKD", name.lower())
+    for a, b in (("ø", "o"), ("æ", "ae"), ("ß", "ss"), ("ł", "l"), ("@", "a"), ("$", "s"), ("!", "i")):
+        t = t.replace(a, b)
+    return "".join(ch for ch in t if unicodedata.category(ch)[0] in "LN").translate(LEET)
+
+
+def name_keys(name):
+    """The dn/ files a name goes in: by its start and by the start of each later word ("AR_Mudda": ar, mu)."""
+    starts = [0] + [m.start() for m in re.finditer(r"(?<=[\W_])[^\W_]|(?<=[a-z])[A-Z]|(?<=[A-Za-z])(?=\d)\d", name)][:4]
+    keys = set()
+    for s in starts:
+        k = fold_name(name[s:])
+        if s and k == "tm":          # the common "TM" ending would put tens of thousands of names in one file
+            continue
+        k = k[:2]
+        if len(k) == 2:
+            keys.add("".join(ch if "a" <= ch <= "z" or ch == "6" else "_" for ch in k))
+    return keys
+
+
+def deep_players(campaigns, map_states):
+    """{account index: [map, rank, time, ...]} of the players with ranks below SCORE_DEPTH only, best rank first."""
+    ranked, times, best, mi = set(), {}, {}, 0
+    for c in campaigns:
+        for m in c["maps"]:
+            for i, p, t in merged_entries(map_states.get(m["uid"], {})):
+                if p <= SCORE_DEPTH:
+                    ranked.add(i)
+                else:
+                    times.setdefault(i, []).extend((mi, p, t))
+                    best[i] = min(best.get(i, p), p)
+            mi += 1
+    return {i: times[i] for i in sorted((i for i in times if i not in ranked), key=lambda i: (best[i], -len(times[i])))}
+
+
+def build_deep(campaigns, map_states, account_ids, account_zones, countries, names, out=OUT):
+    for d in ("dn", "dp"):
+        (out / d).mkdir(parents=True, exist_ok=True)
+        for old in (out / d).glob("*.json"):
+            old.unlink()
+    search, prof, n = {}, {}, 0
+    for i, ts in deep_players(campaigns, map_states).items():
+        aid = account_ids[i]
+        name = names.get(aid)
+        if not name:                 # its display name hasn't been fetched yet
+            continue
+        n += 1
+        h, code = aid.replace("-", ""), countries.get(account_zones[i], ("", ""))[1] if account_zones[i] else ""
+        for k in name_keys(name):
+            search.setdefault(k, []).append([name, code, h[:10]])
+        prof.setdefault(int(h[:3], 16) >> 2, {})[h[:10]] = [name, code, h[10:], ts]
+    for k, v in search.items():
+        save_json(out / "dn" / f"{k}.json", v)
+    for k, v in prof.items():
+        save_json(out / "dp" / f"{k}.json", v)
+    big = max(search.items(), key=lambda x: len(x[1]), default=("-", []))
+    print(f"Players below the top {SCORE_DEPTH}: {n:,} with a name, {len(search)} search files (largest {big[0]}: {len(big[1]):,}), {len(prof)} profile files", flush=True)
+
+
 def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags=None, ech=None):
     """Build every set; returns the seasonal meta and the accounts any set shows (for display names)."""
     meta, wanted, seen = None, [], set()
@@ -311,6 +382,7 @@ def build_all(campaigns, extra, map_states, acc, countries, names, generated, no
         meta = meta or m
         wanted += [a for a in w if a not in seen]
         seen.update(w)
+    build_deep(campaigns, map_states, acc["ids"], acc["zones"], countries, names)
     return meta, wanted
 
 
@@ -1718,6 +1790,8 @@ def main():
     acc = {"ids": accounts.ids, "zones": accounts.zones}
     _, wanted = build_all(campaigns, extra, map_states, acc, countries, names, "", now, mapinfo, tmx)
     names = display_names(wanted)
+    if RANKS in ("top100", "all"):         # then the players below the top 1000s, best first (NAME_REQUESTS requests a night)
+        names = display_names([acc["ids"][i] for i in deep_players(campaigns, map_states)])
     ech = update_echelons(api, wanted, now)
     generated = datetime.now(timezone.utc).isoformat(timespec="minutes")
     meta, _ = build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, ech=ech)
