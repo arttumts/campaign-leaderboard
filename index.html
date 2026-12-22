@@ -1154,6 +1154,10 @@
   .wide { grid-column: 1 / -1; }
   .push-right { margin-left: auto; }
   .dd-pop.right { left: auto; right: 0; }
+  /* the profile's campaign table in a card like the ones above it */
+  .sc-card { margin: 22px 0 26px; padding-bottom: 14px; } .sc-card h3 .set-sw { margin-left: 8px; }
+  .sc-card th { background: none; } .sc-card tbody tr:last-child td { border-bottom: 0; }
+  @media (max-width: 600px) { .sc-card table.pcamps { min-width: 780px; } .sc-card .pcamps col:first-child { width: 26%; } .sc-card .pcamps col + col { width: 12.33%; } }
   .cc-card { margin-top: 18px; padding-bottom: 4px; }
   .cchart { min-height: 250px; margin: 0 -14px; }
   .cchart svg { display: block; }
@@ -3539,7 +3543,7 @@ function playerMain() {
   // campaigns without points stay at the bottom whichever way a column is sorted
   const campOrder = M.campaigns.map((_, i) => i).sort((a, b) => pcSort.k !== "camp" && !camp[a] !== !camp[b] ? (camp[a] ? -1 : 1)
     : (sv(a) - sv(b)) * pcSort.dir || b - a);
-  const campTable = `<h3 class="sub-h sub-h-sw" id="pcamps">${campsHead(r)}</h3><div class="wrap"><table class="ptable pcamps">
+  const campTable = `<div class="lk-card pk-card sc-card" id="pcamps"><h3><svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7.5" height="7" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7" rx="1.5"/></svg>${campsHead(r)}</h3><div class="wrap"><table class="ptable pcamps">
     <colgroup><col><col><col><col><col><col><col></colgroup>
     <thead><tr>${[["camp", "Campaign", ""], ["rank", "Rank", "num"], ["pts", "Points", "num"], ...shownT.map(j => ["t" + j, TIERS[j][1], "num"]), ["maps", "Maps", "num"]]
       .map(([k, l, cls]) => `<th class="${cls} sortable${pcSort.k === k ? " sorted" + (pcSort.dir > 0 ? " asc" : "") : ""}" data-pk="${k}">${l}</th>`).join("")}</tr></thead>
@@ -3547,7 +3551,7 @@ function playerMain() {
       return `<tr class="click" data-view="camp:${i}"><td>${campThumb(i)}${esc(c.name)}</td>
         <td class="num ${rkc(cr)}">${cr ? "#" + fmt(cr) : dash}</td>
         <td class="num">${camp[i] ? fmt(camp[i]) : dash}</td>${shownT.map(j => `<td class="num">${tierN[i][j] || dash}</td>`).join("")}
-        <td class="num muted">${countMaps(r, mis)}/${mis.length}</td></tr>`; }).join("")}</tbody></table></div>`;
+        <td class="num muted">${countMaps(r, mis)}/${mis.length}</td></tr>`; }).join("")}</tbody></table></div></div>`;
   if (!groupsReady()) ensureGroups().then(() => { if (playerRow === r && $("playerBody").querySelector("#pcamps") && !$("playerBody").querySelector(".back")) playerMain(); });
   // Strongest styles and Latest top 10s: two cards side by side, like the campaign page's latest WRs / top 10s
   const stIcon = `<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="4.5" height="8" rx="1"/><rect x="9.75" y="8" width="4.5" height="13" rx="1"/><rect x="16.5" y="3" width="4.5" height="18" rx="1"/></svg>`;
