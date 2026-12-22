@@ -4047,6 +4047,7 @@ function mapBanner(maps, ci) {
   const lead = Object.values(by).sort((a, b) => b.n - a.n)[0], total = wm.reduce((t, m) => t + m.wrTime, 0) / 6e4;
   const old = min(dated, m => m.wrDate[0]), newest = min(dated, m => -m.wrDate[0]), short = min(wm, m => m.wrTime), long = min(wm, m => -m.wrTime);
   const stat = (l, v, m, tip) => `<${m ? `button type="button" data-mi="${M.maps.indexOf(m)}"` : "div"} class="mb-s"${tip ? ` data-tip="${esc(tip)}"` : ""}><small>${l}</small><b>${v}</b></${m ? "button" : "div"}>`;
+  const leadRow = lead && TOP.find(r => r[R.name] === lead.m.wrName && (r[R.code] || "") === (lead.m.wrCode || "") && Array.isArray(r[R.top]));
   const rec = m => `${m.name} · ${fmtTime(m.wrTime)} by ${m.wrName}`, day = m => `${rec(m)} · ${timeAgo(m.wrDate[0])}`;
   const keys = ci != null ? [seasonOf(ci)] : SET ? [...new Set(M.campaigns.map((_, i) => seasonOf(i)))] : ["winter", "spring", "summer", "fall"];
   const rgb = ci == null ? null : SEASON_RGB[seasonOf(ci)];
@@ -4054,11 +4055,14 @@ function mapBanner(maps, ci) {
     <div class="mb-art" aria-hidden="true">${keys.map(k => `<i><span style="background-image:url(${(SEASON_ART[k] ?? SEASON_ART.fall).src})${SET ? ";background-position:center" : ""}"></span></i>`).join("")}</div>
     <div class="mb-n"><b>${fmt(maps.length)}</b><span>map${maps.length === 1 ? "" : "s"}</span></div>
     ${wm.length ? `<div class="mb-g">${stat("WR holders", fmt(Object.keys(by).length))}
-      ${stat("Most WRs", `${esc(lead.m.wrName)} (${lead.n})`)}
+      ${leadRow ? `<button type="button" class="mb-s" data-lead="1"><small>Most WRs</small><b>${esc(lead.m.wrName)} (${lead.n})</b></button>` : stat("Most WRs", `${esc(lead.m.wrName)} (${lead.n})`)}
       ${stat("New WRs in 30 days", fmt(dated.filter(m => now - m.wrDate[0] < 30 * 86400).length))}
       ${stat("Total WR time", total < 60 ? `${Math.floor(total)} min ${Math.round(total % 1 * 60)} s` : `${Math.floor(total / 60)} h ${Math.floor(total % 60)} min`)}
       ${newest ? stat("Newest WR", esc(newest.name), newest, day(newest)) : ""}${old ? stat("Oldest WR", esc(old.name), old, day(old)) : ""}
       ${stat("Shortest WR", fmtTime(short.wrTime), short, rec(short))}${stat("Longest WR", fmtTime(long.wrTime), long, rec(long))}</div>` : ""}</div>`;
+  // the player with the most WRs: all their world records, with a button back to this page
+  const lb = $("mapBanner").querySelector("[data-lead]");
+  if (lb) lb.onclick = () => { openPlayer(leadRow); pcCtx = {nav: null, back: goBackToTab, backLabel: "Maps"}; playerList(1); };
   $("mapBanner").querySelectorAll("[data-mi]").forEach(b => b.onclick = () => openCampaign(M.maps[+b.dataset.mi].c, -1, +b.dataset.mi));
 }
 // Maps tab: click a heading to sort by it (again to reverse); default is campaign order
