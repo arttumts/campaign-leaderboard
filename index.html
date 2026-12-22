@@ -1186,8 +1186,8 @@
   #tip .tt-h i { width: 8px; height: 8px; border-radius: 50%; }
   #tip .tt-hv { justify-content: space-between; gap: 16px; } #tip .tt-hv b { font-variant-numeric: tabular-nums; }
   #tip .tt-l { color: var(--text); line-height: 1.55; } #tip .tt-l div { white-space: nowrap; }
-  #tip .tt-g { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 1px; }
-  #tip .tt-g span { color: var(--muted); } #tip .tt-g b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #tip .tt-g { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 3px; }
+  #tip .tt-g span { color: var(--muted); } #tip .tt-g b { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; } #tip .tt-g .flag { width: 16px; height: 12px; margin-right: 6px; vertical-align: -1px; }
   .cc-bar { cursor: pointer; } .cc-b { opacity: .8; transition: opacity .15s; } .cc-bar:hover .cc-b { opacity: 1; }
   .cc-rk { fill: rgba(var(--ink), .55); font-weight: 600; pointer-events: none; } .cc-rk.out { fill: rgba(var(--ink), .4); }
   .ms-presets { display: flex; gap: 4px; padding: 0 2px 8px; }
@@ -4046,9 +4046,10 @@ function mapBanner(maps, ci) {
   const min = (a, f) => a.reduce((x, m) => !x || f(m) < f(x) ? m : x, null);
   const lead = Object.values(by).sort((a, b) => b.n - a.n)[0], total = wm.reduce((t, m) => t + m.wrTime, 0);
   const old = min(dated, m => m.wrDate[0]), newest = min(dated, m => -m.wrDate[0]), short = min(wm, m => m.wrTime), long = min(wm, m => -m.wrTime);
-  const stat = (l, v, m, tip) => `<${m ? `button type="button" data-mi="${M.maps.indexOf(m)}"` : "div"} class="mb-s"${tip ? ` data-tip="${esc(tip)}"` : ""}><small>${l}</small><b>${v}</b></${m ? "button" : "div"}>`;
+  const stat = (l, v, m, tip) => `<${m ? `button type="button" data-mi="${M.maps.indexOf(m)}"` : "div"} class="mb-s"${tip ? ` data-tip="${esc(m.name)}" data-tip-html="${esc(tip)}"` : ""}><small>${l}</small><b>${v}</b></${m ? "button" : "div"}>`;
   const leadRow = lead && TOP.find(r => r[R.name] === lead.m.wrName && (r[R.code] || "") === (lead.m.wrCode || "") && Array.isArray(r[R.top]));
-  const rec = m => `${m.name} · ${fmtTime(m.wrTime)} by ${m.wrName}`, day = m => `${rec(m)} · ${timeAgo(m.wrDate[0])}`;
+  // hover: the map's name, then the record's time, player and date on their own lines
+  const rec = m => `<div class="tt-h">${esc(m.name)}</div><div class="tt-g"><span>Time</span><b>${fmtTime(m.wrTime)}</b><span>Player</span><b>${flag(m.wrCode)}${esc(m.wrName)}</b>${m.wrDate ? `<span>Driven</span><b>${timeAgo(m.wrDate[0])}</b>` : ""}</div>`;
   const keys = ci != null ? [seasonOf(ci)] : SET ? [...new Set(M.campaigns.map((_, i) => seasonOf(i)))] : ["winter", "spring", "summer", "fall"];
   const rgb = ci == null ? null : SEASON_RGB[seasonOf(ci)];
   $("mapBanner").innerHTML = `<div class="mapbanner"${rgb ? ` style="--bc: ${rgb}"` : ""}>
@@ -4057,7 +4058,7 @@ function mapBanner(maps, ci) {
     ${wm.length ? `<div class="mb-g">${stat("Campaigns", fmt(new Set(maps.map(m => m.c)).size))}<button type="button" class="mb-s" data-holders="1"><small>WR holders</small><b>${fmt(Object.keys(by).length)}</b></button>
       ${leadRow ? `<button type="button" class="mb-s" data-lead="1"><small>Most WRs</small><b>${esc(lead.m.wrName)} (${lead.n})</b></button>` : stat("Most WRs", `${esc(lead.m.wrName)} (${lead.n})`)}
       ${stat("All WRs combined", total < 36e5 ? fmtTime(total) : `${Math.floor(total / 36e5)}:${String(Math.floor(total % 36e5 / 6e4)).padStart(2, "0")}:${(total % 6e4 / 1000).toFixed(3).padStart(6, "0")}`)}
-      ${newest ? stat("Newest WR", esc(newest.name), newest, day(newest)) : ""}${old ? stat("Oldest WR", esc(old.name), old, day(old)) : ""}
+      ${newest ? stat("Newest WR", esc(newest.name), newest, rec(newest)) : ""}${old ? stat("Oldest WR", esc(old.name), old, rec(old)) : ""}
       ${stat("Shortest WR", fmtTime(short.wrTime), short, rec(short))}${stat("Longest WR", fmtTime(long.wrTime), long, rec(long))}</div>` : ""}</div>`;
   // WR holders: the leaderboard sorted by WRs, with this page's campaign, style and track filters
   const hb = $("mapBanner").querySelector("[data-holders]");
