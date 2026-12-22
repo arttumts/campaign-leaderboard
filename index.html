@@ -2206,7 +2206,9 @@ const playerHash = (r, f) => `#player=${pid(r)}${f ? "&f" : ""}&name=${encodeURI
 // or Discovery, each of which is its own page; a player not found there gets the "not found" profile below
 const SET_SW = [["", "Seasonal"], ["training", "Training"], ["learn", "Learn"], ["discovery", "Discovery"]];
 const setSwitch = r => `<span class="set-sw">${SET_SW.map(([k, l]) => k === SET ? `<span class="on">${l}</span>`
-  : `<a href="${setHref(k)}${r ? playerHash(r) : location.hash}">${l}</a>`).join("")}</span>`;
+  : `<a href="${setHref(k)}${(r ? playerHash(r) : location.hash.replace(/&c\b/, "")) + (ONE_CAMP_SETS.includes(k) ? "&c" : "")}">${l}</a>`).join("")}</span>`;
+// Training and Learn are one finished campaign each: their link opens the player's campaign view straight away
+const ONE_CAMP_SETS = ["training", "learn"];
 function openMissingPlayer(name) {
   playerRow = null; showPage("player"); resetBackLink();
   $("playerBody").innerHTML = `<div class="ph"><h2>${esc(name || "Player")}</h2></div>
@@ -2222,7 +2224,7 @@ function routeHash(push = false) {
   if (p.get("stat") && STATS.some(x => x.id === p.get("stat"))) { lastTab = "stats"; return openStat(p.get("stat"), push), true; }
   if (n && p.has("f") && lastPF && pid(lastPF.r) === n) return playerPage(lastPF.r, lastPF.f, push), true;
   const r = n && rowByPid(n);
-  if (r) return openPlayer(r, push), true;
+  if (r) { openPlayer(r, push); if (p.has("c") && M.campaigns.length === 1) playerCampaign(0); return true; }
   if (n && !/^\d+$/.test(n)) return openMissingPlayer(p.get("name")), true;   // came from another set's profile
   return false;
 }
