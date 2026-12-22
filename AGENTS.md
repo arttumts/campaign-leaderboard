@@ -124,6 +124,13 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   seasonal campaign's own leaderboard group (`seasonUid`), ranks 1–10,000, once per map (`F_PER_RUN` = 60 maps a night,
   into `state/frozen/`; Discovery, Training and Learn are not included). Shown on the Status page as "Season-end
   leaderboards". **Next, once all are in:** a switch on the site that shows every leaderboard as it was at each season's end.
+- **Agreed 22.12.2026, to do once the season-end leaderboards are all fetched (~1.1.2027):** points from ranks 1,001–10,000 too
+  (`map_points` already covers them: 950 at 1,001, 500 at 10,000), everywhere points are counted: the all-time list, campaigns,
+  countries, styles, the other sets, weekly changes. About 326,000 players instead of 40,000, so the country files need splitting.
+  Shorten the C rotation from 90 days to about 10–14 with the freed night time. Top 100 players move about 3 places, #100–1,000 about 140.
+- **Maybe later, only if the owner asks:** estimated points beyond 10,000. Sample ~1,500 known players' times per map (~6,500 requests)
+  to turn a time into a rough rank, plus the top 10,000 players' missing times (~43,000 requests). Ranks come out too good, since
+  players without any top 10,000 rank are unknown; mark such points as estimates.
 - **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
 - **Planned feature:** a points calculator on the site: enter a rank for each map of a campaign and get the campaign
   points (same `map_points` formula as fetch.py).
