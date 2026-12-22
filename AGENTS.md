@@ -65,6 +65,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Text and filters:**
   - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
+- **Hover tips** (`data-tip`, `tipLines`): short, no sentences. With several lines (`\n`) the first is a bold heading; a `label|value` line becomes two
+  columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
 - **Top bar menus:** Leaderboards (`#lbMenu`) and More (`#moreMenu`: Points calculator, Timeline); both `.tabmenu`, one script for all.
 - **Points calculator** (`#calculator`, `renderCalc`, `calcSum`): a rank for each map gives its points (`mapPts`, any rank) and the campaign's
   total. The ranks are kept in the browser (`localStorage` "calc").

@@ -241,28 +241,34 @@
   /* search in the top bar: a round button at its end that opens into a field towards the left, with the results under it */
   .topbar { --gs: 38px; --gr: 6px; }
   .gsslot { order: 3; flex: none; width: calc(var(--gs) - 2px); height: var(--gs); }      /* keeps the closed button's place in the bar */
-  .gsf { position: absolute; z-index: 3; right: var(--gr); top: 50%; margin-top: calc(var(--gs) / -2); display: flex; align-items: center; width: var(--gs); height: var(--gs); overflow: hidden; border-radius: 999px;
-    color: var(--muted); background: #28282c; transition: width .28s cubic-bezier(.3, .7, .2, 1), right .28s cubic-bezier(.3, .7, .2, 1), background .2s; }
+  /* the field keeps its full width all the time and is uncovered from the button's circle (clip-path), while the icon glides to its left end:
+     nothing is laid out again during the animation. --gsh = how far the closed button sits from the field's right end (phones: left of the menu button) */
+  .gsf { --gsh: calc(var(--gr) - 6px); --e: .42s cubic-bezier(.22, 1, .36, 1); position: absolute; z-index: 3; right: 6px; top: 50%; margin-top: calc(var(--gs) / -2); display: flex; align-items: center;
+    width: min(420px, calc(100% - 12px)); height: var(--gs); container-type: inline-size; color: var(--muted); background: #28282c;
+    clip-path: inset(0 var(--gsh) 0 calc(100% - var(--gsh) - var(--gs)) round 999px); transition: clip-path var(--e), background .2s; }
   .gsf:hover { background: #323237; }
-  .gsbtn { flex: none; display: grid; place-items: center; width: var(--gs); height: var(--gs); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-  .gsbtn:hover, .gsbtn:focus-visible { color: var(--strong); outline: none; } .gsbtn:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  .gsbtn { transform: translateX(calc(100cqw - var(--gs) - var(--gsh))); transition: transform var(--e), color .2s; flex: none; display: grid; place-items: center; width: var(--gs); height: var(--gs); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .gsbtn:hover, .gsbtn:focus-visible { color: var(--strong); outline: none; } .gsbtn:focus-visible { border-radius: 50%; box-shadow: inset 0 0 0 2px var(--accent); }
   .gsbtn svg, .gsx svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .gsf input, .gsf input:is(:hover, :focus, :focus-visible) { flex: 1; min-width: 0; width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; font: inherit; font-size: 14.5px; color: var(--strong); }
   .gsf input::-webkit-search-cancel-button { display: none; }
   .gsx { flex: none; display: grid; place-items: center; width: var(--gs); height: var(--gs); padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; } .gsx:hover { color: var(--strong); }
-  .topbar:not(.gs-on) :is(.gsf input, .gsx) { visibility: hidden; }
-  .topbar.gs-on .gsf { width: min(420px, calc(100% - 12px)); right: 6px; background: #28282c; }
-  .topbar.gs-on .gsbtn { color: var(--muted); cursor: default; }
-  #tabs, .topbar h1, .burger { transition: opacity .2s ease, visibility .2s; } .topbar.gs-on #tabs { opacity: 0; visibility: hidden; }
+  .gsf input, .gsx { opacity: 0; visibility: hidden; transition: opacity .14s, visibility 0s .14s; }
+  .topbar.gs-on :is(.gsf input, .gsx) { opacity: 1; visibility: visible; transition: opacity .24s .2s; }
+  .topbar.gs-on .gsf { clip-path: inset(0 0 0 0 round 999px); background: #28282c; }
+  .topbar.gs-on .gsbtn { transform: none; color: var(--muted); cursor: default; }
+  @media (min-width: 901px) { #tabs { transition: opacity .3s .1s, visibility 0s; } .topbar.gs-on #tabs { opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; } }
   @media (max-width: 900px) { .topbar { --gs: 40px; --gr: 52px; gap: 6px !important; } .gsslot { order: 0; margin-left: auto; width: var(--gs); } .gsslot ~ .burger { margin-left: 0 !important; } .gsf { color: var(--strong); }
-    .topbar.gs-on .gsf { width: calc(100% - 12px); } .gsf input { font-size: 16px !important; } }
+    .gsf { width: calc(100% - 12px); } .gsf input { font-size: 16px !important; } }
   @media (max-width: 430px) { .topbar { --gs: 36px; --gr: 46px; gap: 4px !important; padding-left: 14px !important; } .burger { flex: none; width: 36px !important; height: 36px !important; } }
   @media (max-width: 385px) { .topbar h1 .beta { display: none; } }
   .gs-list { position: absolute; z-index: 60; top: calc(100% + 8px); right: 0; width: min(432px, 100%); max-height: min(560px, calc(100dvh - 130px)); overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 10px;
     border: 1px solid rgba(var(--ink), .1); border-radius: 20px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); scrollbar-width: thin; scrollbar-color: var(--field-line) transparent; }
-  .topbar:not(.gs-on) .gs-list, .gs-list:empty { display: none; }
+  .gs-list { opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .16s, transform .16s, visibility 0s .16s; }
+  .topbar.gs-on .gs-list { opacity: 1; visibility: visible; transform: none; animation: gsin .22s ease; } .gs-list:empty { display: none; }
+  @keyframes gsin { from { opacity: 0; transform: translateY(-6px); } }
   @media (max-width: 900px) { .gs-list { width: 100%; } }
-  @media (prefers-reduced-motion: reduce) { .gsf { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .gsf, .gsbtn { transition: none; } .gs-list { animation: none !important; } }
   .gs-h { padding: 10px 10px 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .gs-o { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 10px; border-radius: 9px; cursor: pointer; color: var(--text); font-size: 14.5px; }
   .gs-o.act { background: rgba(var(--ink), .08); } .gs-o.act .gs-n { color: var(--strong); }
@@ -1245,9 +1251,10 @@
   .ctag { font-size: .86em; font-weight: 500; color: var(--muted); margin-right: 5px; white-space: nowrap; }
   /* hover tooltip that follows the mouse, right of and below the cursor (fixed, so the sticky header never covers it) */
   #tip { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; white-space: nowrap;
-         background: var(--panel2); color: var(--text); font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: 6px;
-         box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
-  #tip.long { white-space: normal; width: max-content; max-width: 320px; line-height: 1.45; padding: 7px 10px; }
+         background: var(--panel2); color: var(--text); font-size: 12.5px; font-weight: 500; line-height: 1.45; padding: 7px 11px; border-radius: 9px;
+         border: 1px solid rgba(var(--ink), .08); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); font-variant-numeric: tabular-nums; }
+  #tip .tt-h:last-child { margin-bottom: 0; } #tip .tt-m { color: var(--muted); }
+  #tip.long { white-space: normal; width: max-content; max-width: 320px; }
   .ms-mode { display: inline-flex; background: var(--panel2); border: 0; border-radius: 999px; padding: 2px; }
   .ms-mode button { display: grid; place-items: center; width: 34px; height: 26px; background: none; border: 0; color: var(--muted); padding: 0;
                     border-radius: 999px; cursor: pointer; transition: background-color .2s, color .2s; }
@@ -1530,7 +1537,7 @@
 <body data-tab="home">
 <header>
   <div class="topbar">
-    <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
+    <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" data-tip="Numbers may still change">BETA</em></h1>
   <span class="gsslot" aria-hidden="true"></span>
   <div class="gsf" id="gs" role="search"><button type="button" class="gsbtn" id="gsBtn" aria-label="Search players, campaigns and maps" aria-expanded="false" aria-controls="gsList"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
     <input type="search" id="gsQ" placeholder="Search players, campaigns or maps" aria-label="Search players, campaigns or maps" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="gsList">
@@ -1668,7 +1675,9 @@ const avgMin = (n = M.campaigns.length) => Math.ceil(n / 2);
 const campsPlayed = r => r[R.camp].reduce((n, v) => n + (v > 0), 0);
 const avgRank = (r, a = r[R.best][2], n = campsPlayed(r), need = avgMin(), unit = "campaign", plain = false) => { if (!a) return "–";
   const txt = a < 100 ? a.toFixed(1) : fmt(a);
-  return n < need ? `<span class="muted" title="Only ${n} ${unit}${n === 1 ? "" : "s"} (${need} needed for the Avg rank ranking)">${txt}</span>` : txt; };
+  return n < need ? `<span class="muted" data-tip="Not ranked
+${unit[0].toUpperCase() + unit.slice(1)}s|${n}
+Minimum|${need}">${txt}</span>` : txt; };
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
@@ -1683,6 +1692,11 @@ if (window.ResizeObserver) {
   ro.observe(document.querySelector("header")); ro.observe(document.querySelector("#ranking .tools"));
   const f = document.getElementById("siteFoot"); if (f) ro.observe(f);
 }
+// a tooltip's text: one short text as it is; with several lines the first is the heading; "label|value" lines become two columns
+const tipLines = t => { const ls = t.split("\n"); if (ls.length === 1 && !t.includes("|")) return esc(t);
+  const head = ls[0].includes("|") ? "" : `<div class="tt-h">${esc(ls.shift())}</div>`, plain = ls.filter(l => !l.includes("|")), pairs = ls.filter(l => l.includes("|"));
+  return head + plain.map(l => `<div class="tt-m">${esc(l)}</div>`).join("") + (pairs.length ? `<div class="tt-g">${pairs.map(l => { const [a, b] = l.split("|"); return `<span>${esc(a)}</span><b>${esc(b)}</b>`; }).join("")}</div>` : ""); };
+const tipAria = t => esc(t.replace(/\n/g, ", ").replace(/\|/g, " "));      // the same for screen readers
 // tooltips for elements with data-tip: shown just below the mouse pointer
 {
   const tip = document.createElement("div"); tip.id = "tip"; tip.hidden = true; document.body.append(tip);
@@ -1693,7 +1707,7 @@ if (window.ResizeObserver) {
     const host = el.closest("dialog[open]") || document.body;
     if (tip.parentElement !== host) host.append(tip);
     // data-tip-html: a few formatted lines (only ever built by the page itself); otherwise plain text
-    if (el.dataset.tipHtml) tip.innerHTML = el.dataset.tipHtml; else tip.textContent = el.dataset.tip;
+    if (el.dataset.tipHtml) tip.innerHTML = el.dataset.tipHtml; else tip.innerHTML = tipLines(el.dataset.tip);
     tip.hidden = false;
     tip.classList.toggle("long", !el.dataset.tipHtml && el.dataset.tip.length > 70);      // long explanations wrap instead of running off the screen
     // to the right of the pointer and a little below; flipped to the left or above where it would leave the window
@@ -1865,8 +1879,8 @@ const meter = (n, title, from = null, tot = M.maps.length, count = false) => { c
   return `<span class="comp${count ? " cnt" : ""}" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span>${
     count ? `<span class="pct n${p >= 100 ? " full" : ""}">${fmt(n)}/${fmt(tot)}</span>` : `<span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span>`}</span>`; };
 // "?" next to Completion: what it means (hover, or tap / focus on touch screens)
-const compHelp = () => { const t = `Share of the ${fmt(M.maps.length)} official campaign maps where the player has a time in the top ${fmt(deep10() ? M.deep : M.depth)}`;
-  return `<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(t)}" aria-label="${esc(t)}" onclick="event.stopPropagation()">${QMARK}</span>`; };
+const compHelp = () => { const t = `Maps with a top ${fmt(deep10() ? M.deep : M.depth)} time\nOut of|${fmt(M.maps.length)}`;
+  return `<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(t)}" aria-label="${tipAria(t)}" onclick="event.stopPropagation()">${QMARK}</span>`; };
 // Ranking's completion column: percentage or count, remembered in this browser
 let compMode = "pct";
 try { compMode = localStorage.getItem("compMode") === "count" ? "count" : "pct"; } catch (e) {}
@@ -2251,7 +2265,7 @@ $("gsQ").onkeydown = e => {
     gsAct = (gsAct + (e.key === "ArrowDown" ? 1 : n - 1)) % n; gsMark(); $("gsList").querySelector(".act")?.scrollIntoView({block: "nearest"}); }
   else if (e.key === "Enter") { e.preventDefault(); gsGo(gsHits[gsAct]); }
   else if (e.key === "Tab" && !e.shiftKey) gsClose();
-  else if (e.key === "Escape") { e.preventDefault(); gsClose(); $("gsBtn").focus(); } };      // Escape closes at once, also with text typed in
+  else if (e.key === "Escape") { e.preventDefault(); gsClose(); } };      // Escape closes at once, also with text typed in
 $("gsList").onmousemove = e => { const o = e.target.closest(".gs-o"); if (o && +o.dataset.i !== gsAct) { gsAct = +o.dataset.i; gsMark(); } };
 $("gsList").onmousedown = e => e.preventDefault();      // the field keeps the focus
 $("gsList").onclick = e => { const o = e.target.closest(".gs-o"); if (o) gsGo(gsHits[+o.dataset.i]); };
@@ -2767,7 +2781,7 @@ function renderHome() {
         <img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onload="this.classList.add('ok')" onerror="thumbFail(this)"></span>
       <span class="rc-body"><span class="rc-l"><span class="rc-map"><span>${esc(m.name)}</span></span><span class="rc-who">${flag(x.code)}${esc(x.name)}</span></span>
           <span class="rc-t"><span class="rc-time">${fmtTime(x.t)}</span>${gap > 0 ? `<span class="rc-gap">+${(gap / 1000).toFixed(3)}</span>`
-            : x.wr && x.t === m.wrTime && m.wrPrev > x.t ? `<span class="rc-gap imp" data-tip="Improvement on the previous WR (${fmtTime(m.wrPrev)})">−${((m.wrPrev - x.t) / 1000).toFixed(3)}</span>`
+            : x.wr && x.t === m.wrTime && m.wrPrev > x.t ? `<span class="rc-gap imp" data-tip="Previous WR|${fmtTime(m.wrPrev)}">−${((m.wrPrev - x.t) / 1000).toFixed(3)}</span>`
             : `<span class="rc-gap new">–</span>`}</span></span></button>`; });
   // current campaign standings (and the facts) need top.json: before it has arrived they are skeletons
   const early = !TOP;
@@ -3145,14 +3159,14 @@ function renderRanking() {
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
   // who gets an avg rank: a "?" beside the Avg rank heading
-  const avgTip = `Only players with ${avgNeed}+ ${avgUnit}s${byMap ? " in the top 1,000" : ""} get an avg rank.`;
+  const avgTip = `Minimum|${avgNeed} ${avgUnit}s${byMap ? " in the top 1,000" : ""}`;
   $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
 
   $("rankTable").innerHTML = `<thead><tr>${cols.filter(([k]) => !(single && k === "avg")).map(([k, l, c]) => {
       if (single && k === "best") [k, l] = ["t25", "Top 25"];
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
-      const lab = k === "avg" && sortKey === "avg" ? `${l}<span class="sort-arr" aria-hidden="true">▾</span><span class="st-q qin avg-q" tabindex="0" role="img" data-tip="${esc(avgTip)}" aria-label="${esc(avgTip)}" onclick="event.stopPropagation()">${QMARK}</span>`
+      const lab = k === "avg" && sortKey === "avg" ? `${l}<span class="sort-arr" aria-hidden="true">▾</span><span class="st-q qin avg-q" tabindex="0" role="img" data-tip="${esc(avgTip)}" aria-label="${tipAria(avgTip)}" onclick="event.stopPropagation()">${QMARK}</span>`
         : k === "completion" ? `${l}${compHelp()}<span class="cmode" role="group" aria-label="Show completion as">${
         [["pct", "%", "Percentage"], ["count", "#", "Number of maps"]].map(([m, t, a]) => `<button type="button" data-cmode="${m}" class="${compMode === m ? "on" : ""}" title="${a}" aria-label="${a}">${t}</button>`).join("")}</span>${
         M.deep > M.depth ? `<span class="cmode" role="group" aria-label="Count maps in">${[["1k", `Top ${fmt(M.depth)}`], ["10k", `Top ${fmt(M.deep)}`]].map(([m, a]) => `<button type="button" data-cdepth="${m}" class="${compDepth === m ? "on" : ""}" title="${a}" aria-label="${a}">${m}</button>`).join("")}</span>` : ""}` : l;
@@ -3160,8 +3174,8 @@ function renderRanking() {
     <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
       // country view: the world rank shows as a tooltip when hovering the rank,
       // and in the world view, the player's rank in their own country
-      const tip = campOn || styleOn || trackOn ? "" : inCountries ? ` data-tip="World #${fmt(r[R.rank])}"`
-        : r[R.crank] && r[R.code] ? ` data-tip="${esc(countryName(r[R.code]))} #${fmt(r[R.crank])}"` : "";
+      const tip = campOn || styleOn || trackOn ? "" : inCountries ? ` data-tip="World|#${fmt(r[R.rank])}"`
+        : r[R.crank] && r[R.code] ? ` data-tip="${esc(countryName(r[R.code]))}|#${fmt(r[R.crank])}"` : "";
       return `<tr class="click" data-i="${i}">
         <td class="num ${rkc(x.pos)}"><span class="rk"${tip}>${x.pos}</span></td>
         <td class="pn-rk ${rkc(x.pos)}">${who(r)}</td>
@@ -3192,15 +3206,16 @@ function renderRanking() {
 // with a campaign filter (camps = which campaigns count), the change in those campaigns' maps; none until the data has it
 const weekDelta = (r, camps = null) => { let d = r[R.dm] || 0;
   if (camps) { const c = r[R.dmc]; if (!c) return ""; d = 0; for (let j = 0; j < c.length; j += 2) if (camps[c[j]]) d += c[j + 1]; }
-  return `<span class="wdelta ${d > 0 ? "up" : d < 0 ? "down" : ""}"${d ? ` data-tip="${d > 0 ? "+" : "−"}${Math.abs(d)} map${Math.abs(d) === 1 ? "" : "s"} in the top ${fmt(M.depth)} this week"` : ""}>${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</span>`; };
+  return `<span class="wdelta ${d > 0 ? "up" : d < 0 ? "down" : ""}"${d ? ` data-tip="Maps in the top ${fmt(M.depth)}
+This week|${d > 0 ? "+" : "−"}${Math.abs(d)}"` : ""}>${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</span>`; };
 // points for one map position (same formula as fetch.py)
 const mapPts = p => { if (p <= 10) return 40000 / p; const t = Math.ceil(Math.log10(p));
   return 4000 * 5 ** (t - 1) / p + 3600 / 2 ** (t - 1); };
 // WR video (YouTube, the Trackmania 2020 World Records channel): a ▶ button that plays it in a window on the page
 // m.yt = video of the current WR; m.ytOld = [video, time] of an older WR when the current one has no video yet
 // m.ytStar = time of the older WR whose video stands in as the WR video (current WR has no video, marked with *)
-const ytBtn = (m, id = m.yt, tip = m.ytStar && id === m.yt ? `Video of an older WR (${fmtTime(m.ytStar)}), the current WR has no video` : "Watch the WR") =>
-  id ? `<button type="button" class="ytb${m.ytStar && id === m.yt ? " star" : ""}" data-yt="${esc(id)}" data-title="${esc(m.name)}" data-tip="${tip}" aria-label="${tip} video">
+const ytBtn = (m, id = m.yt, tip = m.ytStar && id === m.yt ? `Older WR|${fmtTime(m.ytStar)}` : "Watch the WR") =>
+  id ? `<button type="button" class="ytb${m.ytStar && id === m.yt ? " star" : ""}" data-yt="${esc(id)}" data-title="${esc(m.name)}" data-tip="${tip}" aria-label="${tipAria(tip)} video">
   <svg width="24" height="24" viewBox="1 4 22 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M21.58,7.19c-0.23-0.86-0.91-1.54-1.77-1.77C18.25,5,12,5,12,5S5.75,5,4.19,5.42C3.33,5.65,2.65,6.33,2.42,7.19C2,8.75,2,12,2,12s0,3.25,0.42,4.81c0.23,0.86,0.91,1.54,1.77,1.77C5.75,19,12,19,12,19s6.25,0,7.81-0.42c0.86-0.23,1.54-0.91,1.77-1.77C22,15.25,22,12,22,12S22,8.75,21.58,7.19z"/><polygon fill="currentColor" points="10,15 15,12 10,9"/></svg></button>` : "";
 function openVideo(id, title) {
   $("videoBody").innerHTML = `<h3 class="sub-h" style="margin-top:0">${esc(title)}</h3>
@@ -3404,8 +3419,8 @@ function campInfoCard(ci, d, person) {
       <div class="mi-stats">
         <div><small>Released</small><b>${up ? relBtn(up) : dash}</b></div>
         <div><small>Last update</small><b>${d.upd ? `<span data-tip="${esc(new Date(d.upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(d.upd)}</span>` : dash}</b></div>
-        <div><small>All WRs combined</small><b>${wrSum ? `<span data-tip="All ${n} maps back to back at WR pace">${fmtTime(wrSum)}</span>` : dash}</b></div>
-        ${c.sr && /^https:\/\//.test(c.sr.u || "") ? `<a class="mi-sr" href="${esc(c.sr.u)}" target="_blank" rel="noopener" data-tip="Full-campaign speedrun record on speedrun.com"><small>Speedrun WR</small><b>${fmtTime(c.sr.t)} <span class="muted">· ${esc(c.sr.p)}</span></b></a>` : ""}
+        <div><small>All WRs combined</small><b>${wrSum ? `<span data-tip="Sum of all ${n} WRs">${fmtTime(wrSum)}</span>` : dash}</b></div>
+        ${c.sr && /^https:\/\//.test(c.sr.u || "") ? `<a class="mi-sr" href="${esc(c.sr.u)}" target="_blank" rel="noopener" data-tip="speedrun.com"><small>Speedrun WR</small><b>${fmtTime(c.sr.t)} <span class="muted">· ${esc(c.sr.p)}</span></b></a>` : ""}
       </div>
       <div class="mi-links">
         ${yt ? `<a class="mi-btn brand ytlink" href="${yt}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}
@@ -3441,7 +3456,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
           return relBtn(up); })() : dash}</b></div>
         <div><small>Last update</small><b>${upd ? `<span data-tip="${esc(new Date(upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(upd)}</span>` : dash}</b></div>
       </div>
-      <div class="mi-medals">${m.ch ? `<a class="mi-medal ch" href="https://champion-medals.com/campaign/${encodeURIComponent(camp.toLowerCase().replace(/\s+/g, ""))}" target="_blank" rel="noopener"><img src="img/medals/champion.png" alt="Champion">${fmtTime(m.ch[0])}<i class="mi-div" aria-hidden="true"></i><span class="mi-cnt" aria-label="${fmt(m.ch[1])} players">${PERSON_ICON}${fmt(m.ch[1])}</span></a>` : ""}${m.cut ? `<span class="mi-medal">${TOP1000_MEDAL}${fmtTime(m.cut)}<span class="mi-q" tabindex="0" data-tip="The #${fmt(M.depth)} time: drive this or faster to get into the top ${fmt(M.depth)}" aria-label="The #${fmt(M.depth)} time: drive this or faster to get into the top ${fmt(M.depth)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M6.1 6.3a1.95 1.95 0 1 1 2.7 1.8c-.5.22-.8.6-.8 1.1v.45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".95" fill="currentColor"/></svg></span></span>` : ""}${medal("AT", m.at, "author")}${med[0] ? `<span class="mi-medal mstack" tabindex="0" aria-label="Gold ${fmtTime(med[0])}, silver ${fmtTime(med[1])}, bronze ${fmtTime(med[2])}">${
+      <div class="mi-medals">${m.ch ? `<a class="mi-medal ch" href="https://champion-medals.com/campaign/${encodeURIComponent(camp.toLowerCase().replace(/\s+/g, ""))}" target="_blank" rel="noopener"><img src="img/medals/champion.png" alt="Champion">${fmtTime(m.ch[0])}<i class="mi-div" aria-hidden="true"></i><span class="mi-cnt" aria-label="${fmt(m.ch[1])} players">${PERSON_ICON}${fmt(m.ch[1])}</span></a>` : ""}${m.cut ? `<span class="mi-medal">${TOP1000_MEDAL}${fmtTime(m.cut)}<span class="mi-q" tabindex="0" data-tip="Time needed for the top ${fmt(M.depth)}" aria-label="Time needed for the top ${fmt(M.depth)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M6.1 6.3a1.95 1.95 0 1 1 2.7 1.8c-.5.22-.8.6-.8 1.1v.45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".95" fill="currentColor"/></svg></span></span>` : ""}${medal("AT", m.at, "author")}${med[0] ? `<span class="mi-medal mstack" tabindex="0" aria-label="Gold ${fmtTime(med[0])}, silver ${fmtTime(med[1])}, bronze ${fmtTime(med[2])}">${
           [["gold", med[0]], ["silver", med[1]], ["bronze", med[2]]].filter(x => x[1]).map(([k, t]) => `<span class="ms-i"><img src="img/medals/${k}.png" alt=""><span class="ms-t">${fmtTime(t)}</span></span>`).join("")}</span>` : ""}</div>
       <div class="mi-links">
         ${vid ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(vid)}" target="_blank" rel="noopener">${PLAY_ICON}${m.yt ? "WR video" : `Older WR video (${fmtTime(m.ytOld[1])})`} ${ARROW_OUT}</a>` : ""}
@@ -3459,7 +3474,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest(".reltog"); if (!t) return;
   relDate = !relDate;
   document.querySelectorAll(".reltog").forEach(x => { x.textContent = relDate ? x.dataset.date : x.dataset.ago; x.dataset.tip = relDate ? x.dataset.ago : x.dataset.date; });
-  const tp = document.getElementById("tip"); if (tp && !tp.hidden) tp.textContent = t.dataset.tip;
+  const tp = document.getElementById("tip"); if (tp && !tp.hidden) tp.innerHTML = tipLines(t.dataset.tip);
 });
 document.addEventListener("click", e => {
   const v = e.target.closest(".mapinfo [data-vid]");
@@ -3650,7 +3665,7 @@ function playerHead(r, full = false, badges = "") {
   const p = pct(r);
   const side = full ? `<div class="ph-side">
       <button type="button" class="ph-pts" data-tip="Campaigns by points">${"<b>" + fmt(r[R.total])}</b> <small>points</small></button>
-      <${mapBits(r) ? 'button type="button" data-view="comp:1"' : "span"} class="ph-comp" data-tip="${r[R.maps]}/${M.maps.length} maps in the top ${fmt(M.depth)}${mapBits(r) ? " · click for the maps" : ""}">
+      <${mapBits(r) ? 'button type="button" data-view="comp:1"' : "span"} class="ph-comp" data-tip="Maps in the top ${fmt(M.depth)}|${r[R.maps]}/${M.maps.length}">
         <b style="color:${p >= 100 ? "var(--accent)" : meterColor(p)}">${p}%</b>
         <span class="bar"><i class="${p >= 100 ? "full" : ""}" style="width:${p}%;background-color:${p >= 100 ? "" : meterColor(p)}"></i></span>
         <small>completion</small>${compHelp()}${mapBits(r) ? `<span class="go">${ARROW}</span></button>` : "</span>"}</div>` : "";
@@ -3676,7 +3691,7 @@ const coinIcon = (n, c1, c2) => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12
 function playerBadges(r, hasTop, bestCi, topCamp) {
   const badge = (icon, val, label, view = null, cls = "") => {
     // the label is shown on hover only
-    const inner = `<span class="bi">${icon}</span><b class="${cls}">${val}</b>`, tip = ` data-tip="${esc(label)}" aria-label="${esc(label)}: ${String(val).replace(/<[^>]*>/g, "")}"`;
+    const inner = `<span class="bi">${icon}</span><b class="${cls}">${val}</b>`, tip = ` data-tip="${esc(label)}" aria-label="${tipAria(label)}: ${String(val).replace(/<[^>]*>/g, "")}"`;
     return view ? `<button type="button" class="badge stat-link" data-view="${view}"${tip}>${inner}</button>` : `<div class="badge"${tip}>${inner}</div>`; };
   // three rows: map times · campaign podiums (or best campaign rank) · average rank and best campaign
   const rows3 = [[], [], []]; let out = rows3[0];
@@ -3689,13 +3704,13 @@ function playerBadges(r, hasTop, bestCi, topCamp) {
   const cr = r[R.cranks] || [];
   [[1, "#f2c94c", "#5a4300", "Campaign win"], [2, "#d5dbe2", "#3d4550", "Campaign 2nd place"], [3, "#d39a6a", "#4a2a12", "Campaign 3rd place"]].forEach(([n, c1, c2, lab]) => {
     const at = cr.map((v, i) => v === n ? i : -1).filter(i => i >= 0);
-    if (at.length) out.push(badge(coinIcon(n, c1, c2), `×${at.length}`, `${lab}${at.length > 1 ? "s" : ""} · click for the list`, `places:${n}`));
+    if (at.length) out.push(badge(coinIcon(n, c1, c2), `×${at.length}`, `${lab}${at.length > 1 ? "s" : ""}`, `places:${n}`));
   });
   const best = r[R.best][0];
   if (best > 3) out.push(badge(BADGE_ICON.camp, `#${fmt(best)}`, "Best campaign rank", bestCi >= 0 ? `camp:${bestCi}` : null));
   out = rows3[2];
-  if (r[R.best][2]) { const a = r[R.best][2]; out.push(badge(BADGE_ICON.avg, a < 100 ? a.toFixed(1) : fmt(a), `Average campaign rank (${campsPlayed(r)} campaigns) · click for the campaigns`, "scroll:pcamps")); }
-  if (r[R.camp][topCamp] > 0) out.push(badge(BADGE_ICON.most, esc(M.campaigns[topCamp].name), `Most points: ${fmt(r[R.camp][topCamp])} in ${M.campaigns[topCamp].name}`, `camp:${topCamp}`));
+  if (r[R.best][2]) { const a = r[R.best][2]; out.push(badge(BADGE_ICON.avg, a < 100 ? a.toFixed(1) : fmt(a), `Average campaign rank\nCampaigns|${campsPlayed(r)}`, "scroll:pcamps")); }
+  if (r[R.camp][topCamp] > 0) out.push(badge(BADGE_ICON.most, esc(M.campaigns[topCamp].name), `Most points|${fmt(r[R.camp][topCamp])}`, `camp:${topCamp}`));
   return rows3.filter(x => x.length).map(x => `<div class="brow">${x.join("")}</div>`).join("");
 }
 
@@ -3717,7 +3732,7 @@ function playerTrophies(r, hasTop, bestCi, topCamp) {
   if (r[R.t100]) out.push(tile(BADGE_ICON.t100, fmt(r[R.t100]), "Top 100 times", hasTop ? "list:100" : null));
   const best = r[R.best][0];
   if (best > 3) out.push(tile(BADGE_ICON.camp, "#" + fmt(best), "Best campaign rank", bestCi >= 0 ? `camp:${bestCi}` : null));
-  if (r[R.best][2]) { const a = r[R.best][2]; out.push(tile(BADGE_ICON.avg, a < 100 ? a.toFixed(1) : fmt(a), `Average campaign rank (${campsPlayed(r)} campaigns)`, "scroll:pcamps")); }
+  if (r[R.best][2]) { const a = r[R.best][2]; out.push(tile(BADGE_ICON.avg, a < 100 ? a.toFixed(1) : fmt(a), `Average campaign rank`, "scroll:pcamps", [`${campsPlayed(r)} campaigns`])); }
   if (r[R.camp][topCamp] > 0) out.push(tile(BADGE_ICON.most, "’" + (M.campaigns[topCamp].name.split(" ")[1] || "").slice(-2), "Most points", `camp:${topCamp}`, [M.campaigns[topCamp].name], fmt(r[R.camp][topCamp])));
   return out.length ? `<div class="tros">${out.join("")}</div>` : "";
 }
@@ -3834,10 +3849,10 @@ function playerMain() {
   $("playerBody").querySelectorAll("[data-wrg]").forEach(el => { const [mi, t] = el.dataset.wrg.split(":").map(Number);
     loadCamp(M.maps[mi].c).then(d => { const h = d.wrh?.[d.maps.indexOf(mi)] || [], j = h.findIndex(e => e[3] === t);
       const prev = j > 0 ? h[j - 1][3] : M.maps[mi].wrTime === t && M.maps[mi].wrPrev > t ? M.maps[mi].wrPrev : null;
-      if (prev > t) { el.textContent = `−${((prev - t) / 1000).toFixed(3)}`; el.dataset.tip = `Improvement on the previous WR (${fmtTime(prev)})`; return; }
+      if (prev > t) { el.textContent = `−${((prev - t) / 1000).toFixed(3)}`; el.dataset.tip = `Previous WR|${fmtTime(prev)}`; return; }
       // the map's first recorded WR: how far ahead of #2 it is instead
       const second = (d.e[d.maps.indexOf(mi)] || []).find(e => e[0] === 2);
-      if (second && second[1] > t) { el.textContent = `−${((second[1] - t) / 1000).toFixed(3)}`; el.dataset.tip = `Ahead of #2 (${fmtTime(second[1])})`; } }).catch(() => {}); });
+      if (second && second[1] > t) { el.textContent = `−${((second[1] - t) / 1000).toFixed(3)}`; el.dataset.tip = `#2|${fmtTime(second[1])}`; } }).catch(() => {}); });
   // previous / next player in the list the profile came from
   $("playerNav").innerHTML = pnavBar(pnav, r);
   $("playerNav").querySelectorAll("[data-pj]").forEach(b => b.onclick = () => openPlayer(pnav.rows[+b.dataset.pj], true, pnav));
@@ -3944,7 +3959,7 @@ function playerCompletion(inTop) {
   const depth = fmt(M.depth);
   $("playerBody").innerHTML = `${backBtn}${playerHead(r)}
     <div class="tools ctools"><div class="ctog" role="group" aria-label="Show maps">
-      <button type="button" data-in="1" class="${inTop ? "on" : ""}" data-tip="Maps with a time in the top ${depth}">✅ Completed <span>${yes.length}</span></button>
+      <button type="button" data-in="1" class="${inTop ? "on" : ""}" data-tip="Top ${depth} times">✅ Completed <span>${yes.length}</span></button>
       <button type="button" data-in="0" class="${inTop ? "" : "on"}">❌ Missing <span>${no.length}</span></button></div>
       <select id="compCamp"><option value="all">All campaigns</option>${M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("")}</select>
       <select id="compStyle"><option value="">All styles</option>${M.styles.map((st, i) => `<option value="${i}">${esc(st.name)} (${st.maps} maps)</option>`).join("")}</select></div>
@@ -3955,7 +3970,7 @@ function playerCompletion(inTop) {
         ${inTop ? `<td class="num ${x ? rkc(x[0]) : "muted"}">${x ? "#" + x[0] : `101–${depth}`}</td>
         <td class="num">${x ? fmtTime(x[1]) : dash}</td><td class="num">${x && m.cut ? `<span class="gain">−${((m.cut - x[1]) / 1000).toFixed(3)}</span>` : dash}</td>`
         : `<td class="num muted">${x ? "#" + fmt(x[0]) : dash}</td><td class="num">${x ? fmtTime(x[1]) : dash}</td>
-        <td class="num">${m.cut ? fmtTime(m.cut) : m.cut === null || m.n < M.depth ? `<span class="muted" data-tip="Fewer than ${depth} players: any finish gets in">any finish</span>` : dash}</td>
+        <td class="num">${m.cut ? fmtTime(m.cut) : m.cut === null || m.n < M.depth ? `<span class="muted" data-tip="Fewer than ${depth} players">any finish</span>` : dash}</td>
         <td class="num">${x && m.cut ? `<span class="behind">+${((x[1] - m.cut) / 1000).toFixed(3)}</span>` : dash}</td>`}</tr>`; }).join("")}</tbody></table></div>`
       : `<p class="muted">${inTop ? "No maps in the top " + depth + " here yet." : "Every map here is in the top " + depth + "."}</p>`}`;
   const cs = $("compCamp"), ss = $("compStyle");
@@ -4267,8 +4282,8 @@ const fullTime = t => new Date(t * 1000).toLocaleString("en-GB", {day: "numeric"
 const wrWhen = (t, kind) => {
   if (t == null) return dash;
   const txt = timeAgo(t), day = new Date(t * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
-  if (kind === 1) return `<span class="when" data-tip="Exact date not known yet; driven on or before ${day}">≤ ${txt}</span>`;
-  if (kind === 3) return `<span class="when" data-tip="Seen by the site ${esc(fullTime(t))}">≈ ${txt}</span>`;
+  if (kind === 1) return `<span class="when" data-tip="Driven before|${day}">≤ ${txt}</span>`;
+  if (kind === 3) return `<span class="when" data-tip="Seen|${esc(fullTime(t))}">≈ ${txt}</span>`;
   return `<span class="when" data-tip="${esc(fullTime(t))}">${txt}</span>`; };
 // "just now", "5 hours ago", "10 days ago", "1 month ago", "2 years ago"
 function timeAgo(t) {
@@ -4460,7 +4475,7 @@ function renderCountries() {
     const d = typeof x === "string" ? x.localeCompare(y, "en") : x - y;
     return d * ctrySort.dir || b.points - a.points; });
   $("countryTable").innerHTML = `<thead><tr><th class="num">#</th>${cols.map(([k, lab, cls]) =>
-      `<th data-k="${k}" class="${cls} sortable ${ctrySort.k === k ? "sorted" + (ctrySort.dir > 0 ? " asc" : "") : ""}"${k === "cwins" ? ' title="Campaigns where a player from this country is #1 right now (live leaderboard, not the final standings)"' : ""}>${lab}${k === "players" ? topPick() : ""}</th>`).join("")}</tr></thead>
+      `<th data-k="${k}" class="${cls} sortable ${ctrySort.k === k ? "sorted" + (ctrySort.dir > 0 ? " asc" : "") : ""}"${k === "cwins" ? ' data-tip="Campaigns led right now"' : ""}>${lab}${k === "players" ? topPick() : ""}</th>`).join("")}</tr></thead>
     <tbody>${list.length ? "" : `<tr><td></td><td class="muted" colspan="6">No countries match</td></tr>`}${list.map((c, i) => `<tr class="click" data-c="${c.code}"><td class="num">${i + 1}</td><td>${flag(c.code)}${esc(c.name)}</td>
       <td class="num pts">${fmt(c.points)}</td><td class="num">${fmt(c.players)}</td>
       <td class="num">${fmt(c.points / c.players)}</td><td class="num">${c.wr || dash}</td>${showWins ? `<td class="num">${c.cwins || dash}</td>` : ""}</tr>`).join("")}</tbody>`;
@@ -4758,7 +4773,8 @@ function renderTimeline() {
   if (!tlState.off.has("campaign")) M.campaigns.forEach((c, ci) => { if (!c.start) return;
     const a = px(c.start * 1000), b = px(Math.min(c.end ? c.end * 1000 : t1, t1)), s = seasonOf(ci);
     h += `<button type="button" class="tl-camp${tlState.sel === "c" + ci ? " on" : ""}" data-tlc="${ci}" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[s] || TL_SEASON.fall}"
-      data-tip="${tlDay(c.start * 1000)} – ${tlDay(c.end * 1000)}" aria-label="${esc(c.name)}"><span>${esc(c.name)}</span></button>`; });
+      data-tip="${esc(c.name)}
+${tlDay(c.start * 1000)} – ${tlDay(c.end * 1000)}" aria-label="${esc(c.name)}"><span>${esc(c.name)}</span></button>`; });
   // campaigns not out yet: a new one every three months, starting when the current one ends
   if (!tlState.off.has("campaign")) { const lastC = M.campaigns[M.campaigns.length - 1], seasons = ["Winter", "Spring", "Summer", "Fall"];
     let st = lastC?.end ? lastC.end * 1000 : 0, si = seasons.indexOf(lastC?.name.split(" ")[0]), yr = +(lastC?.name.split(" ")[1] || 0);
@@ -4766,11 +4782,13 @@ function renderTimeline() {
       const d = new Date(st), en = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 3, 1, d.getUTCHours()), nm = `${seasons[si]} ${yr}`;
       const a = px(st), b = px(Math.min(en, t1));
       h += `<button type="button" class="tl-camp fut" style="left:${a}px;width:${Math.max(4, b - a - 2)}px;--c:${TL_SEASON[seasons[si].toLowerCase()]}"
-        data-tip="${tlDay(st)} – ${tlDay(en, true)} (expected)" aria-label="${nm}"><span>${nm}</span></button>`;
+        data-tip="${nm} (expected)
+${tlDay(st)} – ${tlDay(en, true)}" aria-label="${nm}"><span>${nm}</span></button>`;
       st = en; } }
   ev.forEach(e => { const k = TL_KINDS[e.k], top = e.up ? AX - 46 - e.l * 33 : AX + 46 + e.l * 33;
     h += `<i class="tl-stem${e.up ? "" : " dn"}" style="left:${e.x}px;top:${Math.min(top, AX)}px;height:${Math.abs(AX - top)}px;--c:${k[1]}"></i>
-      <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" data-k="${e.k}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)} · ${tlDay(e.ts, e.m)}" aria-label="${esc(e.t)}, ${tlDay(e.ts, e.m)}"></button>`; });
+      <button type="button" class="tl-ev${tlState.sel === "e" + e.i ? " on" : ""}" data-tle="${e.i}" data-k="${e.k}" style="left:${e.x}px;top:${top}px;--c:${k[1]}" data-tip="${esc(e.t)}
+${tlDay(e.ts, e.m)}" aria-label="${esc(e.t)}, ${tlDay(e.ts, e.m)}"></button>`; });
   h += `<i class="tl-now" style="left:${px(now)}px"></i>`;
   box.innerHTML = `<div class="tl" style="width:${W}px;--k:${Math.min(1, Math.max(.6, .55 + .45 * tlState.zoom))}">${h}</div>`;
   // the categories with the most entries come first
@@ -4883,17 +4901,17 @@ function renderStats() {
   const tot = rows.map(styleTotals);
   // id, title, subtitle, value column name, items [{r, v (shown value), x (extra text after the name)}]
   STATS = [
-    {id: "wr", title: "Most world records", info: `World records held right now on the ${fmt(M.maps.length)} official campaign maps`, col: "WRs", items: top("wr").map(r => ({r, v: r[R.wr]}))},
-    {id: "t10", title: "Most top 10 times", info: "Times in the top 10 right now, counted over all official campaign maps", col: "Top 10", items: top("t10").map(r => ({r, v: r[R.t10]}))},
-    {id: "t100", title: "Most top 100 times", info: "Times in the top 100 right now, counted over all official campaign maps", col: "Top 100", items: top("t100").map(r => ({r, v: r[R.t100]}))},
-    {id: "completion", title: "Highest completion", info: `Share of the ${fmt(M.maps.length)} official campaign maps where the player has a time in the top ${fmt(M.depth)}. A time outside the top ${fmt(M.depth)} does not count`, col: "Completion", items: top("maps").map(r => ({r, v: `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`}))},
+    {id: "wr", title: "Most world records", col: "WRs", items: top("wr").map(r => ({r, v: r[R.wr]}))},
+    {id: "t10", title: "Most top 10 times", col: "Top 10", items: top("t10").map(r => ({r, v: r[R.t10]}))},
+    {id: "t100", title: "Most top 100 times", col: "Top 100", items: top("t100").map(r => ({r, v: r[R.t100]}))},
+    {id: "completion", title: "Highest completion", info: `Maps with a top ${fmt(M.depth)} time\nOut of|${fmt(M.maps.length)}`, col: "Completion", items: top("maps").map(r => ({r, v: `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`}))},
     // players with points in at least 75% of the campaigns, ranked by their worst placement among those they played
     {id: "consistent", title: "Most consistent",
-     info: `Ranked by the worst campaign rank among the campaigns played. Only players with points in at least ${consNeed} of the ${M.campaigns.length} campaigns (75%)`, col: "Worst campaign rank",
+     info: `Worst campaign rank\nMinimum|${consNeed} of ${M.campaigns.length} campaigns`, col: "Worst campaign rank",
      items: rows.filter(r => nCamp(r) >= consNeed && r[R.cranks]).map(r => ({r, w: Math.max(...r[R.cranks]), k: nCamp(r)}))
        .sort((a, b) => a.w - b.w || b.k - a.k).slice(0, N)
        .map(x => ({r: x.r, v: "#" + fmt(x.w), x: x.k < M.campaigns.length ? `${x.k}/${M.campaigns.length}` : ""}))},
-    {id: "single", title: "Best single campaigns", info: "The highest point totals in one campaign; a player can appear more than once", col: "Points",
+    {id: "single", title: "Best single campaigns", col: "Points",
      items: rows.flatMap(r => r[R.camp].map((v, i) => ({r, v, i}))).sort((a, b) => b.v - a.v).slice(0, N)
        .map(x => ({r: x.r, v: fmt(x.v), x: esc(M.campaigns[x.i].name)}))},
   ];
@@ -4922,7 +4940,7 @@ function renderStats() {
       <ol>${top3.map(([r, p], i) => `<li><span class="sl-who">${who(r)}${r === wl && lw ? wrTag(lw) : ""}</span><span class="sl-pts r${i + 1}">${fmt(p)}</span></li>`).join("")}</ol>
 </button>`; }).join("");
   const li = it => `<li><div><span>${who(it.r)}${it.x ? ` <span class="muted">· ${it.x}</span>` : ""}</span><span>${it.v}</span></div></li>`;
-  $("statGrid").innerHTML = STATS.map((st, k) => `<div class="card"><h3>${st.title}${st.info ? `<span class="st-q" tabindex="0" data-tip="${esc(st.info)}" aria-label="${esc(st.info)}">${QMARK}</span>` : ""}${
+  $("statGrid").innerHTML = STATS.map((st, k) => `<div class="card"><h3>${st.title}${st.info ? `<span class="st-q" tabindex="0" data-tip="${esc(st.info)}" aria-label="${tipAria(st.info)}">${QMARK}</span>` : ""}${
       st.items.length > 25 ? `<button type="button" class="viewall" data-stat="${k}">View all ${ARROW}</button>` : ""}</h3>
       <ol>${st.items.slice(0, 25).map(li).join("")}</ol></div>`).join("")
     + (M.styles.length ? `<div class="card wide"><h3 class="sl-title">Style masters <span class="sl-src">${INFO}<span>Styles come from each map's tags on <a href="https://trackmania.exchange/" target="_blank" rel="noopener" title="Trackmania Exchange">TMX</a></span></span></h3>
