@@ -92,6 +92,7 @@
     border: 1px solid rgba(var(--ink), .1); border-radius: 16px; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8);
     opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .18s, visibility 0s .18s; }
   .tabmenu-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }      /* keeps the menu open while the pointer crosses the gap */
+  #moreMenu .tabmenu-pop { left: -5px; right: auto; min-width: 116px; }      /* as wide as its items, their text under the button's */
   .tabmenu.open .tabmenu-pop { opacity: 1; visibility: visible; transform: translateY(0); transition: opacity .18s, transform .18s; }
   #tabs .tabmenu-pop button, #tabs .tabmenu-pop .settab { display: flex; align-items: center; width: 100%; text-align: left; padding: 10px 14px; border-radius: 10px; }
   #tabs .tabmenu-pop button:hover, #tabs .tabmenu-pop .settab:hover { background: rgba(var(--ink), .05); }
