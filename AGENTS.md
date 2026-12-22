@@ -67,8 +67,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
 - **Hover tips** (`data-tip`, `tipLines`): short, no sentences. With several lines (`\n`) the first is a bold heading; a `label|value` line becomes two
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
-- **Top bar menus:** Leaderboards (`#lbMenu`) and More (`#moreMenu`: Points calculator, Timeline); both `.tabmenu`, one script for all.
-- **Points calculator** (`#calculator`, `renderCalc`, `calcSum`): without a player, 25 generic maps (01–25, a column per difficulty): a rank gives
+- **Top bar menus:** Leaderboards (`#lbMenu`) and More (`#moreMenu`: Calculator, Timeline); both `.tabmenu`, one script for all.
+- **Calculator** (`#calculator`, `renderCalc`, `calcSum`): without a player, 25 generic maps (01–25, a column per difficulty): a rank gives
   its points (`mapPts`, any rank) and the total. With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
   and lists all their campaigns, each opening to its 25 maps, under a card with the totals. There points count as on the site (`M.depth`);
   without a player every rank counts. Kept in the browser (`localStorage` "calc"). The preview has no `rk/`.
