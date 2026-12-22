@@ -611,6 +611,7 @@
   .tro:hover:not([disabled]) { background: rgba(var(--ink), .1); transform: translateY(-1px); }
   .tro[disabled] { cursor: default; }
   .tro svg { width: 30px; height: 30px; display: block; }
+  .tro-img { width: 34px; height: 34px; display: block; object-fit: contain; }
   .tro-n { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
     background: var(--panel2); box-shadow: 0 0 0 2px var(--panel); color: var(--strong); font-style: normal; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .badge { display: flex; align-items: center; gap: 9px; background: var(--panel2); border: 0; border-radius: 10px; padding: 7px 14px 7px 9px;
@@ -3400,11 +3401,9 @@ function playerTrophies(r, hasTop, bestCi, topCamp) {
   const tile = (icon, bubble, label, view, lines = [], val = bubble) => `<button type="button" class="tro"${view ? ` data-view="${view}"` : " disabled"} data-tip="${esc(label)}" data-tip-html="${esc(tipCard(label, val, lines))}" aria-label="${esc(label)}">${icon}${bubble != null && bubble !== "" ? `<i class="tro-n">${bubble}</i>` : ""}</button>`;
   const out = [], cr = r[R.cranks] || [];
   // "rank #1", not "win": a campaign rank can change after the campaign ends
-  const PLACE = {1: ["#f2c94c", "#5a4300"], 2: ["#d5dbe2", "#3d4550"], 3: ["#d39a6a", "#4a2a12"]};
   // a tile per place (1st, 2nd, 3rd) with how many times; the hover names the campaigns, a click lists them
   [1, 2, 3].forEach(n => { const at = M.campaigns.map((_, i) => i).filter(i => cr[i] === n).reverse(); if (!at.length) return;
-    const [c1, c2] = PLACE[n];
-    out.push(tile(coinIcon(n, c1, c2), "×" + at.length, `Campaign rank #${n}s`, `places:${n}`, at.map(i => M.campaigns[i].name), "")); });
+    out.push(tile(`<img class="tro-img" src="img/trophy/${n}.png" width="34" height="34" alt="">`, "×" + at.length, `Campaign rank #${n}s`, `places:${n}`, at.map(i => M.campaigns[i].name), "")); });
   if (r[R.wr]) out.push(tile(BADGE_ICON.wr, fmt(r[R.wr]), `World record${r[R.wr] === 1 ? "" : "s"}`, hasTop ? "list:1" : null));
   if (r[R.t3]) out.push(tile(BADGE_ICON.t3, fmt(r[R.t3]), "Top 3 times", hasTop ? "list:3" : null));
   if (r[R.t10]) out.push(tile(BADGE_ICON.t10, fmt(r[R.t10]), "Top 10 times", hasTop ? "list:10" : null));
