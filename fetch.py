@@ -59,6 +59,7 @@ SCORE_DEPTH = 1000              # ranks that count for points and completion; ra
                                 # only to show a player's rank and time on the maps where they're outside the top 1000
 F_PER_RUN = int(os.getenv("F_PER_RUN", "60"))   # most maps whose frozen season-end ranks 1-10,000 are fetched in one nightly run (100 requests each)
 FROZEN_DEPTH = 10000
+C_WAIT_DAYS = 21      # a campaign ending within this many days gets its ranks 1001-DEPTH only after it has ended
 C_PER_RUN = int(os.getenv("C_PER_RUN", "90"))   # most maps whose ranks 1001-DEPTH are fetched in one run (90 requests each)
 NAME_REQUESTS = int(os.getenv("NAME_REQUESTS", "1000"))
 USER_AGENT = os.getenv("NADEO_USER_AGENT", "")
@@ -441,6 +442,20 @@ def plan(campaigns, now, extra_maps=(), hot_maps=()):
     for m in all_maps:
         st = load_json(MAPS_DIR / f"{m['uid']}.json.gz", {})
         ages[m["uid"]] = {s: (now - st[s]["t"]) / 86400 if s in st else 1e9 for s in SEGMENTS}
+    # ranks 1001-DEPTH of a campaign about to end wait for its end (+ a day), then come first in the next nightly runs
+    wait = set()
+    for c in campaigns:
+        done = (c.get("end") or 0) + 86400
+        if not c.get("end") or "C" not in SEGMENTS:
+            continue
+        if now < done:
+            if done - now < C_WAIT_DAYS * 86400:
+                wait |= {m["uid"] for m in c["maps"]}
+        else:
+            for m in c["maps"]:
+                if ages[m["uid"]]["C"] > (now - c["end"]) / 86400:      # last fetched before the campaign ended
+                    ages[m["uid"]]["C"] = 1e9
+    deep_maps = [m for m in all_maps if m["uid"] not in wait]
 
     if RANKS == "current":                 # hourly run: ranks 1-100 of the current campaign (and of the hot sets),
         hot = list(hot_maps)               # plus the hot sets' ranks 101-1000 when older than ~6 hours
@@ -450,7 +465,7 @@ def plan(campaigns, now, extra_maps=(), hot_maps=()):
     # A: every map, if older than ~a day (or missing)
     jobs += [(m, "A") for m in sorted(all_maps, key=lambda m: -ages[m["uid"]]["A"]) if ages[m["uid"]]["A"] > 0.8]
     if RANKS == "top100":                  # daily run: also ranks 1001-DEPTH of the maps due on their rotation
-        return jobs + deep_jobs(all_maps, ages)
+        return jobs + deep_jobs(deep_maps, ages)
     if RANKS == "all":                     # weekly run: every map's ranks 101-1000
         jobs += [(m, "B") for m in sorted(all_maps, key=lambda m: -ages[m["uid"]]["B"]) if ages[m["uid"]]["B"] > 0.8]
         return jobs
@@ -460,7 +475,7 @@ def plan(campaigns, now, extra_maps=(), hot_maps=()):
     quota = math.ceil(len(pool) / B_DAYS)
     overdue = sum(1 for m in pool if ages[m["uid"]]["B"] > B_DAYS)
     jobs += [(m, "B") for m in pool[:max(quota, overdue)] if ages[m["uid"]]["B"] > 0.8]
-    return jobs + deep_jobs(all_maps, ages)
+    return jobs + deep_jobs(deep_maps, ages)
 
 
 def deep_jobs(all_maps, ages):
