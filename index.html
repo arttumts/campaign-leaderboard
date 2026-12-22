@@ -895,9 +895,26 @@
      with a faint glow of the same colour inside that corner */
   .mapinfo.mapcol { --ba: .7; --ga: .08; }
   html[data-theme="light"] .mapinfo.mc-white { --bc: 113, 113, 122 !important; }   /* a white edge would vanish on the light card */
-  .lk-card, .mapinfo.campinfo, .mapinfo.mapcol, .pf-card, .hcard.hc, .campgrid .card:not(.trainlink) { border: 1px solid transparent !important;
+  .lk-card, .mapinfo.campinfo, .mapinfo.mapcol, .mapbanner, .pf-card, .hcard.hc, .campgrid .card:not(.trainlink) { border: 1px solid transparent !important;
     background: radial-gradient(120% 140% at 0% 0%, rgba(var(--bc), var(--ga)), transparent 55%) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box,
       linear-gradient(135deg, rgba(var(--bc), var(--ba)), rgba(var(--bc), .12) 45%, rgba(var(--ink), .04) 100%) border-box; }
+  /* the Maps page's banner: the map count, facts in two rows, and slanted season pictures fading in from the right */
+  .mapbanner { --bc: 143, 220, 198; --ba: .7; --ga: .1; position: relative; overflow: hidden; isolation: isolate; border-radius: 16px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 44px; padding: 24px 28px; min-height: 150px; }
+  .mb-n { flex: none; min-width: 130px; } .mb-n b { display: block; font-size: 60px; line-height: 1; font-weight: 800; letter-spacing: -.03em; color: var(--strong); font-variant-numeric: tabular-nums; }
+  .mb-n span { display: block; margin-top: 4px; font-size: 16px; font-weight: 600; color: rgb(var(--bc)); }
+  html[data-theme="light"] .mb-n span { color: var(--accent); }
+  .mb-g { display: grid; grid-template-columns: repeat(4, max-content); gap: 16px 40px; }
+  .mb-s { min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--text); }
+  .mb-s small { display: block; margin-bottom: 3px; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .mb-s b { display: block; font-size: 16px; font-weight: 600; color: var(--strong); white-space: nowrap; font-variant-numeric: tabular-nums; transition: color .15s; }
+  .mb-s em { font-style: normal; color: var(--accent); margin-left: 4px; } .mb-s .flag { width: 20px; height: 15px; margin-right: 7px; vertical-align: -2px; }
+  button.mb-s { cursor: pointer; } button.mb-s:hover b, button.mb-s:focus-visible b { color: var(--accent); }
+  .mb-art { position: absolute; inset: 0 -20px 0 auto; width: 50%; z-index: -1; display: flex; gap: 4px; -webkit-mask: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .28) 36%, #000 60%); mask: linear-gradient(90deg, transparent 6%, rgba(0, 0, 0, .28) 36%, #000 60%); }
+  .mb-art i { flex: 1; overflow: hidden; transform: skewX(-12deg); } .mb-art span { display: block; height: 100%; margin: 0 -24px; background: right center / cover no-repeat; transform: skewX(12deg); }
+  @media (max-width: 1150px) { .mapbanner { gap: 32px; } .mb-g { gap: 16px 28px; } .mb-art { opacity: .3; } }
+  @media (max-width: 820px) { .mapbanner { flex-direction: column; align-items: stretch; gap: 34px; padding: 20px; } .mb-g { grid-template-columns: repeat(4, minmax(0, 1fr)); } .mb-n { display: flex; align-items: baseline; gap: 10px; } .mb-n b { font-size: 46px; } .mb-s b { overflow: hidden; text-overflow: ellipsis; } .mb-art { opacity: .75; bottom: auto; height: 86px; width: 72%; } .mb-g { position: relative; } }
+  @media (max-width: 600px) { .mb-g { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; } .mb-art { width: 60%; } .mb-n span { font-size: 15px; } .mb-s b { font-size: 14.5px; } .mb-s .flag { margin-right: 5px; } }
   /* card titles with their icon, in the card's colour */
   .lk-card h3, .hcard.hc h3 { display: flex; align-items: center; gap: 8px; }
   .ci-ic { width: 16px; height: 16px; flex: none; fill: rgb(var(--bc)); stroke: rgb(var(--bc)); stroke-width: 0; }
@@ -1524,6 +1541,7 @@
     <div class="campgrid" id="campGrid"></div></section>
 
   <section id="maps" class="hidden">
+    <div id="mapBanner"></div>
     <div class="tools"><select id="mapCamp"><option value="all">All campaigns</option></select><select id="mapStyle"><option value="">All styles</option></select><select id="mapTrack" aria-label="Track number"><option value="">All tracks</option></select><input type="search" id="mapQ" placeholder="Search map or WR holder" aria-label="Search maps by name or world record holder"><span class="push-right"></span><div id="mapCountrySlot"></div></div>
     <div id="mapLatest"></div>
     <div class="wrap"><table id="mapTable"></table></div>
@@ -4021,6 +4039,29 @@ function timeAgo(t) {
   const mo = Math.max(1, Math.floor(d / 30.44));
   return mo < 12 ? n(mo, "month") : n(Math.max(1, Math.floor(d / 365.25)), "year"); }
 const wrDateCell = d => d ? wrWhen(d[0], d[1]) : dash;
+// the banner on top of the Maps page: how many maps the filters show, and facts about their world records;
+// season pictures on the right, or the chosen campaign's own
+function mapBanner(maps, ci) {
+  const wm = maps.filter(m => m.wrTime != null), dated = wm.filter(m => m.wrDate), by = {}, now = Date.now() / 1000;
+  wm.forEach(m => { const k = m.wrName + "|" + m.wrCode; (by[k] ??= {n: 0, m}).n++; });
+  const min = (a, f) => a.reduce((x, m) => !x || f(m) < f(x) ? m : x, null);
+  const lead = Object.values(by).sort((a, b) => b.n - a.n)[0], total = wm.reduce((t, m) => t + m.wrTime, 0) / 6e4;
+  const old = min(dated, m => m.wrDate[0]), newest = min(dated, m => -m.wrDate[0]), short = min(wm, m => m.wrTime), long = min(wm, m => -m.wrTime);
+  const stat = (l, v, m, tip) => `<${m ? `button type="button" data-mi="${M.maps.indexOf(m)}"` : "div"} class="mb-s"${tip ? ` data-tip="${esc(tip)}"` : ""}><small>${l}</small><b>${v}</b></${m ? "button" : "div"}>`;
+  const rec = m => `${m.name} · ${fmtTime(m.wrTime)} by ${m.wrName}`, day = m => `${rec(m)} · ${timeAgo(m.wrDate[0])}`;
+  const keys = ci != null ? [seasonOf(ci)] : SET ? [...new Set(M.campaigns.map((_, i) => seasonOf(i)))] : ["winter", "spring", "summer", "fall"];
+  const rgb = ci == null ? null : SEASON_RGB[seasonOf(ci)];
+  $("mapBanner").innerHTML = `<div class="mapbanner"${rgb ? ` style="--bc: ${rgb}"` : ""}>
+    <div class="mb-art" aria-hidden="true">${keys.map(k => `<i><span style="background-image:url(${(SEASON_ART[k] ?? SEASON_ART.fall).src})${SET ? ";background-position:center" : ""}"></span></i>`).join("")}</div>
+    <div class="mb-n"><b>${fmt(maps.length)}</b><span>map${maps.length === 1 ? "" : "s"}</span></div>
+    ${wm.length ? `<div class="mb-g">${stat("WR holders", fmt(Object.keys(by).length))}
+      ${stat("Most WRs", `${flag(lead.m.wrCode)}${esc(lead.m.wrName)} <em>${lead.n}</em>`)}
+      ${stat("New WRs in 30 days", fmt(dated.filter(m => now - m.wrDate[0] < 30 * 86400).length))}
+      ${stat("Total WR time", total < 60 ? `${Math.floor(total)} min ${Math.round(total % 1 * 60)} s` : `${Math.floor(total / 60)} h ${Math.floor(total % 60)} min`)}
+      ${newest ? stat("Newest WR", esc(newest.name), newest, day(newest)) : ""}${old ? stat("Oldest WR", esc(old.name), old, day(old)) : ""}
+      ${stat("Shortest WR", fmtTime(short.wrTime), short, rec(short))}${stat("Longest WR", fmtTime(long.wrTime), long, rec(long))}</div>` : ""}</div>`;
+  $("mapBanner").querySelectorAll("[data-mi]").forEach(b => b.onclick = () => openCampaign(M.maps[+b.dataset.mi].c, -1, +b.dataset.mi));
+}
 // Maps tab: click a heading to sort by it (again to reverse); default is campaign order
 let mapSort = null;
 // newest top 10 times: items {mi, p, t, ts, name, code}; attr(item) gives the row's click attribute
@@ -4059,6 +4100,7 @@ function renderMaps() {
   const tv = $("mapTrack").value, [t0, t1] = tv === "" ? [0, 99] : tv.includes("-") ? tv.split("-").map(Number) : [+tv, +tv];
   const maps = M.maps.filter((m, i) => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)) && trackNo(i) >= t0 && trackNo(i) <= t1 && hit(m));
   const shown = new Set(maps.map(m => M.maps.indexOf(m)));
+  mapBanner(maps, cv === "all" ? null : +cv);
   // with the country filter on: each map shows the best player from those countries (within the top 100, which
   // is what the player rows carry), and Latest top 10s only lists those countries' players
   const cst = MS.country?.state, byC = !!cst?.set.size;
