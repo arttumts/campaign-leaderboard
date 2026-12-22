@@ -1597,7 +1597,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18, id: 19, dmc: 20, ech: 21};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18, id: 19, dmc: 20, ech: 21, idr: 22};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -2141,6 +2141,7 @@ function gsLoad() {
   if (gsSets) return;
   const add = (k, m) => gsSets.push({k, camps: m.campaigns, maps: m.maps, cn: m.campaigns.map(c => GS_NORM(c.name)), mn: m.maps.map(x => { const c = GS_NORM(m.campaigns[x.c].name), n = GS_NORM(x.name); return n.startsWith(c) ? n : c + " " + n; })});
   gsSets = []; add(SET || "", M);
+  loadFar().then(() => { if ($("gs").open) gsRender(); });
   ["", "training", "learn", "discovery"].filter(k => k !== (SET || "")).forEach(k => getJson(k ? `data/x/${k}/meta.json` : "data/meta.json").then(m => { add(k, m); if ($("gs").open) gsRender(); }).catch(() => {}));
 }
 // every word typed starts a word of the name; one or two digits are a whole number (map 5) or a year's end (25)
@@ -2152,8 +2153,9 @@ function gsFind(raw) {
   const toks = q.replace(/^(w|sp|su|f)(?=2\d\b)/, "$1 ").split(" "), P = [];
   // players: the name as typed first, then without its marks, then with digits read as letters
   const [qb, ql] = gsFold(raw), leet = ql.length > 2 && /[a-z]/i.test(raw);
-  gsNames ??= TOP.map(r => [r[R.name].toLowerCase(), ...gsFold(r[R.name])]);
-  TOP.forEach((r, k) => { const [n, nb, nl] = gsNames[k], i = n.indexOf(lq), b = qb ? nb.indexOf(qb) : -1;
+  const fold = r => [r[R.name].toLowerCase(), ...gsFold(r[R.name])];
+  gsNames ??= TOP.map(fold); if (farRows && gsNames.length === TOP.length) gsNames.push(...farRows.map(fold));
+  (farRows ? TOP.concat(farRows) : TOP).forEach((r, k) => { const [n, nb, nl] = gsNames[k], i = n.indexOf(lq), b = qb ? nb.indexOf(qb) : -1;
     const sc = n === lq || qb && nb === qb ? 0 : i === 0 ? 1 : b === 0 ? 1.5 : leet && nl === ql ? 1.7 : i > 0 ? (/\W|_/.test(n[i - 1]) ? 2 : 3) : b > 0 ? 3.5
       : leet && nl.startsWith(ql) ? 4 : leet && nl.includes(ql) ? 5 : -1;
     if (sc >= 0) P.push([sc, r]); });
@@ -2183,7 +2185,7 @@ function gsRender() {
 const gsMark = () => $("gsList").querySelectorAll(".gs-o").forEach((el, i) => { el.classList.toggle("act", i === gsAct); el.setAttribute("aria-selected", i === gsAct); });
 function gsGo(h) {
   if (!h) return; $("gs").close();
-  if (h.t === "p") return openPlayer(h.r);
+  if (h.t === "p") return h.r.far ? openFar(h.r[R.id], h.r[R.name], -1, true) : openPlayer(h.r);
   if (h.s.k === (SET || "")) return openCampaign(h.ci, -1, h.t === "m" ? h.mi : null);
   location.href = `${setHref(h.s.k)}#campaign=${h.ci}${h.t === "m" ? `&map=${h.mi}` : ""}`;
 }
@@ -2334,7 +2336,7 @@ function fillXc(r) {
   const show = k => { const x = (xcCache[k].rows || []).find(x => x[R.id] === r[R.id]);
     if (playerRow === r && box.isConnected) box.querySelectorAll(`[data-xc^="${k}:"]`).forEach(el => { const i = +el.dataset.xc.split(":")[1], pts = x?.[R.camp][i] || 0;
       el.innerHTML = pts ? `<b class="${rkc(x[R.cranks]?.[i])}">#${fmt(x[R.cranks]?.[i] || 0)}</b><span>${fmt(Math.round(pts))} <small>points</small></span>` : dash;
-      if (!pts) el.parentNode.href = `${setHref(k)}#campaign=${i}`; }); };      // no results: the card opens the campaign's own page
+      if (x && !pts) el.parentNode.href = `${setHref(k)}#campaign=${i}`; }); };      // no results: the card opens the campaign's own page
   const load = k => { const c = xcCache[k] ??= {p: getJson(`data/x/${k}/top.json`).then(d => { c0(k).rows = d; }).catch(() => { delete xcCache[k]; })};
     c.rows ? show(k) : c.p.then(() => xcCache[k] && show(k)); };
   const c0 = k => xcCache[k], all = () => [...new Set(XC.map(x => x[0]))].forEach(load);
@@ -2350,6 +2352,26 @@ function openMissingPlayer(name) {
     <h3 class="sub-h sub-h-sw" id="pcamps">${campsHead(null)}</h3>`;
   scrollTo({top: 0});
 }
+// players below the world list (rank 10,001 on): players.json has their name, country and id; the row comes from the
+// country's file, fetched when one of them is opened
+let farP = null, farRows = null, farTok = 0;
+const loadFar = () => farP ??= getJson(DATA + "players.json").then(a => farRows = a.map(([name, code, id], k) => { const r = []; r[R.rank] = TOP.length + 1 + k; r[R.name] = name; r[R.code] = code; r[R.id] = id; r.far = true; return r; }))
+  .catch(() => { farP = null; return []; });
+async function openFar(id, name, ci = -1, push = false) {
+  const tok = ++farTok;
+  playerRow = null; showPage("player"); resetBackLink(); $("playerNav").innerHTML = "";
+  $("playerBody").innerHTML = `<div class="ph"><h2>${esc(name || "Player")}</h2></div>${SK_TABLE}`; scrollTo({top: 0});
+  const gone = () => tok !== farTok || playerRow || $("playerPage").hidden || $("campview").classList.contains("hidden");      // another page was opened meanwhile
+  const f = (await loadFar()).find(r => r[R.id] === id); if (gone()) return;
+  let row = null;
+  if (f) { const c = f[R.code];
+    if (c && M.countries.some(x => x.code === c)) { try { row = (countryCache[c] ??= await getJson(`${DATA}c/${c}.json`)).find(r => r[R.id] === id); } catch (e) {} }
+    if (!row) try { row = (countryCache[""] ??= await getJson(DATA + "nocc.json")).find(r => r[R.id] === id); } catch (e) {} }
+  if (gone()) return;
+  if (row) { openPlayer(row, push); if (ci >= 0) playerCampaign(ci); return; }
+  if (ci >= 0) return openCampaign(ci, -1, null, false);      // no results there: the campaign's own page
+  openMissingPlayer(name);
+}
 // the URL decides the page: #campaign=…, #player=N (profile) or #player=N&f (filtered results, only within a visit)
 function routeHash(push = false) {
   if (location.hash === "#upcoming" && openUpcoming(push)) return true;
@@ -2360,8 +2382,7 @@ function routeHash(push = false) {
   const r = n && rowByPid(n);
   const ci = SET && p.has("c") && M.campaigns[+p.get("c")] ? +p.get("c") : -1;      // &c=N: straight to the player's view of campaign N
   if (r) { openPlayer(r, push); if (ci >= 0) playerCampaign(ci); return true; }
-  if (n && ci >= 0) return openCampaign(ci, -1, null, push), true;                   // no results there: the campaign's own page
-  if (n && !/^\d+$/.test(n)) return openMissingPlayer(p.get("name")), true;   // came from another set's profile
+  if (n && !/^\d+$/.test(n)) return openFar(n, p.get("name"), ci), true;             // below the world list, or not in this ranking
   return false;
 }
 // #campaign=25 (campaign page) or #campaign=25&map=640 (one map of it)
@@ -3482,10 +3503,11 @@ const playerSub = r => `World #${fmt(r[R.rank])}${r[R.code] ? ` · ${esc(country
 const FLAG_RGB = Object.fromEntries(`ad2d68dddd2d53 aedd2d2d2ddd75 af2ddd2ddd2e2d agdd2c402d92dd ai2d63ddd13851 aldd2d2d amdd2d3c2d65dd aodd2d2dddcf2d aq3c7fcf ar72abdf as2d68ddd43545 atdd2d49 au2d68dde25050 aw3b9dcedddd2d ax2d85ddddb92d az2dbbdd54c148 ba2d68ddddb92d bb2d62dddfb53a bd2dddaedf3c4e bedd2e41ddc12e bfdd2d2d67dd2d bg2dddaedd3e2c bhdd2c40 bidd2d422ddc4f bj67dd2dddc02d bldd2d382d68dd bmdd2d422c67dd bnddcc31d63341 bo2ddd78dd3a2c bqdd2c3b396ed0 br36d462ddcf2d bs2dd6ddddce2d bte0c344df653c bvd931312d6edd bw2db9dd bydd2c352ddd71 bz2d7fdddd2c3f cadd392d cc2ddd2dddce2d cd2d84dddd2c3b cfdddd2d2ddd2d cgdddd2d2ddd2d chdd2d2d cidd872d2ddd7a ck2d68ddd13851 cldd3a2c2d69dd cmdebf342dddb4 cndd2d35 coddcd2d2d68dd cr2d68dddd2d2d cu2d61dddd2c2d cv2d68dde05144 cw2d68ddddd130 cx2d68dd34d66b cydd8f2c czdd2c322c80dd dedd2d2dddb92d dj2ddd2d6a94e7 dkdd2c49 dm41dd2ddd412c dodd2c402d7ddd dz2ddd88da2f4f ecddcd2ddd2d38 ee378fdf egdd2c40 ehdd2c362ddd85 erdd2d5137d263 esdd2c34ddb82d et59dd2ddd342d fi2d79dd fj68bfe4d13952 fk2d63ddd13851 fm6897d6 fod831312c6ddd fr2d68dddd2d38 ga67dd2dddcc2d gbdd2c492d63dd gddd2c3fdebe33 gede3232 gfdd2d382d68dd ggde364cdec831 ghdd2c402ddd94 gidd2d36 gldd2d50 gm2d68dddd2d2d gndd2d2d2ddd2d gpdd2d382d68dd gqdd332c73dd2d gr2c85dd gs2d68ddd13951 gt4997d0 gu4b6dbedd2d53 gwdebf342ddd7e gy6add2dddc630 hkdd2f3e hm2d68dde25050 hn2dc3dd hrde35352c67dd ht2d68dddd2d4d hudd4a2c72dd2d iddd2d3a iedd802d2ddd80 il2d62dd imdd2d2d ine299503cdd2d io2c67ddd13851 iqdd2c4057b384 irdd2c2c41c861 is2d6edddb3b3b it2ddd81d53440 jedb2e43 jmddb92d2ddd2d jodd2d2d2ddd2d jpdd2d57 kedd2d2d2ddd2d kgdd2d2ddd852d kh2d5cdddd2d4a kide46372c9edd km3cce65dddd2d kndd2d2d67dd2d kpdd2d2d546eb5 krd03a452d7bdd kw2ddd62dd2d40 ky2d68ddd03952 kz2dc9dde1d847 ladd2c402d71dd lbdd2d3435d481 lc6ac0e7ddbb2d lidd2c402d68dd lkd23744ddaa2d lrdd2c2c2d68dd ls2d68dd2ddd7c ltdeac322ddd9d ludf37452dacdd lvd7334d lydd2d3c37d363 mad6333a mcdd2e41 mddd3b2d2d64dd medd2d31d0a839 mfdd2d382d68dd mge2544c2ddd7d mh4d6ebce2ae58 mkdd2d2dddcb2d ml2ddd2ddcdd2d mmddb92dde3645 mndd2c3d2d91dd mo2dddb6 mp2d97dd mq2ddd82dd2c35 mr2ddd88d53448 ms2d63ddd13851 mtdd2c42 mude37443269d7 mvdd2d4d2ddd7d mwdd362d3acf60 mx2ddda5dd2c40 mydd2d2d2d68dd mzddb82d2ddd2d nadd2d2d6add2d nc2d8edd2ddd70 nedd6a2d2ddd4d nf4edd2d ng2ddd98 ni2d88dd nldd2c3b396ed0 nodf37452d70dd npdd2d2d2d68dd nr2d61dddda52f nuddc52dd23c55 nz2d60ddd13851 ome0433f2ddd5a pa2d68dddd2d2d pedd2c3c pfdd3a2de4a15c pgdd2d2dddb52d phdd2c402d67dd pk2fdd2c pldd2d50 pmdd2d382d68dd pn2d60ddd13851 prdd2d2d2d67dd ps2ddd70df3b44 ptdd2d2d2ddd2d pw4aadd6ddc62d pydd3a2c2d67dd qad63464 redd2d382d68dd ro2d64dddd3c2d rsc841472c83dd ru2d69dddd3a2c rw2daddd48c17f sa3ad073 sb2d68dd2ddd2d scdc2d2e2ddd7f sddd2d2d2ddd2d se2d8fddddb92d sgdd2d2d shdd2c492d63dd si2d68dddd2d2d sjdf3b3d2d71dd skde32392d7bdd sl2ddd2d2d68dd sm2fafdd sn2cdd5bdd2d2d so5ca5e5 srdd2c5155b55f ss2c6add2ddd64 st2cdd49ddba2d sv2c6add sxdf3a472d68dd sy2ddd85d84152 sz4871c2dd2c2c tc2d71ddd13851 td2d70dddd2d4f tf2d68dde03f4d tg43dd2dddca2d thdd2c4b tjdd2d2d2ddd2d tk2d60ddddbe2d tldd2d3addb32d tm2ddd7ecc3d40 tndd2d3c todd2d2d trdd2d37 ttdd2d2d tv2db8ddd13851 twdd2d2d2d68dd tz2ddd2d2d96dd ua2d80ddddc12d ugddcc2ddd552d umc34f55426dc7 usc34f55426dc7 uy2d67ddcfb33b uz2ddc4d2dc1dd vaddc72d vcddda2d4add2d veddb92ddd2c42 vg2d68ddd13851 vid8b1403e9acb vndd342cdddb2d vudd2d4d2ddd7c wfdd2d382d68dd wsdd2c402d68dd xk3765d2cda451 yedd312d ytdd2d382d68dd za2ddd94de3e32 zm4cdd2ddd892d zw2ddd2dddb92d`.split(" ").map(x => [x.slice(0, 2), x.slice(2).match(/.{6}/g).map(h => h.match(/../g).map(v => parseInt(v, 16)).join(", "))]));
 // the player on trackmania.io: the address needs the whole account id, whose rest (ids.json) loads with the first profile
 let idsP = null;
-const tmioPlayer = r => r[R.id] && TOP.includes(r) ? `<a class="mi-btn brand tmio ph-tmio" target="_blank" rel="noopener" data-tip="trackmania.io" aria-label="${esc(r[R.name])} on trackmania.io"><i class="bico"></i></a>` : "";
+const topIx = r => { const i = TOP.indexOf(r); return i < 0 ? TOP.findIndex(x => x[R.id] === r[R.id]) : i; };
+const tmioPlayer = r => r[R.id] && (r[R.idr] || topIx(r) >= 0) ? `<a class="mi-btn brand tmio ph-tmio" target="_blank" rel="noopener" data-tip="trackmania.io" aria-label="${esc(r[R.name])} on trackmania.io"><i class="bico"></i></a>` : "";
 function linkTmio(r) {
   const a = $("playerBody").querySelector(".ph-tmio"); if (!a) return;
-  (idsP ??= getJson(DATA + "ids.json").catch(() => { idsP = null; return []; })).then(ids => { const rest = ids[TOP.indexOf(r)];
+  (r[R.idr] ? Promise.resolve([]) : idsP ??= getJson(DATA + "ids.json").catch(() => { idsP = null; return []; })).then(ids => { const rest = r[R.idr] || ids[topIx(r)];
     if (!rest) return a.remove();
     a.href = "https://trackmania.io/#/player/" + (r[R.id] + rest).replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-"); });
 }

@@ -5,7 +5,7 @@ when it runs as the preview): data/c/<code>p.json -> data/c-p.json, data/c/<code
 data/x/<set>/ph/* -> data/x/<set>/b-ph.json."""
 import sys, shutil, hashlib, json, pathlib, re
 src, dst = map(pathlib.Path, sys.argv[1:3])
-parts = ["data/meta.json", "data/status.json", "data/top.json", "data/top-grp.json", "data/top-pos.json", "data/top-mm10.json", "data/cxc.json", "data/cxg.json", "data/ids.json",
+parts = ["data/meta.json", "data/status.json", "data/top.json", "data/top-grp.json", "data/top-pos.json", "data/top-mm10.json", "data/cxc.json", "data/cxg.json", "data/ids.json", "data/players.json", "data/nocc.json",
          "data/camp", "data/c", "data/pd", "data/ph", "data/x", "img"]
 BUNDLED = [(re.compile(r"^data/x/([a-z]+)/c/([a-z]+p?)\.json$"), "data/x/{}/b-c.json"),
            (re.compile(r"^data/x/([a-z]+)/ph/(\d+)\.json$"), "data/x/{}/b-ph.json"),

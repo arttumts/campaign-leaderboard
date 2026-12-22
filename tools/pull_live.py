@@ -32,7 +32,7 @@ def numbered(prefix):
 
 def one_set(root, main):
     meta = json.loads(get(f"{root}meta.json"))
-    names = [f"{root}{n}.json" for n in ("top", "top-grp", "top-pos", "cxc", "cxg", "ids")]
+    names = [f"{root}{n}.json" for n in ("top", "top-grp", "top-pos", "cxc", "cxg", "ids", "players", "nocc")]
     if main:
         names += [f"{root}status.json", f"{root}top-mm10.json"] + [f"{root}c/{c['code']}m10.json" for c in meta.get("countries", [])]
     for i in range(len(meta["campaigns"])):

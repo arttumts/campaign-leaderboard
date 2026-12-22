@@ -867,6 +867,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
              aid.replace("-", "")[:10], camp_delta_row(i),
              # trophy echelon (0-9), shown on the profile; None until fetched
              (ech or {}).get(aid, [None])[0]]
+        # players outside top.json (they're only in their country's file): the rest of the account id, for trackmania.io links
+        if world_rank[i] > TOP_ROWS:
+            r.append(aid.replace("-", "")[10:])
         return r
 
     by_country = {}
@@ -1083,6 +1086,12 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                              "points": round(float(total[ids].sum())), "wr": int(stats["wr"][ids].sum()),
                              "cwins": int(camp_wins[ids].sum())})
     country_meta.sort(key=lambda c: -c["points"])
+    # everyone below the world list, in rank order (TOP_ROWS + 1 on), as [name, country, short id]: the top bar search and
+    # links find them here, and their rows are in their country's file, or in nocc.json for players without one
+    far = order[TOP_ROWS:]
+    in_file = {int(i) for v in by_country.values() for i in v["ids"][:COUNTRY_ROWS]}
+    save_json(out / "players.json", [[names.get(account_ids[i]) or account_ids[i][:8], zone_info[i][1], account_ids[i].replace("-", "")[:10]] for i in far])
+    save_json(out / "nocc.json", [row(i) for i in far if int(i) not in in_file])
 
     # Countries tab filters (any campaigns or styles, included or excluded, and top 10 / top 50 per country), loaded only
     # when one is used: per country, every scoring player as [points, WRs], each a flat [index, value, index, value, ...]
