@@ -1,85 +1,40 @@
-"""One-off: how good are Nadeo's "position by time" answers, inside and beyond rank 10,000? (~60 requests, nothing saved)
-Usage: python tools/probe_far.py"""
-import sys, os, math
+"""One-off: ways to learn a rank beyond 10,000 with the server account (~40 requests, nothing saved)."""
+import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from fetch import Nadeo, LIVE, record_times, map_points
+from fetch import Nadeo, LIVE, record_times
 
 api = Nadeo()
-camps = []
-for off in range(0, 40, 10):
-    page = api.get(f"{LIVE}/api/campaign/official", params={"offset": off, "length": 10}).get("campaignList") or []
-    camps += page
-    if len(page) < 10:
-        break
-pick = sorted({0, len(camps) // 4, len(camps) // 2, 3 * len(camps) // 4, len(camps) - 1})
-maps = [(camps[i]["name"], camps[i]["playlist"][0]["mapUid"]) for i in pick]
+page = api.get(f"{LIVE}/api/campaign/official", params={"offset": 0, "length": 10})["campaignList"]
+G = f"{LIVE}/api/token/leaderboard/group"
 
 
-def rows(uid, offset, length=100):
-    d = api.get(f"{LIVE}/api/token/leaderboard/group/Personal_Best/map/{uid}/top",
-                params={"onlyWorld": "true", "length": length, "offset": offset})
-    return d["tops"][0]["top"]
+def show(what, f, n=700):
+    try:
+        print(f"## {what}\n   {json.dumps(f())[:n]}", flush=True)
+    except Exception as e:
+        print(f"## {what}\n   failed: {str(e)[:200]}", flush=True)
 
 
-def positions(times):
-    """{uid: time} -> {uid: world position}, one request."""
-    qs = "&".join(f"scores[{u}]={t}" for u, t in times.items())
-    data = api.get(f"{LIVE}/api/token/leaderboard/group/map?{qs}",
-                   body={"maps": [{"mapUid": u, "groupUid": "Personal_Best"} for u in times]})
-    out = {}
-    for it in data if isinstance(data, list) else []:
-        z = next((z for z in it.get("zones") or [] if z.get("zoneName") == "World"), None)
-        if z:
-            out[it["mapUid"]] = z["ranking"]["position"]
-    return out
-
-
-print("== known ranks: real first rank with that time -> answer")
-t10k = {}
-for off in (0, 900, 4900, 9900):
-    real = {}
-    for name, uid in maps:
-        r = rows(uid, off)
-        e = r[-1] if off else r[49]
-        first = next(x for x in r if x["score"] == e["score"])
-        real[uid] = (first["position"], e["position"], e["score"])
-        if off == 9900:
-            t10k[uid] = e["score"]
-    ans = positions({u: v[2] for u, v in real.items()})
-    for name, uid in maps:
-        print(f"{name:12} {real[uid][2]:>7} ms  real {real[uid][0]}-{real[uid][1]}  answer {ans.get(uid)}")
-
-print("== beyond 10,000: 20 grid times, then 12 check times against the interpolated curve")
-grid = {u: [] for _, u in maps}
-steps = [0] + [0.004 * (1000 ** (i / 18)) for i in range(19)]
-for s in steps:
-    q = {u: round(t10k[u] * (1 + s)) for _, u in maps}
-    for u, p in positions(q).items():
-        grid[u].append((q[u], p))
-for name, uid in maps:
-    print(name, grid[uid])
-
-
-def interp(uid, t):
-    g = grid[uid]
-    for (t0, p0), (t1, p1) in zip(g, g[1:]):
-        if t0 <= t <= t1:
-            f = (t - t0) / max(1, t1 - t0)
-            return math.exp(math.log(p0) * (1 - f) + math.log(p1) * f)
-    return g[-1][1]
-
-
-print("== real players: the 5,000th-5,100th of the next map, their times on this map")
-for k, (name, uid) in enumerate(maps):
-    aids = [r["accountId"] for r in rows(maps[(k + 1) % len(maps)][1], 5000)]
+for c in (page[0], page[5]):
+    uid, group = c["playlist"][0]["mapUid"], c["seasonUid"]
+    print("=====", c["name"], uid, group)
+    top = lambda off, n=100, g="Personal_Best": api.get(f"{G}/{g}/map/{uid}/top", params={"onlyWorld": "true", "length": n, "offset": off})["tops"][0]["top"]
+    e = top(4900)[-1]
+    last = top(9900)[-1]
+    print("rank 5000:", e["score"], e["position"], "rank 10000:", last["score"], last["position"])
+    for label, t in (("rank 5000 time", e["score"]), ("10 % slower than rank 10,000", round(last["score"] * 1.1)), ("60 s", 60000)):
+        for g in ("Personal_Best", group):
+            show(f"surround {g[:8]} {label} {t}", lambda: api.get(f"{G}/{g}/map/{uid}/surround/1/1", params={"score": t, "onlyWorld": "true"}))
+        show(f"position by time {label}, season group", lambda: api.get(f"{G}/map?scores[{uid}]={t}", body={"maps": [{"mapUid": uid, "groupUid": group}]}))
+    show("medal records", lambda: api.get(f"{G}/Personal_Best/map/{uid}/medals"))
+    show("top at offset 10000", lambda: top(10000, 5))
+    show("top at offset 20000", lambda: top(20000, 5))
     mid = api.get(f"{LIVE}/api/token/map/{uid}")["mapId"]
+    other = page[1]["playlist"][3]["mapUid"]
+    aids = [r["accountId"] for r in api.get(f"{G}/Personal_Best/map/{other}/top", params={"onlyWorld": "true", "length": 100, "offset": 7000})["tops"][0]["top"]]
     rec = record_times(api, mid, aids) or {}
-    far = sorted(t for t, _ in rec.values() if t > t10k[uid])
-    print(f"{name}: {len(rec)} of {len(aids)} have a time, {len(far)} beyond 10,000")
-    for t in far[:: max(1, len(far) // 4)][:4]:
-        real = positions({uid: t}).get(uid)
-        if real:
-            est = interp(uid, t)
-            print(f"   {t} ms: answer {real}, curve {est:.0f} ({(est / real - 1) * 100:+.1f} %), "
-                  f"points {map_points(real):.0f} / {map_points(max(1, round(est))):.0f}")
+    far = [a for a, (t, _) in rec.items() if t > last["score"]]
+    print("players beyond 10,000:", len(far), "of", len(aids))
+    for a in far[:2]:
+        show(f"season ranking of a player ({rec[a][0]} ms on map 1)", lambda: api.get(f"{G}/{group}", params={"accountId": a}), 500)
 print("requests", api.requests)
