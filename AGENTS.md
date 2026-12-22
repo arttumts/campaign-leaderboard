@@ -70,7 +70,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Top bar menus:** Leaderboards (`#lbMenu`) and More (`#moreMenu`: Points calculator, Timeline); both `.tabmenu`, one script for all.
 - **Points calculator** (`#calculator`, `renderCalc`, `calcSum`): a rank for each map gives its points (`mapPts`, any rank) and the campaign's
   total. With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
-  and shows every change, also in the campaign and all-time rank. Kept in the browser (`localStorage` "calc"). The preview has no `rk/`.
+  and lists all their campaigns, each opening to its 25 maps, under a card with the totals. There points count as on the site (`M.depth`);
+  without a player every rank counts. Kept in the browser (`localStorage` "calc"). The preview has no `rk/`.
 - **Search in the top bar** (`#gsBtn`, `#gs`, `gs*` functions; also "/" and Ctrl+K). A round button that opens into a field towards the left, the
   results under it (not a window in the middle: the owner's choice). It finds every player of the open ranking (those below the 10,000 of `top.json`
   come from `players.json`; `openFar` fetches their row from the country's file or `nocc.json`), players with ranks 1,001–10,000 only

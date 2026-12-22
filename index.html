@@ -227,6 +227,20 @@
   .calcsum i, .cc-d i { font-style: normal; font-weight: 600; } .calcsum small i { margin-left: 6px; } :is(.calcsum, .cc-d) i.up { color: #6fd8a4; } :is(.calcsum, .cc-d) i.down { color: #ef8a8a; }
   .cc-d { position: absolute; top: -9px; right: 10px; display: flex; gap: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; line-height: 16px; background: #28282c; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); font-variant-numeric: tabular-nums; }
   .cc-d:empty { display: none; } .cc-d s { color: var(--muted); }
+  /* a player's campaigns: a line each, opening to its maps */
+  #calculator.pl .tools > .dd { display: none; } .calcsum .mi-name .flag { width: 28px; height: 21px; margin: 0; }
+  .cl-top, .cl-h { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto 14px; align-items: center; gap: 12px; padding: 0 18px; }
+  .cl-top { grid-template-columns: minmax(0, 1fr) 130px 150px 190px; gap: 0; padding: 6px 45px 8px 18px; font-size: 12.5px; color: var(--muted); text-align: right; } .cl-top span:first-child { text-align: left; }
+  .cl { margin-bottom: 8px; border-radius: 12px; border: 1px solid transparent; background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, rgba(var(--cc), .6), rgba(var(--cc), .1) 30%, rgba(var(--ink), .04) 70%) border-box; }
+  .cl-h { width: 100%; height: 50px; border: 0; border-radius: 11px; background: none; color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; transition: background .15s; }
+  .cl-h:hover { background: rgba(var(--ink), .035); } .cl-h:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; } .cl-h:disabled { cursor: default; }
+  .cl-h > svg.ci-ic { fill: rgb(var(--cc)); stroke: rgb(var(--cc)); } .cl-h > svg:last-child { color: var(--muted); transition: transform .3s; } .cl.open .cl-h > svg:last-child { transform: rotate(180deg); }
+  .cl-n { font-weight: 600; color: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cl-s { display: flex; justify-content: flex-end; text-align: right; font-variant-numeric: tabular-nums; } .cl-m { width: 130px; } .cl-k { width: 150px; } .cl-t { width: 190px; }
+  .cl-h .cl-t { font-weight: 600; color: var(--strong); } .cl-s i { margin-right: 8px; font-size: 12.5px; font-style: normal; font-weight: 600; } .cl-s i.up { color: #6fd8a4; } .cl-s i.down { color: #ef8a8a; }
+  .cl-p { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s cubic-bezier(.3, .7, .2, 1), visibility 0s .3s; } .cl.open .cl-p { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s cubic-bezier(.3, .7, .2, 1); }
+  .cl-p > div { min-height: 0; overflow: hidden; } .cl-p .calcgrid { padding: 12px 14px 14px; } .cl-p .cc { --panel: #1b1b1f; }
+  .cl-r { display: none !important; } .cl.ch .cl-r { display: flex !important; margin: -8px 10px 8px auto; }
   /* the player field */
   .cp { position: relative; width: 230px; }
   .cp input { width: 100%; padding-left: 32px; } .cp input:is(*, :hover, :focus) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 10px center; }
@@ -246,8 +260,8 @@
   .cc-p { display: block; font-size: 15px; font-weight: 600; color: var(--idle); font-variant-numeric: tabular-nums; } .cc.has .cc-p { color: var(--strong); }
   .cc input { width: 62px; height: 36px; padding: 0 8px; box-sizing: border-box; text-align: center; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; border-radius: 9px; }
   @media (max-width: 760px) { #calculator .tools > .dd, #calculator .cp { grid-column: 1 / -1; width: 100%; } #calculator .resetbtn { justify-self: end; width: auto; } }
-  .calcsum :is(small, .mi-name) { white-space: nowrap; } @media (max-width: 900px) { .cs-all { gap: 26px; } .pl :is(.cs-avg, .cs-maps) { display: none; } }
-  @media (max-width: 480px) { .pl .cs-v small { min-height: 34px; } .calcsum.campinfo .mi-name { display: none; } .cs-all { flex: 1; justify-content: space-between; gap: 12px; } .cs-v { text-align: left; } .cs-pts { text-align: right; } .cs-maps, .pl .cs-avg { display: none; } .cs-v small i { display: block; margin: 0; } .cs-v small { font-size: 11.5px; } }
+  .calcsum :is(small, .mi-name) { white-space: nowrap; } @media (max-width: 900px) { .cs-all { gap: 26px; } .pl :is(.cs-avg, .cs-maps, .cs-wr) { display: none; } .cl-m, .cl-k { width: 110px; } .cl-t { width: 150px; } .cl-top { grid-template-columns: minmax(0, 1fr) 110px 110px 150px; } }
+  @media (max-width: 480px) { .pl .cs-v small { min-height: 34px; } .calcsum.campinfo .mi-name { display: none; } .cs-all { flex: 1; justify-content: space-between; gap: 12px; } .cs-v { text-align: left; } .cs-pts { text-align: right; } .cs-maps, .pl .cs-avg { display: none; } .pl .calcsum.campinfo .mi-name { display: none; } .cl-m { display: none; } .cl-h { padding: 0 12px; gap: 9px; } .cl-top { grid-template-columns: minmax(0, 1fr) 62px 92px; padding: 4px 35px 6px 12px; } .cl-k { width: 62px; } .cl-t { width: 92px; } .cl-h { height: 56px; font-size: 14.5px; } .cl-s { align-items: center; } .cl-s i { display: block; margin: 0; font-size: 11.5px; } .cl-p .calcgrid { padding: 12px 8px; } .cs-v small i { display: block; margin: 0; } .cs-v small { font-size: 11.5px; } }
   @media (max-width: 1200px) { .calcgrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
   @media (max-width: 900px) { #calcSum { position: sticky; top: 8px; z-index: 5; } .cc input { font-size: 16px; } }
   @media (max-width: 640px) { .calcgrid { grid-template-columns: 1fr; gap: 8px; } .calcsum.mapinfo { gap: 18px; padding: 12px 16px; } .calcsum .mi-name { font-size: 17px; } .cs-v { white-space: nowrap; } .cs-v b { font-size: 16px; } .cs-pts { min-width: 0; } .cs-pts b { font-size: 24px; } .cc input { width: 84px; height: 40px; } .cc-n { font-size: 14px; } }
@@ -2289,12 +2303,13 @@ $("gsList").onclick = e => { const o = e.target.closest(".gs-o"); if (o) gsGo(gs
 document.addEventListener("keydown", e => {
   const typing = e.target.closest?.("input, textarea, select, [contenteditable]"), k = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
   if (k || e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector("dialog[open]")) { e.preventDefault(); gsOpen(); } });
-// Points calculator: a rank for each map of a campaign -> its points and the campaign's total. With a player chosen the ranks start
-// from theirs and every number shows its change. Kept in this browser: r = ranks typed without a player, p = the player [id, name,
+// Points calculator: a rank for each map of a campaign -> its points and the campaign's total. With a player chosen it lists all
+// their campaigns, each opening to its maps; the ranks start from theirs, points count as on the site, and every number shows its change. Kept in this browser: r = ranks typed without a player, p = the player [id, name,
 // country], e = the changed ranks of that player (0 = no time)
 const CALC = (() => { try { return JSON.parse(localStorage.getItem("calc")) || {}; } catch (e) { return {}; } })();
 CALC.r ??= {}; CALC.e ??= {};
 const calcSave = () => { try { localStorage.setItem("calc", JSON.stringify(CALC)); } catch (e) {} };
+const calcOpen = new Set();      // campaigns open in a player's list
 let calcBase = null, calcRow = null, calcHits = [], calcAct = 0;      // the player's own ranks (map -> rank, null while loading) and their row
 // a player's rank on every map: from top-pos.json (1-1,000) and pd/ (1,001 on) for the players of top.json, rk/ for the rest, dp/ for
 // those without points
@@ -2327,8 +2342,8 @@ async function calcLoad() {
 }
 const calcWas = mi => CALC.p ? calcBase?.get(mi) || 0 : 0;
 const calcNow = mi => { const u = M.maps[mi].uid; return CALC.p ? CALC.e[u] ?? calcWas(mi) : CALC.r[u] || 0; };
-const calcMaps = () => { const ci = +$("calcCamp").value; return M.maps.map((m, i) => i).filter(i => M.maps[i].c === ci); };
-const calcSetPlayer = p => { CALC.p = p; CALC.e = {}; calcSave(); calcLoad(); calcPlayer(); renderCalc(); };
+const calcMaps = (ci = +$("calcCamp").value) => { return M.maps.map((m, i) => i).filter(i => M.maps[i].c === ci); };
+const calcSetPlayer = p => { CALC.p = p; CALC.e = {}; calcOpen.clear(); calcSave(); calcLoad(); calcPlayer(); renderCalc(); };
 // the player field: a search, or the chosen player with an x
 function calcPlayer() {
   const box = $("calcPl"), p = CALC.p; calcHits = [];
@@ -2355,59 +2370,99 @@ function calcFind() {
 const calcDiff = (d, text = fmt(Math.abs(d))) => d ? `<i class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${text}</i>` : "";
 const calcAvg = a => { const x = a.filter(Boolean); return x.length ? x.reduce((t, p) => t + p, 0) / x.length : 0; };
 const calcAvgText = a => a < 100 ? (+a.toFixed(1)).toString() : fmt(Math.round(a));
+const calcPts = (a, lim = CALC.p ? M.depth : Infinity) => a.reduce((t, p) => t + (p && p <= lim ? mapPts(p) : 0), 0);
+// the place some points give among the site's players; below what top.json holds it isn't known (0)
+const calcPlace = (pts, of) => { if (pts < TOP[TOP.length - 1][R.total]) return 0; let n = 1; for (const r of TOP) if (r !== calcRow && of(r) > pts) n++; return n; };
+const calcCampRank = (ci, pts) => calcPlace(Math.round(pts), r => r[R.camp][ci]);
+const calcSt = (k, l, v, d = "") => `<div class="cs-v cs-${k}"><small>${l}${d}</small><b>${v}</b></div>`;
+const calcRk = n => n ? `<span class="${rkc(n)}">#${fmt(n)}</span>` : "–";
+// without a player: the chosen campaign's numbers
 function calcSum() {
-  const ci = +$("calcCamp").value, maps = calcMaps(), now = maps.map(calcNow), was = maps.map(calcWas), pl = !!(CALC.p && calcBase);
-  const sum = (a, lim = Infinity) => a.reduce((t, p) => t + (p && p <= lim ? mapPts(p) : 0), 0);
-  // ranks among the site's players: their points count the top M.depth ranks only. Below what top.json holds the place isn't known
-  const place = (pts, of) => { let n = 1; for (const r of TOP) if (r !== calcRow && of(r) > pts) n++; return n; };
-  const sNow = sum(now, M.depth), floor = TOP[TOP.length - 1][R.total], camp = pts => pts >= floor ? place(Math.round(pts), r => r[R.camp][ci]) : 0;
-  const cNow = camp(sNow), cWas = pl ? camp(sum(was, M.depth)) : 0;
-  const t0 = calcRow?.[R.total] || 0, t1 = Math.round(t0 + sNow - sum(was, M.depth)), aNow = pl && t1 >= floor ? place(t1, r => r[R.total]) : 0, aWas = pl && t0 >= floor ? place(t0, r => r[R.total]) : 0;
-  const a1 = calcAvg(now), a0 = calcAvg(was), n1 = now.filter(Boolean).length, n0 = was.filter(Boolean).length, p1 = Math.round(sum(now)), p0 = Math.round(sum(was));
-  const cell = (k, l, v, d) => `<div class="cs-v cs-${k}"><small>${l}${pl ? d : ""}</small><b>${v}</b></div>`, dash = "–";
-  const wait = CALC.p && !calcBase;
-  $("calcSum").querySelector(".cs-all").innerHTML = wait ? cell("pts", "Points", dash, "")
-    : cell("avg", "Average rank", a1 ? calcAvgText(a1) : dash, a0 && a1 && calcAvgText(a0) !== calcAvgText(a1) ? calcDiff(a0 - a1, calcAvgText(Math.abs(a0 - a1))) : "")
-    + cell("maps", "Maps", `${n1}/${maps.length}`, calcDiff(n1 - n0))
-    + cell("camp", "Campaign rank", cNow ? "#" + fmt(cNow) : dash, cNow && cWas ? calcDiff(cWas - cNow) : "")
-    + (pl ? cell("tot", "All-time rank", aNow ? "#" + fmt(aNow) : dash, aNow && aWas ? calcDiff(aWas - aNow) : "") : "")
-    + cell("pts", "Points", fmt(p1), calcDiff(p1 - p0));
+  const ci = +$("calcCamp").value, maps = calcMaps(), now = maps.map(calcNow), a = calcAvg(now);
+  $("calcSum").querySelector(".cs-all").innerHTML = calcSt("avg", "Average rank", a ? calcAvgText(a) : "–") + calcSt("maps", "Maps", `${now.filter(Boolean).length}/${maps.length}`)
+    + calcSt("camp", "Campaign rank", calcRk(calcCampRank(ci, calcPts(now, M.depth)))) + calcSt("pts", "Points", fmt(Math.round(calcPts(now))));
   syncResets();
+}
+// a player's campaign: maps in the top 1,000, points and campaign rank, theirs now and with the changes
+function calcCampOf(ci) {
+  const maps = calcMaps(ci), was = maps.map(calcWas), now = maps.map(calcNow), n = a => a.filter(p => p && p <= M.depth).length;
+  const same = was.every((p, k) => p === now[k]), p0 = calcRow ? calcRow[R.camp][ci] || 0 : 0, p1 = same ? p0 : Math.round(calcPts(now)), r0 = calcRow?.[R.cranks]?.[ci] || 0;
+  return {same, of: maps.length, n0: n(was), n1: n(now), w0: was.filter(p => p === 1).length, w1: now.filter(p => p === 1).length, p0, p1, r0, r1: p1 === p0 ? r0 : p1 ? calcCampRank(ci, p1) : 0, raw: same ? 0 : calcPts(now) - calcPts(was)};
+}
+let calcCs = [];
+// the player's card: everything summed up
+function calcPlSum() {
+  const box = $("calcSum").querySelector(".cs-all"), cs = calcCs, sum = f => cs.reduce((t, c) => t + f(c), 0), avg = k => { const x = cs.map(c => c[k]).filter(Boolean); return x.length ? x.reduce((t, v) => t + v, 0) / x.length : 0; };
+  const t0 = calcRow?.[R.total] || 0, t1 = Math.round(t0 + sum(c => c.raw)), a0 = calcRow?.[R.rank] || 0, a1 = t1 === t0 ? a0 : calcPlace(t1, r => r[R.total]);
+  // an unknown campaign rank (few points) leaves the average out of step: no change shown then
+  const c0 = avg("r0"), c1 = avg("r1"), known = cs.every(c => c.r1 || !c.p1), n0 = sum(c => c.n0), n1 = sum(c => c.n1), w0 = sum(c => c.w0), w1 = sum(c => c.w1);
+  box.innerHTML = calcSt("wr", "WRs", fmt(w1), calcDiff(w1 - w0)) + calcSt("maps", `Top ${fmt(M.depth)}`, `${n1}/${M.maps.length}`, calcDiff(n1 - n0))
+    + calcSt("avg", "Avg campaign rank", c1 && known ? calcAvgText(c1) : "–", c0 && c1 && known && calcAvgText(c0) !== calcAvgText(c1) ? calcDiff(c0 - c1, calcAvgText(Math.abs(c0 - c1))) : "")
+    + calcSt("tot", "All-time rank", calcRk(a1), a0 && a1 ? calcDiff(a0 - a1) : "") + calcSt("pts", "Points", fmt(t1), calcDiff(t1 - t0));
+  syncResets();
+}
+function calcLine(ci) {
+  const c = calcCs[ci] = calcCampOf(ci), el = $("calcGrid").querySelector(`.cl[data-ci="${ci}"]`);
+  el.querySelector(".cl-s").innerHTML = `<span class="cl-m">${calcDiff(c.n1 - c.n0)}${c.n1}/${c.of}</span><span class="cl-k">${c.r0 && c.r1 ? calcDiff(c.r0 - c.r1) : ""}${calcRk(c.r1)}</span><b class="cl-t">${calcDiff(c.p1 - c.p0)}${c.p1 ? fmt(c.p1) : "–"}</b>`;
+  el.classList.toggle("ch", !c.same);
 }
 // one map's points and its change
 function calcCell(cell, mi) {
-  const p = calcNow(mi), w = calcWas(mi), pts = p ? Math.round(mapPts(p)) : 0, d = CALC.p && calcBase ? pts - (w ? Math.round(mapPts(w)) : 0) : 0, b = cell.querySelector(".cc-d");
+  const p = calcNow(mi), w = calcWas(mi), of = x => Math.round(calcPts([x])), pts = of(p), d = pts - of(w), b = cell.querySelector(".cc-d");
   cell.querySelector(".cc-p").textContent = p ? fmt(pts) : "–"; cell.classList.toggle("has", p > 0);
-  b.innerHTML = p !== w && CALC.p && calcBase ? `<s>${w ? "#" + fmt(w) : "–"}</s>${calcDiff(d)}` : "";
+  b.innerHTML = p !== w && CALC.p ? `<s>${w ? "#" + fmt(w) : "–"}</s>${calcDiff(d)}` : "";
+}
+// the campaign is already named above: "Fall 2026 - 07" -> 07, "Japan 2026" -> Japan
+const calcName = m => /-\s*(\d+)\s*$/.exec(m.name)?.[1] ?? m.name.replace(/\s+20\d\d$/, "");
+const calcCells = ci => calcMaps(ci).map((mi, j) => { const m = M.maps[mi], dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
+  return `<label class="cc" style="--dc:${dc === "black" ? "110, 110, 120" : DIFF[dc]}">${mapThumb(m)}<span class="cc-t"><span class="cc-n">${esc(calcName(m))}</span><b class="cc-p"></b></span><span class="cc-d"></span>
+      <span class="cc-i"><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Rank" data-mi="${mi}" value="${calcNow(mi) || ""}" aria-label="Rank on ${esc(m.name)}"></span></label>`; }).join("");
+const calcFill = box => box.querySelectorAll(".cc").forEach(el => calcCell(el, +el.querySelector("input").dataset.mi));
+// open or close one campaign of the player's list; its maps are only in the page while it is open
+function calcToggle(el, on, still = false) {
+  const ci = +el.dataset.ci, box = el.querySelector(".calcgrid");
+  if (on) { calcOpen.add(ci); box.innerHTML = calcCells(ci); calcFill(box); } else { calcOpen.delete(ci); setTimeout(() => { if (!calcOpen.has(ci)) box.innerHTML = ""; }, still ? 0 : 320); }
+  el.classList.toggle("open", on); el.querySelector(".cl-h").setAttribute("aria-expanded", String(on));
 }
 function renderCalc() {
-  const sel = $("calcCamp");
+  const sel = $("calcCamp"), grid = $("calcGrid");
   if (!sel.options.length) {
     sel.innerHTML = M.campaigns.map((c, i) => [c, i]).reverse().map(([c, i]) => `<option value="${i}">${esc(c.name)}</option>`).join("");
     const last = M.campaigns.findIndex(c => c.id === CALC.c); if (last >= 0) sel.value = last;
     fancySelect(sel, {clear: false});
     sel.addEventListener("input", () => { CALC.c = M.campaigns[+sel.value].id; calcSave(); renderCalc(); });
-    // Reset: the typed ranks away, or back to the player's own
-    addReset(document.querySelector("#calculator .push-right"), () => calcMaps().some(mi => CALC.p ? CALC.e[M.maps[mi].uid] != null : CALC.r[M.maps[mi].uid]),
-      () => { calcMaps().forEach(mi => { delete (CALC.p ? CALC.e : CALC.r)[M.maps[mi].uid]; }); calcSave(); renderCalc(); });
-    const grid = $("calcGrid"), inputs = () => [...grid.querySelectorAll("input")];
+    // Reset: the typed ranks of the campaign away, or all of the player's campaigns back to their own ranks
+    addReset(document.querySelector("#calculator .push-right"), () => CALC.p ? Object.keys(CALC.e).length > 0 : calcMaps().some(mi => CALC.r[M.maps[mi].uid]),
+      () => { if (CALC.p) CALC.e = {}; else calcMaps().forEach(mi => { delete CALC.r[M.maps[mi].uid]; }); calcSave(); renderCalc(); });
+    const inputs = () => [...grid.querySelectorAll("input")];
     grid.oninput = e => { const el = e.target, p = +el.value.replace(/\D/g, "").slice(0, 7), mi = +el.dataset.mi, u = M.maps[mi].uid;
       el.value = p || "";
       if (CALC.p) { if (p === calcWas(mi)) delete CALC.e[u]; else CALC.e[u] = p; } else if (p) CALC.r[u] = p; else delete CALC.r[u];
-      calcCell(el.closest(".cc"), mi); calcSave(); calcSum(); };
+      calcCell(el.closest(".cc"), mi); calcSave();
+      if (CALC.p) { calcLine(M.maps[mi].c); calcPlSum(); } else calcSum(); };
     // Enter and the down arrow go to the next map, the up arrow to the one before
     grid.onkeydown = e => { const d = {Enter: 1, ArrowDown: 1, ArrowUp: -1}[e.key]; if (!d || !e.target.matches("input")) return;
       e.preventDefault(); const all = inputs(), n = all[all.indexOf(e.target) + d]; if (n) n.focus(); else if (d > 0) e.target.blur(); };
     grid.addEventListener("focusin", e => { if (e.target.matches("input")) e.target.select(); });
+    grid.addEventListener("click", e => { const el = e.target.closest(".cl"); if (!el) return;
+      if (e.target.closest(".cl-h")) calcToggle(el, !el.classList.contains("open"));
+      else if (e.target.closest(".cl-r")) { const ci = +el.dataset.ci; calcMaps(ci).forEach(mi => { delete CALC.e[M.maps[mi].uid]; }); calcSave(); calcToggle(el, true); calcLine(ci); calcPlSum(); } });
     calcPlayer(); calcLoad();
   }
-  const ci = +sel.value, c = M.campaigns[ci], wait = CALC.p && !calcBase;
-  $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum${CALC.p ? " pl" : ""}" style="--cc:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><div class="mi-name">${seasonIcon(ci)}<span>${esc(c.name)}</span></div><div class="cs-all"></div></div>`;
-  $("calcGrid").innerHTML = calcMaps().map((mi, j) => { const m = M.maps[mi], dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
-    return `<label class="cc" style="--dc:${dc === "black" ? "110, 110, 120" : DIFF[dc]}">${mapThumb(m)}<span class="cc-t"><span class="cc-n">${esc(m.name)}</span><b class="cc-p"></b></span><span class="cc-d"></span>
-      <span class="cc-i"><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="${wait ? "…" : "Rank"}"${wait ? " disabled" : ""} data-mi="${mi}" value="${calcNow(mi) || ""}" aria-label="Rank on ${esc(m.name)}"></span></label>`; }).join("");
-  $("calcGrid").querySelectorAll(".cc").forEach(el => calcCell(el, +el.querySelector("input").dataset.mi));
-  calcSum();
+  const p = CALC.p, ci = +sel.value;
+  $("calculator").classList.toggle("pl", !!p); grid.className = p ? "calclist" : "calcgrid";
+  if (!p) {
+    $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><div class="mi-name">${seasonIcon(ci)}<span>${esc(M.campaigns[ci].name)}</span></div><div class="cs-all"></div></div>`;
+    grid.innerHTML = calcCells(ci); calcFill(grid); return calcSum();
+  }
+  $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="mi-name">${flag(p[2])}<span>${esc(p[1])}</span></div><div class="cs-all"></div></div>`;
+  const order = M.campaigns.map((_, i) => i).reverse();
+  grid.innerHTML = `<div class="cl-top"><span>Campaign</span><span class="cl-m">Top ${fmt(M.depth)}</span><span class="cl-k">Rank</span><span class="cl-t">Points</span></div>` + order.map(i => `<div class="cl" data-ci="${i}" style="--cc:${SEASON_RGB[seasonOf(i)] || "143, 220, 198"}">
+    <button type="button" class="cl-h" aria-expanded="false"${calcBase ? "" : " disabled"}>${seasonIcon(i)}<span class="cl-n">${esc(M.campaigns[i].name)}</span><span class="cl-s">${calcBase ? "" : skBar("120px")}</span>${CHEVRON}</button>
+    <div class="cl-p"><div><div class="calcgrid"></div><button type="button" class="resetbtn cl-r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Reset</button></div></div></div>`).join("");
+  if (!calcBase) return syncResets();
+  order.forEach(calcLine); calcPlSum();
+  [...calcOpen].forEach(i => calcToggle(grid.querySelector(`.cl[data-ci="${i}"]`), true, true));
 }
 // Status page: how up to date each part of the fetch is, and the latest update runs (data/status.json, written by every run)
 async function renderStatus() {
