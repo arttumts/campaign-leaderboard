@@ -2212,13 +2212,12 @@ const pid = r => r[R.id] || String(r[R.rank]);
 const rowByPid = v => /^\d+$/.test(v) ? rowByRank(+v) : TOP.find(r => r[R.id] === v) || rows.find(r => r[R.id] === v)
   || Object.values(countryCache).flat().find(r => r[R.id] === v);
 const playerHash = (r, f) => `#player=${pid(r)}${f ? "&f" : ""}&name=${encodeURIComponent(r[R.name])}`;
-// the profile's set switch (beside its Campaigns heading): the same player in the seasonal ranking, Training, Learn
-// or Discovery, each of which is its own page; a player not found there gets the "not found" profile below
+// beside the profile's Campaigns heading: which ranking this is, and in Training, Learn or Discovery a link back to the
+// player's seasonal profile (the way there is the profile's Other campaigns cards); each is its own page, and a player not
+// found there gets the "not found" profile below
 const SET_SW = [["", "Seasonal"], ["training", "Training"], ["learn", "Learn"], ["discovery", "Discovery"]];
-const setSwitch = r => `<span class="set-sw">${SET_SW.map(([k, l]) => k === SET ? `<span class="on">${l}</span>`
-  : `<a href="${setHref(k)}${(r ? playerHash(r) : location.hash.replace(/&c\b(=\d*)?/, "")) + (ONE_CAMP_SETS.includes(k) ? "&c" : "")}">${l}</a>`).join("")}</span>`;
-// Training and Learn are one finished campaign each: their link opens the player's campaign view straight away
-const ONE_CAMP_SETS = ["training", "learn"];
+const setSwitch = r => `<span class="set-sw">${SET_SW.filter(([k]) => !k || k === SET).map(([k, l]) => k === SET ? `<span class="on">${l}</span>`
+  : `<a href="${setHref(k)}${(r ? playerHash(r) : location.hash.replace(/&c\b(=\d*)?/, ""))}">${l}</a>`).join("")}</span>`;
 // the profile's last section: a card per campaign outside the seasonal ones, with the player's rank and points in it;
 // a click opens the player's view of that campaign. [set, campaign index in the set, title, card class, picture]
 const XC = [["training", 0, "Training", "", TRAIN_POS.training], ["learn", 0, "Learn", "tr-learn", TRAIN_POS.learn],
