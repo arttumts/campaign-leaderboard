@@ -64,6 +64,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Text and filters:**
   - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
+- **Search in the top bar** (`#gsBtn`, `#gs`, `gs*` functions; also "/" and Ctrl+K): players of the open ranking's top list, and campaigns
+  and maps of every set (the other sets' `meta.json` load when it is first opened).
 - **Preview mode** (for the Claude preview only): detected when the hostname is not localhost or 127.* and not
   github.io; a fetch shim answers requests for bundled data files. Leave it in place.
 

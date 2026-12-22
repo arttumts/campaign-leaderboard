@@ -220,6 +220,27 @@
   html[data-theme="light"] .tl-camp span { color: #fff; }   /* campaign name on its coloured bar */
   html[data-theme="light"] .tl-camp.on { box-shadow: 0 0 0 2px rgba(24, 24, 27, .75); }
   .burger { display: none; }
+  /* search in the top bar: a pill at its end that opens the search window */
+  .gsbtn { order: 3; flex: none; display: inline-flex; align-items: center; gap: 9px; width: 150px; height: 38px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+    font: inherit; font-size: 14px; color: var(--muted); background: rgba(var(--ink), .06); transition: color .2s, background .2s; }
+  .gsbtn:hover, .gsbtn:focus-visible { color: var(--strong); background: rgba(var(--ink), .1); outline: none; }
+  .gsbtn svg, .gs-in svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  @media (max-width: 1100px) { .gsbtn { width: 38px; padding: 0; justify-content: center; } .gsbtn span { display: none; } }
+  @media (max-width: 900px) { .gsbtn { order: 0; margin-left: auto; width: 40px; height: 40px; color: var(--strong); } .gsbtn + .burger { margin-left: 0 !important; } .topbar { gap: 6px !important; } }
+  @media (max-width: 430px) { .topbar { gap: 4px !important; padding-left: 14px !important; } .gsbtn, .burger { flex: none; width: 36px !important; height: 36px !important; } }
+  @media (max-width: 385px) { .topbar h1 .beta { display: none; } }
+  #gs { width: min(600px, calc(100vw - 24px)); max-width: none; max-height: min(620px, calc(100dvh - 90px)); margin: 76px auto auto; padding: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 70px rgba(0, 0, 0, .55); }
+  #gs[open] { display: flex; flex-direction: column; }
+  .gs-in { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 18px; color: var(--muted); }
+  .gs-in input { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--strong); outline: none; }
+  .gs-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; } .gs-list:not(:empty) { padding: 4px 8px 10px; border-top: 1px solid var(--line); }
+  .gs-h { padding: 10px 10px 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .gs-o { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 10px; border-radius: 9px; cursor: pointer; color: var(--text); font-size: 14.5px; }
+  .gs-o.act { background: rgba(var(--ink), .08); } .gs-o.act .gs-n { color: var(--strong); }
+  .gs-o .flag { width: 24px; height: 18px; margin: 0 10px; flex: none; } .gs-o .mthumb, .gs-o .gs-t { width: 44px; height: 26px; margin: 0; border-radius: 5px; object-fit: cover; flex: none; }
+  .gs-n { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gs-r { flex: none; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .gs-none { padding: 18px 10px 12px; color: var(--muted); font-size: 14px; }
   @media (max-width: 900px) {
     header { position: relative; z-index: 40; }
     body[data-tab="home"] header { z-index: 40; }
@@ -1481,6 +1502,7 @@
 <header>
   <div class="topbar">
     <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" title="This site is in beta: numbers and features may still change">BETA</em></h1>
+  <button type="button" class="gsbtn" id="gsBtn" aria-label="Search players, campaigns and maps" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Search</span></button>
   <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><i></i></button>
   <nav id="tabs">
     <button data-tab="home" class="on" hidden>Home</button>
@@ -1563,6 +1585,7 @@
 <footer id="siteFoot" class="sitefoot"></footer>
 <button type="button" id="toTop" aria-label="Back to top" data-tip="Back to top"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
+<dialog id="gs" aria-label="Search"><div class="gs-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" id="gsQ" placeholder="Search players, campaigns or maps" aria-label="Search players, campaigns or maps" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="gsList"></div><div class="gs-list" id="gsList" role="listbox"></div></dialog>
 <dialog id="video" class="video-dlg">
   <button class="close" onclick="this.closest('dialog').close()" aria-label="Close">×</button>
   <div id="videoBody"></div>
@@ -2104,6 +2127,68 @@ $("burger").onclick = e => { e.stopPropagation(); const t = document.querySelect
   t.classList.toggle("menu-open", o); $("burger").setAttribute("aria-expanded", String(o)); };
 document.addEventListener("click", e => { if (!e.target.closest(".topbar") || e.target.closest("#tabs button[data-tab], #tabs .settab")) closeBurger(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeBurger(); });
+// search in the top bar (button, "/" or Ctrl+K): players of this ranking, and campaigns and maps of every set
+const GS_NORM = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s*-\s*/g, " ").replace(/\b0+(\d)/g, "$1").trim();
+let gsSets = null, gsHits = [], gsAct = 0;
+// campaigns and maps to look in: this page's at once, the other sets' as their small meta files arrive
+function gsLoad() {
+  if (gsSets) return;
+  const add = (k, m) => gsSets.push({k, camps: m.campaigns, maps: m.maps, cn: m.campaigns.map(c => GS_NORM(c.name)), mn: m.maps.map(x => { const c = GS_NORM(m.campaigns[x.c].name), n = GS_NORM(x.name); return n.startsWith(c) ? n : c + " " + n; })});
+  gsSets = []; add(SET || "", M);
+  ["", "training", "learn", "discovery"].filter(k => k !== (SET || "")).forEach(k => getJson(k ? `data/x/${k}/meta.json` : "data/meta.json").then(m => { add(k, m); if ($("gs").open) gsRender(); }).catch(() => {}));
+}
+// every word typed starts a word of the name; one or two digits are a whole number (map 5) or a year's end (25)
+const gsMatch = (name, toks) => { const ws = name.split(" ");
+  return toks.every(t => /^\d{1,2}$/.test(t) ? ws.some(w => w === t || /^20\d\d$/.test(w) && w.endsWith(t.padStart(2, "0"))) : ws.some(w => w.startsWith(t))); };
+function gsFind(raw) {
+  const q = GS_NORM(raw), lq = raw.trim().toLowerCase(); if (!q) return [];
+  // "w25 5", "su24": the season's first letters with the year
+  const toks = q.replace(/^(w|sp|su|f)(?=2\d\b)/, "$1 ").split(" "), P = [];
+  TOP.forEach(r => { const n = r[R.name].toLowerCase(), i = n.indexOf(lq), j = i < 0 ? GS_NORM(r[R.name]).indexOf(q) : i; if (j < 0) return;
+    P.push([n === lq || n.replace(/\W+$/, "") === lq ? 0 : j === 0 ? 1 : /\W|_/.test(n[j - 1]) ? 2 : 3, r]); });
+  const players = P.sort((a, b) => a[0] - b[0] || a[1][R.rank] - b[1][R.rank]).slice(0, 6).map(([, r]) => ({t: "p", r}));
+  const camps = [], maps = [];
+  gsSets.forEach(s => { s.cn.forEach((n, ci) => gsMatch(n, toks) && camps.push({t: "c", s, ci, at: s.camps[ci].start}));
+    s.mn.forEach((n, mi) => gsMatch(n, toks) && maps.push({t: "m", s, mi, ci: s.maps[mi].c, at: s.camps[s.maps[mi].c].start, no: toks.length > 1 && n.endsWith(" " + toks[toks.length - 1]) ? 0 : 1})); });
+  camps.sort((a, b) => b.at - a.at); maps.sort((a, b) => a.no - b.no || b.at - a.at || a.mi - b.mi);
+  const g = [["Players", players], ["Campaigns", camps.slice(0, 5)], ["Maps", maps.slice(0, 8)]];
+  // typing a campaign or map name puts those first; a player's exact name stays on top
+  if ((camps.length || maps.length) && P[0]?.[0] !== 0 && toks[0].length > 2) g.push(g.shift());
+  return g.filter(x => x[1].length);
+}
+function gsRow(h, i) {
+  const nm = t => `<span class="gs-n">${t}</span>`, open = `<div class="gs-o${i === gsAct ? " act" : ""}" role="option" aria-selected="${i === gsAct}" data-i="${i}">`;
+  if (h.t === "p") return `${open}${flag(h.r[R.code])}${nm(esc(h.r[R.name]))}<span class="gs-r">#${fmt(h.r[R.rank])}</span></div>`;
+  if (h.t === "c") { const c = h.s.camps[h.ci], a = SEASON_ART[c.name.split(" ")[0].toLowerCase()];
+    return `${open}${a ? `<img class="gs-t" alt="" src="${a.thumb}">` : ""}${nm(esc(c.name))}</div>`; }
+  const m = h.s.maps[h.mi];
+  return `${open}${mapThumb(m)}${nm(esc(m.name))}<span class="gs-r">${fmtTime(m.wrTime)}</span></div>`;
+}
+function gsRender() {
+  const q = $("gsQ").value, g = gsFind(q); gsHits = g.flatMap(x => x[1]); gsAct = Math.max(0, Math.min(gsAct, gsHits.length - 1));
+  let i = 0;
+  $("gsList").innerHTML = !q.trim() ? "" : g.length ? g.map(([l, hs]) => `<div class="gs-h">${l}</div>${hs.map(h => gsRow(h, i++)).join("")}`).join("") : `<div class="gs-none">No results</div>`;
+}
+const gsMark = () => $("gsList").querySelectorAll(".gs-o").forEach((el, i) => { el.classList.toggle("act", i === gsAct); el.setAttribute("aria-selected", i === gsAct); });
+function gsGo(h) {
+  if (!h) return; $("gs").close();
+  if (h.t === "p") return openPlayer(h.r);
+  if (h.s.k === (SET || "")) return openCampaign(h.ci, -1, h.t === "m" ? h.mi : null);
+  location.href = `${setHref(h.s.k)}#campaign=${h.ci}${h.t === "m" ? `&map=${h.mi}` : ""}`;
+}
+const gsOpen = () => whenReady(() => { if ($("gs").open) return; closeBurger(); gsLoad(); gsAct = 0; $("gsQ").value = ""; gsRender(); $("gs").showModal(); $("gsQ").focus(); });
+$("gsBtn").onclick = e => { e.stopPropagation(); gsOpen(); };
+$("gsQ").oninput = () => { gsAct = 0; gsRender(); $("gsList").scrollTop = 0; };
+$("gsQ").onkeydown = e => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = gsHits.length; if (!n) return;
+    gsAct = (gsAct + (e.key === "ArrowDown" ? 1 : n - 1)) % n; gsMark(); $("gsList").querySelector(".act")?.scrollIntoView({block: "nearest"}); }
+  else if (e.key === "Enter") { e.preventDefault(); gsGo(gsHits[gsAct]); }
+  else if (e.key === "Escape") { e.preventDefault(); $("gs").close(); } };      // Escape closes at once, also with text typed in
+$("gsList").onmousemove = e => { const o = e.target.closest(".gs-o"); if (o && +o.dataset.i !== gsAct) { gsAct = +o.dataset.i; gsMark(); } };
+$("gs").onclick = e => { const o = e.target.closest(".gs-o"); if (o) gsGo(gsHits[+o.dataset.i]); else if (e.target === $("gs")) $("gs").close(); };
+document.addEventListener("keydown", e => {
+  const typing = e.target.closest?.("input, textarea, select, [contenteditable]"), k = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
+  if (k || e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector("dialog[open]")) { e.preventDefault(); gsOpen(); } });
 // Status page: how up to date each part of the fetch is, and the latest update runs (data/status.json, written by every run)
 async function renderStatus() {
   const box = $("statusBody");
