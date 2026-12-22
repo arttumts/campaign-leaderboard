@@ -598,7 +598,6 @@
   .pcard .ph-left { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
   .pcard .ph-left h2 { margin: 0; }
   .pcard .ph-left > .muted { padding-top: 4px; }
-  .pcard .ph-left > .muted .flag { width: 20px; height: 15px; border-radius: 2px; vertical-align: -2.5px; margin: 0 6px 0 5px; }
   .pcard .ph-left .ph-side { margin: 0 0 0 auto; }
   .ph-tmio { padding: 0; width: 32px; height: 32px; justify-content: center; margin-top: 2px; }
   @media (max-width: 900px) { .pcard .ph-left .ph-side { margin: 4px 0 0; flex-basis: 100%; } }
@@ -3409,12 +3408,11 @@ function playerHead(r, full = false, badges = "") {
         <b style="color:${p >= 100 ? "var(--accent)" : meterColor(p)}">${p}%</b>
         <span class="bar"><i class="${p >= 100 ? "full" : ""}" style="width:${p}%;background-color:${p >= 100 ? "" : meterColor(p)}"></i></span>
         <small>completion</small>${compHelp()}${mapBits(r) ? `<span class="go">${ARROW}</span></button>` : "</span>"}</div>` : "";
-  const ranks = `<div class="muted">World #${fmt(r[R.rank])}${r[R.code] ? ` · ${full ? flag(r[R.code]) : ""}${esc(countryName(r[R.code]))}${r[R.crank] ? ` #${fmt(r[R.crank])}` : ""}` : ""}</div>`;
+  const ranks = `<div class="muted">World #${fmt(r[R.rank])}${r[R.code] ? ` · ${esc(countryName(r[R.code]))}${r[R.crank] ? ` #${fmt(r[R.crank])}` : ""}` : ""}</div>`;
   // the player's trophy echelon (0-9, Nadeo's trophy ranking) before the flag; none until it's been fetched
   const ech = r[R.ech] ?? null;
   const echIc = ech === null ? "" : `<img class="ph-ech" src="img/echelon/${ech}.png" width="44" height="44" alt="Echelon ${ech}" data-tip="Echelon ${ech}">`;
-  // the full profile shows the country flag on the ranks line, beside the country rank, not before the name
-  if (full) return `<div class="phead"><div class="ph-left"><h2>${echIc}${who(r).replace(/^<(img|span) class="flag[^>]*>(<\/span>)?/, "")}</h2>${ranks}${tmioPlayer(r)}${side}</div>${badges ? `<div class="badges">${badges}</div>` : ""}</div>`;
+  if (full) return `<div class="phead"><div class="ph-left"><h2>${echIc}${who(r)}</h2>${ranks}${tmioPlayer(r)}${side}</div>${badges ? `<div class="badges">${badges}</div>` : ""}</div>`;
   return `<div class="ph"><h2>${who(r)}</h2>${side}</div>${ranks}`;
 }
 
