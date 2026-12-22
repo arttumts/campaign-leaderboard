@@ -124,6 +124,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Planned feature:** a points calculator on the site: enter a rank for each map of a campaign and get the campaign
   points (same `map_points` formula as fetch.py).
 - **Planned feature:** show on campaign pages the points needed for the top 100 (the cutoff), or similar.
+- **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. Needs a small
+  server (e.g. Cloudflare Workers, on the owner's account) to take the requests; their times would come in the nightly run
+  (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Open questions:**
