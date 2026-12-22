@@ -223,18 +223,31 @@
   /* points calculator */
   .calcsum.mapinfo { display: flex; align-items: center; gap: 40px; min-height: 0; padding: 18px 24px; margin-bottom: 14px; }
   .calcsum .mi-name { margin: 0 auto 0 0; }
+  .cs-all { display: flex; align-items: flex-end; gap: 36px; }
+  .calcsum i, .cc-d i { font-style: normal; font-weight: 600; } .calcsum small i { margin-left: 6px; } :is(.calcsum, .cc-d) i.up { color: #6fd8a4; } :is(.calcsum, .cc-d) i.down { color: #ef8a8a; }
+  .cc-d { position: absolute; top: -9px; right: 10px; display: flex; gap: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; line-height: 16px; background: #28282c; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); font-variant-numeric: tabular-nums; }
+  .cc-d:empty { display: none; } .cc-d s { color: var(--muted); }
+  /* the player field */
+  .cp { position: relative; width: 230px; }
+  .cp input { width: 100%; padding-left: 32px; } .cp input:is(*, :hover, :focus) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 10px center; }
+  .cp input::-webkit-search-cancel-button { display: none; }
+  .cp-on { display: flex; align-items: center; gap: 9px; width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--panel2); color: var(--strong); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
+  .cp-on:hover { background: var(--hover); } .cp-on span { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cp-on .flag { margin: 0; } .cp-on > svg { flex: none; color: var(--muted); } .cp-on:hover > svg { color: var(--strong); }
+  .cp-list { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; min-width: 270px; padding: 6px; border: 1px solid rgba(var(--ink), .1); border-radius: 14px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); }
+  .cp-list .gs-o { height: 40px; gap: 6px; } .cp-list .flag { margin: 0 6px 0 0; }
   .cs-v { text-align: right; font-variant-numeric: tabular-nums; } .cs-v small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
   .cs-v b { font-size: 20px; font-weight: 600; color: var(--strong); } .cs-pts { min-width: 150px; } .cs-pts b { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
   .calcgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
-  .cc { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; cursor: text; border: 1px solid transparent;
+  .cc { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; cursor: text; border: 1px solid transparent;
     background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, rgba(var(--dc), .55), rgba(var(--dc), .1) 45%, rgba(var(--ink), .04)) border-box; }
   .cc:focus-within { background: linear-gradient(var(--panel2), var(--panel2)) padding-box, linear-gradient(135deg, rgba(var(--dc), .9), rgba(var(--dc), .4)) border-box; }
   .cc .mthumb { flex: none; width: 52px; height: 32px; margin: 0; border-radius: 6px; object-fit: cover; }
   .cc-t { flex: 1; min-width: 0; } .cc-n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
   .cc-p { display: block; font-size: 15px; font-weight: 600; color: var(--idle); font-variant-numeric: tabular-nums; } .cc.has .cc-p { color: var(--strong); }
   .cc input { width: 62px; height: 36px; padding: 0 8px; box-sizing: border-box; text-align: center; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; border-radius: 9px; }
-  @media (max-width: 760px) { #calculator .tools > .dd { grid-column: 1 / -1; } #calculator .resetbtn { justify-self: end; width: auto; } }
-  @media (max-width: 480px) { .calcsum.campinfo .mi-name { display: none; } .calcsum.mapinfo { justify-content: space-between; } .cs-v { text-align: left; } .cs-pts { text-align: right; } }
+  @media (max-width: 760px) { #calculator .tools > .dd, #calculator .cp { grid-column: 1 / -1; width: 100%; } #calculator .resetbtn { justify-self: end; width: auto; } }
+  .calcsum :is(small, .mi-name) { white-space: nowrap; } @media (max-width: 900px) { .cs-all { gap: 26px; } .pl :is(.cs-avg, .cs-maps) { display: none; } }
+  @media (max-width: 480px) { .pl .cs-v small { min-height: 34px; } .calcsum.campinfo .mi-name { display: none; } .cs-all { flex: 1; justify-content: space-between; gap: 12px; } .cs-v { text-align: left; } .cs-pts { text-align: right; } .cs-maps, .pl .cs-avg { display: none; } .cs-v small i { display: block; margin: 0; } .cs-v small { font-size: 11.5px; } }
   @media (max-width: 1200px) { .calcgrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
   @media (max-width: 900px) { #calcSum { position: sticky; top: 8px; z-index: 5; } .cc input { font-size: 16px; } }
   @media (max-width: 640px) { .calcgrid { grid-template-columns: 1fr; gap: 8px; } .calcsum.mapinfo { gap: 18px; padding: 12px 16px; } .calcsum .mi-name { font-size: 17px; } .cs-v { white-space: nowrap; } .cs-v b { font-size: 16px; } .cs-pts { min-width: 0; } .cs-pts b { font-size: 24px; } .cc input { width: 84px; height: 40px; } .cc-n { font-size: 14px; } }
@@ -1629,7 +1642,7 @@
     <div id="tlDetail"></div>
   </section>
   <section id="calculator" class="hidden">
-    <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><select id="calcCamp" aria-label="Campaign"></select></div>
+    <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div class="cp" id="calcPl"></div><select id="calcCamp" aria-label="Campaign"></select></div>
     <div id="calcSum"></div>
     <div class="calcgrid" id="calcGrid"></div>
   </section>
@@ -2209,12 +2222,10 @@ function gsLoad() {
 // every word typed starts a word of the name; one or two digits are a whole number (map 5) or a year's end (25)
 const gsMatch = (name, toks) => { const ws = name.split(" ");
   return toks.every(t => /^\d{1,2}$/.test(t) ? ws.some(w => w === t || /^20\d\d$/.test(w) && w.endsWith(t.padStart(2, "0"))) : ws.some(w => w.startsWith(t))); };
-function gsFind(raw) {
-  const q = GS_NORM(raw), lq = raw.trim().toLowerCase(); if (!q) return [];
-  // "w25 5", "su24": the season's first letters with the year
-  const toks = q.replace(/^(w|sp|su|f)(?=2\d\b)/, "$1 ").split(" "), P = [];
-  // players: the name as typed first, then without its marks, then with digits read as letters
-  const [qb, ql] = gsFold(raw), leet = ql.length > 2 && /[a-z]/i.test(raw);
+// the players a text finds: the name as typed first, then without its marks, then with digits read as letters -> [score, row], best first
+function gsPlayers(raw) {
+  const lq = raw.trim().toLowerCase(), [qb, ql] = gsFold(raw), leet = ql.length > 2 && /[a-z]/i.test(raw), P = [];
+  if (!lq) return P;
   const fold = r => [r[R.name].toLowerCase(), ...gsFold(r[R.name])];
   gsNames ??= TOP.map(fold); if (farRows && gsNames.length === TOP.length) gsNames.push(...farRows.map(fold));
   const score = (r, n, nb, nl) => { const i = n.indexOf(lq), b = qb ? nb.indexOf(qb) : -1;
@@ -2224,7 +2235,13 @@ function gsFind(raw) {
   (farRows ? TOP.concat(farRows) : TOP).forEach((r, k) => score(r, ...gsNames[k]));
   deepRows(raw).forEach(d => score(...d));
   const rk = r => r[R.rank] || 1e9;
-  const players = P.sort((a, b) => a[0] - b[0] || rk(a[1]) - rk(b[1])).slice(0, 6).map(([, r]) => ({t: "p", r}));
+  return P.sort((a, b) => a[0] - b[0] || rk(a[1]) - rk(b[1]));
+}
+function gsFind(raw) {
+  const q = GS_NORM(raw); if (!q) return [];
+  // "w25 5", "su24": the season's first letters with the year
+  const toks = q.replace(/^(w|sp|su|f)(?=2\d\b)/, "$1 ").split(" "), P = gsPlayers(raw);
+  const players = P.slice(0, 6).map(([, r]) => ({t: "p", r}));
   const camps = [], maps = [];
   gsSets.forEach(s => { s.cn.forEach((n, ci) => gsMatch(n, toks) && camps.push({t: "c", s, ci, at: s.camps[ci].start}));
     s.mn.forEach((n, mi) => gsMatch(n, toks) && maps.push({t: "m", s, mi, ci: s.maps[mi].c, at: s.camps[s.maps[mi].c].start, no: toks.length > 1 && n.endsWith(" " + toks[toks.length - 1]) ? 0 : 1})); });
@@ -2272,16 +2289,96 @@ $("gsList").onclick = e => { const o = e.target.closest(".gs-o"); if (o) gsGo(gs
 document.addEventListener("keydown", e => {
   const typing = e.target.closest?.("input, textarea, select, [contenteditable]"), k = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k";
   if (k || e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector("dialog[open]")) { e.preventDefault(); gsOpen(); } });
-// Points calculator: a rank for each map of a campaign -> its points and the campaign's total. The ranks are kept in this browser
+// Points calculator: a rank for each map of a campaign -> its points and the campaign's total. With a player chosen the ranks start
+// from theirs and every number shows its change. Kept in this browser: r = ranks typed without a player, p = the player [id, name,
+// country], e = the changed ranks of that player (0 = no time)
 const CALC = (() => { try { return JSON.parse(localStorage.getItem("calc")) || {}; } catch (e) { return {}; } })();
-CALC.r ??= {};
+CALC.r ??= {}; CALC.e ??= {};
 const calcSave = () => { try { localStorage.setItem("calc", JSON.stringify(CALC)); } catch (e) {} };
+let calcBase = null, calcRow = null, calcHits = [], calcAct = 0;      // the player's own ranks (map -> rank, null while loading) and their row
+// a player's rank on every map: from top-pos.json (1-1,000) and pd/ (1,001 on) for the players of top.json, rk/ for the rest, dp/ for
+// those without points
+async function playerRanks(r, id) {
+  const out = new Map(), i = r ? TOP.indexOf(r) : -1;
+  const fromPos = x => { const b = mapBits(x), ps = posCache.get(x); let k = 0;
+    if (b && ps) for (let mi = 0; mi < b.length * 8; mi++) if ((b[mi >> 3] >> (mi & 7)) & 1) { if (ps[k]) out.set(mi, ps[k]); k++; } };
+  if (i >= 0) {
+    const [, d] = await Promise.all([ensurePos([]), getJson(`${DATA}pd/${Math.floor(i / PH_ROWS)}.json`).catch(() => [])]);
+    fromPos(r); (d[i % PH_ROWS] || []).forEach(([mi, p]) => out.set(mi, p));
+    return out; }
+  if (r) {
+    const d = await getJson(`${DATA}rk/${parseInt(id.slice(0, 3), 16) >> 6}.json`).catch(() => null), a = d?.[id];
+    if (a) { for (let k = 0; k < a.length; k += 2) out.set(a[k], a[k + 1]); return out; }
+    const c = r[R.code]; if (c && countryCache[c]) { await ensurePos([c]); fromPos(r); }      // no such file (the preview): the top 1,000 ranks only
+    return out; }
+  const deep = await deepPlayer(id);
+  if (deep) for (let k = 0; k < deep[3].length; k += 3) out.set(deep[3][k], deep[3][k + 1]);
+  return out;
+}
+async function calcLoad() {
+  const p = CALC.p; calcBase = calcRow = null; if (!p) return;
+  const [id, , code] = p, mine = () => CALC.p === p;
+  let row = TOP.find(r => r[R.id] === id) || null;
+  if (!row) { const f = (await loadFar()).find(r => r[R.id] === id);
+    if (f) { try { if (code && M.countries.some(x => x.code === code)) row = (countryCache[code] ??= await getJson(`${DATA}c/${code}.json`)).find(r => r[R.id] === id); } catch (e) {}
+      if (!row) try { row = (countryCache[""] ??= await getJson(DATA + "nocc.json")).find(r => r[R.id] === id); } catch (e) {} } }
+  const base = await playerRanks(row, id);
+  if (mine()) { calcRow = row || null; calcBase = base; renderCalc(); }
+}
+const calcWas = mi => CALC.p ? calcBase?.get(mi) || 0 : 0;
+const calcNow = mi => { const u = M.maps[mi].uid; return CALC.p ? CALC.e[u] ?? calcWas(mi) : CALC.r[u] || 0; };
+const calcMaps = () => { const ci = +$("calcCamp").value; return M.maps.map((m, i) => i).filter(i => M.maps[i].c === ci); };
+const calcSetPlayer = p => { CALC.p = p; CALC.e = {}; calcSave(); calcLoad(); calcPlayer(); renderCalc(); };
+// the player field: a search, or the chosen player with an x
+function calcPlayer() {
+  const box = $("calcPl"), p = CALC.p; calcHits = [];
+  box.innerHTML = p ? `<button type="button" class="cp-on" aria-label="Remove ${esc(p[1])}">${flag(p[2])}<span>${esc(p[1])}</span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`
+    : `<input type="search" id="calcQ" placeholder="Choose a player" aria-label="Choose a player" autocomplete="off" spellcheck="false"><div class="cp-list" id="calcList" hidden></div>`;
+  if (p) { box.querySelector("button").onclick = () => { calcSetPlayer(null); $("calcQ").focus(); }; return; }
+  const q = $("calcQ"), list = $("calcList");
+  q.onfocus = () => { loadFar().then(calcFind); calcFind(); }; q.onblur = () => { list.hidden = true; };
+  q.oninput = () => { calcAct = 0; calcFind(); };
+  q.onkeydown = e => { const n = calcHits.length;
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) { e.preventDefault(); calcAct = (calcAct + (e.key === "ArrowDown" ? 1 : n - 1)) % n; calcFind(); }
+    else if (e.key === "Enter" && n) { e.preventDefault(); pick(calcAct); } else if (e.key === "Escape") { e.preventDefault(); q.value = ""; calcFind(); } };
+  const pick = i => { const r = calcHits[i]; if (r) calcSetPlayer([r[R.id], r[R.name], r[R.code] || ""]); };
+  list.onmousedown = e => e.preventDefault();
+  list.onclick = e => { const o = e.target.closest(".gs-o"); if (o) pick(+o.dataset.i); };
+}
+function calcFind() {
+  const q = $("calcQ"), list = $("calcList"); if (!q || !list) return;
+  calcHits = gsPlayers(q.value).slice(0, 7).map(x => x[1]); calcAct = Math.min(calcAct, Math.max(0, calcHits.length - 1));
+  list.hidden = !q.value.trim() || document.activeElement !== q;
+  list.innerHTML = calcHits.map((r, i) => `<div class="gs-o${i === calcAct ? " act" : ""}" data-i="${i}">${flag(r[R.code])}<span class="gs-n">${esc(r[R.name])}</span><span class="gs-r">${r[R.rank] ? "#" + fmt(r[R.rank]) : ""}</span></div>`).join("") || `<div class="gs-none">No results</div>`;
+}
+// what changed: green when it is better (more points, a smaller rank)
+const calcDiff = (d, text = fmt(Math.abs(d))) => d ? `<i class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${text}</i>` : "";
+const calcAvg = a => { const x = a.filter(Boolean); return x.length ? x.reduce((t, p) => t + p, 0) / x.length : 0; };
+const calcAvgText = a => a < 100 ? (+a.toFixed(1)).toString() : fmt(Math.round(a));
 function calcSum() {
-  const ci = +$("calcCamp").value, ps = M.maps.filter(m => m.c === ci), rk = ps.map(m => CALC.r[m.uid]).filter(Boolean);
-  const total = Math.round(rk.reduce((t, p) => t + mapPts(p), 0)), avg = rk.length ? rk.reduce((t, p) => t + p, 0) / rk.length : 0;
-  const v = {pts: fmt(total), maps: `${rk.length}/${ps.length}`, avg: rk.length ? "#" + (avg < 100 ? +avg.toFixed(1) : fmt(Math.round(avg))) : "–"};
-  for (const k in v) $("calcSum").querySelector(`[data-v="${k}"]`).textContent = v[k];
+  const ci = +$("calcCamp").value, maps = calcMaps(), now = maps.map(calcNow), was = maps.map(calcWas), pl = !!(CALC.p && calcBase);
+  const sum = (a, lim = Infinity) => a.reduce((t, p) => t + (p && p <= lim ? mapPts(p) : 0), 0);
+  // ranks among the site's players: their points count the top M.depth ranks only. Below what top.json holds the place isn't known
+  const place = (pts, of) => { let n = 1; for (const r of TOP) if (r !== calcRow && of(r) > pts) n++; return n; };
+  const sNow = sum(now, M.depth), floor = TOP[TOP.length - 1][R.total], camp = pts => pts >= floor ? place(Math.round(pts), r => r[R.camp][ci]) : 0;
+  const cNow = camp(sNow), cWas = pl ? camp(sum(was, M.depth)) : 0;
+  const t0 = calcRow?.[R.total] || 0, t1 = Math.round(t0 + sNow - sum(was, M.depth)), aNow = pl && t1 >= floor ? place(t1, r => r[R.total]) : 0, aWas = pl && t0 >= floor ? place(t0, r => r[R.total]) : 0;
+  const a1 = calcAvg(now), a0 = calcAvg(was), n1 = now.filter(Boolean).length, n0 = was.filter(Boolean).length, p1 = Math.round(sum(now)), p0 = Math.round(sum(was));
+  const cell = (k, l, v, d) => `<div class="cs-v cs-${k}"><small>${l}${pl ? d : ""}</small><b>${v}</b></div>`, dash = "–";
+  const wait = CALC.p && !calcBase;
+  $("calcSum").querySelector(".cs-all").innerHTML = wait ? cell("pts", "Points", dash, "")
+    : cell("avg", "Average rank", a1 ? calcAvgText(a1) : dash, a0 && a1 && calcAvgText(a0) !== calcAvgText(a1) ? calcDiff(a0 - a1, calcAvgText(Math.abs(a0 - a1))) : "")
+    + cell("maps", "Maps", `${n1}/${maps.length}`, calcDiff(n1 - n0))
+    + cell("camp", "Campaign rank", cNow ? "#" + fmt(cNow) : dash, cNow && cWas ? calcDiff(cWas - cNow) : "")
+    + (pl ? cell("tot", "All-time rank", aNow ? "#" + fmt(aNow) : dash, aNow && aWas ? calcDiff(aWas - aNow) : "") : "")
+    + cell("pts", "Points", fmt(p1), calcDiff(p1 - p0));
   syncResets();
+}
+// one map's points and its change
+function calcCell(cell, mi) {
+  const p = calcNow(mi), w = calcWas(mi), pts = p ? Math.round(mapPts(p)) : 0, d = CALC.p && calcBase ? pts - (w ? Math.round(mapPts(w)) : 0) : 0, b = cell.querySelector(".cc-d");
+  cell.querySelector(".cc-p").textContent = p ? fmt(pts) : "–"; cell.classList.toggle("has", p > 0);
+  b.innerHTML = p !== w && CALC.p && calcBase ? `<s>${w ? "#" + fmt(w) : "–"}</s>${calcDiff(d)}` : "";
 }
 function renderCalc() {
   const sel = $("calcCamp");
@@ -2290,24 +2387,26 @@ function renderCalc() {
     const last = M.campaigns.findIndex(c => c.id === CALC.c); if (last >= 0) sel.value = last;
     fancySelect(sel, {clear: false});
     sel.addEventListener("input", () => { CALC.c = M.campaigns[+sel.value].id; calcSave(); renderCalc(); });
-    addReset(document.querySelector("#calculator .push-right"), () => M.maps.some(m => m.c === +sel.value && CALC.r[m.uid]),
-      () => { M.maps.forEach(m => { if (m.c === +sel.value) delete CALC.r[m.uid]; }); calcSave(); renderCalc(); });
+    // Reset: the typed ranks away, or back to the player's own
+    addReset(document.querySelector("#calculator .push-right"), () => calcMaps().some(mi => CALC.p ? CALC.e[M.maps[mi].uid] != null : CALC.r[M.maps[mi].uid]),
+      () => { calcMaps().forEach(mi => { delete (CALC.p ? CALC.e : CALC.r)[M.maps[mi].uid]; }); calcSave(); renderCalc(); });
     const grid = $("calcGrid"), inputs = () => [...grid.querySelectorAll("input")];
-    grid.oninput = e => { const el = e.target, p = +el.value.replace(/\D/g, "").slice(0, 7), cell = el.closest(".cc");
+    grid.oninput = e => { const el = e.target, p = +el.value.replace(/\D/g, "").slice(0, 7), mi = +el.dataset.mi, u = M.maps[mi].uid;
       el.value = p || "";
-      if (p) CALC.r[el.dataset.uid] = p; else delete CALC.r[el.dataset.uid];
-      cell.querySelector(".cc-p").textContent = p ? fmt(Math.round(mapPts(p))) : "–"; cell.classList.toggle("has", p > 0); calcSave(); calcSum(); };
+      if (CALC.p) { if (p === calcWas(mi)) delete CALC.e[u]; else CALC.e[u] = p; } else if (p) CALC.r[u] = p; else delete CALC.r[u];
+      calcCell(el.closest(".cc"), mi); calcSave(); calcSum(); };
     // Enter and the down arrow go to the next map, the up arrow to the one before
     grid.onkeydown = e => { const d = {Enter: 1, ArrowDown: 1, ArrowUp: -1}[e.key]; if (!d || !e.target.matches("input")) return;
       e.preventDefault(); const all = inputs(), n = all[all.indexOf(e.target) + d]; if (n) n.focus(); else if (d > 0) e.target.blur(); };
     grid.addEventListener("focusin", e => { if (e.target.matches("input")) e.target.select(); });
+    calcPlayer(); calcLoad();
   }
-  const ci = +sel.value, c = M.campaigns[ci], maps = M.maps.filter(m => m.c === ci);
-  $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><div class="mi-name">${seasonIcon(ci)}<span>${esc(c.name)}</span></div>
-    <div class="cs-v"><small>Average rank</small><b data-v="avg"></b></div><div class="cs-v"><small>Maps</small><b data-v="maps"></b></div><div class="cs-v cs-pts"><small>Points</small><b data-v="pts"></b></div></div>`;
-  $("calcGrid").innerHTML = maps.map((m, j) => { const p = CALC.r[m.uid], dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
-    return `<label class="cc${p ? " has" : ""}" style="--dc:${dc === "black" ? "110, 110, 120" : DIFF[dc]}">${mapThumb(m)}<span class="cc-t"><span class="cc-n">${esc(m.name)}</span><b class="cc-p">${p ? fmt(Math.round(mapPts(p))) : "–"}</b></span>
-      <span class="cc-i"><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Rank" data-uid="${esc(m.uid)}" value="${p || ""}" aria-label="Rank on ${esc(m.name)}"></span></label>`; }).join("");
+  const ci = +sel.value, c = M.campaigns[ci], wait = CALC.p && !calcBase;
+  $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum${CALC.p ? " pl" : ""}" style="--cc:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><div class="mi-name">${seasonIcon(ci)}<span>${esc(c.name)}</span></div><div class="cs-all"></div></div>`;
+  $("calcGrid").innerHTML = calcMaps().map((mi, j) => { const m = M.maps[mi], dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
+    return `<label class="cc" style="--dc:${dc === "black" ? "110, 110, 120" : DIFF[dc]}">${mapThumb(m)}<span class="cc-t"><span class="cc-n">${esc(m.name)}</span><b class="cc-p"></b></span><span class="cc-d"></span>
+      <span class="cc-i"><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="${wait ? "…" : "Rank"}"${wait ? " disabled" : ""} data-mi="${mi}" value="${calcNow(mi) || ""}" aria-label="Rank on ${esc(m.name)}"></span></label>`; }).join("");
+  $("calcGrid").querySelectorAll(".cc").forEach(el => calcCell(el, +el.querySelector("input").dataset.mi));
   calcSum();
 }
 // Status page: how up to date each part of the fetch is, and the latest update runs (data/status.json, written by every run)
@@ -2475,7 +2574,7 @@ function deepRows(q) {
   if (dnCache[k]) return dnCache[k];
   if (dnCache[k] === undefined) { dnCache[k] = null;
     getJson(`data/dn/${k}.json`).catch(() => []).then(a => { dnCache[k] = a.map(([name, code, id]) => { const r = []; r[R.name] = name; r[R.code] = code; r[R.id] = id; r[R.rank] = 0; r.far = true;
-      return [r, name.toLowerCase(), ...gsFold(name)]; }); if (gsIsOpen()) gsRender(); }); }
+      return [r, name.toLowerCase(), ...gsFold(name)]; }); if (gsIsOpen()) gsRender(); calcFind(); }); }
   return [];
 }
 async function deepPlayer(id) {

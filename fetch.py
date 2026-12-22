@@ -374,6 +374,25 @@ def build_deep(campaigns, map_states, account_ids, account_zones, countries, nam
     print(f"Players below the top {SCORE_DEPTH}: {n:,} with a name, {len(search)} search files (largest {big[0]}: {len(big[1]):,}), {len(prof)} profile files", flush=True)
 
 
+def build_far_ranks(campaigns, map_states, account_ids, out=OUT):
+    """rk/<n>.json: every rank (1-DEPTH) of the players below the world list, as {short id: [map, rank, ...]}, for the points
+    calculator. The players in top.json have theirs in top-pos.json and pd/."""
+    (out / "rk").mkdir(parents=True, exist_ok=True)
+    for old in (out / "rk").glob("*.json"):
+        old.unlink()
+    far = {x[2] for x in load_json(out / "players.json", [])}
+    short, files, mi = [a.replace("-", "")[:10] for a in account_ids], {}, 0
+    for c in campaigns:
+        for m in c["maps"]:
+            for i, p, _ in merged_entries(map_states.get(m["uid"], {})):
+                h = short[i]
+                if h in far:
+                    files.setdefault(int(h[:3], 16) >> 6, {}).setdefault(h, []).extend((mi, p))
+            mi += 1
+    for k, v in files.items():
+        save_json(out / "rk" / f"{k}.json", v)
+
+
 def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags=None, ech=None):
     """Build every set; returns the seasonal meta and the accounts any set shows (for display names)."""
     meta, wanted, seen = None, [], set()
@@ -384,6 +403,7 @@ def build_all(campaigns, extra, map_states, acc, countries, names, generated, no
         wanted += [a for a in w if a not in seen]
         seen.update(w)
     build_deep(campaigns, map_states, acc["ids"], acc["zones"], countries, names)
+    build_far_ranks(campaigns, map_states, acc["ids"])
     return meta, wanted
 
 

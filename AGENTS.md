@@ -69,7 +69,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
 - **Top bar menus:** Leaderboards (`#lbMenu`) and More (`#moreMenu`: Points calculator, Timeline); both `.tabmenu`, one script for all.
 - **Points calculator** (`#calculator`, `renderCalc`, `calcSum`): a rank for each map gives its points (`mapPts`, any rank) and the campaign's
-  total. The ranks are kept in the browser (`localStorage` "calc").
+  total. With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
+  and shows every change, also in the campaign and all-time rank. Kept in the browser (`localStorage` "calc"). The preview has no `rk/`.
 - **Search in the top bar** (`#gsBtn`, `#gs`, `gs*` functions; also "/" and Ctrl+K). A round button that opens into a field towards the left, the
   results under it (not a window in the middle: the owner's choice). It finds every player of the open ranking (those below the 10,000 of `top.json`
   come from `players.json`; `openFar` fetches their row from the country's file or `nocc.json`), players with ranks 1,001–10,000 only
