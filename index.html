@@ -229,6 +229,10 @@
   .cc-d { position: absolute; top: -9px; right: 10px; display: flex; gap: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; line-height: 16px; background: #28282c; box-shadow: 0 2px 8px rgba(0, 0, 0, .4); font-variant-numeric: tabular-nums; }
   .cc-d:empty { display: none; } .cc-d s { color: var(--muted); }
   #calculator.pl .tools > .dd { display: none; }
+  /* every map filled in, no campaign yet: the campaign field is the next step */
+  .dd.ask .dd-btn { box-shadow: 0 0 0 1.5px var(--accent), 0 0 20px rgba(143, 220, 198, .28); color: var(--strong); animation: calcask 1.4s ease-in-out 3; }
+  @keyframes calcask { 50% { box-shadow: 0 0 0 1.5px var(--accent), 0 0 30px 5px rgba(143, 220, 198, .5); } } @media (prefers-reduced-motion: reduce) { .dd.ask .dd-btn { animation: none; } }
+  .cs-ask { display: none; } .cs-ask button { padding: 2px 10px; border: 0; border-radius: 999px; background: var(--accent); color: #08120f; font: inherit; font-size: 13px; cursor: pointer; } @media (max-width: 760px) { .cs-ask { display: block; } }      /* phones: the field has scrolled away, the card stays */
   .calcboard { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; margin-top: 18px; font-size: 15px; font-variant-numeric: tabular-nums; } .calcboard[hidden] { display: none; }
   .cb-l, .cb-g { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--panel); }
   .cb-r { display: grid; grid-template-columns: 70px minmax(0, 1fr) 110px 110px; align-items: center; flex: none; width: 100%; height: 44px; padding: 0 20px 0 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; text-align: left; font-variant-numeric: inherit; }
@@ -2430,10 +2434,14 @@ const calcSt = (k, l, v, d = "") => `<div class="cs-v cs-${k}"><small>${l}${d}</
 const calcRk = n => n ? `<span class="${rkc(n)}">#${fmt(n)}</span>` : "–";
 // without a player: the 25 maps' numbers
 function calcSum() {
-  const now = CALC_NOS.map(calcNow), a = calcAvg(now); calcPush(+$("calcCamp").value, [], now);
-  $("calcSum").querySelector(".cs-all").innerHTML = calcSt("avg", "Average rank", a ? calcAvgText(a) : "–") + calcSt("maps", "Maps", `${now.filter(Boolean).length}/25`)
-    + calcSt("camp", "Campaign rank", calcRk(calcCampRank(+$("calcCamp").value, calcPts(now, M.depth)))) + calcSt("pts", "Points", fmt(Math.round(calcPts(now))));
-  calcBoard(+$("calcCamp").value, Math.round(calcPts(now, M.depth)));
+  const now = CALC_NOS.map(calcNow), a = calcAvg(now), n = now.filter(Boolean).length, sel = $("calcCamp"), ci = sel.value === "" ? -1 : +sel.value;
+  // no campaign chosen: only the ranks' own numbers. With every map filled in, the campaign field is lit up as the next step
+  const ask = ci < 0 && n === 25; sel.nextElementSibling.classList.toggle("ask", ask); $("calcBoard").hidden = ci < 0;
+  if (ci >= 0) calcPush(ci, [], now);
+  $("calcSum").querySelector(".cs-all").innerHTML = calcSt("avg", "Average rank", a ? calcAvgText(a) : "–") + calcSt("maps", "Maps", `${n}/25`)
+    + (ci >= 0 ? calcSt("camp", "Campaign rank", calcRk(calcCampRank(ci, calcPts(now, M.depth)))) : ask ? calcSt("camp cs-ask", "Campaign rank", `<button type="button">Choose</button>`) : "") + calcSt("pts", "Points", fmt(Math.round(calcPts(now))));
+  if (ask) $("calcSum").querySelector(".cs-ask button").onclick = e => { e.stopPropagation(); scrollTo({top: 0}); sel.nextElementSibling.querySelector(".dd-btn").click(); };
+  if (ci >= 0) calcBoard(ci, Math.round(calcPts(now, M.depth)));
   syncResets();
 }
 // under the maps: where the points would land in the campaign (two players on each side of "You"), and beside it the points its
@@ -2530,14 +2538,14 @@ function renderCalc() {
       if (e.target.closest(".cl-h")) calcToggle(el, !el.classList.contains("open"));
       else if (e.target.closest(".cl-r")) { const ci = +el.dataset.ci; calcMaps(ci).forEach(mi => { delete CALC.e[M.maps[mi].uid]; }); calcSave(); calcToggle(el, true); calcLine(ci); calcPlSum(); } });
     const sel = $("calcCamp");
-    sel.innerHTML = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
+    sel.innerHTML = `<option value="">Choose a campaign</option>` + M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
     const last = M.campaigns.findIndex(c => c.id === CALC.c); if (last >= 0) sel.value = last;
-    fancySelect(sel, {clear: false});
-    sel.addEventListener("input", () => { CALC.c = M.campaigns[+sel.value].id; calcSave(); calcSum(); });
+    fancySelect(sel);
+    sel.addEventListener("input", () => { if (sel.value === "") delete CALC.c; else CALC.c = M.campaigns[+sel.value].id; calcSave(); calcSum(); });
     calcPlayer(); calcLoad(); ensurePos([]).then(() => { if (!CALC.p || calcBase) renderCalc(); });
   }
   const p = CALC.p;
-  $("calculator").classList.toggle("pl", !!p); $("calcBoard").hidden = $("calcScale").hidden = !!p; $("calcScale").innerHTML = `<p>${CALC_HOW}</p>${calcScale()}`; grid.className = p ? "calclist" : "calcgrid";
+  $("calculator").classList.toggle("pl", !!p); $("calcScale").hidden = !!p; if (p) $("calcBoard").hidden = true; $("calcScale").innerHTML = `<p>${CALC_HOW}</p>${calcScale()}`; grid.className = p ? "calclist" : "calcgrid";
   if (!p) {
     $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="cs-ti"><div class="mi-name"><span>Calculator</span></div><p>${CALC_HOW}</p></div><div class="cs-all"></div><div class="cs-scale">${calcScale()}</div></div>`;
     grid.innerHTML = calcCells(CALC_NOS); calcFill(grid); return calcSum();
@@ -2802,7 +2810,7 @@ async function loadCountry() {
 }
 
 const CHEVRON = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-function fancySelect(sel, {clear = true, search = false, deco = () => "", count = () => null} = {}) {
+function fancySelect(sel, {search = false, deco = () => "", count = () => null} = {}) {
   sel.classList.add("native-hidden");
   const wrap = document.createElement("div"); wrap.className = "dd";
   const btn = document.createElement("button"); btn.type = "button"; btn.className = "dd-btn";
@@ -2814,7 +2822,7 @@ function fancySelect(sel, {clear = true, search = false, deco = () => "", count 
   pop.append(list); wrap.append(btn, pop); sel.after(wrap);
   let items = [], active = -1;
   // something other than the first option ("All …") chosen: an × next to the arrow goes back to it, like the multi-selects
-  const label = () => { const o = sel.selectedOptions[0], x = clear && sel.options.length > 1 && sel.selectedIndex > 0;
+  const label = () => { const o = sel.selectedOptions[0], x = sel.options.length > 1 && sel.selectedIndex > 0;
     btn.innerHTML = `<span>${o ? deco(o.value) + esc(o.textContent) : ""}</span><span class="dd-end">${x ? `<span class="dd-x" title="Clear" aria-label="Clear"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>` : ""}${CHEVRON}</span>`; };
   const mark = scroll => { [...list.children].forEach((el, i) => el.classList.toggle("act", i === active));
     if (scroll) list.children[active]?.scrollIntoView({block: "nearest"}); };

@@ -69,7 +69,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
 - **Top bar menus:** Leaderboards (`#lbMenu`) and More (`#moreMenu`: Calculator, Timeline); both `.tabmenu`, one script for all.
 - **Calculator** (`#calculator`, `renderCalc`, `calcSum`): without a player, 25 generic maps (01–25, a column per difficulty): a rank gives
-  its points (`mapPts`, any rank), the total and the rank it would give in the chosen campaign (`calcCamp`, `calcPlace`); under the maps
+  its points (`mapPts`, any rank), the total and, once a campaign is chosen (none at first; the field lights up when all 25 are filled), the rank it would give there (`calcCamp`, `calcPlace`); under the maps
   (number, rank field, points at the right edge; no map pictures: the owner found them unclear) `calcBoard` shows that place on the campaign's leaderboard and the points its top places take. With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
   and lists all their campaigns, each opening to its 25 maps, under a card with the totals. There points count as on the site (`M.depth`);
   without a player every rank counts. Players passed on a map drop one rank there and lose its points (`calcPush`), so ranks, the board and its
