@@ -1641,7 +1641,7 @@ def update_far_dates(api, campaigns, map_states, account_ids, mapinfo, tmx):
     """When each time of ranks 101-1000 was driven: state/recdates2.json.gz = {mapUid: {account index: [time ms, unix time]}}
     (unix time 0 = asked, but no date for exactly that time). 150 players a request, at most DATE_REQUESTS a run: the first
     fill (~4,600 requests) is spread over many runs, after that only new and changed times are asked. Order: the running
-    campaign, the surfaces with changed physics, then the rest from the oldest campaign on."""
+    campaign, the surfaces with changed physics, then the rest evenly over the campaigns (every 01, every 02 ...)."""
     if DATE_REQUESTS <= 0:
         return
     path = STATE / "recdates2.json.gz"
@@ -1649,10 +1649,10 @@ def update_far_dates(api, campaigns, map_states, account_ids, mapinfo, tmx):
     seasonal = [c for c in campaigns if c.get("season")]
     current = max(seasonal or campaigns, key=lambda c: c["start"] or 0)
     tags = lambda m: set((tmx or {}).get("maps", {}).get(m["uid"], {}).get("tags", []))
-    maps = [(c, m) for c in campaigns for m in c["maps"]]
-    maps.sort(key=lambda x: 0 if x[0] is current else 1 if CHANGED_TAGS & tags(x[1]) else 2)
+    maps = [(c, m, n) for c in campaigns for n, m in enumerate(c["maps"])]
+    maps.sort(key=lambda x: (0, 0) if x[0] is current else (1, 0) if CHANGED_TAGS & tags(x[1]) else (2, x[2]))
     asked = left = 0
-    for c, m in maps:
+    for _, m, _ in maps:
         uid, map_id = m["uid"], mapinfo.get(m["uid"], {}).get("id")
         st = map_states.get(uid, {})
         if not map_id or not st.get("B", {}).get("e"):
