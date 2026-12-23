@@ -267,12 +267,15 @@
   .cp-list .gs-o { height: 40px; gap: 6px; } .cp-list .flag { margin: 0 6px 0 0; }
   .cs-v { text-align: right; font-variant-numeric: tabular-nums; } .cs-v small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
   .cs-v b { font-size: 20px; font-weight: 600; color: var(--strong); } .cs-pts { min-width: 150px; } .cs-pts b { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
-  .cs-scale { display: flex; flex: 1; justify-content: center; margin: 0; font-variant-numeric: tabular-nums; text-align: center; }
-  .cs-scale div { padding: 0 10px; border-left: 1px solid rgba(var(--ink), .08); } .cs-scale div:first-child { border-left: 0; } .cs-scale span, .cs-scale b { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); font-weight: 500; } .cs-scale b { font-size: 13.5px; font-weight: 600; color: var(--text); }
-  .calcsum:has(.cs-scale) { gap: 20px; } .calcsum:has(.cs-scale) .cs-all { gap: 28px; } .calcsum:has(.cs-scale) .cs-pts { min-width: 0; } .calcsum:has(.cs-scale) .mi-name { margin-right: 0; } .cs-scale.out { display: none; }
-  @media (max-width: 1340px) { .calcsum .cs-scale { display: none; } .calcsum:has(.cs-scale) .mi-name { margin-right: auto; }
-    .cs-scale.out:not([hidden]) { display: flex; margin: 0 0 14px; padding: 9px 0; border-radius: 12px; background: var(--panel); } .cs-scale.out div { flex: 1 1 auto; padding: 0 4px; } }
-  @media (max-width: 480px) { .cs-scale span { font-size: 11px; } .cs-scale b { font-size: 12px; } }
+  .cs-ti { flex: 1; min-width: 0; } .cs-ti p { margin: 5px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+  .calcsum:has(.cs-scale) { flex-wrap: wrap; row-gap: 16px; padding-bottom: 14px; }
+  .cs-scale { display: grid; grid-template-columns: repeat(4, 1fr); font-variant-numeric: tabular-nums; } .calcsum .cs-scale { flex: 0 0 100%; padding-top: 13px; border-top: 1px solid rgba(var(--ink), .07); }
+  .cs-scale div { padding-left: 18px; border-left: 1px solid rgba(var(--ink), .07); } .cs-scale div:first-of-type { padding-left: 0; border-left: 0; } .cs-scale span, .cs-scale b { display: block; line-height: 1.5; } .cs-scale span { font-size: 12.5px; color: var(--muted); } .cs-scale b { font-size: 14px; font-weight: 600; color: var(--text); }
+  .cs-scale.out { display: none; }
+  @media (max-width: 1000px) { .calcsum .cs-scale, .cs-ti p { display: none; } .calcsum:has(.cs-scale) { flex-wrap: nowrap; padding-bottom: 18px; }
+    .cs-scale.out:not([hidden]) { display: grid; row-gap: 12px; margin: 0 0 14px; padding: 14px 18px; border-radius: 12px; background: var(--panel); } .cs-scale.out p { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); } .cs-scale b { font-size: 13px; } .cs-scale div { padding-left: 12px; } }
+  @media (max-width: 640px) { .cs-scale.out { grid-template-columns: 1fr 1fr; } .cs-scale.out div { padding: 0; border: 0; } .calcsum:has(.cs-scale) { padding-bottom: 12px; } }
+  @media (max-width: 480px) { .calcsum .cs-ti { display: none; } }
   /* a column per difficulty: 01-05 under each other, then 06-10 … */
   .calcgrid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-auto-columns: minmax(0, 1fr); gap: 10px; }
   .cc-no { flex: none; display: grid; place-items: center; width: 40px; height: 36px; border-radius: 9px; font-size: 14.5px; font-weight: 700; color: rgb(var(--dc)); background: rgba(var(--dc), .13); font-variant-numeric: tabular-nums; }
@@ -287,7 +290,7 @@
   @media (min-width: 761px) and (max-width: 1200px) { .cc { gap: 6px; padding: 8px; } .cc-no { width: auto; min-width: 19px; height: auto; background: none; font-size: 14px; } .cc input { width: 50px; padding: 0 2px; } .cc-p { font-size: 13.5px; } }
   @media (max-width: 900px) { #calcSum { position: sticky; top: 8px; z-index: 5; } .cc input { font-size: 16px; } }
   @media (max-width: 760px) { .calcgrid { grid-auto-flow: row; grid-template: none; grid-auto-columns: auto; gap: 8px; } }
-  @media (max-width: 385px) { .cs-pts b { font-size: 20px !important; } .cs-scale.out div { padding: 0 2px; } .cs-scale span { font-size: 10px !important; } .cs-scale b { font-size: 11px !important; } .calcsum:has(.cs-scale) .cs-all { gap: 10px; } }
+  @media (max-width: 385px) { .cs-pts b { font-size: 20px !important; } .cs-scale b { font-size: 12px; } .calcsum:has(.cs-scale) .cs-all { gap: 10px; } }
   @media (max-width: 640px) { .calcsum.mapinfo { gap: 18px; padding: 12px 16px; } .calcsum .mi-name { font-size: 17px; } .cs-v { white-space: nowrap; } .cs-v b { font-size: 16px; } .cs-pts { min-width: 0; } .cs-pts b { font-size: 24px; } .cc input { width: 84px; height: 40px; } }
   /* search in the top bar: a round button at its end that opens into a field towards the left, with the results under it */
   .topbar { --gs: 38px; --gr: 6px; }
@@ -2492,8 +2495,9 @@ function calcCell(cell, mi) {
   cell.querySelector(".cc-p").textContent = p ? fmt(pts) : "–"; cell.classList.toggle("has", pts > 0);
   b.innerHTML = p !== w && CALC.p ? `<s>${w ? "#" + fmt(w) : "–"}</s>${calcDiff(d)}` : "";
 }
-// how the points go down with the rank: in the card, on narrow screens under it
-const calcScale = () => [1, 2, 3, 10, 100, 1000, 10000].map(n => `<div><span>#${fmt(n)}</span><b>${fmt(Math.round(mapPts(n)))}</b></div>`).join("");
+// how to use it, and how a rank turns into points (the same as mapPts): in the card, on narrow screens under it
+const CALC_HOW = "Enter a rank on each map and choose a campaign to see where you would place.";
+const calcScale = () => [["1–10", "40,000 ÷ rank"], ["11–100", "20,000 ÷ rank + 1,800"], ["101–1,000", "100,000 ÷ rank + 900"], ["1,001–10,000", "500,000 ÷ rank + 450"]].map(([a, b]) => `<div><span>Rank ${a}</span><b>${b}</b></div>`).join("");
 const calcCells = ks => ks.map((k, j) => { const m = CALC.p && M.maps[k], no = String(j + 1).padStart(2, "0"), dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
   return `<label class="cc" style="--dc:${dc === "black" ? "150, 150, 160" : DIFF[dc]}"><span class="cc-no"${m ? ` data-tip="${esc(m.name)}"` : ""}>${no}</span><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Rank" data-k="${k}" value="${calcNow(k) || ""}" aria-label="Rank on ${m ? esc(m.name) : "map " + no}"><b class="cc-p"></b><span class="cc-d"></span></label>`; }).join("");
 const calcFill = box => box.querySelectorAll(".cc").forEach(el => calcCell(el, +el.querySelector("input").dataset.k));
@@ -2533,9 +2537,9 @@ function renderCalc() {
     calcPlayer(); calcLoad(); ensurePos([]).then(() => { if (!CALC.p || calcBase) renderCalc(); });
   }
   const p = CALC.p;
-  $("calculator").classList.toggle("pl", !!p); $("calcBoard").hidden = $("calcScale").hidden = !!p; $("calcScale").innerHTML = calcScale(); grid.className = p ? "calclist" : "calcgrid";
+  $("calculator").classList.toggle("pl", !!p); $("calcBoard").hidden = $("calcScale").hidden = !!p; $("calcScale").innerHTML = `<p>${CALC_HOW}</p>${calcScale()}`; grid.className = p ? "calclist" : "calcgrid";
   if (!p) {
-    $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="mi-name"><span>Calculator</span></div><div class="cs-scale">${calcScale()}</div><div class="cs-all"></div></div>`;
+    $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="cs-ti"><div class="mi-name"><span>Calculator</span></div><p>${CALC_HOW}</p></div><div class="cs-all"></div><div class="cs-scale">${calcScale()}</div></div>`;
     grid.innerHTML = calcCells(CALC_NOS); calcFill(grid); return calcSum();
   }
   $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="mi-name">${flag(p[2])}<span>${esc(p[1])}</span></div><div class="cs-all"></div></div>`;
