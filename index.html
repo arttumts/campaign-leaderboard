@@ -2618,7 +2618,8 @@ function showTab(tab) {
   if (tab === "status") renderStatus();
 }
 // pages that take the place of the tab content: "camp" (campaign), "pf" (filtered player), "player" (player profile)
-const backLabel = () => `← ${$("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? (SET ? SET[0].toUpperCase() + SET.slice(1) : "Ranking")}`;      // in the other sets the ranking goes by the set's name
+// in the other sets the front page and the ranking go by the set's name (Discovery, Training, Learn)
+const backLabel = () => `← ${SET && ["home", "ranking"].includes(lastTab) ? SET[0].toUpperCase() + SET.slice(1) : $("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? "Ranking"}`;
 // a back button's inside: the ‹ arrow of the previous / next bars, then the label (without the old ← )
 const backHtml = (label = backLabel()) => `<span class="cn-arr">‹</span>${esc(label.replace(/^← /, ""))}`;
 function showPage(kind) {
