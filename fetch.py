@@ -1191,7 +1191,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             save_json(out / "c" / f"{code}m10.json", [bits10(i) for i in ids[:COUNTRY_ROWS]])
         country_meta.append({"code": code, "name": v["name"], "players": len(ids),
                              "points": round(float(total[ids].sum())), "wr": int(stats["wr"][ids].sum()),
-                             "cwins": int(camp_wins[ids].sum())})
+                             "cwins": int(camp_wins[ids].sum()),
+                             "top": [names.get(account_ids[ids[0]]) or account_ids[ids[0]][:8], account_ids[ids[0]].replace("-", "")[:10]]})      # its #1 player
     country_meta.sort(key=lambda c: -c["points"])
     # everyone below the world list, in rank order (TOP_ROWS + 1 on), as [name, country, short id]: the top bar search and
     # links find them here, and their rows are in their country's file, or in nocc.json for players without one
