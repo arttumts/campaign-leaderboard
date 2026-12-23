@@ -262,12 +262,12 @@
   .cl-p > div { min-height: 0; overflow: hidden; } .cl-p .calcgrid { padding: 12px 14px 14px; } .cl-p .cc { --panel: #1b1b1f; }
   .cl-r { display: none !important; } .cl.ch .cl-r { display: flex !important; margin: -8px 10px 8px auto; }
   /* the player field */
-  .cp { position: relative; width: 230px; }
+  .cp { position: relative; width: 270px; }
   .cp input { width: 100%; padding-left: 32px; } .cp input:is(*, :hover, :focus) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 10px center; }
   .cp input::-webkit-search-cancel-button { display: none; }
   .cp-on { display: flex; align-items: center; gap: 9px; width: 100%; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--panel2); color: var(--strong); font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer; }
   .cp-on:hover { background: var(--hover); } .cp-on span { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cp-on .flag { margin: 0; } .cp-on > svg { flex: none; color: var(--muted); } .cp-on:hover > svg { color: var(--strong); }
-  .cp-list { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; min-width: 270px; padding: 6px; border: 1px solid rgba(var(--ink), .1); border-radius: 14px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); }
+  .cp-list { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; padding: 6px; border: 1px solid rgba(var(--ink), .1); border-radius: 14px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); }
   .cp-list .gs-o { height: 40px; gap: 6px; } .cp-list .flag { margin: 0 6px 0 0; }
   .cs-v { text-align: right; font-variant-numeric: tabular-nums; } .cs-v small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
   .cs-v b { font-size: 20px; font-weight: 600; color: var(--strong); } .cs-pts { min-width: 150px; } .cs-pts b { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
@@ -318,12 +318,12 @@
     .gsf { width: calc(100% - 12px); } .gsf input { font-size: 16px !important; } }
   @media (max-width: 430px) { .topbar { --gs: 36px; --gr: 46px; gap: 4px !important; padding-left: 14px !important; } .burger { flex: none; width: 36px !important; height: 36px !important; } }
   @media (max-width: 385px) { .topbar h1 .beta { display: none; } }
-  .gs-list { position: absolute; z-index: 60; top: calc(100% + 8px); right: 0; width: min(432px, 100%); max-height: min(560px, calc(100dvh - 130px)); overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 10px;
+  .gs-list { position: absolute; z-index: 60; top: calc(100% + 8px); right: 6px; width: min(420px, calc(100% - 12px)); max-height: min(560px, calc(100dvh - 130px)); overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 10px;
     border: 1px solid rgba(var(--ink), .1); border-radius: 20px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); scrollbar-width: thin; scrollbar-color: var(--field-line) transparent; }
   .gs-list { opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .16s, transform .16s, visibility 0s .16s; }
   .topbar.gs-on .gs-list { opacity: 1; visibility: visible; transform: none; animation: gsin .22s ease; } .gs-list:empty { display: none; }
   @keyframes gsin { from { opacity: 0; transform: translateY(-6px); } }
-  @media (max-width: 900px) { .gs-list { width: 100%; } }
+  @media (max-width: 900px) { .gs-list { width: calc(100% - 12px); } }
   @media (prefers-reduced-motion: reduce) { .gsf, .gsbtn { transition: none; } .gs-list { animation: none !important; } }
   .gs-h { padding: 10px 10px 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .gs-o { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 10px; border-radius: 9px; cursor: pointer; color: var(--text); font-size: 14.5px; }
