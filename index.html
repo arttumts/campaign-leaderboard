@@ -2375,7 +2375,7 @@ async function calcLoad() {
 const calcWas = k => CALC.p ? calcBase?.get(k) || 0 : 0;
 const calcNow = k => CALC.p ? CALC.e[M.maps[k].uid] ?? calcWas(k) : CALC.g[k] || 0;
 const calcMaps = ci => M.maps.map((m, i) => i).filter(i => M.maps[i].c === ci), CALC_NOS = Array.from({length: 25}, (_, i) => i + 1);
-const calcSetPlayer = p => { CALC.p = p; CALC.e = {}; calcOpen.clear(); calcSave(); calcLoad(); calcPlayer(); renderCalc(); };
+const calcSetPlayer = p => { CALC.p = p; CALC.e = {}; calcOpen.clear(); calcShift.length = 0; calcSave(); calcLoad(); calcPlayer(); renderCalc(); };
 // the player field: a search, or the chosen player with an x
 function calcPlayer() {
   const box = $("calcPl"), p = CALC.p; calcHits = [];
@@ -2405,12 +2405,29 @@ const calcAvgText = a => a < 100 ? (+a.toFixed(1)).toString() : fmt(Math.round(a
 const calcPts = (a, lim = CALC.p ? M.depth : Infinity) => a.reduce((t, p) => t + (p && p <= lim ? mapPts(p) : 0), 0);
 // the place some points give among the site's players; below what top.json holds it isn't known (0)
 const calcPlace = (pts, of) => { if (pts < TOP[TOP.length - 1][R.total]) return 0; let n = 1; for (const r of TOP) if (r !== calcRow && of(r) > pts) n++; return n; };
-const calcCampRank = (ci, pts) => calcPlace(Math.round(pts), r => r[R.camp][ci]);
+// A better rank pushes the players it passes down by one on that map (a worse one lets them up), so their points change too.
+// calcAt = the players of top.json on each map with their ranks; calcShift = each campaign's changes (row -> points)
+let calcAt = null; const calcShift = [];
+function calcRanks() {
+  if (!calcAt && TOP.length && posCache.has(TOP[0])) { calcAt = M.maps.map(() => []);
+    for (const r of TOP) { const b = mapBits(r), ps = posCache.get(r); if (!b || !ps) continue; let k = 0;
+      for (let mi = 0; mi < M.maps.length; mi++) if ((b[mi >> 3] >> (mi & 7)) & 1) { const p = ps[k++]; if (p) calcAt[mi].push([r, p]); } } }
+  return calcAt;
+}
+function calcPush(ci, was, now) {
+  const d = calcShift[ci] = new Map(), at = calcRanks(), v = p => p <= M.depth ? mapPts(p) : 0; if (!at) return;
+  calcMaps(ci).forEach((mi, k) => { const a = was[k] || Infinity, b = now[k] || Infinity; if (a === b) return;
+    for (const [r, p] of at[mi]) { if (r === calcRow) continue;
+      const to = b < a ? p >= b && p < a ? p + 1 : p : p > a && p <= b ? p - 1 : p;
+      if (to !== p) d.set(r, (d.get(r) || 0) + v(to) - v(p)); } });
+}
+const calcCampPts = (r, ci) => Math.round(r[R.camp][ci] + (calcShift[ci]?.get(r) || 0));
+const calcCampRank = (ci, pts) => calcPlace(Math.round(pts), r => calcCampPts(r, ci));
 const calcSt = (k, l, v, d = "") => `<div class="cs-v cs-${k}"><small>${l}${d}</small><b>${v}</b></div>`;
 const calcRk = n => n ? `<span class="${rkc(n)}">#${fmt(n)}</span>` : "–";
 // without a player: the 25 maps' numbers
 function calcSum() {
-  const now = CALC_NOS.map(calcNow), a = calcAvg(now);
+  const now = CALC_NOS.map(calcNow), a = calcAvg(now); calcPush(+$("calcCamp").value, [], now);
   $("calcSum").querySelector(".cs-all").innerHTML = calcSt("avg", "Average rank", a ? calcAvgText(a) : "–") + calcSt("maps", "Maps", `${now.filter(Boolean).length}/25`)
     + calcSt("camp", "Campaign rank", calcRk(calcCampRank(+$("calcCamp").value, calcPts(now, M.depth)))) + calcSt("pts", "Points", fmt(Math.round(calcPts(now))));
   calcBoard(+$("calcCamp").value, Math.round(calcPts(now, M.depth)));
@@ -2420,10 +2437,11 @@ function calcSum() {
 // top places take. A place too low to know: the campaign's first four, then You
 const calcLists = {};
 function calcBoard(ci, pts) {
-  const of = r => r[R.camp][ci], list = calcLists[ci] ??= TOP.filter(r => of(r) >= TOP[TOP.length - 1][R.total]).sort((a, b) => of(b) - of(a));
+  const of = r => calcCampPts(r, ci), base = calcLists[ci] ??= TOP.filter(r => r[R.camp][ci] >= TOP[TOP.length - 1][R.total]).sort((a, b) => b[R.camp][ci] - a[R.camp][ci]);
+  const list = calcShift[ci]?.size ? [...base].sort((a, b) => of(b) - of(a)) : base;
   const place = calcPlace(pts, of), up = place ? list.filter(r => of(r) > pts).length : 0, d = n => (n > 0 ? "+" : n < 0 ? "−" : "") + fmt(Math.abs(n));
   const from = place ? Math.max(0, Math.min(up - 2, list.length - 4)) : 0, near = list.slice(from, from + 4), before = place ? up - from : 4;
-  const row = r => { const n = r[R.cranks][ci] + (place && of(r) < pts ? 1 : 0);
+  const row = r => { const n = list.findIndex(x => of(x) === of(r)) + 1 + (place && of(r) < pts ? 1 : 0);
     return `<button type="button" class="cb-r" data-pid="${esc(r[R.id])}"><span class="cb-n ${rkc(n)}">${fmt(n)}</span><span class="cb-w">${who(r)}</span><span class="cb-p">${fmt(of(r))}</span><span class="cb-d">${d(of(r) - pts)}</span></button>`; };
   const rows = near.map(row); rows.splice(before, 0, `<div class="cb-r me"><span class="cb-n">${place ? fmt(place) : "–"}</span><span class="cb-w">You</span><span class="cb-p">${fmt(pts)}</span><span class="cb-d"></span></div>`);
   // six goals: the nearest place already reached and the next round one behind it (TOP 10 / 100 / 1,000), and above them the
@@ -2438,8 +2456,8 @@ function calcBoard(ci, pts) {
 // a player's campaign: maps in the top 1,000, points and campaign rank, theirs now and with the changes
 function calcCampOf(ci) {
   const maps = calcMaps(ci), was = maps.map(calcWas), now = maps.map(calcNow), n = a => a.filter(p => p && p <= M.depth).length;
-  const same = was.every((p, k) => p === now[k]), p0 = calcRow ? calcRow[R.camp][ci] || 0 : 0, p1 = same ? p0 : Math.round(calcPts(now)), r0 = calcRow?.[R.cranks]?.[ci] || 0;
-  return {same, of: maps.length, n0: n(was), n1: n(now), p0, p1, r0, r1: p1 === p0 ? r0 : p1 ? calcCampRank(ci, p1) : 0, raw: same ? 0 : calcPts(now) - calcPts(was)};
+  const same = was.every((p, k) => p === now[k]), p0 = calcRow ? calcRow[R.camp][ci] || 0 : 0, p1 = same ? p0 : Math.round(calcPts(now)), r0 = calcRow?.[R.cranks]?.[ci] || 0; calcPush(ci, was, now);
+  return {same, of: maps.length, n0: n(was), n1: n(now), p0, p1, r0, r1: same ? r0 : p1 ? calcCampRank(ci, p1) : 0, raw: same ? 0 : calcPts(now) - calcPts(was)};
 }
 let calcCs = [];
 // the player's list in the order of a heading: newest campaign, most maps, best rank or most points first; clicked again, the other way round.
@@ -2454,7 +2472,8 @@ function calcOrder() {
 // the player's card: everything summed up
 function calcPlSum() {
   const box = $("calcSum").querySelector(".cs-all"), cs = calcCs, sum = f => cs.reduce((t, c) => t + f(c), 0), avg = k => { const x = cs.map(c => c[k]).filter(Boolean); return x.length ? x.reduce((t, v) => t + v, 0) / x.length : 0; };
-  const t0 = calcRow?.[R.total] || 0, t1 = Math.round(t0 + sum(c => c.raw)), a0 = calcRow?.[R.rank] || 0, a1 = t1 === t0 ? a0 : calcPlace(t1, r => r[R.total]);
+  const t0 = calcRow?.[R.total] || 0, t1 = Math.round(t0 + sum(c => c.raw)), a0 = calcRow?.[R.rank] || 0, shift = new Map(); calcShift.forEach(d => d.forEach((v, r) => shift.set(r, (shift.get(r) || 0) + v)));
+  const a1 = cs.every(c => c.same) ? a0 : calcPlace(t1, r => Math.round(r[R.total] + (shift.get(r) || 0)));
   // an unknown campaign rank (few points) leaves the average out of step: no change shown then
   const c0 = avg("r0"), c1 = avg("r1"), known = cs.every(c => c.r1 || !c.p1), n0 = sum(c => c.n0), n1 = sum(c => c.n1);
   // the last three stand above the list's columns
@@ -2511,7 +2530,7 @@ function renderCalc() {
     const last = M.campaigns.findIndex(c => c.id === CALC.c); if (last >= 0) sel.value = last;
     fancySelect(sel, {clear: false});
     sel.addEventListener("input", () => { CALC.c = M.campaigns[+sel.value].id; calcSave(); calcSum(); });
-    calcPlayer(); calcLoad();
+    calcPlayer(); calcLoad(); ensurePos([]).then(() => { if (!CALC.p || calcBase) renderCalc(); });
   }
   const p = CALC.p;
   $("calculator").classList.toggle("pl", !!p); $("calcBoard").hidden = $("calcScale").hidden = !!p; $("calcScale").innerHTML = calcScale(); grid.className = p ? "calclist" : "calcgrid";

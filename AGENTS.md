@@ -72,7 +72,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   its points (`mapPts`, any rank), the total and the rank it would give in the chosen campaign (`calcCamp`, `calcPlace`); under the maps
   (number, rank field, points at the right edge; no map pictures: the owner found them unclear) `calcBoard` shows that place on the campaign's leaderboard and the points its top places take. With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
   and lists all their campaigns, each opening to its 25 maps, under a card with the totals. There points count as on the site (`M.depth`);
-  without a player every rank counts. Kept in the browser (`localStorage` "calc"). The preview has no `rk/`.
+  without a player every rank counts. Players passed on a map drop one rank there and lose its points (`calcPush`), so ranks, the board and its
+  goals use everyone's changed points. Kept in the browser (`localStorage` "calc"). The preview has no `rk/`.
 - **Search in the top bar** (`#gsBtn`, `#gs`, `gs*` functions; also "/" and Ctrl+K). A round button that opens into a field towards the left, the
   results under it (not a window in the middle: the owner's choice). It finds every player of the open ranking (those below the 10,000 of `top.json`
   come from `players.json`; `openFar` fetches their row from the country's file or `nocc.json`), players with ranks 1,001–10,000 only
