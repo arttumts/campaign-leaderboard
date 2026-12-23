@@ -274,11 +274,10 @@
   .calc-l { position: relative; display: flex; align-items: center; gap: 8px; }
   .calc-q { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--panel2); color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: color .15s, background .15s; }
   .calc-q:hover, .calc-l.open .calc-q { background: var(--hover); color: var(--strong); } .calc-q:focus-visible { border-radius: 50%; outline: 2px solid var(--accent); outline-offset: 2px; } .calc-q.pin { box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .calc-how { position: absolute; z-index: 25; top: calc(100% + 8px); left: 0; width: 820px; box-sizing: border-box; padding: 15px 18px; border: 1px solid rgba(var(--ink), .1); border-radius: 14px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); font-size: 14px; line-height: 1.45;
+  .calc-how { position: absolute; z-index: 25; top: calc(100% + 8px); left: 0; width: 328px; box-sizing: border-box; padding: 15px 18px; border: 1px solid rgba(var(--ink), .1); border-radius: 14px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); font-size: 14px; line-height: 1.45;
     opacity: 0; visibility: hidden; transform: translateY(-5px); transition: opacity .15s, transform .15s, visibility 0s .15s; } .calc-l.open .calc-how { opacity: 1; visibility: visible; transform: none; transition: opacity .15s, transform .15s; }
-  .calc-how p { margin: 0 0 12px; color: var(--text); } .ch-f { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 12px 18px; padding-top: 11px; border-top: 1px solid rgba(var(--ink), .08); font-variant-numeric: tabular-nums; }
-  .ch-f span, .ch-f b { display: block; } .ch-f span { font-size: 12.5px; color: var(--muted); } .ch-f b { font-weight: 600; color: var(--strong); }
-  @media (max-width: 900px) { .calc-how { width: calc(100vw - 48px); } } @media (max-width: 640px) { .calc-how { width: calc(100vw - 32px); } .ch-f { grid-template-columns: 1fr 1fr; justify-content: stretch; } .ch-f b { font-size: 13px; } }
+  .calc-how p { margin: 0 0 8px; color: var(--text); } .ch-f { display: grid; gap: 7px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(var(--ink), .08); font-variant-numeric: tabular-nums; }
+  .ch-f div { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; } .ch-f span { color: var(--muted); } .ch-f b { font-weight: 600; color: var(--strong); }
   /* a column per difficulty: 01-05 under each other, then 06-10 … */
   .calcgrid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-auto-columns: minmax(0, 1fr); gap: 10px; }
   .cc-no { flex: none; display: grid; place-items: center; width: 40px; height: 36px; border-radius: 9px; font-size: 14.5px; font-weight: 700; color: rgb(var(--dc)); background: rgba(var(--dc), .13); font-variant-numeric: tabular-nums; }
@@ -2386,22 +2385,23 @@ const calcSetPlayer = p => { CALC.p = p; CALC.e = {}; calcOpen.clear(); calcShif
 function calcPlayer() {
   const box = $("calcPl"), p = CALC.p; calcHits = [];
   box.innerHTML = p ? `<button type="button" class="cp-on" aria-label="Remove ${esc(p[1])}">${flag(p[2])}<span>${esc(p[1])}</span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`
-    : `<input type="search" id="calcQ" placeholder="Select a player" aria-label="Select a player" autocomplete="off" spellcheck="false"><div class="cp-list" id="calcList" hidden></div>`;
+    : `<input type="search" id="calcQ" placeholder="Select player" aria-label="Select player" autocomplete="off" spellcheck="false"><div class="cp-list" id="calcList" hidden></div>`;
   if (p) { box.querySelector("button").onclick = () => { calcSetPlayer(null); $("calcQ").focus(); }; return; }
   const q = $("calcQ"), list = $("calcList");
-  q.onfocus = () => { loadFar().then(calcFind); calcFind(); }; q.onblur = () => { list.hidden = true; };
-  q.oninput = () => { calcAct = 0; calcFind(); };
+  q.onfocus = () => { calcAct = q.value.trim() ? 0 : -1; loadFar().then(calcFind); calcFind(); }; q.onclick = calcFind; q.onblur = () => { list.hidden = true; };
+  q.oninput = () => { calcAct = q.value.trim() ? 0 : -1; calcFind(); };
   q.onkeydown = e => { const n = calcHits.length;
-    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) { e.preventDefault(); calcAct = (calcAct + (e.key === "ArrowDown" ? 1 : n - 1)) % n; calcFind(); }
-    else if (e.key === "Enter" && n) { e.preventDefault(); pick(calcAct); } else if (e.key === "Escape") { e.preventDefault(); q.value = ""; calcFind(); } };
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) { e.preventDefault(); calcAct = e.key === "ArrowDown" ? (calcAct + 1) % n : calcAct > 0 ? calcAct - 1 : n - 1; calcFind(); }
+    else if (e.key === "Enter" && n) { e.preventDefault(); pick(calcAct); } else if (e.key === "Escape") { e.preventDefault(); if (!q.value) { list.hidden = true; return; } q.value = ""; calcAct = -1; calcFind(); } };
   const pick = i => { const r = calcHits[i]; if (r) calcSetPlayer([r[R.id], r[R.name], r[R.code] || ""]); };
   list.onmousedown = e => e.preventDefault();
   list.onclick = e => { const o = e.target.closest(".gs-o"); if (o) pick(+o.dataset.i); };
 }
+// the players under the field: the top 3 until something is typed
 function calcFind() {
   const q = $("calcQ"), list = $("calcList"); if (!q || !list) return;
-  calcHits = gsPlayers(q.value).slice(0, 7).map(x => x[1]); calcAct = Math.min(calcAct, Math.max(0, calcHits.length - 1));
-  list.hidden = !q.value.trim() || document.activeElement !== q;
+  calcHits = q.value.trim() ? gsPlayers(q.value).slice(0, 7).map(x => x[1]) : TOP.slice(0, 3); calcAct = Math.min(calcAct, Math.max(0, calcHits.length - 1));
+  list.hidden = document.activeElement !== q || !q.value.trim() && !calcHits.length;
   list.innerHTML = calcHits.map((r, i) => `<div class="gs-o${i === calcAct ? " act" : ""}" data-i="${i}">${flag(r[R.code])}<span class="gs-n">${esc(r[R.name])}</span><span class="gs-r">${r[R.rank] ? "#" + fmt(r[R.rank]) : ""}</span></div>`).join("") || `<div class="gs-none">No results</div>`;
 }
 // what changed: green when it is better (more points, a smaller rank)
@@ -2503,15 +2503,16 @@ function calcCell(cell, mi) {
   b.innerHTML = p !== w && CALC.p ? `<s>${w ? "#" + fmt(w) : "–"}</s>${calcDiff(d)}` : "";
 }
 // the ? button: how to use it, and how a rank turns into points (the same as mapPts). With a mouse it opens on hover and a click keeps it
-// open (also while ranks are typed); a touch opens and closes it. Escape closes it
+// open; a touch opens it. A click anywhere else, on the button again or Escape closes it
 function calcHow() {
   const q = $("calcQm"), box = $("calcHow"), wrap = q.parentElement; let pin = false, t = 0;
-  box.innerHTML = `<p>Enter a rank on each map and select a campaign to see where you would place. Or select a player to change their ranks.</p><div class="ch-f">${
+  box.innerHTML = `<p>Enter your ranks and select a campaign to see where you would place.</p><p>Or select a player and change their ranks.</p><div class="ch-f">${
     [["1–10", "40,000 / rank"], ["11–100", "20,000 / rank + 1,800"], ["101–1,000", "100,000 / rank + 900"], ["1,001–10,000", "500,000 / rank + 450"]].map(([a, b]) => `<div><span>Rank ${a}</span><b>${b}</b></div>`).join("")}</div>`;
   const show = on => { clearTimeout(t); wrap.classList.toggle("open", on); q.setAttribute("aria-expanded", String(on)); if (!on) pin = false; q.classList.toggle("pin", pin); };
   q.onclick = () => { pin = !pin; show(pin); };
   if (matchMedia("(hover: hover)").matches) [q, box].forEach(el => { el.addEventListener("mouseenter", () => show(true));
     el.addEventListener("mouseleave", () => { t = setTimeout(() => pin || show(false), 160); }); });
+  document.addEventListener("pointerdown", e => { if (wrap.classList.contains("open") && !q.contains(e.target) && !box.contains(e.target)) show(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && wrap.classList.contains("open")) show(false); });
 }
 const calcCells = ks => ks.map((k, j) => { const m = CALC.p && M.maps[k], no = String(j + 1).padStart(2, "0"), dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
@@ -2546,7 +2547,7 @@ function renderCalc() {
       if (e.target.closest(".cl-h")) calcToggle(el, !el.classList.contains("open"));
       else if (e.target.closest(".cl-r")) { const ci = +el.dataset.ci; calcMaps(ci).forEach(mi => { delete CALC.e[M.maps[mi].uid]; }); calcSave(); calcToggle(el, true); calcLine(ci); calcPlSum(); } });
     const sel = $("calcCamp");
-    sel.innerHTML = `<option value="">Select a campaign</option>` + M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
+    sel.innerHTML = `<option value="">Select campaign</option>` + M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
     const last = M.campaigns.findIndex(c => c.id === CALC.c); if (last >= 0) sel.value = last;
     fancySelect(sel);
     sel.addEventListener("input", () => { if (sel.value === "") delete CALC.c; else CALC.c = M.campaigns[+sel.value].id; calcSave(); calcSum(); });
