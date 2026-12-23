@@ -2387,7 +2387,7 @@ const calcSetPlayer = p => { CALC.p = p; CALC.e = {}; calcOpen.clear(); calcShif
 function calcPlayer() {
   const box = $("calcPl"), p = CALC.p; calcHits = [];
   box.innerHTML = p ? `<button type="button" class="cp-on" aria-label="Remove ${esc(p[1])}">${flag(p[2])}<span>${esc(p[1])}</span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`
-    : `<input type="search" id="calcQ" placeholder="Choose a player" aria-label="Choose a player" autocomplete="off" spellcheck="false"><div class="cp-list" id="calcList" hidden></div>`;
+    : `<input type="search" id="calcQ" placeholder="Select a player" aria-label="Select a player" autocomplete="off" spellcheck="false"><div class="cp-list" id="calcList" hidden></div>`;
   if (p) { box.querySelector("button").onclick = () => { calcSetPlayer(null); $("calcQ").focus(); }; return; }
   const q = $("calcQ"), list = $("calcList");
   q.onfocus = () => { loadFar().then(calcFind); calcFind(); }; q.onblur = () => { list.hidden = true; };
@@ -2439,7 +2439,7 @@ function calcSum() {
   const ask = ci < 0 && n === 25; sel.nextElementSibling.classList.toggle("ask", ask); $("calcBoard").hidden = ci < 0;
   if (ci >= 0) calcPush(ci, [], now);
   $("calcSum").querySelector(".cs-all").innerHTML = calcSt("avg", "Average rank", a ? calcAvgText(a) : "–") + calcSt("maps", "Maps", `${n}/25`)
-    + (ci >= 0 ? calcSt("camp", "Campaign rank", calcRk(calcCampRank(ci, calcPts(now, M.depth)))) : ask ? calcSt("camp cs-ask", "Campaign rank", `<button type="button">Choose</button>`) : "") + calcSt("pts", "Points", fmt(Math.round(calcPts(now))));
+    + (ci >= 0 ? calcSt("camp", "Campaign rank", calcRk(calcCampRank(ci, calcPts(now, M.depth)))) : ask ? calcSt("camp cs-ask", "Campaign rank", `<button type="button">Select</button>`) : "") + calcSt("pts", "Points", fmt(Math.round(calcPts(now))));
   if (ask) $("calcSum").querySelector(".cs-ask button").onclick = e => { e.stopPropagation(); scrollTo({top: 0}); sel.nextElementSibling.querySelector(".dd-btn").click(); };
   if (ci >= 0) calcBoard(ci, Math.round(calcPts(now, M.depth)));
   syncResets();
@@ -2504,7 +2504,7 @@ function calcCell(cell, mi) {
   b.innerHTML = p !== w && CALC.p ? `<s>${w ? "#" + fmt(w) : "–"}</s>${calcDiff(d)}` : "";
 }
 // how to use it, and how a rank turns into points (the same as mapPts): in the card, on narrow screens under it
-const CALC_HOW = "Enter a rank on each map and choose a campaign to see where you would place.";
+const CALC_HOW = "Enter a rank on each map and select a campaign to see where you would place.";
 const calcScale = () => [["1–10", "40,000 / rank"], ["11–100", "20,000 / rank + 1,800"], ["101–1,000", "100,000 / rank + 900"], ["1,001–10,000", "500,000 / rank + 450"]].map(([a, b]) => `<div><span>Rank ${a}</span><b>${b}</b></div>`).join("");
 const calcCells = ks => ks.map((k, j) => { const m = CALC.p && M.maps[k], no = String(j + 1).padStart(2, "0"), dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
   return `<label class="cc" style="--dc:${dc === "black" ? "150, 150, 160" : DIFF[dc]}"><span class="cc-no"${m ? ` data-tip="${esc(m.name)}"` : ""}>${no}</span><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Rank" data-k="${k}" value="${calcNow(k) || ""}" aria-label="Rank on ${m ? esc(m.name) : "map " + no}"><b class="cc-p"></b><span class="cc-d"></span></label>`; }).join("");
@@ -2538,7 +2538,7 @@ function renderCalc() {
       if (e.target.closest(".cl-h")) calcToggle(el, !el.classList.contains("open"));
       else if (e.target.closest(".cl-r")) { const ci = +el.dataset.ci; calcMaps(ci).forEach(mi => { delete CALC.e[M.maps[mi].uid]; }); calcSave(); calcToggle(el, true); calcLine(ci); calcPlSum(); } });
     const sel = $("calcCamp");
-    sel.innerHTML = `<option value="">Choose a campaign</option>` + M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
+    sel.innerHTML = `<option value="">Select a campaign</option>` + M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
     const last = M.campaigns.findIndex(c => c.id === CALC.c); if (last >= 0) sel.value = last;
     fancySelect(sel);
     sel.addEventListener("input", () => { if (sel.value === "") delete CALC.c; else CALC.c = M.campaigns[+sel.value].id; calcSave(); calcSum(); });
