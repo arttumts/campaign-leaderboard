@@ -1137,7 +1137,8 @@
   .st-q { position: absolute; right: 0; top: 0; width: 16px; height: 16px; color: var(--muted); cursor: help; outline: none; }
   .st-q svg { width: 16px; height: 16px; display: block; }
   .st-q:hover, .st-q:focus-visible { color: var(--text); }
-  .statfull { table-layout: fixed; } .statfull .c-n { width: 60px; } .statfull .c-v { width: 190px; }
+  .statfull { table-layout: fixed; } .statfull .c-n { width: 60px; } .statfull .c-v { width: 190px; } .statfull .c-x { width: 130px; }
+  @media (max-width: 640px) { .statfull .c-n { width: 44px; } .statfull .c-x { width: 92px; } .statfull .c-x + .c-v { width: 96px; } }
   .backlink { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; margin: 0 0 14px; border: 0; border-radius: 999px;
     background: var(--panel2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
   .backlink:hover { background: rgba(var(--ink), .08); color: var(--strong); }
@@ -5104,7 +5105,7 @@ function renderStats() {
   const nCamp = r => r[R.camp].filter(x => x > 0).length;
   const consNeed = Math.ceil(M.campaigns.length * .75);   // Most consistent: campaigns a player must have played
   const tot = rows.map(styleTotals);
-  // id, title, subtitle, value column name, items [{r, v (shown value), x (extra text after the name)}]
+  // id, title, subtitle, value column name, items [{r, v (shown value), x (extra text after the name), c (one more column, only on the opened page; its heading is ccol)}]
   STATS = [
     {id: "wr", title: "Most world records", col: "WRs", items: top("wr").map(r => ({r, v: r[R.wr]}))},
     {id: "t10", title: "Most top 10 times", col: "Top 10", items: top("t10").map(r => ({r, v: r[R.t10]}))},
@@ -5112,10 +5113,10 @@ function renderStats() {
     {id: "completion", title: "Highest completion", info: `Maps with a top ${fmt(M.depth)} time\nOut of|${fmt(M.maps.length)}`, col: "Completion", items: top("maps").map(r => ({r, v: `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`}))},
     // players with points in at least 75% of the campaigns, ranked by their average campaign rank over those they played
     {id: "consistent", title: "Most consistent",
-     info: `Average campaign rank\nMinimum|${consNeed} of ${M.campaigns.length} campaigns`, col: "Avg campaign rank",
+     info: `Average campaign rank\nMinimum|${consNeed} of ${M.campaigns.length} campaigns`, col: "Avg rank", ccol: "Campaigns",
      items: rows.filter(r => nCamp(r) >= consNeed && r[R.cranks]).map(r => ({r, w: r[R.cranks].reduce((t, v) => t + (v || 0), 0) / r[R.cranks].filter(Boolean).length, k: nCamp(r)}))
        .sort((a, b) => a.w - b.w || b.k - a.k).slice(0, N)
-       .map(x => ({r: x.r, v: x.w < 100 ? x.w.toFixed(1) : fmt(Math.round(x.w)), x: x.k < M.campaigns.length ? `${x.k}/${M.campaigns.length}` : ""}))},
+       .map(x => ({r: x.r, v: x.w < 100 ? x.w.toFixed(1) : fmt(Math.round(x.w)), c: `${x.k}/${M.campaigns.length}`}))},
     {id: "single", title: "Best single campaigns", col: "Points",
      items: rows.flatMap(r => r[R.camp].map((v, i) => ({r, v, i}))).sort((a, b) => b.v - a.v).slice(0, N)
        .map(x => ({r: x.r, v: fmt(x.v), x: esc(M.campaigns[x.i].name)}))},
@@ -5196,9 +5197,9 @@ function openStat(id, push = true) {
   const B = $("campBody");
   B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><h2>${st.title}</h2>
     <div class="muted" style="margin-bottom:6px">${[st.sub, $("statsNote").textContent.replace(/^Stats for /, "").replace(/\.$/, "")].filter(Boolean).map(esc).join(" · ")}</div>
-    <div class="wrap"><table class="ptable statfull"><colgroup><col class="c-n"><col><col class="c-v"></colgroup>
-    <thead><tr><th class="num">#</th><th>Player</th><th class="num">${st.col}</th></tr></thead><tbody>${st.items.map((it, i) =>
-      `<tr class="click" data-i="${i}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td>${who(it.r)}${it.x ? ` <span class="muted">· ${it.x}</span>` : ""}</td>
+    <div class="wrap"><table class="ptable statfull"><colgroup><col class="c-n"><col>${st.ccol ? `<col class="c-x">` : ""}<col class="c-v"></colgroup>
+    <thead><tr><th class="num">#</th><th>Player</th>${st.ccol ? `<th class="num">${st.ccol}</th>` : ""}<th class="num">${st.col}</th></tr></thead><tbody>${st.items.map((it, i) =>
+      `<tr class="click" data-i="${i}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td>${who(it.r)}${it.x ? ` <span class="muted">· ${it.x}</span>` : ""}</td>${st.ccol ? `<td class="num">${it.c}</td>` : ""}
        <td class="num ${i < 3 ? "r" + (i + 1) : ""}">${it.v}</td></tr>`).join("")}</tbody></table></div>`;
   B.querySelector(".backlink").onclick = goBackToTab;
   B.querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = () => openPlayer(st.items[+tr.dataset.i].r));

@@ -142,6 +142,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   to turn a time into a rough rank, plus the top 10,000 players' missing times (~43,000 requests). Ranks come out too good, since
   players without any top 10,000 rank are unknown; mark such points as estimates.
 - **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
+- **To work on next (owner, 23.12.2026):** the pages that open from the Stats cards (`openStat`, `#stat=…`): develop them further. So far a plain top 100 table;
+  "Most consistent" has a Campaigns column there (22/26), which the card itself doesn't show.
 - **Planned feature:** show on campaign pages the points needed for the top 100 (the cutoff), or similar.
 - **Planned feature (22.12.2026, no work yet):** hand-kept map tags: "cut" for maps with a shortcut, maybe a separate "trick" for maps
   with a harder trick that may not count as a cut, and maybe a tag for maps where a top 1000 time is no longer
