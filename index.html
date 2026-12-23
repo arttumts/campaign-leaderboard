@@ -2388,20 +2388,19 @@ function calcPlayer() {
     : `<input type="search" id="calcQ" placeholder="Select player" aria-label="Select player" autocomplete="off" spellcheck="false"><div class="cp-list" id="calcList" hidden></div>`;
   if (p) { box.querySelector("button").onclick = () => { calcSetPlayer(null); $("calcQ").focus(); }; return; }
   const q = $("calcQ"), list = $("calcList");
-  q.onfocus = () => { calcAct = q.value.trim() ? 0 : -1; loadFar().then(calcFind); calcFind(); }; q.onclick = calcFind; q.onblur = () => { list.hidden = true; };
-  q.oninput = () => { calcAct = q.value.trim() ? 0 : -1; calcFind(); };
+  q.onfocus = () => { loadFar().then(calcFind); calcFind(); }; q.onblur = () => { list.hidden = true; };
+  q.oninput = () => { calcAct = 0; calcFind(); };
   q.onkeydown = e => { const n = calcHits.length;
     if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) { e.preventDefault(); calcAct = e.key === "ArrowDown" ? (calcAct + 1) % n : calcAct > 0 ? calcAct - 1 : n - 1; calcFind(); }
-    else if (e.key === "Enter" && n) { e.preventDefault(); pick(calcAct); } else if (e.key === "Escape") { e.preventDefault(); if (!q.value) { list.hidden = true; return; } q.value = ""; calcAct = -1; calcFind(); } };
+    else if (e.key === "Enter" && n) { e.preventDefault(); pick(calcAct); } else if (e.key === "Escape") { e.preventDefault(); q.value = ""; calcFind(); } };
   const pick = i => { const r = calcHits[i]; if (r) calcSetPlayer([r[R.id], r[R.name], r[R.code] || ""]); };
   list.onmousedown = e => e.preventDefault();
   list.onclick = e => { const o = e.target.closest(".gs-o"); if (o) pick(+o.dataset.i); };
 }
-// the players under the field: the top 3 until something is typed
 function calcFind() {
   const q = $("calcQ"), list = $("calcList"); if (!q || !list) return;
-  calcHits = q.value.trim() ? gsPlayers(q.value).slice(0, 7).map(x => x[1]) : TOP.slice(0, 3); calcAct = Math.min(calcAct, Math.max(0, calcHits.length - 1));
-  list.hidden = document.activeElement !== q || !q.value.trim() && !calcHits.length;
+  calcHits = gsPlayers(q.value).slice(0, 7).map(x => x[1]); calcAct = Math.min(calcAct, Math.max(0, calcHits.length - 1));
+  list.hidden = !q.value.trim() || document.activeElement !== q;
   list.innerHTML = calcHits.map((r, i) => `<div class="gs-o${i === calcAct ? " act" : ""}" data-i="${i}">${flag(r[R.code])}<span class="gs-n">${esc(r[R.name])}</span><span class="gs-r">${r[R.rank] ? "#" + fmt(r[R.rank]) : ""}</span></div>`).join("") || `<div class="gs-none">No results</div>`;
 }
 // what changed: green when it is better (more points, a smaller rank)

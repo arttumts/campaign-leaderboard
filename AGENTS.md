@@ -74,7 +74,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   and lists all their campaigns, each opening to its 25 maps, under a card with the totals. There points count as on the site (`M.depth`);
   without a player every rank counts. Players passed on a map drop one rank there and lose its points (`calcPush`), so ranks, the board and its
   goals use everyone's changed points. The ? beside Home (`calcHow`) holds the instructions and the points formulas (a click anywhere else closes it).
-  The empty player field lists the top 3 when clicked. Kept in the browser (`localStorage` "calc"). The preview has no `rk/`.
+  The empty player field shows no list (a top 3 there was tried and dropped). Kept in the browser (`localStorage` "calc"). The preview has no `rk/`.
 - **Search in the top bar** (`#gsBtn`, `#gs`, `gs*` functions; also "/" and Ctrl+K). A round button that opens into a field towards the left, the
   results under it (not a window in the middle: the owner's choice). It finds every player of the open ranking (those below the 10,000 of `top.json`
   come from `players.json`; `openFar` fetches their row from the country's file or `nocc.json`), players with ranks 1,001–10,000 only
