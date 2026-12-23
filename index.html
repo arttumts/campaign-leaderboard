@@ -3693,6 +3693,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
   // there is a pre-launch date, so it uses the game's launch, 1 July 2020
   const cs = M.campaigns[m.c]?.start, wr = list[0], wrWho = wr ? P[wr[2]] : null;
   const up = campStart(m.c) || upDate(m.up);
+  const t100 = list.length && list[list.length - 1][0] >= 100 ? list.findLast(e => e[0] <= 100) : null;      // the time the top 100 needs
   const holder = wrWho ? `${flag(wrWho[1])}${nameLink(wrWho[0])}` : m.wrName ? `${flag(m.wrCode)}${nameLink(m.wrName)}` : dash;
   const players = m.pc ? fmt(m.pc) : m.n >= 990 ? "1,000+" : fmt(m.n);     // the exact count arrives with the nightly update
   const medal = (label, t, img) => t ? `<span class="mi-medal"><img src="img/medals/${img}.png" alt="${label}">${fmtTime(t)}</span>` : "";
@@ -3706,8 +3707,9 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
       <div class="mi-kicker d-${dc}" style="--dc:${dcRgb(m, dc)}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
       <h3 class="mi-name">${esc(m.name)}</h3>
       <div class="mi-stats">
-        <div><small>World record</small><b class="r1">${wr ? fmtTime(wr[1]) : m.wrTime ? fmtTime(m.wrTime) : dash}</b></div>
         <div><small>WR holder</small><b>${holder}</b></div>
+        <div><small>World record</small><b class="r1">${wr ? fmtTime(wr[1]) : m.wrTime ? fmtTime(m.wrTime) : dash}</b></div>
+        ${t100 ? `<div><small>TOP 100 cutoff</small><b>${fmtTime(t100[1])}</b></div>` : ""}
         <div><small>Released</small><b>${up ? (() => { const ago = timeAgo(up.getTime() / 1000), date = up.toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short"}).replace(" at ", ", ");   // the visitor's own time zone
           return relBtn(up); })() : dash}</b></div>
         <div><small>Last update</small><b>${upd ? `<span data-tip="${esc(new Date(upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(upd)}</span>` : dash}</b></div>
