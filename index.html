@@ -267,22 +267,28 @@
   .cp-list .gs-o { height: 40px; gap: 6px; } .cp-list .flag { margin: 0 6px 0 0; }
   .cs-v { text-align: right; font-variant-numeric: tabular-nums; } .cs-v small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 500; color: var(--muted); }
   .cs-v b { font-size: 20px; font-weight: 600; color: var(--strong); } .cs-pts { min-width: 150px; } .cs-pts b { font-size: 34px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+  .cs-scale { display: flex; flex: 1; justify-content: center; margin: 0; font-variant-numeric: tabular-nums; text-align: center; }
+  .cs-scale div { padding: 0 10px; border-left: 1px solid rgba(var(--ink), .08); } .cs-scale div:first-child { border-left: 0; } .cs-scale span, .cs-scale b { display: block; font-size: 12px; line-height: 1.5; color: var(--muted); font-weight: 500; } .cs-scale b { font-size: 13.5px; font-weight: 600; color: var(--text); }
+  .calcsum:has(.cs-scale) { gap: 20px; } .calcsum:has(.cs-scale) .cs-all { gap: 28px; } .calcsum:has(.cs-scale) .cs-pts { min-width: 0; } .calcsum:has(.cs-scale) .mi-name { margin-right: 0; } .cs-scale.out { display: none; }
+  @media (max-width: 1340px) { .calcsum .cs-scale { display: none; } .calcsum:has(.cs-scale) .mi-name { margin-right: auto; }
+    .cs-scale.out:not([hidden]) { display: flex; margin: 0 0 14px; padding: 9px 0; border-radius: 12px; background: var(--panel); } .cs-scale.out div { flex: 1 1 auto; padding: 0 4px; } }
+  @media (max-width: 480px) { .cs-scale span { font-size: 11px; } .cs-scale b { font-size: 12px; } }
   /* a column per difficulty: 01-05 under each other, then 06-10 … */
   .calcgrid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-auto-columns: minmax(0, 1fr); gap: 10px; }
-  .cc-no { flex: none; display: grid; place-items: center; width: 40px; height: 36px; border-radius: 9px; font-size: 14.5px; font-weight: 700; color: rgb(var(--dc)); background: rgba(var(--dc), .13); font-variant-numeric: tabular-nums; } .cc-no + .cc-t .cc-n { display: none; }
+  .cc-no { flex: none; display: grid; place-items: center; width: 40px; height: 36px; border-radius: 9px; font-size: 14.5px; font-weight: 700; color: rgb(var(--dc)); background: rgba(var(--dc), .13); font-variant-numeric: tabular-nums; }
   .cc { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; cursor: text; border: 1px solid transparent;
     background: linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, rgba(var(--dc), .55), rgba(var(--dc), .1) 45%, rgba(var(--ink), .04)) border-box; }
   .cc:focus-within { background: linear-gradient(var(--panel2), var(--panel2)) padding-box, linear-gradient(135deg, rgba(var(--dc), .9), rgba(var(--dc), .4)) border-box; }
-  .cc .mthumb { flex: none; width: 52px; height: 32px; margin: 0; border-radius: 6px; object-fit: cover; }
-  .cc-t { flex: 1; min-width: 0; } .cc-n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); }
-  .cc-p { display: block; font-size: 15px; font-weight: 600; color: var(--idle); font-variant-numeric: tabular-nums; } .cc.has .cc-p { color: var(--strong); }
-  .cc input { width: 62px; height: 36px; padding: 0 8px; box-sizing: border-box; text-align: center; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; border-radius: 9px; }
+  .cc-p { flex: 1; text-align: right; font-size: 17px; font-weight: 700; color: var(--idle); font-variant-numeric: tabular-nums; } .cc.has .cc-p { color: var(--strong); }
+  .cc input { width: 64px; height: 36px; padding: 0 3px; box-sizing: border-box; text-align: center; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; border-radius: 9px; }
   @media (max-width: 760px) { #calculator .tools > .dd, #calculator .cp { grid-column: 1 / -1; width: 100%; } #calculator .resetbtn { justify-self: end; width: auto; } }
   .calcsum :is(small, .mi-name) { white-space: nowrap; } @media (max-width: 900px) { .cs-all { gap: 26px; } .pl .cs-avg { display: none; } .pl :is(.cs-maps, .cs-tot) { width: 110px; } .pl .cs-pts { width: 150px; } .pl .cs-pts b { font-size: 26px; } .cl-m, .cl-k { width: 110px; } .cl-t { width: 150px; } .cl-top { grid-template-columns: minmax(0, 1fr) 110px 110px 150px; } }
   @media (max-width: 480px) { .pl .calcsum.mapinfo { padding-right: 34px; } .pl .cs-v:not(.cs-avg, .cs-maps) { width: auto; } .pl .cs-v small { min-height: 34px; flex-direction: column; justify-content: flex-start; align-items: flex-end; } .pl .cs-tot :is(small, b) { align-items: flex-start; justify-content: flex-start; } .calcsum.campinfo .mi-name { display: none; } .cs-all { flex: 1; justify-content: space-between; gap: 12px; } .cs-v { text-align: left; } .cs-pts { text-align: right; } .cs-maps, .pl :is(.cs-avg, .cs-maps) { display: none; } .pl .calcsum.campinfo .mi-name { display: none; } .cl-m { display: none; } .cl-h { padding: 0 12px; gap: 9px; } .cl-top { grid-template-columns: minmax(0, 1fr) 62px 92px; padding: 4px 35px 6px 12px; } .cl-k { width: 62px; } .cl-t { width: 92px; } .cl-h { height: 56px; font-size: 14.5px; } .cl-s { align-items: center; } .cl-s i { display: block; margin: 0; font-size: 11.5px; } .cl-p .calcgrid { padding: 12px 8px; } .cs-v small i { display: block; margin: 0; } .cs-v small { font-size: 11.5px; } }
-  @media (min-width: 641px) and (max-width: 1200px) { .cc :is(.mthumb, .cc-no) { display: none; } .cc-no + .cc-t .cc-n { display: block !important; } }
+  @media (min-width: 761px) and (max-width: 1200px) { .cc { gap: 6px; padding: 8px; } .cc-no { width: auto; min-width: 19px; height: auto; background: none; font-size: 14px; } .cc input { width: 50px; padding: 0 2px; } .cc-p { font-size: 13.5px; } }
   @media (max-width: 900px) { #calcSum { position: sticky; top: 8px; z-index: 5; } .cc input { font-size: 16px; } }
-  @media (max-width: 640px) { .calcgrid { grid-auto-flow: row; grid-template: none; grid-auto-columns: auto; gap: 8px; } .calcsum.mapinfo { gap: 18px; padding: 12px 16px; } .calcsum .mi-name { font-size: 17px; } .cs-v { white-space: nowrap; } .cs-v b { font-size: 16px; } .cs-pts { min-width: 0; } .cs-pts b { font-size: 24px; } .cc input { width: 84px; height: 40px; } .cc-n { font-size: 14px; } }
+  @media (max-width: 760px) { .calcgrid { grid-auto-flow: row; grid-template: none; grid-auto-columns: auto; gap: 8px; } }
+  @media (max-width: 385px) { .cs-pts b { font-size: 20px !important; } .cs-scale.out div { padding: 0 2px; } .cs-scale span { font-size: 10px !important; } .cs-scale b { font-size: 11px !important; } .calcsum:has(.cs-scale) .cs-all { gap: 10px; } }
+  @media (max-width: 640px) { .calcsum.mapinfo { gap: 18px; padding: 12px 16px; } .calcsum .mi-name { font-size: 17px; } .cs-v { white-space: nowrap; } .cs-v b { font-size: 16px; } .cs-pts { min-width: 0; } .cs-pts b { font-size: 24px; } .cc input { width: 84px; height: 40px; } }
   /* search in the top bar: a round button at its end that opens into a field towards the left, with the results under it */
   .topbar { --gs: 38px; --gr: 6px; }
   .gsslot { order: 3; flex: none; width: calc(var(--gs) - 2px); height: var(--gs); }      /* keeps the closed button's place in the bar */
@@ -1681,6 +1687,7 @@
   <section id="calculator" class="hidden">
     <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div class="cp" id="calcPl"></div><select id="calcCamp" aria-label="Campaign"></select></div>
     <div id="calcSum"></div>
+    <div class="cs-scale out" id="calcScale" hidden></div>
     <div class="calcgrid" id="calcGrid"></div>
     <div class="calcboard" id="calcBoard" hidden></div>
   </section>
@@ -2463,14 +2470,13 @@ function calcLine(ci) {
 // one map's points and its change
 function calcCell(cell, mi) {
   const p = calcNow(mi), w = calcWas(mi), of = x => Math.round(calcPts([x])), pts = of(p), d = pts - of(w), b = cell.querySelector(".cc-d");
-  cell.querySelector(".cc-p").textContent = p ? fmt(pts) : "–"; cell.classList.toggle("has", p > 0);
+  cell.querySelector(".cc-p").textContent = p ? fmt(pts) : "–"; cell.classList.toggle("has", pts > 0);
   b.innerHTML = p !== w && CALC.p ? `<s>${w ? "#" + fmt(w) : "–"}</s>${calcDiff(d)}` : "";
 }
-// the campaign is already named above: "Fall 2026 - 07" -> 07, "Japan 2026" -> Japan
-const calcName = m => /-\s*(\d+)\s*$/.exec(m.name)?.[1] ?? m.name.replace(/\s+20\d\d$/, "");
-const calcCells = ks => ks.map((k, j) => { const m = CALC.p && M.maps[k], no = String(k).padStart(2, "0"), dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
-  return `<label class="cc" style="--dc:${dc === "black" ? "130, 130, 140" : DIFF[dc]}">${m ? mapThumb(m) : `<span class="cc-no">${no}</span>`}<span class="cc-t"><span class="cc-n">${m ? esc(calcName(m)) : no}</span><b class="cc-p"></b></span><span class="cc-d"></span>
-      <span class="cc-i"><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Rank" data-k="${k}" value="${calcNow(k) || ""}" aria-label="Rank on ${m ? esc(m.name) : "map " + no}"></span></label>`; }).join("");
+// how the points go down with the rank: in the card, on narrow screens under it
+const calcScale = () => [1, 2, 3, 10, 100, 1000, 10000].map(n => `<div><span>#${fmt(n)}</span><b>${fmt(Math.round(mapPts(n)))}</b></div>`).join("");
+const calcCells = ks => ks.map((k, j) => { const m = CALC.p && M.maps[k], no = String(j + 1).padStart(2, "0"), dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
+  return `<label class="cc" style="--dc:${dc === "black" ? "150, 150, 160" : DIFF[dc]}"><span class="cc-no"${m ? ` data-tip="${esc(m.name)}"` : ""}>${no}</span><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Rank" data-k="${k}" value="${calcNow(k) || ""}" aria-label="Rank on ${m ? esc(m.name) : "map " + no}"><b class="cc-p"></b><span class="cc-d"></span></label>`; }).join("");
 const calcFill = box => box.querySelectorAll(".cc").forEach(el => calcCell(el, +el.querySelector("input").dataset.k));
 // open or close one campaign of the player's list; its maps are only in the page while it is open
 function calcToggle(el, on, still = false) {
@@ -2508,9 +2514,9 @@ function renderCalc() {
     calcPlayer(); calcLoad();
   }
   const p = CALC.p;
-  $("calculator").classList.toggle("pl", !!p); $("calcBoard").hidden = !!p; grid.className = p ? "calclist" : "calcgrid";
+  $("calculator").classList.toggle("pl", !!p); $("calcBoard").hidden = $("calcScale").hidden = !!p; $("calcScale").innerHTML = calcScale(); grid.className = p ? "calclist" : "calcgrid";
   if (!p) {
-    $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="mi-name"><span>Calculator</span></div><div class="cs-all"></div></div>`;
+    $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="mi-name"><span>Calculator</span></div><div class="cs-scale">${calcScale()}</div><div class="cs-all"></div></div>`;
     grid.innerHTML = calcCells(CALC_NOS); calcFill(grid); return calcSum();
   }
   $("calcSum").innerHTML = `<div class="mapinfo campinfo calcsum" style="--cc:143, 220, 198"><div class="mi-name">${flag(p[2])}<span>${esc(p[1])}</span></div><div class="cs-all"></div></div>`;
