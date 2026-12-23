@@ -2497,7 +2497,7 @@ function calcCell(cell, mi) {
 }
 // how to use it, and how a rank turns into points (the same as mapPts): in the card, on narrow screens under it
 const CALC_HOW = "Enter a rank on each map and choose a campaign to see where you would place.";
-const calcScale = () => [["1–10", "40,000 ÷ rank"], ["11–100", "20,000 ÷ rank + 1,800"], ["101–1,000", "100,000 ÷ rank + 900"], ["1,001–10,000", "500,000 ÷ rank + 450"]].map(([a, b]) => `<div><span>Rank ${a}</span><b>${b}</b></div>`).join("");
+const calcScale = () => [["1–10", "40,000 / rank"], ["11–100", "20,000 / rank + 1,800"], ["101–1,000", "100,000 / rank + 900"], ["1,001–10,000", "500,000 / rank + 450"]].map(([a, b]) => `<div><span>Rank ${a}</span><b>${b}</b></div>`).join("");
 const calcCells = ks => ks.map((k, j) => { const m = CALC.p && M.maps[k], no = String(j + 1).padStart(2, "0"), dc = ["white", "green", "blue", "red", "black"][Math.min(4, Math.floor(j / 5))];
   return `<label class="cc" style="--dc:${dc === "black" ? "150, 150, 160" : DIFF[dc]}"><span class="cc-no"${m ? ` data-tip="${esc(m.name)}"` : ""}>${no}</span><input type="text" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="Rank" data-k="${k}" value="${calcNow(k) || ""}" aria-label="Rank on ${m ? esc(m.name) : "map " + no}"><b class="cc-p"></b><span class="cc-d"></span></label>`; }).join("");
 const calcFill = box => box.querySelectorAll(".cc").forEach(el => calcCell(el, +el.querySelector("input").dataset.k));
