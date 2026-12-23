@@ -1011,6 +1011,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     # every top-100 time of a player shown on the site: [map index, position, time] (for the WR / top 10 / top 100 lists)
     # top 10 times also carry when they were driven (unix time), if known for that exact time: [map, pos, time, ts]
     recdates = load_json(STATE / "recdates.json.gz", {})
+    fardates = load_json(STATE / "recdates2.json.gz", {})       # the same for ranks 101-1000, by account index
     top100 = {}
     for mi, me in enumerate(map_entries):
         if me is None:
@@ -1065,9 +1066,16 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     more_ids = []
     for ci in range(n_camp):
         mis = [mi for mi, m in enumerate(maps_out) if m["c"] == ci]
-        e, l10 = [], []
+        e, l10, far = [], [], []
         for mi in mis:
             me = map_entries[mi]
+            fd, rows = fardates.get(map_uids[mi], {}), []
+            if me is not None:
+                for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1]):
+                    if p > 100:                               # unix minutes, 0 = not known for this exact time
+                        r = fd.get(str(i)) or recdates.get(map_uids[mi], {}).get(account_ids[i])
+                        rows.append(int(r[1]) // 60 if r and r[0] == t else 0)
+            far.append(rows if any(rows) else [])
             rd = recdates.get(map_uids[mi], {})
             def entry(i, p, t):
                 x = [p, t, int(world_rank[i])]
@@ -1105,6 +1113,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         mt = [int(max((map_states.get(m["uid"], {}).get(sg, {}).get("t", 0) for sg in ("A", "B")), default=0)) for m in campaigns[ci]["maps"]]
         save_json(out / "camp" / f"{ci}.json", {"maps": mis, "e": e, "top": ctop, "players": pl, "np": int((col > 0).sum()), "upd": int(upd), "mt": mt,
                                                  "wrh": [wr_history_out(mi) for mi in mis]})
+        # when the times of ranks 101-1000 were driven, per map in the order of e: loaded with a map's rows below the top 100
+        if any(far):
+            save_json(out / "camp" / f"{ci}d.json", far)
         # loaded when the visitor asks for more than the top 100: campaign ranks 101-1000 and the names of everyone
         # else in a map's top 1000 or the campaign top 1000
         o2 = np.argsort(-col, kind="stable")[100:SCORE_DEPTH]
@@ -1621,6 +1632,58 @@ def update_record_dates(api, campaigns, map_states, account_ids, mapinfo):
     print(f"Record dates: refreshed {asked} maps.", flush=True)
 
 
+DATE_REQUESTS = int(os.getenv("DATE_REQUESTS", "40"))   # requests per run for the dates of ranks 101-1000
+# TMX tags of the surfaces whose physics Nadeo has changed (Ice, Water, Bobsleigh, Wood): their dates are fetched first
+CHANGED_TAGS = {14, 38, 44, 51}
+
+
+def update_far_dates(api, campaigns, map_states, account_ids, mapinfo, tmx):
+    """When each time of ranks 101-1000 was driven: state/recdates2.json.gz = {mapUid: {account index: [time ms, unix time]}}
+    (unix time 0 = asked, but no date for exactly that time). 150 players a request, at most DATE_REQUESTS a run: the first
+    fill (~4,600 requests) is spread over many runs, after that only new and changed times are asked. Order: the running
+    campaign, the surfaces with changed physics, then the rest from the oldest campaign on."""
+    if DATE_REQUESTS <= 0:
+        return
+    path = STATE / "recdates2.json.gz"
+    rec = load_json(path, {})
+    seasonal = [c for c in campaigns if c.get("season")]
+    current = max(seasonal or campaigns, key=lambda c: c["start"] or 0)
+    tags = lambda m: set((tmx or {}).get("maps", {}).get(m["uid"], {}).get("tags", []))
+    maps = [(c, m) for c in campaigns for m in c["maps"]]
+    maps.sort(key=lambda x: 0 if x[0] is current else 1 if CHANGED_TAGS & tags(x[1]) else 2)
+    asked = left = 0
+    for c, m in maps:
+        uid, map_id = m["uid"], mapinfo.get(m["uid"], {}).get("id")
+        st = map_states.get(uid, {})
+        if not map_id or not st.get("B", {}).get("e"):
+            continue
+        top = {e[0] for e in st.get("A", {}).get("e", []) if e[1] <= 100}
+        far = {str(e[0]): e[2] for e in st["B"]["e"] + st.get("A", {}).get("e", []) if e[0] not in top and e[1] <= SCORE_DEPTH}
+        have = rec.setdefault(uid, {})
+        for k in [k for k in have if k not in far]:
+            del have[k]
+        need = [k for k, t in far.items() if have.get(k, [None])[0] != t]
+        for n in range(0, len(need), 150):
+            if asked >= DATE_REQUESTS or api.requests >= MAX_REQUESTS - 20:
+                left += len(need) - n
+                break
+            part = need[n:n + 150]
+            rt = record_times(api, map_id, [account_ids[int(k)] for k in part])
+            asked += 1
+            if rt is None:
+                print("  record timestamps refused for this account; skipping the dates of ranks 101-1000", flush=True)
+                save_json(path, rec, compress=True)
+                return
+            for k in part:
+                r = rt.get(account_ids[int(k)])
+                have[k] = [far[k], r[1] if r and r[0] == far[k] else 0]
+            if asked % 200 == 0:
+                print(f"  dates of ranks 101-1000: {asked} requests", flush=True)
+                save_json(path, rec, compress=True)
+    save_json(path, rec, compress=True)
+    print(f"Dates of ranks 101-1000: {asked} requests, {left} times still to ask.", flush=True)
+
+
 def wr_only():
     """ONLY_WR=1: date the current WRs / update the WR history only (one request per map the first time)."""
     campaigns = load_json(STATE / "campaigns.json", None)
@@ -1635,6 +1698,7 @@ def wr_only():
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in every for m in c["maps"]}
     update_wr_history(api, every, map_states, acc["ids"], mapinfo)
     update_record_dates(api, every, map_states, acc["ids"], mapinfo)
+    update_far_dates(api, every, map_states, acc["ids"], mapinfo, load_json(STATE / "tmx.json", {}))
     youtube_videos()
     comparison_videos()
     speedrun_records(os.getenv("SPEEDRUN_FORCE") == "1")
@@ -1819,6 +1883,7 @@ def main():
 
     update_wr_history(api, every, map_states, accounts.ids, mapinfo)
     update_record_dates(api, every, map_states, accounts.ids, mapinfo)
+    update_far_dates(api, every, map_states, accounts.ids, mapinfo, tmx)
     youtube_videos()
     comparison_videos()
     speedrun_records(os.getenv("SPEEDRUN_FORCE") == "1")

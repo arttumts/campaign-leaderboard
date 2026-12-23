@@ -77,6 +77,8 @@ jobs:
           DEPTH: "10000"             # ranks 1001-10,000 are fetched for the profile's Missing list; points still count the top 1000
           REQUEST_DELAY: "1.5"
           NAME_REQUESTS: "1000"
+          # dates of ranks 101-1000: a few with every hourly run, more at night, the most in the dates mode
+          DATE_REQUESTS: ${{ inputs.mode == 'dates' && '2400' || ((inputs.mode == 'weekly' || github.event.schedule == '17 22 * * 0') && '1200' || ((inputs.mode == 'daily' || github.event.schedule == '17 0 * * 0,2-6') && '700' || '60')) }}
           ONLY_WR: ${{ inputs.mode == 'dates' && '1' || '0' }}
           # scheduled runs: the Sunday-night cron is the weekly one, the other is daily
           PLAYER: ${{ inputs.player }}
