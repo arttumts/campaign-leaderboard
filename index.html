@@ -192,6 +192,7 @@
     display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
   .xcards .card.trainlink { grid-column: span 6; min-height: 150px; padding: 18px 20px; margin: 0; }
   .xcards .tl-q { margin: 0; font-size: 20px; }
+  .xcards .tl-q .dimyr { font-weight: 400; color: rgba(255, 255, 255, .78); }
   .xc-n { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 10px; min-height: 22px; font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
   .xc-n b { font-size: 17px; } .xc-n b:not([class^="r"]) { color: var(--strong); } .xc-n small { font-size: 12px; color: var(--muted); }
   @media (max-width: 1000px) { .xcards .card.trainlink { grid-column: span 10; min-height: 130px; } .xcards .card.trainlink:nth-child(-n+2) { grid-column: span 15; } }
@@ -2753,9 +2754,11 @@ const setSwitch = r => `<span class="set-sw">${SET_SW.filter(([k]) => !k || k ==
   : `<a href="${setHref(k)}${(r ? playerHash(r) : location.hash.replace(/&c\b(=\d*)?/, ""))}">${l}</a>`).join("")}</span>`;
 // the profile's last section: a card per campaign outside the seasonal ones, with the player's rank and points in it;
 // a click opens the player's view of that campaign. [set, campaign index in the set, title, card class, picture]
-const XC = [["training", 0, "Training", "", TRAIN_POS.training], ["learn", 0, "Learn", "tr-learn", TRAIN_POS.learn],
-  ...[[1, "Rally"], [0, "Snow"], [2, "Desert"]].map(([i, l]) => { const k = l.toLowerCase();
-    return ["discovery", i, l, "disc-" + k, `background-image:url(img/disc-${k}.jpg);${DISC_POS[k + ".jpg"]}`]; })];
+// (newest first by release date)
+const XC = [["learn", 0, "Learn", "tr-learn", TRAIN_POS.learn],
+  ...[[2, "Desert"], [1, "Rally"], [0, "Snow"]].map(([i, l]) => { const k = l.toLowerCase();
+    return ["discovery", i, l, "disc-" + k, `background-image:url(img/disc-${k}.jpg);${DISC_POS[k + ".jpg"]}`]; }),
+  ["training", 0, 'Training <span class="dimyr">(2020)</span>', "", TRAIN_POS.training]];
 const xcCache = {};     // set -> its ranking rows, fetched when the cards come near the screen
 const xcCards = r => SET ? "" : `<h3 class="sub-h">Other campaigns</h3><div class="xcards">${XC.map(([k, i, l, cls, bg]) =>
   `<a class="card trainlink ${cls}" href="${setHref(k)}${playerHash(r)}&c=${i}"><span class="tl-bgw" aria-hidden="true"><span class="tl-bg" style="${bg}"></span></span>
