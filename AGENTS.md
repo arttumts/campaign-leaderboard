@@ -99,6 +99,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   Checked against Liquipedia, tmgames.gearfive.org/nations (in-game names) and kacky.gg/recap on 25.12.2026. Kacky = Reloaded 1–7 and Remixed 4; Trackmania Games = medals, without Mapping.
   No account on the site found (or not sure which): Mig (Kacky Reloaded 1 winner), Ant1socialik0_o (Remixed 4 winner), Lain (Trackmania Games Trial gold), Snow and Tricky (ZrT 2021, 2022),
   Hugo220 (XPEvo 2023 4th, ZrT 2022), cll0ver (Deep Dip 12th), EnerValencia (Tech Team silver). Results not found: Kacky Remixed 1–3.
+  BrenTM keeps the Australian flag: he is French but lives in Australia (the owner, 25.12.2026).
 - **Preview mode** (for the Claude preview only): detected when the hostname is not localhost or 127.* and not
   github.io; a fetch shim answers requests for bundled data files. Leave it in place.
 
