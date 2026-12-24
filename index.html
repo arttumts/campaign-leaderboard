@@ -5329,13 +5329,13 @@ let spIds = null;
 const spTop = r => Array.isArray(r[R.top]) ? r[R.top] : (spIds ??= new Map(TOP.map(x => [x[R.id], x[R.top]]))).get(r[R.id]) || [];      // [map, rank, time …] of the top 100 times
 const spCell = (mi, p, t) => `${esc(M.maps[mi].name)}\n${p ? `Rank|#${p}` : ""}${t ? `\nTime|${fmtTime(t)}` : ""}`.trim();
 // what a player has of all maps: a bar per campaign, the missing maps' share in red at the top; in sets with few campaigns a square per map
-const SP_HAS = "140, 212, 168, .42", SP_MISS = "239, 100, 100, .92";
+const SP_HAS = "140, 212, 168, .8", SP_MISS = "239, 100, 100, .92";
 function spMaps(has, tip, label) {
   const nC = M.campaigns.length, by = M.campaigns.map(() => []); M.maps.forEach((m, mi) => by[m.c].push(mi));
   if (nC < 6) return `<div class="sp-mos${nC > 1 ? " cols" : ""}" role="img" aria-label="${esc(label)}" style="grid-template-columns:repeat(${Math.ceil(M.maps.length / 5)},minmax(0,1fr))">${M.maps.map((_, mi) =>
     `<i data-spmap="${mi}" data-tip="${tip(mi)}" style="background:rgba(${has(mi) ? SP_HAS : SP_MISS})"></i>`).join("")}</div>`;
-  return `<div class="sp-cols" role="img" aria-label="${esc(label)}">${by.map((l, ci) => { const miss = l.filter(mi => !has(mi)), h = l.length - miss.length, part = (n, c) => n ? `<b style="flex:${n} 1 0;background:rgba(${c})"></b>` : "";
-    return `<i data-spcamp="${ci}" data-tip="${esc(M.campaigns[ci].name)}\nMaps|${h} / ${l.length}${miss.length && miss.length <= 8 ? `\nMissing|${miss.map(mi => String(trackNo(mi)).padStart(2, "0")).join(", ")}` : ""}">${part(miss.length, SP_MISS)}${part(h, SP_HAS)}</i>`; }).join("")}</div>`;
+  return `<div class="sp-cols" role="img" aria-label="${esc(label)}">${by.map((l, ci) => { const miss = l.filter(mi => !has(mi)), h = l.length - miss.length, part = (n, bg) => n ? `<b style="flex:${n} 1 0;background:${bg}"></b>` : "";
+    return `<i data-spcamp="${ci}" data-tip="${esc(M.campaigns[ci].name)}\nMaps|${h} / ${l.length}${miss.length && miss.length <= 8 ? `\nMissing|${miss.map(mi => String(trackNo(mi)).padStart(2, "0")).join(", ")}` : ""}">${part(miss.length, `rgba(${SP_MISS})`)}${part(h, `linear-gradient(rgb(140, 212, 168), rgba(140, 212, 168, .22)) bottom / 100% ${(100 * l.length / (h || 1)).toFixed(0)}%`)}</i>`; }).join("")}</div>`;
 }
 // a smooth line through the points (monotone cubic: it never rises above or falls below them)
 function smooth(p) {
@@ -5425,10 +5425,10 @@ function spData(st, sel) {
     const b = mapBits(r), has = mi => b && (b[mi >> 3] >> (mi & 7)) & 1, miss = M.maps.map((_, mi) => mi).filter(mi => !has(mi)), size = {}, got = {};
     M.maps.forEach((m, mi) => { size[m.c] = (size[m.c] || 0) + 1; if (has(mi)) got[m.c] = (got[m.c] || 0) + 1; });
     o.g = spMaps(has, mi => { const e = mine.get(mi); return e ? spCell(mi, e[1], e[2]) : `${esc(M.maps[mi].name)}\nRank|${has(mi) ? `101–${fmt(M.depth)}` : "Missing"}`; }, `${r[R.name]}'s maps`);
-    const G = SP_CC.completion, red = "239, 100, 100", seg = (n, c) => n ? `<i style="flex:${n} 1 0;background:rgba(${c})"></i>` : "", gs = groups();
-    o.mid = gs.length > 1 ? `<div class="sp-bars">${gs.map(([name, c, l]) => { const a = l.filter(mi => mine.has(mi)).length, h = l.filter(has).length;
-      return `<span class="l">${c ? `<i class="sq${name === "Black" ? " k" : ""}" style="--dc:${c}"></i>` : ""}${esc(name)}</span><span class="sp-bar" data-tip="${esc(name)}\nTop 100|${a}\n101–${fmt(M.depth)}|${h - a}\nMissing|${l.length - h}">${seg(a, G + ", .9")}${seg(h - a, G + ", .4")}${seg(l.length - h, red + ", .85")}</span><span class="v">${h} <span class="muted">/ ${l.length}</span></span>`; }).join("")}</div>` : "";
-    o.one = num(`<i class="sq" style="--dc:${red}"></i>Missing`, fmt(miss.length)) + num(`<i class="sq" style="--dc:${G}"></i>Top 100`, fmt(r[R.t100]))
+    const G = SP_CC.completion, red = "239, 100, 100", seg = (n, bg) => n ? `<i style="flex:${n} 1 0;background:${bg}"></i>` : "", gs = groups();
+    o.mid = gs.length > 1 ? `<div class="sp-bars">${gs.map(([name, c, l]) => { const h = l.filter(has).length;
+      return `<span class="l">${c ? `<i class="sq${name === "Black" ? " k" : ""}" style="--dc:${c}"></i>` : ""}${esc(name)}</span><span class="sp-bar" data-tip="${esc(name)}\nMissing|${l.length - h}">${seg(h, `linear-gradient(90deg, rgba(${G}, .22), rgb(${G})) left / ${(100 * l.length / (h || 1)).toFixed(0)}% 100%`)}${seg(l.length - h, `rgba(${SP_MISS})`)}</span><span class="v">${h} <span class="muted">/ ${l.length}</span></span>`; }).join("")}</div>` : "";
+    o.one = num(`<i class="sq" style="--dc:${red}"></i>Missing`, fmt(miss.length)) + num("Top 100", fmt(r[R.t100]))
       + num("Full campaigns", `${Object.keys(size).filter(c => got[c] === size[c]).length} / ${M.campaigns.length}`);
     // the maps that the 100 players with the highest completion miss the most
     const lot = best(x => x[R.maps], 100).map(x => mapBits(x[0])).filter(Boolean), cnt = M.maps.map((_, mi) => [mi, lot.filter(q => !((q[mi >> 3] >> (mi & 7)) & 1)).length]).filter(x => x[1]).sort((a, c) => c[1] - a[1]);
