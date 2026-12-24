@@ -861,6 +861,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                              "ch": champion(real or m["name"]),
                              # the slowest time still in the top 1000 (None while fewer than 1000 players have a time)
                              "cut": max((e[2] for e in entries), default=None) if any(e[1] >= SCORE_DEPTH for e in entries) else None,
+                             # the times of ranks 10 and 100 (the end of the top 10 and the top 100)
+                             "t10": max((e[2] for e in entries if e[1] <= 10), default=None) if len(entries) >= 10 else None,
+                             "t100": max((e[2] for e in entries if e[1] <= 100), default=None) if len(entries) >= 100 else None,
                              "mid": mapinfo.get(m["uid"], {}).get("id"),     # Nadeo map id: thumbnail = core.trackmania.nadeo.live/maps/<id>/thumbnail.jpg
                              "tmx": tm.get("id"), "tags": tm.get("tags", []),
                              "wr": account_ids[wr[0]] if wr else None, "wrTime": wr[2] if wr else None,
