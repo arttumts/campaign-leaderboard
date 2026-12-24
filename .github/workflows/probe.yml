@@ -5,11 +5,14 @@ on:
   workflow_dispatch:
     inputs:
       uid:
-        description: "Map UID"
+        description: "Map UID (or several, separated by commas)"
         required: true
       n:
-        description: "How many records"
+        description: "How many records, or ranks from-to (1001-2000)"
         default: "10"
+      since:
+        description: "Only records driven on or after this date (YYYY-MM-DD)"
+        default: ""
 
 permissions:
   contents: read
@@ -17,14 +20,14 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install requests numpy pillow
-      - run: python tools/probe_map.py "${{ inputs.uid }}" "${{ inputs.n }}"
+      - run: python tools/probe_map.py "${{ inputs.uid }}" "${{ inputs.n }}" "${{ inputs.since }}"
         env:
           NADEO_LOGIN: ${{ secrets.NADEO_LOGIN }}
           NADEO_PASSWORD: ${{ secrets.NADEO_PASSWORD }}
