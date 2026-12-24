@@ -174,6 +174,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   give the empty squares a result (24.12.: 141 of the 167 old untagged maps already had a new top 1000 time, 26 open), renew the comparison figures
   (10–157 from 18 maps is out of date: 50 maps, lowest 6), and check whether Summer 2022 - 10 belongs to the dirt patch of 8.9.2022 (its WR and five of its top 10 are from then).
   **Then (the owner's wish, 24.12.2026; remind them):** once the list is ready, add the maps each physics update broke to that update's Timeline entry (`TIMELINE`, `maps`).
+- **Planned (owner, 24.12.2026; once the physics check's list is ready, remind them):** a number like "Impossible maps left" on the Highest completion
+  page's card (`#stat=completion`, beside Missing / Top 100 / Full campaigns): the picked player's missing maps where a top 1000 time is no longer possible.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Open questions:**
