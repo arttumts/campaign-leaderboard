@@ -165,6 +165,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   (ice, bobsleigh, water), 1.7.2023 (ice a bit faster again), 9.1.2024 (wood). No top 1000 time since 1.10.2022: Summer 2020 - 03, 10; Winter 2021 - 03, 10;
   Fall 2021 - 01; Winter 2022 - 07; Summer 2022 - 01, 14 (nor any in ranks 1,001–2,000), and close: Fall 2020 - 03; Winter 2022 - 08, 12; Summer 2022 - 24.
   Ordinary maps of the same age have 10–157. To do when all dates are in: the same check on the maps without those tags. Input for the map tags.
+  **The owner (24.12.2026): leave the sheet as it is until every map's dates are in down to rank 1000 (follow-up set for 29.12.; if some are missing, wait).** Then:
+  give the empty squares a result (24.12.: 141 of the 167 old untagged maps already had a new top 1000 time, 26 open), renew the comparison figures
+  (10–157 from 18 maps is out of date: 50 maps, lowest 6), and check whether Summer 2022 - 10 belongs to the dirt patch of 8.9.2022 (its WR and five of its top 10 are from then).
   **Then (the owner's wish, 24.12.2026; remind them):** once the list is ready, add the maps each physics update broke to that update's Timeline entry (`TIMELINE`, `maps`).
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
