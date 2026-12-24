@@ -1153,7 +1153,44 @@
   .st-q svg { width: 16px; height: 16px; display: block; }
   .st-q:hover, .st-q:focus-visible { color: var(--text); }
   .statfull { table-layout: fixed; } .statfull .c-n { width: 60px; } .statfull .c-v { width: 190px; } .statfull .c-x { width: 130px; }
-  @media (max-width: 640px) { .statfull .c-n { width: 44px; } .statfull .c-x { width: 92px; } .statfull .c-x + .c-v { width: 96px; } }
+  /* the pages behind the Stats cards: a header card (a graphic, numbers, the top 5 to pick from), two smaller cards, then the list */
+  .spcard .mi-body { gap: 12px; align-self: center; } .spcard .mi-name { margin: 0 0 2px; font-size: 24px; }
+  .campinfo.spcard .mi-stats { grid-template-columns: repeat(3, minmax(0, max-content)); gap: 12px 30px; }
+  .sp-one { display: flex; flex-direction: column; gap: 12px; padding-top: 13px; border-top: 1px solid var(--line); }
+  .sp-who { font-size: 14.5px; font-weight: 600; color: var(--strong); } .sp-who .muted { font-weight: 500; }
+  .mapinfo.spcard.sp-wide { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 270px); }
+  .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr) minmax(0, 290px); } #spTop .lk-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .sp-g { min-width: 0; align-self: center; }
+  .sp-mos { display: grid; gap: 2px; } .sp-mos.lg { gap: 4px; }
+  .sp-mos i { display: block; height: 8px; border-radius: 2px; background: rgba(var(--ink), .06); transition: opacity .2s; } .sp-mos.lg i { height: 38px; border-radius: 5px; } .sp-mos.cols { grid-auto-flow: column; grid-template-rows: repeat(5, auto); }
+  .sp-mos i.d5 { margin-bottom: 4px; } .sp-mos i.dim { opacity: .16; }
+  @media (hover: hover) { .sp-mos i { cursor: pointer; } .sp-mos i:hover { outline: 1.5px solid rgba(var(--ink), .85); } }
+  .sp-t25 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .sp-t25 button { display: flex; align-items: center; justify-content: space-between; gap: 4px; height: 42px; padding: 0 9px; border: 1px solid rgba(var(--dc), .28); border-radius: 8px; background: rgba(var(--dc), .08);
+    color: var(--strong); font: inherit; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color .15s; }
+  .sp-t25 button:hover { border-color: rgba(var(--dc), .8); } .sp-t25 small { font-size: 11px; font-weight: 600; color: rgb(var(--dc)); }
+  .sp-chart { display: block; width: 100%; height: auto; overflow: visible; } .sp-chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .sp-chart .gl { stroke: rgba(var(--ink), .07); } .sp-chart path { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; opacity: .3; } .sp-chart path.on { stroke-width: 2.6; opacity: 1; }
+  .sp-chart .pt { opacity: 0; } .sp-chart .hit { fill: transparent; } .sp-chart g.on .pt { opacity: 1; }
+  .spcard .ci-top li { cursor: pointer; transition: border-color .15s, background .15s; } .spcard .ci-top li:hover { border-color: rgba(var(--ink), .18); }
+  .spcard .ci-top li.me { background: rgba(var(--cc), .12); border-color: rgba(var(--cc), .5); } .spcard .ci-top li.me .ci-pts { color: var(--strong); }
+  .spcard .ci-pts { font-size: 13px; font-weight: 600; } .ci-p .sp-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; } .ci-p small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--muted); }
+  .sp-list { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; column-gap: 12px; }
+  .sp-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; box-sizing: border-box; min-height: 41px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; cursor: pointer; }
+  .sp-row:first-child { border-top: 0; } .sp-row.two > :first-child { grid-column: 1 / 3; } .sp-row:hover .lk-nm { color: var(--accent); }
+  .sp-row .lk-map .mthumb { width: 44px; height: 26px; margin: 0 4px 0 0; border-radius: 5px; } .sp-row .ci-ic { width: 15px; height: 15px; margin-right: 3px; }
+  .sp-row .v { text-align: right; font-weight: 600; color: var(--strong); white-space: nowrap; font-variant-numeric: tabular-nums; } .sp-row .v .muted { font-weight: 400; } .sp-row .ago::before { content: "· "; }
+  .sp-row .sq { width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; flex: none; background: rgb(var(--dc)); } .sp-row .sq.k { box-shadow: 0 0 0 1px rgba(var(--ink), .4); }
+  .sp-row .lk-nm .flag { margin-right: 7px; }
+  .sp-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 7px 0 10px; } .sp-chips button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
+  .sp-chips button:hover { border-color: rgba(var(--ink), .3); color: var(--strong); } .sp-chips .muted { align-self: center; font-size: 12.5px; }
+  @media (max-width: 1240px) { .mapinfo.spcard { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); } .mapinfo.spcard.sp-wide { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } .spcard .ci-top { grid-column: 1 / -1; } }
+  @media (max-width: 760px) { .mapinfo.spcard, .mapinfo.spcard.sp-wide, .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr); gap: 18px; } .campinfo.spcard .mi-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; } .spcard .mi-body { order: -1; }
+    #spTop .sp-row { row-gap: 3px; } #spTop .sp-row > * { grid-row: 1; } #spTop .sp-row > :first-child { grid-column: 1 / 3; } #spTop .sp-row > .v { grid-column: 3; }
+    #spTop .sp-row > .lk-pl { grid-area: 2 / 1 / 3 / 4; font-size: 13px; } #spTop .sp-row > .v:has(.ago) { grid-row: 1 / 3; display: grid; row-gap: 3px; } #spTop .sp-row:has(.ago) > .lk-pl { grid-column: 1 / 3; }
+    .sp-row .ago { font-size: 13px; } .sp-row .ago::before { content: none; } #spTop .sp-row:has(.mthumb) > .lk-pl { padding-left: 54px; }
+    .sp-t25 button { flex-direction: column; justify-content: center; gap: 1px; height: 46px; padding: 0 2px; } .sp-t25 small { line-height: 1.1; } }
+  @media (max-width: 640px) { .statfull .c-n { width: 44px; } .statfull .c-x { width: 86px; } .statfull .c-x + .c-v { width: 84px; } .statfull td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } }
   .backlink { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; margin: 0 0 14px; border: 0; border-radius: 999px;
     background: var(--panel2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
   .backlink:hover { background: rgba(var(--ink), .08); color: var(--strong); }
@@ -2644,7 +2681,7 @@ let rankJump = false;   // set before opening the ranking from another page: lan
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
   if (tab === "campaigns" && lastTab !== "campaigns" && lastTab !== undefined) nextDiscCar();
-  lastTab = tab;
+  lastTab = tab; fromStat = null;
   // the ranking is part of the front page, below the recent records: "Ranking" shows the front page and scrolls down to it
   const front = !SET && (tab === "home" || tab === "ranking");
   document.body.dataset.tab = front ? "home" : tab;
@@ -2664,7 +2701,8 @@ function showTab(tab) {
 }
 // pages that take the place of the tab content: "camp" (campaign), "pf" (filtered player), "player" (player profile)
 // in the other sets the front page and the ranking go by the set's name (Discovery, Training, Learn)
-const backLabel = () => `← ${SET && ["home", "ranking"].includes(lastTab) ? SET[0].toUpperCase() + SET.slice(1) : $("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? "Ranking"}`;
+let fromStat = null;      // the Stats card page (openStat) that a map, campaign or player was opened from: "back" returns to it
+const backLabel = () => fromStat ? `← ${STATS.find(x => x.id === fromStat).title}` : `← ${SET && ["home", "ranking"].includes(lastTab) ? SET[0].toUpperCase() + SET.slice(1) : $("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? "Ranking"}`;
 // a back button's inside: the ‹ arrow of the previous / next bars, then the label (without the old ← )
 const backHtml = (label = backLabel()) => `<span class="cn-arr">‹</span>${esc(label.replace(/^← /, ""))}`;
 function showPage(kind) {
@@ -2675,7 +2713,7 @@ function showPage(kind) {
   document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === lastTab)); lbMenuOn();
   moveTabInd();
 }
-const goBackToTab = () => { try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); };
+const goBackToTab = () => { if (fromStat) return openStat(fromStat); try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); };
 const rowByRank = n => TOP.find(r => r[R.rank] === n) || rows.find(r => r[R.rank] === n);
 // a player's link uses a short form of their account id, which stays the same when ranks move or the name changes;
 // short plain numbers (older links, or data without ids) are still read as a rank; an id is always 10 characters, some all digits
@@ -5195,7 +5233,7 @@ function renderStats() {
        .map(x => ({r: x.r, v: x.w < 100 ? x.w.toFixed(1) : fmt(Math.round(x.w)), c: `${x.k}/${M.campaigns.length}`}))},
     {id: "single", title: "Best single campaigns", col: "Points",
      items: rows.flatMap(r => r[R.camp].map((v, i) => ({r, v, i}))).sort((a, b) => b.v - a.v).slice(0, N)
-       .map(x => ({r: x.r, v: fmt(x.v), x: esc(M.campaigns[x.i].name)}))},
+       .map(x => ({r: x.r, v: fmt(x.v), x: esc(M.campaigns[x.i].name), i: x.i}))},
   ];
   // styles left out of Style leaders (tags that aren't really a driving style, or too rare to mean much)
   const LEADER_SKIP = new Set(["Platform", "Transitional", "Mini", "Remake", "Freeblocking", "SpeedDrift", "Slow Motion", "MixedCar",
@@ -5264,21 +5302,156 @@ function scrollLists(root) {
   });
 }
 
-// one stat's top 100 as a page (#stat=wr); a row opens the player's profile
+// ---------- the pages behind the Stats cards (#stat=wr): a header card with a graphic, numbers and the top 5 (picking one
+// changes the graphic and their numbers), two smaller cards, then the top 100; a row opens the player's profile
+const SP_COL = ["230, 207, 140", "179, 191, 204", "214, 165, 130", "143, 220, 198", "178, 160, 240"];      // the top 5's colours
+const SP_CC = {wr: SP_COL[0], t10: SP_COL[1], t100: "120, 170, 240", completion: "140, 212, 168", consistent: "143, 220, 198"};
+let spIds = null;
+const spTop = r => Array.isArray(r[R.top]) ? r[R.top] : (spIds ??= new Map(TOP.map(x => [x[R.id], x[R.top]]))).get(r[R.id]) || [];      // [map, rank, time …] of the top 100 times
+const spCell = (mi, p, t) => `${esc(M.maps[mi].name)}\n${p ? `Rank|#${p}` : ""}${t ? `\nTime|${fmtTime(t)}` : ""}`.trim();
+// all maps as small squares: a column per campaign, map 01 at the top; sets with few campaigns get bigger squares in rows
+function spMosaic(paint, label) {
+  const nC = M.campaigns.length, big = nC < 6, cols = big ? Math.ceil(M.maps.length / 5) : nC;
+  return `<div class="sp-mos${big ? nC > 1 ? " lg cols" : " lg" : ""}" role="img" aria-label="${esc(label)}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${M.maps.map((m, mi) => {
+    const o = paint(mi), n = trackNo(mi);
+    return `<i data-spmap="${mi}" data-tip="${o.tip}" class="${!big && n % 5 === 0 && n < 25 ? "d5" : ""}${o.dim ? " dim" : ""}" style="${big ? "" : `grid-area:${n}/${m.c + 1};`}${o.c ? `background:rgba(${o.c})` : ""}"></i>`; }).join("")}</div>`;
+}
+// each campaign's rank of the top 5, one line a player, rank 1 at the top (logarithmic)
+function spLines(items, sel) {
+  const small = matchMedia("(max-width: 760px)").matches, W = small ? 340 : matchMedia("(max-width: 1240px)").matches ? 440 : 600, H = small ? 230 : 270, L = 42, B = 24, T = 12, n = M.campaigns.length, all = items.flatMap(it => it.r[R.cranks].filter(Boolean)), hi = Math.max(10, ...all);
+  const x = i => L + (W - L - 10) * (n > 1 ? i / (n - 1) : .5), y = v => T + (H - T - B) * Math.log(v) / Math.log(hi);
+  const grid = [1, 10, 100, 1000, 10000].filter(v => v <= hi).map(v => `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">#${fmt(v)}</text>`).join("");
+  const years = M.campaigns.map((c, i) => [i, /\b(20\d\d)\b/.exec(c.name)?.[1]]).filter(([i, yr], k, a) => yr && (k === 0 || a[k - 1][1] !== yr)).filter(([i], k, a) => !a[k + 1] || x(a[k + 1][0]) - x(i) > 34).map(([i, yr]) => `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${yr}</text>`).join("");
+  const line = k => { const cr = items[k].r[R.cranks], on = k === sel; let d = "", pen = false;
+    cr.forEach((v, i) => { if (!v) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`; pen = true; });
+    return `<g class="${on ? "on" : ""}"><path class="${on ? "on" : ""}" d="${d}" stroke="rgb(${SP_COL[k]})"/>${on ? cr.map((v, i) => v ? `<circle class="pt" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.6" fill="rgb(${SP_COL[k]})"/><circle class="hit" data-spcamp="${i}" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="11" data-tip="${esc(M.campaigns[i].name)}\nRank|#${fmt(v)}"/>` : "").join("") : ""}</g>`; };
+  return `<svg class="sp-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Campaign ranks of the top ${items.length}">${grid}${years}${items.map((_, k) => k).filter(k => k !== sel).map(line).join("")}${line(sel)}</svg>`;
+}
+// what the page of one stat shows: {cc, icon, g (graphic), wide, all (numbers), one (the picked player's numbers), cards}
+function spData(st, sel) {
+  const {set, mode} = MS.country.state, okC = code => !set.size || (mode === "exclude") !== set.has(code), filtered = set.size > 0;
+  const top5 = st.items.slice(0, 5), it = top5[Math.max(sel, 0)], r = it?.r, nM = M.maps.length, now = Date.now() / 1000;
+  const num = (l, v, tip, at = "") => `<div${at}><small>${l}</small><b>${tip ? `<span data-tip="${esc(tip)}">${v}</span>` : v}</b></div>`;
+  const card = (title, icon, body, gold) => body ? `<div class="lk-card${gold ? " lk-wr" : ""}"><h3>${icon}${title}</h3><div class="${body.startsWith(`<div class="sp-chips`) ? "" : "sp-list"}">${body}</div></div>` : "";
+  const pRow = (x, v) => `<div class="sp-row two" data-sprank="${rows.indexOf(x)}"><span class="lk-nm">${who(x)}</span><span class="v">${v}</span></div>`;
+  const mRow = (mi, mid, v, tag = "") => `<div class="sp-row" data-spmap="${mi}"><span class="lk-map">${mapThumb(M.maps[mi])}${tag}<span class="lk-nm">${esc(M.maps[mi].name)}</span></span><span class="lk-pl">${mid}</span><span class="v">${v}</span></div>`;
+  const cRow = (ci, mid, v) => `<div class="sp-row" data-spcamp="${ci}"><span class="lk-map">${ICON[seasonOf(ci)] ? `<span style="--bc:${SEASON_RGB[seasonOf(ci)]};display:inline-flex">${ICON[seasonOf(ci)]}</span>` : ""}<span class="lk-nm">${esc(M.campaigns[ci].name)}</span></span><span class="lk-pl">${mid}</span><span class="v">${v}</span></div>`;
+  const best = (f, n = 5, min = 1) => rows.map(x => [x, f(x)]).filter(x => x[1] >= min).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const holders = k => !filtered && M.holders?.[k] || (a => [a.length, new Set(a.map(x => x[R.code]).filter(Boolean)).size])(rows.filter(x => x[R[k]] > 0));
+  const tag = p => p === 1 ? `<span class="lk-tag t1">WR</span>` : `<span class="lk-tag${p <= 3 ? " t" + p : ""}">#${p}</span>`;
+  const o = {cc: SP_CC[st.id], icon: ICON.podium, all: "", one: "", cards: ""};
+  if (!it) return o;
+  const mine = new Map(spTop(r).map(e => [e[0], e])), avg = a => a.length ? a.reduce((t, v) => t + v, 0) / a.length : 0, avgS = v => v < 100 ? v.toFixed(1) : fmt(Math.round(v));
+  if (st.id === "wr") {
+    const key = m => m.wrName + "|" + (m.wrCode || ""), held = M.maps.map((m, mi) => ({m, mi})).filter(x => x.m.wrTime != null && okC(x.m.wrCode || ""));
+    const col = new Map(top5.map((x, k) => [x.r[R.name] + "|" + (x.r[R.code] || ""), k])), dated = held.filter(x => x.m.wrDate?.[0]);
+    const old = dated.filter(x => x.m.wrDate[1] !== 1).sort((a, b) => a.m.wrDate[0] - b.m.wrDate[0]), neu = [...dated].sort((a, b) => b.m.wrDate[0] - a.m.wrDate[0]);
+    const share = (sel < 0 ? top5 : [it]).reduce((t, x) => t + x.r[R.wr], 0);
+    o.icon = ICON.crown;
+    o.g = spMosaic(mi => { const m = M.maps[mi], k = okC(m.wrCode || "") ? col.get(key(m)) : undefined;
+      return {c: k != null ? SP_COL[k] : null, dim: sel >= 0 && k !== sel, tip: `${esc(m.name)}\n${esc(m.wrName || "")}|${fmtTime(m.wrTime)}`}; }, "World records of the top 5 on every map");
+    const nc = new Set(held.map(x => x.m.wrCode).filter(Boolean)).size, per = {}; held.forEach(x => { per[key(x.m)] = (per[key(x.m)] || 0) + 1; });
+    o.all = num("WR holders", fmt(Object.keys(per).length)) + num("With one WR", fmt(Object.values(per).filter(v => v === 1).length)) + (nc > 1 ? num("Countries", fmt(nc)) : "") + num("New in 30 days", fmt(dated.filter(x => x.m.wrDate[0] > now - 30 * 86400).length))
+      + num(sel < 0 ? "Top 5 share" : "Share", `${pctOf(share)}%`, `${fmt(share)} of ${fmt(nM)} maps`) + (old[0] ? num("Oldest WR", timeAgo(old[0].m.wrDate[0]).replace(" ago", ""), old[0].m.name) : "");
+    o.cards = card("Latest WRs", ICON.crown, neu.slice(0, 5).map(({m, mi}) => mRow(mi, `${flag(m.wrCode)}${esc(m.wrName)}`, `${fmtTime(m.wrTime)} <span class="muted ago">${wrWhen(m.wrDate[0], m.wrDate[1])}</span>`)).join(""), true)
+      + card("Longest-standing WRs", ICON.podium, old.slice(0, 5).map(({m, mi}) => mRow(mi, `${flag(m.wrCode)}${esc(m.wrName)}`, `${fmtTime(m.wrTime)} <span class="muted ago">${wrWhen(m.wrDate[0], m.wrDate[1])}</span>`)).join(""));
+  } else if (st.id === "t10" || st.id === "t100") {
+    const lim = st.id === "t10" ? 10 : 100, ps = [...mine.values()].map(e => e[1]).filter(p => p <= lim), [np, nc] = holders(st.id), n = f => fmt(ps.filter(f).length);
+    const shade = lim === 10 ? p => p <= 3 ? SP_COL[p - 1] : `${SP_COL[3]}, ${p <= 5 ? .75 : .45}` : p => p === 1 ? SP_COL[0] : p <= 10 ? SP_COL[1] : `${SP_CC.t100}, ${p <= 50 ? .8 : .4}`;
+    o.g = spMosaic(mi => { const e = mine.get(mi), p = e && e[1] <= lim ? e[1] : 0; return {c: p ? shade(p) : null, tip: spCell(mi, p, p && e[2])}; }, `${r[R.name]}'s top ${lim} times on every map`);
+    o.all = num("Players", fmt(np)) + (nc > 1 ? num("Countries", fmt(nc)) : "");
+    o.one = num("Of all maps", `${pctOf(ps.length)}%`, `${ps.length} of ${fmt(nM)}`) + num("Average rank", avg(ps).toFixed(1)) + (lim === 10 ? num("Top 5", n(p => p <= 5)) : num("WRs", n(p => p === 1)));
+    if (lim === 10) {
+      // meta.json keeps only the newest of each campaign; the players' own rows hold the rest (but miss those below the world list)
+      const seen = new Map((M.latest10 || []).filter(x => okC(x[5] || "")).map(x => [x[0] + "|" + x[3] + "|" + x[4], x]));
+      rows.forEach(x => { if (x[R.t10]) spTop(x).forEach(([mi, p, t, ts]) => { if (p <= 10 && ts) { const k = mi + "|" + ts + "|" + x[R.name]; if (!seen.has(k)) seen.set(k, [mi, p, t, ts, x[R.name], x[R.code]]); } }); });
+      const l10 = [...seen.values()].sort((a, b) => b[3] - a[3]);
+      o.all += num("New in 7 days", fmt(l10.filter(x => x[3] > now - 7 * 86400).length));
+      o.one += num("WRs", n(p => p === 1)) + num("2nd", n(p => p === 2)) + num("3rd", n(p => p === 3));
+      o.cards = card("Latest top 10s", ICON.podium, l10.slice(0, 5).map(([mi, p, t, ts, name, code]) => mRow(mi, `${flag(code)}${esc(name)}`, `${fmtTime(t)} <span class="muted ago">${wrWhen(ts, 0)}</span>`, tag(p))).join(""))
+        + card("Most top 10 times without a WR", ICON.podium, best(x => x[R.wr] ? 0 : x[R.t10]).map(([x, v]) => pRow(x, fmt(v))).join(""));
+    } else {
+      o.one += num("Top 10", n(p => p <= 10)) + num("Top 25", n(p => p <= 25)) + num("Top 50", n(p => p <= 50));
+      // the most top 100 times on each map colour, and whole campaigns (25 of 25) in the top 100
+      const dcs = ["white", "green", "blue", "red", "black"], of = {}; M.maps.forEach(m => { const d = mapDiff(m); of[d] = (of[d] || 0) + 1; });
+      const lead = {}, full = [], size = M.maps.reduce((a, m) => (a[m.c] = (a[m.c] || 0) + 1, a), []);
+      rows.forEach(x => { const c = {}, per = []; spTop(x).forEach(([mi, p]) => { const d = mapDiff(M.maps[mi]), ci = M.maps[mi].c; c[d] = (c[d] || 0) + 1; (per[ci] ??= []).push(p); });
+        dcs.forEach(d => { if ((c[d] || 0) > (lead[d]?.[1] || 0)) lead[d] = [x, c[d]]; });
+        per.forEach((a, ci) => { if (a.length === size[ci]) full.push([x, ci, Math.max(...a)]); }); });
+      full.sort((a, b) => a[2] - b[2]);
+      if (!of.none && !of.car) o.cards = card("Most by difficulty", ICON.podium, dcs.filter(d => lead[d]).map(d => `<div class="sp-row" data-sprank="${rows.indexOf(lead[d][0])}"><span class="lk-map"><i class="sq${d === "black" ? " k" : ""}" style="--dc:${DIFF[d]}"></i><span class="lk-nm">${d[0].toUpperCase() + d.slice(1)}</span></span><span class="lk-pl">${who(lead[d][0])}</span><span class="v">${fmt(lead[d][1])} <span class="muted">/ ${of[d]}</span></span></div>`).join(""));
+      o.cards += card("Whole campaign in the top 100", ICON.podium, full.slice(0, 5).map(([x, ci, w]) => cRow(ci, who(x), `top ${w}`)).join(""));
+    }
+  } else if (st.id === "completion") {
+    const b = mapBits(r), has = mi => b && (b[mi >> 3] >> (mi & 7)) & 1, miss = M.maps.map((_, mi) => mi).filter(mi => !has(mi)), size = {}, got = {};
+    M.maps.forEach((m, mi) => { size[m.c] = (size[m.c] || 0) + 1; if (has(mi)) got[m.c] = (got[m.c] || 0) + 1; });
+    o.g = spMosaic(mi => { const e = mine.get(mi); return {c: e ? `${SP_CC.completion}, .9` : has(mi) ? `${SP_CC.completion}, .4` : "239, 100, 100, .85", tip: e ? spCell(mi, e[1], e[2]) : `${esc(M.maps[mi].name)}\nRank|${has(mi) ? `101–${fmt(M.depth)}` : "Missing"}`}; }, `${r[R.name]}'s maps`);
+    const over = q => fmt(rows.filter(x => x[R.maps] >= nM * q).length);
+    o.all = num("Over 90%", over(.9)) + num("Over 75%", over(.75)) + num("Over 50%", over(.5));
+    o.one = num("Missing", fmt(miss.length)) + num("In the top 100", fmt(r[R.t100])) + num("Full campaigns", `${Object.keys(size).filter(c => got[c] === size[c]).length} / ${M.campaigns.length}`);
+    // the maps that the 100 players with the highest completion miss the most
+    const lot = best(x => x[R.maps], 100).map(x => mapBits(x[0])).filter(Boolean), cnt = M.maps.map((_, mi) => [mi, lot.filter(q => !((q[mi >> 3] >> (mi & 7)) & 1)).length]).filter(x => x[1]).sort((a, c) => c[1] - a[1]);
+    o.cards = card(`Missing maps <span class="muted" style="font-weight:400">· ${esc(r[R.name])}</span>`, ICON.podium, miss.length ? `<div class="sp-chips">${miss.slice(0, 24).map(mi => `<button type="button" data-spmap="${mi}">${esc(M.maps[mi].name)}</button>`).join("")}${miss.length > 24 ? `<span class="muted">+${miss.length - 24}</span>` : ""}</div>` : "")
+      + card(`Most missed by the top ${lot.length}`, ICON.podium, cnt.slice(0, 5).map(([mi, n]) => `<div class="sp-row two" data-spmap="${mi}"><span class="lk-map">${mapThumb(M.maps[mi])}<span class="lk-nm">${esc(M.maps[mi].name)}</span></span><span class="v">${n} <span class="muted">/ ${lot.length}</span></span></div>`).join(""));
+  } else if (st.id === "consistent") {
+    const av = x => avg(x.r[R.cranks].filter(Boolean)), cr = r[R.cranks].filter(Boolean), wins = x => x[R.cranks]?.filter(v => v === 1).length || 0;
+    const run = x => { let c = 0, m = 0, e = 0; (x[R.cranks] || []).forEach((v, i) => { c = v && v <= 10 ? c + 1 : 0; if (c > m) { m = c; e = i; } }); return [m, e]; };
+    o.wide = M.campaigns.length > 2; o.g = o.wide ? spLines(top5, Math.max(sel, 0)) : "";
+    const next = top5.filter(x => x !== it).map(av).sort((a, c) => a - c)[0], mineA = av(it);
+    o.one = num("Average rank", avgS(mineA)) + num("Best", `#${fmt(Math.min(...cr))}`) + num("Worst", `#${fmt(Math.max(...cr))}`) + num("Campaign wins", fmt(wins(r))) + num("Top 10", `${cr.filter(v => v <= 10).length} / ${M.campaigns.length}`, "Campaigns in the top 10")
+      + (next > mineA ? num("Ahead of #2", `${(next / mineA).toFixed(next / mineA < 10 ? 1 : 0)}×`, `Average rank\n#1|${avgS(mineA)}\n#2|${avgS(next)}`) : "");
+    if (o.wide) o.cards = card("Most campaign wins", ICON.crown, best(wins).map(([x, v]) => pRow(x, fmt(v))).join(""), true)
+      + card("Longest top 10 streaks", ICON.podium, best(x => run(x)[0], 5, 2).map(([x, v]) => { const e = run(x)[1]; return `<div class="sp-row" data-sprank="${rows.indexOf(x)}"><span class="lk-nm">${who(x)}</span><span class="lk-pl muted">${esc(M.campaigns[e - v + 1].name)} – ${esc(M.campaigns[e].name)}</span><span class="v">${v}</span></div>`; }).join(""));
+  } else if (st.id === "single") {
+    const ci = it.i, maps = M.maps.map((m, mi) => mi).filter(mi => M.maps[mi].c === ci), pos = new Map([...mine].map(([mi, e]) => [mi, e[1]]));
+    const b = mapBits(r), ps = posCache.get(r); let k = 0;
+    if (b) for (let mi = 0; mi < b.length * 8; mi++) if ((b[mi >> 3] >> (mi & 7)) & 1) { if (!pos.has(mi)) { pos.set(mi, ps ? ps[k] : 0); if (!ps && M.maps[mi]?.c === ci) o.wait = true; } k++; }
+    const rk = maps.map(mi => pos.get(mi) || 0), got = rk.filter(Boolean), sea = seasonOf(ci);
+    o.cc = SEASON_RGB[sea] || SP_CC.consistent; o.icon = ICON[sea] || ICON.podium;
+    o.g = `<div class="sp-t25">${maps.map((mi, j) => { const m = M.maps[mi], dc = mapDiff(m), t = mine.get(mi)?.[2];
+      return `<button type="button" data-spmap="${mi}" style="--dc:${dc === "black" ? "150, 150, 160" : dcRgb(m, dc)}" data-tip="${spCell(mi, rk[j] ? fmt(rk[j]) : 0, t)}"><small>${String(trackNo(mi)).padStart(2, "0")}</small><span class="${rkc(rk[j])}">${rk[j] ? "#" + fmt(rk[j]) : "–"}</span></button>`; }).join("")}</div>`;
+    const cl = M.campaigns.map((_, c) => { let a = null, z = null; rows.forEach(x => { const v = x[R.camp]?.[c] || 0; if (!a || v > a[1]) { z = a; a = [x, v]; } else if (!z || v > z[1]) z = [x, v]; }); return {c, a, z}; }).filter(x => x.a?.[1] && x.z?.[1]);
+    const w = cl.find(x => x.c === ci), gap = w && w.a[0] === r ? w.a[1] - w.z[1] : 0, crk = r[R.cranks]?.[ci];
+    o.one = num("Points", it.v) + (got.length === maps.length ? num("Average rank", o.wait ? dash : avgS(avg(got))) : num("Maps", `${maps.filter(mi => b && (b[mi >> 3] >> (mi & 7)) & 1).length} / ${maps.length}`)) + (crk ? num("Campaign rank", `#${fmt(crk)}`) : "")
+      + num("WRs", fmt(rk.filter(p => p === 1).length)) + num("Top 10", `${rk.filter(p => p && p <= 10).length} / ${maps.length}`) + (gap ? num("Ahead of #2", `+${fmt(gap)}`, `${w.z[0][R.name]}|${fmt(w.z[1])}`) : "");
+    const by = [...cl].sort((a, z) => (z.a[1] - z.z[1]) - (a.a[1] - a.z[1])), wr = x => cRow(x.c, who(x.a[0]), `<span data-tip="${esc(x.a[0][R.name])}|${fmt(x.a[1])}\n${esc(x.z[0][R.name])}|${fmt(x.z[1])}">+${fmt(x.a[1] - x.z[1])}</span>`);
+    if (cl.length > 3) o.cards = card("Biggest campaign wins", ICON.crown, by.slice(0, 5).map(wr).join(""), true) + card("Closest campaign wins", ICON.podium, by.slice(-5).reverse().map(wr).join(""));
+  }
+  return o;
+}
+let spSel = -1;      // the picked player of the header card's top 5 (-1: none; only Most world records starts so)
+function spRender(st) {
+  const o = spData(st, spSel), box = $("spTop"), top5 = st.items.slice(0, 5), me = st.id === "wr" ? spSel : Math.max(spSel, 0), dots = st.id === "wr" || st.id === "consistent";
+  if (!top5.length) { box.innerHTML = `<h2>${st.title}</h2>`; return; }
+  box.innerHTML = `<div class="mapinfo campinfo spcard${o.wide ? " sp-wide" : ""}${o.g ? "" : " sp-no"}" style="--cc:${o.cc}">${o.g ? `<div class="sp-g">${o.g}</div>` : ""}
+    <div class="mi-body"><h3 class="mi-name">${o.icon}<span>${st.title}</span></h3>${o.all ? `<div class="mi-stats">${o.all}</div>` : ""}${
+      o.one ? `<div class="sp-one"><div class="sp-who">${who(top5[me].r)}${top5[me].x ? ` <span class="muted">· ${top5[me].x}</span>` : ""}</div><div class="mi-stats">${o.one}</div></div>` : ""}</div>
+    <ol class="ci-top">${top5.map((it, k) => `<li role="button" tabindex="0" data-k="${k}" class="${k === me ? "me" : ""}" aria-pressed="${k === me}"><span class="ci-r ${rkc(k + 1)}">${k + 1}</span><span class="ci-p">${dots ? `<i class="sp-dot" style="background:rgb(${SP_COL[k]})"></i>` : ""}${who(it.r)}${it.x ? `<small>${it.x}</small>` : ""}</span><span class="ci-pts">${st.id === "completion" ? `${pct(it.r)}%` : it.v}</span></li>`).join("")}</ol></div>
+    ${o.cards ? `<div class="lk-grid">${o.cards}</div>` : ""}`;
+  box.querySelectorAll(".ci-top li").forEach(li => { const go = () => { const k = +li.dataset.k; spSel = st.id === "wr" && spSel === k ? -1 : k; spRender(st); box.querySelector(`.ci-top li[data-k="${k}"]`)?.focus({preventScroll: true}); };
+    li.onclick = go; li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+  const touch = !matchMedia("(hover: hover)").matches;
+  box.querySelectorAll("[data-spmap]").forEach(b => { if (touch && b.tagName === "I") return; b.onclick = () => { const mi = +b.dataset.spmap; fromStat = st.id; openCampaign(M.maps[mi].c, -1, mi); }; });
+  box.querySelectorAll("[data-spcamp]").forEach(b => b.onclick = () => { fromStat = st.id; openCampaign(+b.dataset.spcamp); });
+  box.querySelectorAll("[data-sprank]").forEach(b => b.onclick = () => { fromStat = st.id; openPlayer(rows[+b.dataset.sprank]); });
+  // ranks below the top 100 come from a file of their own
+  if (o.wait) ensurePos([...MS.country.state.set]).then(() => { if ($("spTop") === box && box.isConnected) { const x = spData(st, spSel); if (!x.wait) spRender(st); } });
+}
 function openStat(id, push = true) {
   const st = STATS.find(x => x.id === id); if (!st) return showTab("stats");
-  showPage("camp"); $("campview").dataset.kind = "stat";
+  fromStat = null; showPage("camp"); $("campview").dataset.kind = "stat";
   const hash = `#stat=${id}`;
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
-  const B = $("campBody");
-  B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><h2>${st.title}</h2>
-    <div class="muted" style="margin-bottom:6px">${[st.sub, $("statsNote").textContent.replace(/^Stats for /, "").replace(/\.$/, "")].filter(Boolean).map(esc).join(" · ")}</div>
+  const B = $("campBody"), note = $("statsNote").textContent.replace(/^Stats for /, "").replace(/\.$/, "");
+  B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div id="spTop"></div>
+    <h3 class="sub-h">Top 100${note ? ` <span class="muted" style="font-weight:400;font-size:13px">· ${esc(note)}</span>` : ""}</h3>
     <div class="wrap"><table class="ptable statfull"><colgroup><col class="c-n"><col>${st.ccol ? `<col class="c-x">` : ""}<col class="c-v"></colgroup>
     <thead><tr><th class="num">#</th><th>Player</th>${st.ccol ? `<th class="num">${st.ccol}</th>` : ""}<th class="num">${st.col}</th></tr></thead><tbody>${st.items.map((it, i) =>
       `<tr class="click" data-i="${i}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td>${who(it.r)}${it.x ? ` <span class="muted">· ${it.x}</span>` : ""}</td>${st.ccol ? `<td class="num">${it.c}</td>` : ""}
        <td class="num ${i < 3 ? "r" + (i + 1) : ""}">${it.v}</td></tr>`).join("")}</tbody></table></div>`;
+  spSel = -1; spRender(st);
   B.querySelector(".backlink").onclick = goBackToTab;
-  B.querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = () => openPlayer(st.items[+tr.dataset.i].r));
+  B.querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = () => { fromStat = id; openPlayer(st.items[+tr.dataset.i].r); });
   scrollTo({top: 0});
 }
 </script>

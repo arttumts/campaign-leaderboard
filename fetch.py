@@ -1278,6 +1278,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "fresh": {s: summary(fresh[s], {"A": 1, "B": B_DAYS, "C": C_DAYS}[s]) for s in SEGMENTS},
         "countryRows": COUNTRY_ROWS,
         "latest10": sorted(latest10, key=lambda x: -x[3]),
+        # different players with at least one top 10 / top 100 time, and their countries (top.json alone misses a few)
+        "holders": {k: [int((stats[k] > 0).sum()), len({zone_info[int(i)][1] for i in np.nonzero(stats[k] > 0)[0]} - {"", None})]
+                    for k in ("t10", "t100")},
     }
     save_json(out / "meta.json", meta)
     # per-player style points (index 11) are two thirds of the list's size and only the style filter and a profile's
