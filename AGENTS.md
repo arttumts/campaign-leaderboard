@@ -92,6 +92,17 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   wish), white ranks, and the campaign beside the points in their colour (`.li-x`). They follow the country filter and work in the other sets. `meta.holders` = exact
   numbers of players and countries with a top 10 / top 100 time. A map or player opened from there goes back there (`fromStat`).
   The numbers of the last four tell their maps in a hover tip (`tip` / `tipC` of the items, `mapsTip`, `endsTip`; the owner's wish).
+- **Compare** (`#compare=<id>,<id>`, `renderCompare`, `CMP`; 25.12.2026; More menu and a button on the profile): two players side by side, left mint, right violet.
+  "Maps ahead" = the better rank on a map, also when only one has a time. Works for every player the search finds. `playerField` is the player field it
+  shares with the Calculator, `findRow` a player's row by id, `playerRanks` their ranks (`.t` = the times below the top 1,000).
+- **Most points to gain** (profile; `gainCard`, `fillGain`, `points_to_gain` in fetch.py, `data/gn/`): per player the 20 maps with the most points for a small
+  improvement (at most 15 % of their gap to the WR), shown by points. Points as on the site, so ranks 1,001+ gain 1,000 by reaching the top 1000.
+- **Share as an image** (profile; `shareProfile`, `profileCanvas`): draws a 1200×630 picture in the browser; campaign bars in the season colours, art from the best campaign.
+- **Ranking history and Activity** (profile; `histCards`, `fillHist`, `drawHist`, `drawCal`; `update_history`, `build_history`, `Activity` in fetch.py, `data/hs/`):
+  saved from 1.1.2027 on (`HISTORY_START`, the owner's choice: no earlier years), and the cards appear by themselves with the first data (`meta.hist`).
+  `state/history.npz` = the top 12,000 of each day, kept daily for 90 days, then weekly. `state/activity.json.gz` = maps with a new top 1000 time per day,
+  noted as the record dates are fetched (a time beaten again before its date was fetched is missed). When points from ranks 1,001–10,000 are added, the
+  points line jumps that day: mark it or start the line again.
 - **Event achievements on the profile** (`EVENTS`, `playerEvents`, `evIcon`; 25.12.2026): hand-kept results in the achievements strip, one tile per series (the owner's choice)
   with every year in the hover; the bubble counts the best place. World Cup: top 8; tournaments: at least those who played the final; Kacky: top 10; Deep Dip: finishers.
   Top 3 = gold / silver / bronze shield with a laurel, others a grey shield. EWC has two tiles: participant, and the place of the best eight (top 3 = the EWC key, `img/events/ewc-key-1..3.png`,
@@ -152,6 +163,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - Check these when touching the header or tables.
 
 ## Unfinished / open
+- **Ideas the owner picked for later (25.12.2026):** link previews for Discord (og tags, a picture per page), favourites (a star beside players, their newest
+  times, kept in the browser), maybe a daily "guess the map" game. **Waiting for the owner's choice:** a weekly recap on the front page (two sketches shown 25.12.).
 - **Season-end (frozen) leaderboards:** started 20.12.2026 with the owner's OK. The nightly run fetches each ended
   seasonal campaign's own leaderboard group (`seasonUid`), ranks 1–10,000, once per map (`F_PER_RUN` = 60 maps a night,
   into `state/frozen/`; Discovery, Training and Learn are not included). Shown on the Status page as "Season-end

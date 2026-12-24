@@ -38,6 +38,7 @@ import re
 import sys
 import time
 import unicodedata
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -391,6 +392,139 @@ def build_far_ranks(campaigns, map_states, account_ids, out=OUT):
             mi += 1
     for k, v in files.items():
         save_json(out / "rk" / f"{k}.json", v)
+
+
+# --------------------------------------------------------------------------- the profile's "Most points to gain"
+GAIN_RANKS = [*range(1, 11), 12, 14, 16, 18, 20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 100, 125, 150, 175, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000]
+GAIN_ROWS = 20            # maps per player
+GAIN_CUT = 0.15           # a small improvement = at most this share of the player's gap to the WR (the gap counts as 50 ms at least)
+GAIN_MIN = 50             # points
+
+
+def points_to_gain(map_entries, deep_entries, shown_ix, n_acc):
+    """Per player (in the order of shown_ix) the maps where a small improvement gives the most points, best first:
+    [[map, rank, time ms, rank to reach, time needed ms], ...]. Points as on the site: ranks below SCORE_DEPTH have none.
+    For each map the best target rank is the one with the most points for the improvement it takes, as a share of the
+    player's gap to the WR (so it suits every level)."""
+    slot = np.full(n_acc, -1, np.int64)
+    slot[shown_ix] = np.arange(len(shown_ix))
+    value = lambda p: map_points(int(p)) if p <= SCORE_DEPTH else 0.0
+    worth = np.array([value(p) for p in range(1, DEPTH + 2)])             # by rank - 1
+    rows = []
+    for mi, me in enumerate(map_entries):
+        if me is None:
+            continue
+        o = np.argsort(me[1], kind="stable")
+        pos, score = me[1][o], me[2][o]
+        cand = np.array([q for q in GAIN_RANKS if q <= min(pos[-1], SCORE_DEPTH)])
+        if not len(cand):
+            continue
+        need = score[np.searchsorted(pos, cand)] - 1                       # a time that beats the one now at that rank
+        ix, p, t = me
+        deep = deep_entries[mi]
+        if deep:
+            d = np.array([e[:3] for e in deep], np.int64)
+            ix, p, t = np.concatenate([ix, d[:, 0]]), np.concatenate([p, d[:, 1]]), np.concatenate([t, d[:, 2]])
+        keep = slot[ix] >= 0
+        ix, p, t = ix[keep], p[keep], t[keep]
+        gap = np.maximum(t - score[0], 50).astype(float)[:, None]
+        cut = np.maximum(t[:, None] - need[None, :], 1)
+        gain = worth[cand - 1][None, :] - worth[np.minimum(p, DEPTH + 1) - 1][:, None]
+        val = np.where((cand[None, :] < p[:, None]) & (cut <= GAIN_CUT * gap) & (gain >= GAIN_MIN), gain / (cut / gap + 0.05), 0)
+        best = val.argmax(axis=1)
+        top = val[np.arange(len(p)), best]
+        ok = top > 0
+        rows.append(np.column_stack([slot[ix[ok]], np.full(int(ok.sum()), mi), p[ok], t[ok], cand[best[ok]],
+                                     np.minimum(need[best[ok]], t[ok] - 1), top[ok]]))
+    out = [[] for _ in shown_ix]
+    if rows:
+        a = np.concatenate(rows)
+        a = a[np.lexsort((-a[:, 6], a[:, 0]))]
+        for r in a:
+            l = out[int(r[0])]
+            if len(l) < GAIN_ROWS:
+                l.append([int(x) for x in r[1:6]])
+    return out
+
+
+# --------------------------------------------------------------------------- rank and points history, and the activity calendar
+# Both start with 2027 (the owner's choice); earlier years aren't shown.
+HISTORY_START = os.getenv("HISTORY_START", "2027-01-01")
+HISTORY_DAY0 = int(datetime.fromisoformat(HISTORY_START + "T00:00:00+00:00").timestamp()) // 86400      # days since 1970, UTC
+HISTORY_ROWS = 12000      # players a day (more than TOP_ROWS, so a newcomer to the list has a past)
+HISTORY_DAILY = 90        # every day is kept this long, after that one a week (Mondays) and the first
+ACTIVITY_OPEN = 40        # days whose maps are still remembered, so that a time asked twice is counted once
+
+
+def update_history(now, order, total):
+    """state/history.npz: for each UTC day the accounts of the world list in order (i<day>) and their points (p<day>).
+    A later run of the same day replaces it."""
+    path, day = STATE / "history.npz", int(now // 86400)
+    hist = {}
+    if path.exists():
+        with np.load(path) as z:
+            hist = {k: z[k] for k in z.files}
+    if WRITE_SNAPSHOT and day >= HISTORY_DAY0:
+        ix = order[:HISTORY_ROWS]
+        hist[f"i{day}"], hist[f"p{day}"] = ix.astype(np.uint32), np.round(total[ix]).astype(np.uint32)
+        days = {int(k[1:]) for k in hist}
+        for d in days:
+            if day - d > HISTORY_DAILY and d % 7 != 4 and d != min(days):          # day 4 after 1970-01-01 was a Monday
+                del hist[f"i{d}"], hist[f"p{d}"]
+        tmp = path.with_suffix(".tmp.npz")
+        np.savez_compressed(tmp, **hist)
+        tmp.replace(path)
+    return hist
+
+
+def build_history(out, hist, shown_ix, n_acc):
+    """hs/<n>.json, PH_ROWS players a file like ph/: d = the days (since 1970), r and p = per player the rank and points on
+    each (0 = not on the list), a = per player [day, maps with a new top 1000 time, day, ...]. Returns the first day, or None."""
+    (out / "hs").mkdir(parents=True, exist_ok=True)
+    for old in (out / "hs").glob("*.json"):
+        old.unlink()
+    days = sorted(int(k[1:]) for k in hist if k[0] == "i")
+    act = load_json(STATE / "activity.json.gz", {})
+    if not days and not act:
+        return None
+    rank, pts = np.zeros((len(shown_ix), len(days)), np.int64), np.zeros((len(shown_ix), len(days)), np.int64)
+    for j, d in enumerate(days):
+        ix, r, v = hist[f"i{d}"].astype(np.int64), np.zeros(n_acc, np.int64), np.zeros(n_acc, np.int64)
+        r[ix], v[ix] = np.arange(1, len(ix) + 1), hist[f"p{d}"]
+        rank[:, j], pts[:, j] = r[shown_ix], v[shown_ix]
+    count = lambda v: len(v) if isinstance(v, list) else v
+    for k in range(0, len(shown_ix), PH_ROWS):
+        part = slice(k, k + PH_ROWS)
+        save_json(out / "hs" / f"{k // PH_ROWS}.json", {
+            "d": days, "r": rank[part].tolist(), "p": pts[part].tolist(),
+            "a": [[x for d, v in sorted(act.get(str(int(i)), {}).items(), key=lambda e: int(e[0])) for x in (int(d), count(v))] for i in shown_ix[part]]})
+    return min([*days, *(int(d) for v in act.values() for d in v)])
+
+
+class Activity:
+    """state/activity.json.gz: {account index: {day: [maps] or their number}}: the maps where a player drove a new top 1000
+    time on each day (UTC) from HISTORY_START on. Filled as the record dates are fetched, since those keep only the current times."""
+    def __init__(self):
+        self.path, self.log, self.today = STATE / "activity.json.gz", None, int(time.time() // 86400)
+
+    def add(self, acc, uid, ts):
+        day = int(ts) // 86400
+        if day < HISTORY_DAY0 or day <= self.today - ACTIVITY_OPEN:
+            return
+        if self.log is None:
+            self.log = load_json(self.path, {})
+        maps, key = self.log.setdefault(str(acc), {}).setdefault(str(day), []), zlib.crc32(uid.encode()) & 0xffff
+        if isinstance(maps, list) and key not in maps:
+            maps.append(key)
+
+    def save(self):
+        if self.log is None:
+            return
+        for days in self.log.values():
+            for d, v in days.items():
+                if isinstance(v, list) and int(d) <= self.today - ACTIVITY_OPEN:
+                    days[d] = len(v)
+        save_json(self.path, self.log, compress=True)
 
 
 def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags=None, ech=None):
@@ -1193,6 +1327,16 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     per[j].append([mi, int(p), int(t)])
         for k in range(0, len(per), PH_ROWS):
             save_json(out / "pd" / f"{k // PH_ROWS}.json", per[k:k + PH_ROWS])
+    # the maps where a small improvement gives the most points, in files like ph/; and the history (from 2027). Seasonal only
+    first_day = None
+    if out == OUT:
+        (out / "gn").mkdir(parents=True, exist_ok=True)
+        for old in (out / "gn").glob("*.json"):
+            old.unlink()
+        gains = points_to_gain(map_entries, deep_entries, shown_ix, n_acc)
+        for k in range(0, len(gains), PH_ROWS):
+            save_json(out / "gn" / f"{k // PH_ROWS}.json", gains[k:k + PH_ROWS])
+        first_day = build_history(out, update_history(now, order, total), shown_ix, n_acc)
     (out / "c").mkdir(parents=True, exist_ok=True)
     for old in (out / "c").glob("*.json"):
         old.unlink()
@@ -1281,6 +1425,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "fresh": {s: summary(fresh[s], {"A": 1, "B": B_DAYS, "C": C_DAYS}[s]) for s in SEGMENTS},
         "countryRows": COUNTRY_ROWS,
         "latest10": sorted(latest10, key=lambda x: -x[3]),
+        "hist": first_day,        # the first day of hs/ (days since 1970), None before there is any
         # different players with at least one top 10 / top 100 time, and their countries (top.json alone misses a few)
         "holders": {k: [int((stats[k] > 0).sum()), len({zone_info[int(i)][1] for i in np.nonzero(stats[k] > 0)[0]} - {"", None})]
                     for k in ("t10", "t100")},
@@ -1612,6 +1757,7 @@ def update_record_dates(api, campaigns, map_states, account_ids, mapinfo):
     who are new in its top 100 (~650 requests the first time, then only maps where the top 100 moved)."""
     path = STATE / "recdates.json.gz"
     rec = load_json(path, {})
+    act, index = Activity(), {a: i for i, a in enumerate(account_ids)}
     asked = 0
     for c in campaigns:
         for m in c["maps"]:
@@ -1634,7 +1780,10 @@ def update_record_dates(api, campaigns, map_states, account_ids, mapinfo):
                 break
             for aid, (tm, ts) in rt.items():
                 have[aid] = [tm, ts]
+                if aid in index:
+                    act.add(index[aid], uid, ts)
     save_json(path, rec, compress=True)
+    act.save()
     print(f"Record dates: refreshed {asked} maps.", flush=True)
 
 
@@ -1657,6 +1806,7 @@ def update_far_dates(api, campaigns, map_states, account_ids, mapinfo, tmx):
     tags = lambda m: set((tmx or {}).get("maps", {}).get(m["uid"], {}).get("tags", []))
     maps = [(c, m, n) for c in campaigns for n, m in enumerate(c["maps"])]
     maps.sort(key=lambda x: (0, 0) if x[0] is current else (1, 0) if CHANGED_TAGS & tags(x[1]) else (2, x[2]))
+    act = Activity()
     asked = left = 0
     for _, m, _ in maps:
         uid, map_id = m["uid"], mapinfo.get(m["uid"], {}).get("id")
@@ -1679,14 +1829,18 @@ def update_far_dates(api, campaigns, map_states, account_ids, mapinfo, tmx):
             if rt is None:
                 print("  record timestamps refused for this account; skipping the dates of ranks 101-1000", flush=True)
                 save_json(path, rec, compress=True)
+                act.save()
                 return
             for k in part:
                 r = rt.get(account_ids[int(k)])
                 have[k] = [far[k], r[1] if r and r[0] == far[k] else 0]
+                if have[k][1]:
+                    act.add(int(k), uid, r[1])
             if asked % 200 == 0:
                 print(f"  dates of ranks 101-1000: {asked} requests", flush=True)
                 save_json(path, rec, compress=True)
     save_json(path, rec, compress=True)
+    act.save()
     print(f"Dates of ranks 101-1000: {asked} requests, {left} times still to ask.", flush=True)
 
 

@@ -222,6 +222,47 @@
   html[data-theme="light"] .tl-camp span { color: #fff; }   /* campaign name on its coloured bar */
   html[data-theme="light"] .tl-camp.on { box-shadow: 0 0 0 2px rgba(24, 24, 27, .75); }
   .burger { display: none; }
+  /* Compare: the left player mint, the right one violet */
+  #compare { --ca: 143, 220, 198; --cb: 184, 166, 255; font-variant-numeric: tabular-nums; }
+  #compare .a { color: rgb(var(--ca)); } #compare .b { color: rgb(var(--cb)); }
+  .cmp-card { padding: 22px 26px; border-radius: 16px; border: 1px solid transparent;
+    background: radial-gradient(420px 220px at 0 0, rgba(var(--ca), .1), transparent) padding-box, radial-gradient(420px 220px at 100% 0, rgba(var(--cb), .1), transparent) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box,
+      linear-gradient(90deg, rgba(var(--ca), .7), rgba(var(--ink), .08) 40% 60%, rgba(var(--cb), .7)) border-box; }
+  .cmp-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; min-height: 62px; }
+  #compare .cmp-p { min-width: 0; color: var(--text); } .cmp-p.b { display: flex; flex-direction: column; align-items: flex-end; } .cmp-p .cp { width: 100%; max-width: 340px; }
+  .cmp-vs { color: var(--muted); font-size: 14px; }
+  .cmp-n { display: flex; align-items: center; gap: 8px; max-width: 100%; } .cmp-p.b .cmp-n { flex-direction: row-reverse; }
+  .cmp-nm { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; background: none; color: var(--strong); font: inherit; font-size: 25px; font-weight: 700; letter-spacing: -.02em; cursor: pointer; }
+  .cmp-nm span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cmp-nm:hover span { color: var(--accent); } .cmp-p.b .cmp-nm { flex-direction: row-reverse; } .cmp-p.b .cmp-nm:hover span { color: rgb(var(--cb)); }
+  .cmp-nm .flag { width: 30px; height: 22px; margin: 0; flex: none; } .cmp-ech { width: 38px; height: 38px; }
+  .cmp-x { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; } .cmp-x:hover { background: rgba(var(--ink), .08); color: var(--strong); }
+  .cmp-p .muted { margin-top: 2px; font-size: 14px; }
+  .cmp-bar { display: flex; gap: 3px; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(var(--ink), .06); } .cmp-bar:has(i) { background: none; }
+  .cmp-bar i { min-width: 0; border-radius: 1px; background: rgb(var(--ca)); } .cmp-bar i.b { background: rgb(var(--cb)); }
+  .cmp-duel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 22px; margin-top: 20px; }
+  .cmp-duel > b { min-width: 74px; font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -.03em; } .cmp-duel > b.b { text-align: right; }
+  .cmp-duel small { display: block; margin-bottom: 9px; text-align: center; font-size: 13px; color: var(--muted); } .cmp-duel .cmp-bar { height: 12px; border-radius: 6px; margin-bottom: 14px; }
+  .cmp-grid { margin: 14px 0; } .cmp-l { padding: 6px 20px 8px; }
+  .cmp-r { display: grid; grid-template-columns: 110px minmax(0, 1fr) 110px; align-items: center; height: 46px; border-top: 1px solid var(--line); text-align: center; font-size: 14px; color: var(--muted); } .cmp-r:first-child { border-top: 0; } .cmp-r[hidden] { display: none; }
+  .cmp-r b { font-size: 15px; font-weight: 600; color: var(--text); text-align: left; } .cmp-r b:last-child { text-align: right; }
+  .cmp-r em { display: flex; align-items: center; justify-content: center; gap: 5px; font-style: normal; color: var(--text); } .cmp-s .cmp-bar { height: 4px; margin-top: 5px; }
+  .cmp-all { display: block; width: 100%; height: 46px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; } .cmp-all:hover { color: var(--strong); }
+  .cmp-camps .cl-h { grid-template-columns: 18px minmax(120px, 1fr) 170px minmax(200px, 1.15fr) 170px 14px; gap: 14px; }
+  .cmp-c { display: grid; grid-template-columns: 1fr 78px; gap: 10px; align-items: baseline; text-align: right; } .cmp-c.b { grid-template-columns: 78px 1fr; text-align: left; } .cmp-c.b i { order: 2; }
+  .cmp-c i { font-style: normal; font-size: 13px; color: var(--muted); } .cmp-c b { font-weight: 600; color: var(--text); } #compare .cmp-c { color: var(--text); } .cmp-c.a.win b { color: rgb(var(--ca)); } .cmp-c.b.win b { color: rgb(var(--cb)); }
+  .cmp-m { display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px; align-items: center; gap: 10px; } .cmp-m b { font-weight: 600; color: var(--muted); } .cmp-m b:first-child { text-align: right; } .cmp-m b:last-child { text-align: left; }
+  .cl.still, .cl.still * { transition: none !important; }
+  .cmp-maps { padding: 0 18px 10px; }
+  .cmp-map { display: grid; grid-template-columns: 18px minmax(120px, 1fr) 170px minmax(200px, 1.15fr) 170px 14px; align-items: center; gap: 14px; width: 100%; height: 40px; padding: 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 14px; font-variant-numeric: inherit; text-align: left; cursor: pointer; }
+  .cmp-map:hover { background: rgba(var(--ink), .03); } .cmp-map:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; } .cmp-mn { grid-column: 1 / 3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmp-t { display: grid; grid-template-columns: 1fr 58px; gap: 10px; align-items: baseline; text-align: right; } .cmp-t b { font-weight: 500; } .cmp-t i { font-style: normal; font-size: 13px; color: var(--muted); } #compare .cmp-t { color: var(--text); } .cmp-t > .muted { grid-column: 1 / -1; }
+  .cmp-t.a b { order: 2; } .cmp-t.a { grid-template-columns: 1fr 72px; } .cmp-t.b { grid-template-columns: 72px 1fr; text-align: left; } #compare .cmp-t.win b { font-weight: 600; } .cmp-t.a.win b { color: rgb(var(--ca)); } .cmp-t.b.win b { color: rgb(var(--cb)); }
+  .cmp-d { text-align: center; font-size: 13px; }
+  @media (max-width: 1000px) { .cmp-camps .cl-h { grid-template-columns: 18px minmax(96px, 1fr) 84px minmax(130px, 1.15fr) 84px 14px; } .cmp-c, .cmp-c.b { grid-template-columns: 1fr; } .cmp-c i { display: none; } .cmp-map { grid-template-columns: 18px minmax(96px, 1fr) 130px minmax(70px, .5fr) 130px 14px; } }
+  @media (max-width: 760px) { .cmp-grid { grid-template-columns: 1fr; } .cmp-card { padding: 18px 16px; } .cmp-top { gap: 12px; } .cmp-nm { font-size: 17px; gap: 8px; } .cmp-nm .flag { width: 22px; height: 16px; } .cmp-ech { display: none; } .cmp-p .muted { font-size: 12.5px; } .cmp-p.b .muted { text-align: right; }
+    .cmp-n { gap: 2px; } .cmp-duel { gap: 14px; } .cmp-duel > b { font-size: 28px; min-width: 50px; } .cmp-l { padding: 4px 14px 6px; } .cmp-r { grid-template-columns: 84px minmax(0, 1fr) 84px; }
+    .cmp-camps .cl-h { grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1.2fr) 12px; gap: 10px; padding: 0 12px; } .cmp-c { display: none; }
+    .cmp-maps { padding: 0 12px 8px; } .cmp-map { grid-template-columns: minmax(0, 1fr) 66px 56px 66px; gap: 6px; height: 48px; padding: 0; font-size: 13px; } .cmp-mn { grid-column: auto; } .cmp-map .mthumb { display: none; } .cmp-t, .cmp-t.a, .cmp-t.b { display: block; } .cmp-t :is(b, i) { display: block; } .cmp-t i { font-size: 12px; } .cmp-d { font-size: 12px; } }
   /* points calculator */
   .calcsum.mapinfo { display: flex; align-items: center; gap: 40px; min-height: 0; padding: 18px 24px; margin-bottom: 14px; }
   .calcsum .mi-name { margin: 0 auto 0 0; }
@@ -716,7 +757,8 @@
   .pcard .ph-left h2 { margin: 0; }
   .pcard .ph-left > .muted { padding-top: 4px; }
   .pcard .ph-left .ph-side { margin: 0 0 0 auto; }
-  .ph-tmio { padding: 0; width: 32px; height: 32px; justify-content: center; margin-top: 2px; }
+  .mi-btn:is(.ph-tmio, .ph-btn) { padding: 0; width: 32px; height: 32px; justify-content: center; margin-top: 2px; } .ph-btns { display: inline-flex; gap: 8px; }
+  .ph-btn { color: var(--muted); } .ph-btn svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 900px) { .pcard .ph-left .ph-side { margin: 4px 0 0; flex-basis: 100%; } }
   .phead .badges { flex-direction: column; align-items: flex-end; margin: 4px 0 0; }
   .brow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
@@ -830,6 +872,8 @@
   .mapt .ytcell .ytb { margin: 0; vertical-align: middle; }
   .mapt .tcell .d .behind + .ytb { margin-left: 6px; }
   #mapTable td:first-child .ytb { margin: 0 0 0 10px; vertical-align: -3px; }
+  .share-dlg { width: min(820px, 94vw); padding: 14px 18px 18px; } .share-dlg .close { margin: -4px -4px 6px 0; } .sh-img { clear: both; display: grid; place-items: center; aspect-ratio: 1200 / 630; border-radius: 10px; overflow: hidden; background: rgba(var(--ink), .04); } .sh-img img { display: block; width: 100%; }
+  .sh-act { display: flex; justify-content: center; gap: 10px; min-height: 36px; margin-top: 14px; } .sh-act .mi-btn { padding: 11px 20px; font-size: 14px; }
   .video-dlg { width: min(960px, 94vw); }
   .video-dlg a { color: var(--accent); }
   .yt { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
@@ -987,8 +1031,18 @@
   .pk-st { --bc: 143, 220, 198; --ba: .55; --ga: .07; }
   .pk-st h3 { color: var(--strong); }
   .pk-row > * { grid-area: auto !important; }   /* the campaign cards' phone layout names grid areas; these rows keep their columns */
-  @media (max-width: 760px) { .pk-row:not(.pk-srow) { grid-template-columns: 54px minmax(0, 1fr) auto; } .pk-row:not(.pk-srow) :is(.lk-dl, .lk-dr) { display: none; } .pk-tg { justify-content: flex-end; }
+  @media (max-width: 760px) { .pk-row:not(.pk-srow) { grid-template-columns: 54px minmax(0, 1fr) auto; } .pk-row:not(.pk-srow) :is(.lk-dl, .lk-dr) { display: none; } .gn-card .pk-row { grid-template-columns: minmax(0, 1fr) auto 58px !important; gap: 10px; } .gn-card .mthumb { display: none; } .gn-t { display: none; } .pk-tg { justify-content: flex-end; }
     .pk-srow { grid-template-columns: minmax(0, 1fr) auto; } .pk-srow .lk-dr { display: none; } }
+  .ph-hs-grid { margin: 18px 0 0; } .ph-hs-grid > .lk-card { padding-bottom: 12px; } .ph-hs-grid > .lk-card:only-child { grid-column: 1 / -1; }
+  .ph-hs-tog { display: inline-flex; gap: 12px; margin-left: auto; font-size: 13px; font-weight: 500; } .ph-hs-tog button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; } .ph-hs-tog button:hover, .ph-hs-tog button.on { color: var(--strong); } .ph-hs-tog button.on { font-weight: 600; } .ph-hs-tog b { font-weight: 600; color: var(--muted); }
+  .ph-hs-plot { height: 176px; } .ph-hs-plot svg, .ph-hs-cal svg { display: block; } .ph-hs-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ph-hs-pt circle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; opacity: 0; } .ph-hs-pt:hover circle { opacity: 1; }
+  .ph-hs-cal { overflow-x: auto; scrollbar-width: none; padding-top: 6px; } @media (min-width: 1301px) { .ph-hs-cal { display: grid; align-content: center; height: 176px; padding: 0; } } .ph-hs-cal::-webkit-scrollbar { display: none; } .hl0 { fill: rgba(var(--ink), .07); } .hl1 { fill: rgba(143, 220, 198, .3); } .hl2 { fill: rgba(143, 220, 198, .52); } .hl3 { fill: rgba(143, 220, 198, .76); } .hl4 { fill: rgb(143, 220, 198); } .ph-hs-cal .off { fill: rgba(var(--ink), .025); }
+  .ph-hs-cal rect[data-tip]:hover { stroke: rgba(var(--ink), .7); stroke-width: 1; }
+  .pk-grid > .gn-card.wide { grid-column: 1 / -1; } .gn-rows { display: grid; grid-template-rows: repeat(var(--n, 5), auto); } .gn-card.wide .gn-rows { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 42px; }
+  .gn-card .pk-row { grid-template-columns: 54px minmax(0, 1fr) 126px 58px 74px; } .gn-rows > .pk-row:first-child { border-top: 0; } @media (min-width: 1001px) { .gn-rows > .pk-row.top { border-top: 0; } }
+  .gn-rk { color: var(--muted); white-space: nowrap; } .gn-rk i { margin: 0 7px; font-style: normal; } .gn-rk b { font-weight: 600; color: var(--text); } .gn-t { color: var(--muted); text-align: right; } .gn-p { color: var(--accent); font-weight: 600; text-align: right; }
+  .gn-all { display: block; width: 100%; height: 40px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; } .gn-all:hover { color: var(--strong); }
+  @media (max-width: 1000px) { .gn-card.wide .gn-rows { grid-auto-flow: row; grid-template-rows: none; } }
   .lk-card:not(.lk-wr) .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px; }   /* room for the rank tag */
   .lk-card:not(.lk-wr).nogap .lk-row { grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px; }
   /* the WR card: a gold crown before its gold title and a thin gold edge and a faint gold glow from the top left corner */
@@ -1688,6 +1742,7 @@
       <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">More<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabmenu-pop" role="menu">
         <span class="tabmenu-label" aria-hidden="true">More</span>
+        <button data-tab="compare">Compare</button>
         <button data-tab="calculator">Calculator</button>
         <button data-tab="timeline">Timeline</button>
       </div>
@@ -1750,6 +1805,10 @@
       <div class="tl-zoom"><button type="button" id="tlZoomOut" aria-label="Zoom out">−</button><button type="button" id="tlZoomIn" aria-label="Zoom in">+</button></div></div>
     <div id="tlDetail"></div>
   </section>
+  <section id="compare" class="hidden">
+    <div class="pagetop"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button></div>
+    <div id="cmpBody"></div>
+  </section>
   <section id="calculator" class="hidden">
     <div class="tools"><div class="calc-l"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><button type="button" class="calc-q" id="calcQm" aria-label="How it works" aria-expanded="false" aria-controls="calcHow">?</button>
       <div class="calc-how" id="calcHow" role="note"></div></div><span class="push-right"></span><div class="cp" id="calcPl"></div><select id="calcCamp" aria-label="Campaign"></select></div>
@@ -1762,6 +1821,10 @@
 <footer id="siteFoot" class="sitefoot"></footer>
 <button type="button" id="toTop" aria-label="Back to top" data-tip="Back to top"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
+<dialog id="shareDlg" class="share-dlg" aria-label="Share as an image">
+  <button class="close" onclick="this.closest('dialog').close()" aria-label="Close">×</button>
+  <div id="shareBody"></div>
+</dialog>
 <dialog id="video" class="video-dlg">
   <button class="close" onclick="this.closest('dialog').close()" aria-label="Close">×</button>
   <div id="videoBody"></div>
@@ -2063,9 +2126,10 @@ const DATA = SET ? `data/x/${SET}/` : "data/";
 if (PREVIEW) document.documentElement.classList.add("preview");
 // the preview copy inside Claude holds at most 512 files, so the many small files are bundled there (tools/sync_preview.py):
 // country positions data/c/<code>p.json in data/c-p.json, and each extra set's country files and player histories in
-// data/x/<set>/b-c.json and b-ph.json. Fetches of those files are answered from the bundle.
+// data/x/<set>/b-c.json and b-ph.json, and data/gn/ and data/hs/ in data/b-gn.json and b-hs.json. Fetches of those files are answered from the bundle.
 if (PREVIEW) {
-  const BUNDLED = [[/^(.*?data\/x\/[a-z]+\/)c\/([a-z]+p?)\.json$/, "b-c"], [/^(.*?data\/x\/[a-z]+\/)ph\/(\d+)\.json$/, "b-ph"], [/^(.*?data\/)c\/([a-z]+p)\.json$/, "c-p"], [/^(.*?data\/)c\/([a-z]+m10)\.json$/, "c-m10"]];
+  const BUNDLED = [[/^(.*?data\/x\/[a-z]+\/)c\/([a-z]+p?)\.json$/, "b-c"], [/^(.*?data\/x\/[a-z]+\/)ph\/(\d+)\.json$/, "b-ph"], [/^(.*?data\/)c\/([a-z]+p)\.json$/, "c-p"], [/^(.*?data\/)c\/([a-z]+m10)\.json$/, "c-m10"],
+    [/^(.*?data\/)gn\/(\d+)\.json$/, "b-gn"], [/^(.*?data\/)hs\/(\d+)\.json$/, "b-hs"]];
   const bundles = {}, fetch0 = window.fetch.bind(window);
   window.fetch = (u, o) => {
     const path = (typeof u === "string" ? u : u.url).split("?")[0];
@@ -2115,11 +2179,11 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   $("countryTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i + 4))}`], [skBar("60px"), "num"], [skBar("80px"), "num"], [skBar("70px"), "num"]])}</tbody>`;
   $("statGrid").innerHTML = Array.from({length: 9}, () => `<div class="card sk-card">${skBar("50%", "big")}${skBar("90%")}${skBar("84%")}${skBar("88%")}${skBar("76%")}</div>`).join("");
   let tab = SET ? "ranking" : null; try { if (!SET) tab = sessionStorage.getItem("openTab"); } catch (e) {}
-  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline", "calculator", "status"].includes(hk);
+  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline", "compare", "calculator", "status"].includes(hk);
   if (byHash) tab = hk;
   if (tab && tab !== "home") document.body.dataset.tab = tab;
   if (tab && tab !== "home" && document.getElementById(tab) && (byHash || !(location.hash && location.hash !== "#"))) {
-    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "calculator", "status"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
+    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "compare", "calculator", "status"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
     if (!SET) document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab)); lbMenuOn();
     moveTabInd(true);
   }
@@ -2247,6 +2311,7 @@ function init() {
 
   const params = new URLSearchParams(location.hash.slice(1)), firstTab = SET ? null : hashTab();
   if (firstTab) lastTab = firstTab;          // before loadCountry, which writes the address from lastTab
+  cmpRead();
   if (params.get("country")) MS.country.set(params.get("country").split(",").filter(c => M.countries.some(x => x.code === c)));
   loadCountry();
   renderMaps(); renderCountries(); renderHome();
@@ -2258,7 +2323,7 @@ function init() {
 }
 
 // tabs, and the campaign page that takes the place of the tab content
-const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "calculator", "status"];
+const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "compare", "calculator", "status"];
 let lastTab = "home";
 // the menus in the top bar (Leaderboards: Maps, Countries, Discovery, Training; More: Points calculator, Timeline). They open on hover or click (on phones its items sit in the row)
 const DISC_POS = { "desert.jpg": "--cx:.30;--cy:.53", "rally.jpg": "--cx:.38;--cy:.53", "snow.jpg": "--cx:.31;--cy:.49" };   // where the car sits in each picture
@@ -2408,16 +2473,16 @@ const CALC = (() => { try { return JSON.parse(localStorage.getItem("calc")) || {
 CALC.g ??= {}; CALC.e ??= {}; delete CALC.r;
 const calcSave = () => { try { localStorage.setItem("calc", JSON.stringify(CALC)); } catch (e) {} };
 const calcOpen = new Set();      // campaigns open in a player's list
-let calcBase = null, calcRow = null, calcHits = [], calcAct = 0;      // the player's own ranks (map -> rank, null while loading) and their row
+let calcBase = null, calcRow = null;      // the player's own ranks (map -> rank, null while loading) and their row
 // a player's rank on every map: from top-pos.json (1-1,000) and pd/ (1,001 on) for the players of top.json, rk/ for the rest, dp/ for
-// those without points
+// those without points; out.t has the times of the ranks below the top 1,000, where the files have them
 async function playerRanks(r, id) {
-  const out = new Map(), i = r ? TOP.indexOf(r) : -1;
+  const out = new Map(), t = out.t = new Map(), i = r ? TOP.indexOf(r) : -1;
   const fromPos = x => { const b = mapBits(x), ps = posCache.get(x); let k = 0;
     if (b && ps) for (let mi = 0; mi < b.length * 8; mi++) if ((b[mi >> 3] >> (mi & 7)) & 1) { if (ps[k]) out.set(mi, ps[k]); k++; } };
   if (i >= 0) {
     const [, d] = await Promise.all([ensurePos([]), getJson(`${DATA}pd/${Math.floor(i / PH_ROWS)}.json`).catch(() => [])]);
-    fromPos(r); (d[i % PH_ROWS] || []).forEach(([mi, p]) => out.set(mi, p));
+    fromPos(r); (d[i % PH_ROWS] || []).forEach(([mi, p, ms]) => { out.set(mi, p); t.set(mi, ms); });
     return out; }
   if (r) {
     const d = await getJson(`${DATA}rk/${parseInt(id.slice(0, 3), 16) >> 6}.json`).catch(() => null), a = d?.[id];
@@ -2425,16 +2490,21 @@ async function playerRanks(r, id) {
     const c = r[R.code]; if (c && countryCache[c]) { await ensurePos([c]); fromPos(r); }      // no such file (the preview): the top 1,000 ranks only
     return out; }
   const deep = await deepPlayer(id);
-  if (deep) for (let k = 0; k < deep[3].length; k += 3) out.set(deep[3][k], deep[3][k + 1]);
+  if (deep) for (let k = 0; k < deep[3].length; k += 3) { out.set(deep[3][k], deep[3][k + 1]); t.set(deep[3][k], deep[3][k + 2]); }
   return out;
+}
+// a player's row by id: from the world list, or from their country's file below it; null without points
+async function findRow(id) {
+  const top = TOP.find(r => r[R.id] === id); if (top) return top;
+  const f = (await loadFar()).find(r => r[R.id] === id), c = f?.[R.code]; if (!f) return null;
+  let row = null;
+  if (c && M.countries.some(x => x.code === c)) try { row = (countryCache[c] ??= await getJson(`${DATA}c/${c}.json`)).find(r => r[R.id] === id); } catch (e) {}
+  if (!row) try { row = (countryCache[""] ??= await getJson(DATA + "nocc.json")).find(r => r[R.id] === id); } catch (e) {}
+  return row || null;
 }
 async function calcLoad() {
   const p = CALC.p; calcBase = calcRow = null; if (!p) return;
-  const [id, , code] = p, mine = () => CALC.p === p;
-  let row = TOP.find(r => r[R.id] === id) || null;
-  if (!row) { const f = (await loadFar()).find(r => r[R.id] === id);
-    if (f) { try { if (code && M.countries.some(x => x.code === code)) row = (countryCache[code] ??= await getJson(`${DATA}c/${code}.json`)).find(r => r[R.id] === id); } catch (e) {}
-      if (!row) try { row = (countryCache[""] ??= await getJson(DATA + "nocc.json")).find(r => r[R.id] === id); } catch (e) {} } }
+  const [id] = p, mine = () => CALC.p === p, row = await findRow(id);
   const base = await playerRanks(row, id);
   if (mine()) { calcRow = row || null; calcBase = base; renderCalc(); }
 }
@@ -2444,26 +2514,27 @@ const calcNow = k => CALC.p ? CALC.e[M.maps[k].uid] ?? calcWas(k) : CALC.g[k] ||
 const calcMaps = ci => M.maps.map((m, i) => i).filter(i => M.maps[i].c === ci), CALC_NOS = Array.from({length: 25}, (_, i) => i + 1);
 const calcSetPlayer = p => { CALC.p = p; CALC.e = {}; calcOpen.clear(); calcShift.length = 0; calcSave(); calcLoad(); calcPlayer(); renderCalc(); };
 // the player field: a search, or the chosen player with an x
-function calcPlayer() {
-  const box = $("calcPl"), p = CALC.p; calcHits = [];
+const calcPlayer = () => playerField($("calcPl"), CALC.p, calcSetPlayer);
+// box = a .cp element, p = the chosen [id, name, country] or null, pick(p) = what to do with a choice (null: removed)
+function playerField(box, p, pick, label = "Select player") {
+  let hits = [], act = 0;
+  box._find = null;
   box.innerHTML = p ? `<button type="button" class="cp-on" aria-label="Remove ${esc(p[1])}">${flag(p[2])}<span>${esc(p[1])}</span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`
-    : `<input type="search" id="calcQ" placeholder="Select player" aria-label="Select player" autocomplete="off" spellcheck="false"><div class="cp-list" id="calcList" hidden></div>`;
-  if (p) { box.querySelector("button").onclick = () => { calcSetPlayer(null); $("calcQ").focus(); }; return; }
-  const q = $("calcQ"), list = $("calcList");
-  q.onfocus = () => { loadFar().then(calcFind); calcFind(); }; q.onblur = () => { list.hidden = true; };
-  q.oninput = () => { calcAct = 0; calcFind(); };
-  q.onkeydown = e => { const n = calcHits.length;
-    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) { e.preventDefault(); calcAct = e.key === "ArrowDown" ? (calcAct + 1) % n : calcAct > 0 ? calcAct - 1 : n - 1; calcFind(); }
-    else if (e.key === "Enter" && n) { e.preventDefault(); pick(calcAct); } else if (e.key === "Escape") { e.preventDefault(); q.value = ""; calcFind(); } };
-  const pick = i => { const r = calcHits[i]; if (r) calcSetPlayer([r[R.id], r[R.name], r[R.code] || ""]); };
+    : `<input type="search" placeholder="${label}" aria-label="${label}" autocomplete="off" spellcheck="false"><div class="cp-list" hidden></div>`;
+  if (p) { box.querySelector("button").onclick = () => { pick(null); box.querySelector("input")?.focus(); }; return; }
+  const q = box.querySelector("input"), list = box.querySelector(".cp-list");
+  const find = box._find = () => {
+    hits = gsPlayers(q.value).slice(0, 7).map(x => x[1]); act = Math.min(act, Math.max(0, hits.length - 1));
+    list.hidden = !q.value.trim() || document.activeElement !== q;
+    list.innerHTML = hits.map((r, i) => `<div class="gs-o${i === act ? " act" : ""}" data-i="${i}">${flag(r[R.code])}<span class="gs-n">${esc(r[R.name])}</span><span class="gs-r">${r[R.rank] ? "#" + fmt(r[R.rank]) : ""}</span></div>`).join("") || `<div class="gs-none">No results</div>`; };
+  const take = i => { const r = hits[i]; if (r) pick([r[R.id], r[R.name], r[R.code] || ""]); };
+  q.onfocus = () => { loadFar().then(find); find(); }; q.onblur = () => { list.hidden = true; };
+  q.oninput = () => { act = 0; find(); };
+  q.onkeydown = e => { const n = hits.length;
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) { e.preventDefault(); act = e.key === "ArrowDown" ? (act + 1) % n : act > 0 ? act - 1 : n - 1; find(); }
+    else if (e.key === "Enter" && n) { e.preventDefault(); take(act); } else if (e.key === "Escape") { e.preventDefault(); q.value = ""; find(); } };
   list.onmousedown = e => e.preventDefault();
-  list.onclick = e => { const o = e.target.closest(".gs-o"); if (o) pick(+o.dataset.i); };
-}
-function calcFind() {
-  const q = $("calcQ"), list = $("calcList"); if (!q || !list) return;
-  calcHits = gsPlayers(q.value).slice(0, 7).map(x => x[1]); calcAct = Math.min(calcAct, Math.max(0, calcHits.length - 1));
-  list.hidden = !q.value.trim() || document.activeElement !== q;
-  list.innerHTML = calcHits.map((r, i) => `<div class="gs-o${i === calcAct ? " act" : ""}" data-i="${i}">${flag(r[R.code])}<span class="gs-n">${esc(r[R.name])}</span><span class="gs-r">${r[R.rank] ? "#" + fmt(r[R.rank]) : ""}</span></div>`).join("") || `<div class="gs-none">No results</div>`;
+  list.onclick = e => { const o = e.target.closest(".gs-o"); if (o) take(+o.dataset.i); };
 }
 // what changed: green when it is better (more points, a smaller rank)
 const calcDiff = (d, text = fmt(Math.abs(d))) => d ? `<i class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : "−"}${text}</i>` : "";
@@ -2629,6 +2700,143 @@ function renderCalc() {
   order.forEach(calcLine); calcPlSum(); calcOrder();
   [...calcOpen].forEach(i => calcToggle(grid.querySelector(`.cl[data-ci="${i}"]`), true, true));
 }
+// Compare: two players side by side (#compare=<id>,<id>): their numbers, styles and campaigns, each campaign opening to its maps.
+// On a map the better rank is ahead, also when only one of them has a time. A = the left player (mint), B = the right (violet)
+const CMP = {ids: ["", ""], open: new Set()}, cmpPl = {};
+const cmpHash = () => { const [a, b] = CMP.ids; return a || b ? `#compare=${a}${b ? "," + b : ""}` : "#compare"; };
+// the players in the address, if it is a comparison's
+const cmpRead = () => { const p = new URLSearchParams(location.hash.slice(1)).get("compare"); if (p != null) CMP.ids = [0, 1].map(k => /^[0-9a-f]{10}$/.test(p.split(",")[k] || "") ? p.split(",")[k] : ""); };
+const cmpGet = id => cmpPl[id] ??= (async () => { const row = await findRow(id), deep = row ? null : await deepPlayer(id), r = row || (deep ? deepRow(id, deep) : null);
+  return r && {r, ranks: await playerRanks(row, id)}; })();
+function cmpSet(k, id) { CMP.ids[k] = id; CMP.open.clear(); try { history.pushState(null, "", cmpHash()); } catch (e) {} renderCompare(); }
+function openCompare(id) { CMP.ids = [id, ""]; CMP.open.clear(); try { history.pushState(null, "", cmpHash()); } catch (e) {} showTab("compare"); scrollTo({top: 0}); $("cmpBody").querySelector("input")?.focus(); }
+const cmpBar = (a, b) => `<span class="cmp-bar">${a + b ? `<i class="a" style="flex:${a}"></i><i class="b" style="flex:${b}"></i>` : ""}</span>`;
+// 1 = A is ahead, 2 = B, 0 = level or no result from either
+const cmpLead = (p, q) => p && (!q || p < q) ? 1 : q && (!p || q < p) ? 2 : 0;
+let cmpTok = 0;
+async function renderCompare() {
+  cmpRead();
+  const tok = ++cmpTok, box = $("cmpBody"), ids = CMP.ids;
+  // each side: the player (a click opens the profile, the x removes them) or a search
+  const X = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+  const side = (k, r) => `<div class="cmp-p ${"ab"[k]}">${!ids[k] ? `<div class="cp" data-k="${k}"></div>` : !r ? skBar("180px", "big")
+    : `<div class="cmp-n"><button type="button" class="cmp-nm" data-go="${k}">${r[R.ech] != null ? `<img class="cmp-ech" src="img/echelon/${r[R.ech]}.png" alt="Echelon ${r[R.ech]}" data-tip="Echelon ${r[R.ech]}">` : ""}${flag(r[R.code])}<span>${esc(r[R.name])}</span></button><button type="button" class="cmp-x" data-x="${k}" aria-label="Remove ${esc(r[R.name])}">${X}</button></div>
+      <div class="muted">${r[R.rank] ? `World #${fmt(r[R.rank])}${r[R.code] && r[R.crank] ? ` · ${esc(countryName(r[R.code]))} #${fmt(r[R.crank])}` : ""}` : esc(countryName(r[R.code]) || "")}</div>`}</div>`;
+  const draw = (pl, duel = "", rest = "") => {
+    const on = box.contains(document.activeElement) && document.activeElement.closest(".cp"), typed = on && {k: on.dataset.k, v: on.querySelector("input").value};      // a search in use stays in use
+    box.innerHTML = `<div class="cmp-card"><div class="cmp-top">${side(0, pl[0]?.r)}<span class="cmp-vs">vs</span>${side(1, pl[1]?.r)}</div>${duel}</div>${rest}`;
+    box.querySelectorAll(".cp").forEach(el => playerField(el, null, p => p && cmpSet(+el.dataset.k, p[0])));
+    const again = typed && box.querySelector(`.cp[data-k="${typed.k}"] input`); if (again) { again.value = typed.v; again.focus(); }
+    box.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { const k = +b.dataset.x; cmpSet(k, ""); box.querySelector(`.cp[data-k="${k}"] input`)?.focus(); });
+    box.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const r = pl[+b.dataset.go].r; r[R.rank] && TOP.includes(r) ? openPlayer(r) : openFar(r[R.id], r[R.name], -1, true); }); };
+  draw(ids.map(id => cmpPl[id]?.d));
+  const pl = await Promise.all(ids.map(id => id ? cmpGet(id).catch(() => null) : null));
+  if (tok !== cmpTok) return;
+  ids.forEach((id, k) => { if (id && !pl[k]) ids[k] = ""; else if (id) cmpPl[id].d = pl[k]; });      // an unknown player: the search again
+  if (!pl[0] || !pl[1]) return draw(pl);
+  const [A, B] = pl, a = A.r, b = B.r;
+  const lead = M.maps.map((_, mi) => cmpLead(A.ranks.get(mi), B.ranks.get(mi))), count = (v, mis) => mis.reduce((t, mi) => t + (lead[mi] === v), 0), all = M.maps.map((_, i) => i);
+  const na = count(1, all), nb = count(2, all);
+  const duel = `<div class="cmp-duel"><b class="a">${fmt(na)}</b><div><small>Maps ahead</small>${cmpBar(na, nb)}</div><b class="b">${fmt(nb)}</b></div>`;
+  // the numbers: [label, A's, B's, a smaller one is better, how it is shown]
+  const best = r => r[R.best] || [], avg = v => v < 100 ? v.toFixed(1) : fmt(v), hash = v => "#" + fmt(v);
+  const row = ([l, x, y, small, f = fmt]) => { const w = small ? cmpLead(x, y) : x > y ? 1 : y > x ? 2 : 0;
+    return `<div class="cmp-r"><b class="${w === 1 ? "a" : ""}">${x ? f(x) : dash}</b><span>${l}</span><b class="${w === 2 ? "b" : ""}">${y ? f(y) : dash}</b></div>`; };
+  const nums = [["World rank", a[R.rank], b[R.rank], 1, hash], ["Points", a[R.total] || 0, b[R.total] || 0], ["World records", a[R.wr] || 0, b[R.wr] || 0], ["Top 3 times", a[R.t3] || 0, b[R.t3] || 0], ["Top 10 times", a[R.t10] || 0, b[R.t10] || 0], ["Top 100 times", a[R.t100] || 0, b[R.t100] || 0],
+    [`Top ${fmt(M.depth)} times`, a[R.maps] || 0, b[R.maps] || 0], ["Best campaign rank", best(a)[0], best(b)[0], 1, hash], ["Average campaign rank", best(a)[2], best(b)[2], 1, avg]];
+  // the styles: points on the maps of each, the most common styles first
+  const pts = (pl, mis) => mis.reduce((t, mi) => { const p = pl.ranks.get(mi); return t + (p && p <= M.depth ? mapPts(p) : 0); }, 0);
+  const styles = M.styles.map(st => { const mis = all.filter(mi => M.maps[mi].tags?.includes(st.id)); return {st, a: Math.round(pts(A, mis)), b: Math.round(pts(B, mis))}; }).filter(x => x.a || x.b);
+  const styleRow = ({st, a, b}, i) => `<div class="cmp-r cmp-s"${i >= nums.length - 1 ? " hidden" : ""}><b class="${a > b ? "a" : ""}">${a ? fmt(a) : dash}</b><span><em><i class="pk-dot" style="background:${styleColor(st)}"></i>${esc(st.name)}</em>${cmpBar(a, b)}</span><b class="${b > a ? "b" : ""}">${b ? fmt(b) : dash}</b></div>`;
+  const cRow = ci => { const mis = calcMaps(ci), x = count(1, mis), y = count(2, mis), ra = a[R.cranks]?.[ci], rb = b[R.cranks]?.[ci], pa = a[R.camp]?.[ci] || 0, pb = b[R.camp]?.[ci] || 0;
+    const cell = (r, p, win, k) => `<span class="cmp-c ${k}${win ? " win" : ""}"><i>${r ? "#" + fmt(r) : ""}</i><b>${p ? fmt(p) : dash}</b></span>`;
+    return `<div class="cl" data-ci="${ci}" style="--cc:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><button type="button" class="cl-h" aria-expanded="false">${seasonIcon(ci)}<span class="cl-n">${esc(M.campaigns[ci].name)}</span>${cell(ra, pa, pa > pb, "a")}
+      <span class="cmp-m"><b class="${x > y ? "a" : ""}">${x}</b>${cmpBar(x, y)}<b class="${y > x ? "b" : ""}">${y}</b></span>${cell(rb, pb, pb > pa, "b")}${CHEVRON}</button><div class="cl-p"><div><div class="cmp-maps"></div></div></div></div>`; };
+  draw(pl, duel, `<div class="lk-grid cmp-grid"><div class="lk-card cmp-l">${nums.map(row).join("")}</div>
+      <div class="lk-card cmp-l">${styles.map(styleRow).join("")}${styles.length >= nums.length ? `<button type="button" class="cmp-all">Show all styles</button>` : ""}</div></div>
+    <div class="cmp-camps">${M.campaigns.map((_, i) => i).reverse().map(cRow).join("")}</div>`);
+  const more = box.querySelector(".cmp-all"); if (more) more.onclick = () => { box.querySelectorAll(".cmp-s[hidden]").forEach(e => { e.hidden = false; }); more.remove(); };
+  const toggle = (el, on, still) => { const ci = +el.dataset.ci; if (on) { CMP.open.add(ci); cmpMaps(el.querySelector(".cmp-maps"), ci, A, B, lead); } else CMP.open.delete(ci);
+    if (still) { el.classList.add("still"); requestAnimationFrame(() => el.classList.remove("still")); }
+    el.classList.toggle("open", on); el.querySelector(".cl-h").setAttribute("aria-expanded", String(on)); };
+  box.querySelectorAll(".cl").forEach(el => { el.querySelector(".cl-h").onclick = () => toggle(el, !el.classList.contains("open")); if (CMP.open.has(+el.dataset.ci)) toggle(el, true, true); });
+}
+// a campaign's maps in the comparison: each player's rank and time, and between them how much faster the one ahead is
+async function cmpMaps(box, ci, A, B, lead) {
+  if (box.dataset.done) return;
+  const line = (mi, ta, tb, load) => { const m = M.maps[mi], w = lead[mi], d = ta && tb ? Math.abs(ta - tb) / 1000 : null;
+    const cell = (pl, t, k) => { const p = pl.ranks.get(mi); return `<span class="cmp-t ${k}${w === (k === "a" ? 1 : 2) ? " win" : ""}">${p ? `<b>${t ? fmtTime(t) : load ? skBar("52px") : ""}</b><i>#${fmt(p)}</i>` : dash}</span>`; };
+    return `<button type="button" class="cmp-map" data-mi="${mi}"><span class="cmp-mn">${mapLink(m)}</span>${cell(A, ta, "a")}<span class="cmp-d ${["", "a", "b"][w]}">${d === null ? "" : d ? `${w === 2 ? "" : "‹ "}${d.toFixed(3)}${w === 2 ? " ›" : ""}` : "0.000"}</span>${cell(B, tb, "b")}</button>`; };
+  const mis = calcMaps(ci), put = (f, load) => { box.innerHTML = mis.map(mi => line(mi, f(A, mi), f(B, mi), load)).join("");
+    box.querySelectorAll("[data-mi]").forEach(b => b.onclick = () => openCampaign(ci, -1, +b.dataset.mi)); };
+  put(() => 0, true); box.dataset.done = 1;
+  const d = await loadCamp(ci).catch(() => null);
+  const time = (pl, mi) => pl.ranks.t.get(mi) || (pl.r[R.rank] && d ? (d.e[d.maps.indexOf(mi)] || []).find(e => e[2] === pl.r[R.rank])?.[1] : 0) || 0;
+  put(time, false);
+}
+// the profile as a picture (1200 x 630, drawn at twice that): a window with the picture and Download, Copy and, on phones, Share
+const svgUrl = (svg, w, h) => "data:image/svg+xml," + encodeURIComponent(svg.replace("<svg ", `<svg ${/xmlns=/.test(svg) ? "" : 'xmlns="http://www.w3.org/2000/svg" '}width="${w}" height="${h}" `));
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+async function profileCanvas(r) {
+  const W = 1200, H = 630, c = document.createElement("canvas"), x = c.getContext("2d"), L = 56, right = W - 56;
+  c.width = W * 2; c.height = H * 2; x.scale(2, 2);
+  await Promise.all([400, 600, 700].map(w => document.fonts?.load(`${w} 20px Inter`))).catch(() => {});
+  const font = (w, px) => { x.font = `${w} ${px}px Inter, system-ui, sans-serif`; }, spaced = v => { if ("letterSpacing" in x) x.letterSpacing = v + "px"; };
+  const text = (t, px, w, col, tx, ty, al = "left", sp = 0) => { font(w, px); spaced(sp); x.fillStyle = col; x.textAlign = al; x.fillText(t, tx, ty); const m = x.measureText(t).width; spaced(0); return m; };
+  const code = r[R.code], rgb = FLAG_RGB[code] || ["163, 173, 186"], ink = a => `rgba(255, 255, 255, ${a})`;
+  // the ground, with the art of the player's best campaign fading in from the right and the flag's colour in the corner
+  x.fillStyle = "#121214"; x.fillRect(0, 0, W, H);
+  const best = r[R.best][3], art = best >= 0 ? await loadImg((SEASON_ART[seasonOf(best)] || SEASON_ART.fall).src) : null;
+  if (art) { const h = 400, w = h * art.width / art.height, off = document.createElement("canvas"); off.width = w; off.height = h; const o = off.getContext("2d");
+    o.drawImage(art, 0, 0, w, h); o.globalCompositeOperation = "destination-in";
+    let g = o.createLinearGradient(0, 0, w, 0); g.addColorStop(0, "transparent"); g.addColorStop(.75, "rgba(0, 0, 0, .5)"); g.addColorStop(1, "rgba(0, 0, 0, .62)"); o.fillStyle = g; o.fillRect(0, 0, w, h);
+    g = o.createLinearGradient(0, 0, 0, h); g.addColorStop(.3, "#000"); g.addColorStop(1, "transparent"); o.fillStyle = g; o.fillRect(0, 0, w, h);
+    x.drawImage(off, W - w, 0); }
+  const glow = x.createRadialGradient(0, 0, 0, 0, 0, 620); glow.addColorStop(0, `rgba(${rgb[0]}, .26)`); glow.addColorStop(1, `rgba(${rgb[0]}, 0)`); x.fillStyle = glow; x.fillRect(0, 0, W, H);
+  const edge = x.createLinearGradient(0, 0, W, 0); edge.addColorStop(0, `rgb(${rgb[0]})`); edge.addColorStop(1, `rgb(${rgb[1] || rgb[0]})`); x.fillStyle = edge; x.fillRect(0, 0, W, 6);
+  // name, flag and echelon; the ranks
+  let px = L; const ech = r[R.ech] != null ? await loadImg(`img/echelon/${r[R.ech]}.png`) : null;
+  if (ech) { x.drawImage(ech, px - 14, 54, 84, 84); px += 74; }
+  const fsrc = !code ? null : PREVIEW ? (FLAGS?.[code] ? svgUrl(FLAGS[code], 128, 96) : null) : `flags/${code}.svg`, fl = fsrc && await loadImg(fsrc);
+  if (fl) { x.save(); x.beginPath(); x.roundRect(px, 72, 64, 48, 6); x.clip(); x.drawImage(fl, px, 72, 64, 48); x.restore(); px += 84; }
+  let ns = 60; font(700, ns); while (ns > 26 && x.measureText(r[R.name]).width > right - px) font(700, ns -= 2);
+  text(r[R.name], ns, 700, "#fff", px, 96 + ns * .36, "left", -1.2);
+  text(`World #${fmt(r[R.rank])}${code && r[R.crank] ? `  ·  ${countryName(code)} #${fmt(r[R.crank])}` : ""}`, 25, 400, ink(.68), L, 178);
+  // the numbers
+  const nums = [[fmt(r[R.total]), "points", "#8fdcc6"], [`${pct(r)}%`, "completion"], [fmt(r[R.wr]), r[R.wr] === 1 ? "world record" : "world records"], [fmt(r[R.t10]), "TOP 10 times"], [fmt(r[R.t100]), "TOP 100 times"]];
+  let nx = L; nums.forEach(([v, l, col]) => { const a = text(v, 46, 700, col || "#fff", nx, 262, "left", -1), b = text(l, 18, 400, ink(.6), nx, 292); nx += Math.max(a, b) + 46; });
+  // the achievements strip, as on the profile
+  const tmp = document.createElement("div"); tmp.innerHTML = playerTrophies(r, Array.isArray(r[R.top]), r[R.best][3], r[R.camp].indexOf(Math.max(...r[R.camp])));
+  const tiles = [...tmp.querySelectorAll(".tro")].slice(0, 16), S = 60, gap = 8;
+  const pics = await Promise.all(tiles.map(t => { const im = t.querySelector("img"), sv = t.querySelector("svg"); return loadImg(im ? im.getAttribute("src") : svgUrl(sv.outerHTML, 96, 96)); }));
+  tiles.forEach((t, k) => { const tx = L + k * (S + gap), ty = 326, ev = t.classList.contains("tro-ev") && t.querySelector("svg"), sz = ev ? 50 : t.querySelector("img") ? 42 : 36, im = pics[k];
+    x.fillStyle = ink(.07); x.beginPath(); x.roundRect(tx, ty, S, S, 11); x.fill();
+    if (im) { const q = sz / Math.max(im.width, im.height), w = im.width * q, h = im.height * q; x.drawImage(im, tx + (S - w) / 2, ty + (S - h) / 2, w, h); } });
+  tiles.forEach((t, k) => { const n = t.querySelector(".tro-n")?.textContent; if (!n) return; const tx = L + k * (S + gap), ty = 326;      // the counts last, over their neighbours' edges
+    font(700, 13); const w = Math.max(22, x.measureText(n).width + 12); x.fillStyle = "#121214"; x.beginPath(); x.roundRect(tx + S + 2 - w, ty + S - 20, w + 4, 26, 13); x.fill();
+    x.fillStyle = "#2a2a2f"; x.beginPath(); x.roundRect(tx + S + 4 - w, ty + S - 18, w, 22, 11); x.fill(); text(n, 13, 700, "#fff", tx + S + 4 - w / 2, ty + S - 2.5, "center"); });
+  // the campaign ranks: a bar each in its season's colour, taller for a better rank, as in Campaign history
+  const rk = r[R.cranks] || [], N = M.campaigns.length, base = 556, top = 428, step = (right - L) / N, worst = Math.max(3, ...rk.filter(Boolean)) * 1.35;
+  M.campaigns.forEach((cm, i) => { const bx = L + step * i + step * .14, bw = step * .72; if (!rk[i]) { x.fillStyle = ink(.06); x.beginPath(); x.roundRect(bx, base - 4, bw, 4, 2); x.fill(); return; }
+    const h = Math.max(6, (1 - Math.log10(rk[i]) / Math.log10(worst)) * (base - top)), col = SEASON_RGB[seasonOf(i)] || "143, 220, 198", g = x.createLinearGradient(0, base - h, 0, base);
+    g.addColorStop(0, `rgba(${col}, .95)`); g.addColorStop(1, `rgba(${col}, .3)`); x.fillStyle = g; x.beginPath(); x.roundRect(bx, base - h, bw, h, 4); x.fill();
+    if (rk[i] <= 99) text("#" + rk[i], 12, 700, h > 24 ? "rgba(0, 0, 0, .72)" : ink(.75), bx + bw / 2, h > 24 ? base - h + 16 : base - h - 6, "center"); });
+  const w1 = text("NADEO ", 19, 700, "#fff", L, 602); text("CAMPAIGN POINTS", 19, 700, "#8fdcc6", L + w1, 602);
+  text("arttumts.github.io/campaign-leaderboard", 17, 400, ink(.55), right, 602, "right");
+  return c;
+}
+async function shareProfile(r) {
+  const dl = $("shareDlg"), box = $("shareBody"), file = `${r[R.name].replace(/[^\w.-]+/g, "_")}-campaign-points.png`;
+  box.innerHTML = `<div class="sh-img"><span class="sk-pill" style="width:120px"></span></div><div class="sh-act"></div>`; dl.showModal();
+  const blob = await profileCanvas(r).then(c => new Promise(res => c.toBlob(res, "image/png"))).catch(() => null);
+  if (!dl.open) return; if (!blob) { box.querySelector(".sh-img").textContent = "Could not make the image."; return; }
+  const url = URL.createObjectURL(blob), f = new File([blob], file, {type: "image/png"}), can = matchMedia("(pointer: coarse)").matches && navigator.canShare?.({files: [f]});
+  box.innerHTML = `<div class="sh-img"><img src="${url}" alt="${esc(r[R.name])}"></div><div class="sh-act"><a class="mi-btn primary" href="${url}" download="${esc(file)}">Download</a>${navigator.clipboard && window.ClipboardItem ? `<button type="button" class="mi-btn" data-sh="copy">Copy</button>` : ""}${can ? `<button type="button" class="mi-btn" data-sh="share">Share</button>` : ""}</div>`;
+  const cp = box.querySelector('[data-sh="copy"]'), sh = box.querySelector('[data-sh="share"]');
+  if (cp) cp.onclick = () => navigator.clipboard.write([new ClipboardItem({"image/png": blob})]).then(() => { cp.textContent = "Copied"; setTimeout(() => { cp.textContent = "Copy"; }, 1600); }).catch(() => { cp.remove(); });
+  if (sh) sh.onclick = () => navigator.share({files: [f]}).catch(() => {});
+  dl.addEventListener("close", () => URL.revokeObjectURL(url), {once: true});
+}
 // Status page: how up to date each part of the fetch is, and the latest update runs (data/status.json, written by every run)
 async function renderStatus() {
   const box = $("statusBody");
@@ -2722,6 +2930,7 @@ function showTab(tab) {
   if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
   if (tab === "timeline") whenReady(renderTimeline);
   if (tab === "calculator") whenReady(renderCalc);
+  if (tab === "compare") whenReady(renderCompare);
   if (tab === "status") renderStatus();
 }
 // pages that take the place of the tab content: "camp" (campaign), "pf" (filtered player), "player" (player profile)
@@ -2798,7 +3007,7 @@ function deepRows(q) {
   if (dnCache[k]) return dnCache[k];
   if (dnCache[k] === undefined) { dnCache[k] = null;
     getJson(`data/dn/${k}.json`).catch(() => []).then(a => { dnCache[k] = a.map(([name, code, id]) => { const r = []; r[R.name] = name; r[R.code] = code; r[R.id] = id; r[R.rank] = 0; r.far = true;
-      return [r, name.toLowerCase(), ...gsFold(name)]; }); if (gsIsOpen()) gsRender(); calcFind(); }); }
+      return [r, name.toLowerCase(), ...gsFold(name)]; }); if (gsIsOpen()) gsRender(); document.querySelectorAll(".cp").forEach(b => b._find?.()); }); }
   return [];
 }
 async function deepPlayer(id) {
@@ -2806,8 +3015,9 @@ async function deepPlayer(id) {
   const n = parseInt(id.slice(0, 3), 16) >> 2;
   return (await (dpCache[n] ??= getJson(`data/dp/${n}.json`).catch(() => ({}))))[id] || null;
 }
-function openDeep(id, [name, code, rest, ts], push) {
-  const r = []; r[R.rank] = 0; r[R.name] = name; r[R.code] = code; r[R.id] = id; r[R.idr] = rest; r[R.camp] = []; r[R.top] = [];
+const deepRow = (id, [name, code, rest]) => { const r = []; r[R.rank] = 0; r[R.name] = name; r[R.code] = code; r[R.id] = id; r[R.idr] = rest; r[R.camp] = []; r[R.top] = []; return r; };
+function openDeep(id, deep, push) {
+  const [, code, , ts] = deep, r = deepRow(id, deep);
   playerRow = r;
   const hash = playerHash(r); if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
   const times = []; for (let i = 0; i < ts.length; i += 3) if (M.maps[ts[i]]) times.push([ts[i], ts[i + 1], ts[i + 2]]);
@@ -2861,7 +3071,7 @@ function campHash() {
 const hashTab = () => { const p = new URLSearchParams(location.hash.slice(1)), k = [...p.keys()][0];
   return TABS.includes(k) && k !== "home" ? k : p.has("country") && !p.has("player") ? "ranking" : null; };
 const listHash = () => { const st = MS.country.state, codes = [...st.set], parts = [];
-  if (!SET && lastTab !== "home") parts.push(lastTab);
+  if (!SET && lastTab !== "home") parts.push(lastTab === "compare" ? cmpHash().slice(1) : lastTab);
   if (codes.length && st.mode === "include" && lastTab !== "home") parts.push(`country=${codes.join(",")}`);
   return parts.length ? "#" + parts.join("&") : location.pathname + location.search; };
 
@@ -3982,7 +4192,11 @@ const FLAG_RGB = Object.fromEntries(`ad2d68dddd2d53 aedd2d2d2ddd75 af2ddd2ddd2e2
 let idsP = null;
 const topIx = r => { const i = TOP.indexOf(r); return i < 0 ? TOP.findIndex(x => x[R.id] === r[R.id]) : i; };
 const tmioPlayer = r => r[R.id] && (r[R.idr] || topIx(r) >= 0) ? `<a class="mi-btn brand tmio ph-tmio" target="_blank" rel="noopener" data-tip="trackmania.io" aria-label="${esc(r[R.name])} on trackmania.io"><i class="bico"></i></a>` : "";
+// the profile's own buttons after trackmania.io: compare with another player, and the profile as a picture (seasonal, players with points)
+const profBtns = r => SET || !r[R.rank] ? "" : `<button type="button" class="mi-btn ph-btn" data-act="cmp" data-tip="Compare" aria-label="Compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h16M16 12l4 4-4 4M20 16H4"/></svg></button>`
+  + `<button type="button" class="mi-btn ph-btn" data-act="img" data-tip="Share as an image" aria-label="Share as an image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M4.5 14v4.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V14"/></svg></button>`;
 function linkTmio(r) {
+  $("playerBody").querySelectorAll(".ph-btn").forEach(b => b.onclick = () => b.dataset.act === "cmp" ? openCompare(r[R.id]) : shareProfile(r));
   const a = $("playerBody").querySelector(".ph-tmio"); if (!a) return;
   (r[R.idr] ? Promise.resolve([]) : idsP ??= getJson(DATA + "ids.json").catch(() => { idsP = null; return []; })).then(ids => { const rest = r[R.idr] || ids[topIx(r)];
     if (!rest) return a.remove();
@@ -4007,7 +4221,7 @@ function playerHead(r, full = false, badges = "") {
   // the player's trophy echelon (0-9, Nadeo's trophy ranking) before the flag; none until it's been fetched
   const ech = r[R.ech] ?? null;
   const echIc = ech === null ? "" : `<img class="ph-ech" src="img/echelon/${ech}.png" width="44" height="44" alt="Echelon ${ech}" data-tip="Echelon ${ech}">`;
-  if (full) return `<div class="phead"><div class="ph-left"><h2>${echIc}${who(r)}</h2>${ranks}${tmioPlayer(r)}${side}</div>${badges ? `<div class="badges">${badges}</div>` : ""}</div>`;
+  if (full) return `<div class="phead"><div class="ph-left"><h2>${echIc}${who(r)}</h2>${ranks}<span class="ph-btns">${tmioPlayer(r)}${profBtns(r)}</span>${side}</div>${badges ? `<div class="badges">${badges}</div>` : ""}</div>`;
   return `<div class="ph"><h2>${who(r)}</h2>${side}</div>${ranks}`;
 }
 
@@ -4264,10 +4478,10 @@ function playerMain() {
       return top5.map(([t, [p, w]]) => { const st = styleById(+t), c = styleColor(st);
       return `<div class="pk-row pk-srow"><span class="lk-map"><i class="pk-dot" style="background:${c}"></i><span class="lk-nm">${esc(st.name)}</span></span>
         <span class="lk-dr">${w ? `${w} WR${w > 1 ? "s" : ""}` : ""}</span><span class="lk-tm">${fmt(p)} <small class="pk-u">points</small></span></div>`; }).join(""); })()}</div>`;
-  const pkGrid = styles || latestTop10(r) ? `<div class="lk-grid pk-grid">${styles}${latestTop10(r)}</div>` : "";
+  const pkGrid = styles || latestTop10(r) ? `<div class="lk-grid pk-grid">${styles}${latestTop10(r)}${gainCard(r)}</div>` : "";
   $("playerBody").innerHTML = `<div class="pcard"${flagEdge(r[R.code])}>${playerHead(r, true)}${playerTrophies(r, hasTop, bestCi, topCamp)}</div>
-    ${campChartHtml(r)}${pkGrid}${campTable}${xcCards(r)}`;
-  drawCampChart(r); fillXc(r); linkTmio(r);
+    ${campChartHtml(r)}${histCards(r)}${pkGrid}${campTable}${xcCards(r)}`;
+  drawCampChart(r); fillHist(r); fillGain(r); fillXc(r); linkTmio(r);
   // Latest top 10s: a WR shows how much it took off the WR before it, from the campaign's WR history
   $("playerBody").querySelectorAll("[data-wrg]").forEach(el => { const [mi, t] = el.dataset.wrg.split(":").map(Number);
     loadCamp(M.maps[mi].c).then(d => { const h = d.wrh?.[d.maps.indexOf(mi)] || [], j = h.findIndex(e => e[3] === t);
@@ -4301,11 +4515,90 @@ function latestTop10(r) {
   if (!list.length) return "";
   // the campaign page's "Latest top 10s" card: picture, rank tag and map, time, behind the WR, when
   const tag = p => p === 1 ? `<span class="lk-tag t1">WR</span>` : `<span class="lk-tag${p <= 3 ? " t" + p : ""}">#${p}</span>`;
-  return `<div class="lk-card pk-card"><h3>${ICON.podium}Latest top 10s</h3>${list.map(x => {
+  return `<div class="lk-card pk-card lk-t10p"><h3>${ICON.podium}Latest top 10s</h3>${list.map(x => {
     const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : null;
     return `<div class="pk-row click" data-mi="${x.mi}">${mapThumb(m)}<span class="lk-map">${tag(x.p)}<span class="lk-nm">${esc(m.name)}</span></span>
       <span class="pk-tg"><span class="lk-tm">${fmtTime(x.t)}</span>${gap > 0 ? `<span class="lk-dl behind">+${(gap / 1000).toFixed(3)}</span>`
         : x.p === 1 ? `<span class="lk-dl gain" data-wrg="${x.mi}:${x.t}"></span>` : ""}</span><span class="lk-dr">${wrWhen(x.ts, 0)}</span></div>`; }).join("")}</div>`;
+}
+// Ranking history and the activity calendar (data/hs/, see build_history in fetch.py): both start with 2027, and the cards appear with the
+// first data (M.hist = its first day, as days since 1970). The history needs two days
+const hsCache = {}, DAY = 864e5, dayText = (d, o = {day: "numeric", month: "long", year: "numeric"}) => new Date(d * DAY).toLocaleDateString("en-GB", {...o, timeZone: "UTC"});
+let hsKind = "rank", hsYear = 0;
+const histCards = r => SET || M.hist == null || !TOP.includes(r) ? "" : `<div class="lk-grid ph-hs-grid"><div class="lk-card pk-card ph-hs-h"><h3>${ICON.line}Ranking history<span class="ph-hs-tog">${[["rank", "Rank"], ["pts", "Points"]].map(([k, l]) => `<button type="button" data-hk="${k}">${l}</button>`).join("")}</span></h3><div class="ph-hs-plot"></div></div>
+  <div class="lk-card pk-card ph-hs-a"><h3>${ICON.calendar}Activity<span class="ph-hs-tog ph-hs-yrs"></span></h3><div class="ph-hs-cal"></div></div></div>`;
+function fillHist(r) {
+  const grid = $("playerBody").querySelector(".ph-hs-grid"); if (!grid) return;
+  const i = TOP.indexOf(r), k = Math.floor(i / PH_ROWS);
+  (hsCache[k] ??= getJson(`${DATA}hs/${k}.json`).catch(() => null)).then(d => {
+    if (!grid.isConnected) return; if (!d) return grid.remove();
+    const j = i % PH_ROWS, pts = d.d.map((day, n) => ({day, rank: d.r[j][n], pts: d.p[j][n]})).filter(x => x.rank);
+    if (pts.length < 2) grid.querySelector(".ph-hs-h").remove(); else drawHist(grid.querySelector(".ph-hs-h"), pts);
+    drawCal(grid.querySelector(".ph-hs-a"), d.a[j] || []); });
+}
+// a line through the days: the rank (#1 at the top) or the points
+function drawHist(card, pts) {
+  const box = card.querySelector(".ph-hs-plot"), W = box.clientWidth, H = 176, pl = 58, pr = 12, pt = 12, pb = 26, rank = hsKind === "rank";
+  card._draw = () => drawHist(card, pts);
+  card.querySelectorAll("[data-hk]").forEach(b => { b.classList.toggle("on", b.dataset.hk === hsKind); b.onclick = () => { hsKind = b.dataset.hk; drawHist(card, pts); }; });
+  const v = pts.map(x => rank ? x.rank : x.pts), d0 = pts[0].day, d1 = Math.max(pts[pts.length - 1].day, d0 + 13);
+  // the scale: 3-5 even steps around the values
+  let lo = Math.min(...v), hi = Math.max(...v); const span = Math.max(hi - lo, rank ? 4 : hi * .004, 1), raw = span / 3, mag = 10 ** Math.floor(Math.log10(raw)), st = Math.max(1, [1, 2, 5, 10].map(q => q * mag).find(q => q >= raw));
+  const pad = Math.max(0, span - hi + lo) / 2; lo -= pad; hi += pad;
+  lo = Math.max(rank ? 1 : 0, Math.floor(lo / st) * st); hi = Math.max(Math.ceil(hi / st) * st, lo + st);
+  const y = a => pt + (rank ? (a - lo) / (hi - lo) : (hi - a) / (hi - lo)) * (H - pt - pb), x = d => pl + (d - d0) / (d1 - d0) * (W - pl - pr);
+  const ticks = []; for (let t = Math.ceil(lo / st) * st; t <= hi; t += st) ticks.push(t); if (rank && lo === 1 && !ticks.includes(1)) ticks.unshift(1);
+  const short = n => rank ? "#" + fmt(n) : n >= 1e6 ? (n / 1e6).toFixed(st < 1e4 ? 3 : 2) + "M" : fmt(n);
+  const line = pts.map((q, n) => `${n ? "L" : "M"}${x(q.day).toFixed(1)} ${y(v[n]).toFixed(1)}`).join("");
+  // dates under it: month starts, or a few days while the history is short
+  const months = []; for (let d = d0; d <= d1; d++) if (new Date(d * DAY).getUTCDate() === 1) months.push(d);
+  const every = Math.ceil(months.length / 7), marks = d1 - d0 > 62 ? months.filter((_, n) => n % every === 0).map(d => [d, dayText(d, {month: "short"})]) : Array.from({length: 4}, (_, n) => Math.round(d0 + (d1 - d0) * n / 3)).map(d => [d, dayText(d, {day: "numeric", month: "short"})]);
+  const hit = pts.map((q, n) => { const a = n ? (x(pts[n - 1].day) + x(q.day)) / 2 : pl, b = n < pts.length - 1 ? (x(q.day) + x(pts[n + 1].day)) / 2 : x(q.day) + 6;
+    return `<g class="ph-hs-pt" data-tip="${esc(`${dayText(q.day)}\nRank|#${fmt(q.rank)}\nPoints|${fmt(q.pts)}`)}"><rect x="${a.toFixed(1)}" y="0" width="${Math.max(b - a, 1).toFixed(1)}" height="${H - pb}" fill="transparent"/><circle cx="${x(q.day).toFixed(1)}" cy="${y(v[n]).toFixed(1)}" r="4"/></g>`; }).join("");
+  box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Ranking history"><defs><linearGradient id="hsG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".22"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    ${ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" class="cc-grid"/><text x="${pl - 10}" y="${y(t) + 4}" text-anchor="end" class="cc-tick">${short(t)}</text>`).join("")}
+    ${marks.map(([d, l], n) => `<text x="${x(d).toFixed(1)}" y="${H - 6}" text-anchor="${n === 0 && x(d) < pl + 14 ? "start" : x(d) > W - 34 ? "end" : "middle"}" class="cc-tick">${l}</text>`).join("")}
+    <path d="${line}L${x(pts[pts.length - 1].day).toFixed(1)} ${H - pb}L${x(d0)} ${H - pb}Z" fill="url(#hsG)"/><path d="${line}" class="ph-hs-line"/>${hit}</svg>`;
+}
+// a square per day of the year (weeks from Monday), brighter for more maps with a new top 1,000 time that day
+function drawCal(card, act) {
+  const by = new Map(); for (let k = 0; k < act.length; k += 2) by.set(act[k], act[k + 1]);
+  const now = Math.floor(Date.parse(M.generated) / DAY) || Math.floor(Date.now() / DAY), yOf = d => new Date(d * DAY).getUTCFullYear(), first = yOf(M.hist), last = Math.max(yOf(now), first);
+  if (!hsYear || hsYear < first || hsYear > last) hsYear = last;
+  const years = Array.from({length: last - first + 1}, (_, k) => first + k), tog = card.querySelector(".ph-hs-yrs");
+  tog.innerHTML = years.length > 1 ? years.map(y => `<button type="button" data-y="${y}" class="${y === hsYear ? "on" : ""}">${y}</button>`).join("") : `<b>${first}</b>`;
+  tog.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { hsYear = +b.dataset.y; drawCal(card, act); });
+  const a = Date.UTC(hsYear, 0, 1) / DAY, z = Date.UTC(hsYear, 11, 31) / DAY, wd = d => (d + 3) % 7, weeks = Math.floor((z - a + wd(a)) / 7) + 1;      // day 0 of 1970 was a Thursday
+  const box = card.querySelector(".ph-hs-cal"), pl = box.clientWidth < 520 ? 0 : 30, step = Math.max(pl ? 10.4 : 12, (box.clientWidth - pl) / weeks), c = step - 2.4, top = 20, lvl = n => !n ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 12 ? 3 : 4;
+  let out = ""; for (let d = a; d <= z; d++) { const col = Math.floor((d - a + wd(a)) / 7), n = by.get(d) || 0;
+    out += `<rect x="${(pl + col * step).toFixed(1)}" y="${(top + wd(d) * step).toFixed(1)}" width="${c.toFixed(1)}" height="${c.toFixed(1)}" rx="2.4" class="hl${lvl(n)}${d > now ? " off" : ""}"${d > now ? "" : ` data-tip="${dayText(d)}\nTop ${fmt(M.depth)} times|${n}"`}/>`; }
+  const mon = Array.from({length: 12}, (_, m) => { const d = Date.UTC(hsYear, m, 1) / DAY; return `<text x="${(pl + Math.ceil((d - a + wd(a)) / 7) * step).toFixed(1)}" y="11" class="cc-tick">${dayText(d, {month: "short"})}</text>`; }).join("");
+  const W = pl + weeks * step, H = top + 7 * step;
+  box.innerHTML = `<svg width="${W.toFixed(1)}" height="${H.toFixed(1)}" role="img" aria-label="Activity in ${hsYear}">${mon}${(pl ? [["Mon", 0], ["Wed", 2], ["Fri", 4]] : []).map(([l, k]) => `<text x="0" y="${(top + k * step + c * .5 + 4).toFixed(1)}" class="cc-tick">${l}</text>`).join("")}${out}</svg>`;
+  if (box.scrollWidth > box.clientWidth && now <= z) box.scrollLeft = Math.floor((now - a) / 7) * step - box.clientWidth + 60;
+  card._draw = () => drawCal(card, act);
+}
+addEventListener("resize", () => document.querySelectorAll("#playerBody .ph-hs-grid > .lk-card").forEach(c => c._draw?.()));
+// Most points to gain: the maps where a small improvement gives the most points (data/gn/, see points_to_gain in fetch.py): the rank now
+// and the one within reach, how much faster it takes, and the points. Half a card's width without the Latest top 10s beside the styles
+const gnCache = {}, GAIN_IC = `<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8.5M15 6.5h6v6"/></svg>`;
+const gainCard = r => SET || !TOP.includes(r) ? "" : `<div class="lk-card pk-card gn-card"><h3>${GAIN_IC}Most points to gain</h3><div class="gn-rows">${Array.from({length: 5}, () => `<div class="pk-row"><span class="sk-pill" style="width:70%"></span></div>`).join("")}</div></div>`;
+function fillGain(r) {
+  const card = $("playerBody").querySelector(".gn-card"); if (!card) return;
+  const i = TOP.indexOf(r), k = Math.floor(i / PH_ROWS), wide = !!card.parentElement.querySelector(".lk-t10p");
+  card.classList.toggle("wide", wide);
+  (gnCache[k] ??= getJson(`${DATA}gn/${k}.json`).catch(() => [])).then(d => {
+    if (!card.isConnected) return;
+    const value = p => p <= M.depth ? mapPts(p) : 0, gain = x => Math.round(value(x[3]) - value(x[1]));
+    const list = (d[i % PH_ROWS] || []).slice().sort((a, b) => gain(b) - gain(a) || a[2] - a[4] - b[2] + b[4]); if (!list.length) return card.remove();
+    const draw = n => { const part = list.slice(0, n), rows = wide ? Math.ceil(part.length / 2) : part.length;
+      card.querySelector(".gn-rows").style.setProperty("--n", rows);
+      card.querySelector(".gn-rows").innerHTML = part.map(([mi, p, t, q, need], j) => { const m = M.maps[mi];
+        return `<div class="pk-row click${wide && j === rows ? " top" : ""}" data-mi="${mi}">${mapThumb(m)}<span class="lk-nm">${esc(m.name)}</span><span class="gn-rk">#${fmt(p)}<i>›</i><b>#${fmt(q)}</b></span>
+          <span class="gn-t" data-tip="Your time|${fmtTime(t)}\nNeeded|${fmtTime(need)}">−${((t - need) / 1000).toFixed(3)}</span><span class="gn-p">+${fmt(value(q) - value(p))}</span></div>`; }).join("");
+      card.querySelectorAll("[data-mi]").forEach(el => el.onclick = () => openCampaign(M.maps[+el.dataset.mi].c, -1, +el.dataset.mi)); };
+    const n = wide && innerWidth > 1000 ? 10 : 5; draw(n);
+    if (list.length > n) { const b = document.createElement("button"); b.type = "button"; b.className = "gn-all"; b.textContent = "Show more"; b.onclick = () => { draw(list.length); b.remove(); }; card.append(b); } });
 }
 // a campaign's picture next to its name: the season artwork, or (Discovery, Training) its first map's thumbnail
 const campThumb = ci => SET ? mapThumb(M.maps.find(m => m.c === ci) || {})

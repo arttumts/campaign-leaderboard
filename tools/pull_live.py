@@ -1,7 +1,7 @@
 """Download the live site's data files into a local folder, for tools/sync_preview.py.
 
 Since the repo merge (Dec 2026) there is no site repo to clone: the built site exists only on GitHub Pages.
-File names are worked out from each set's meta.json (campaigns, countries); numbered files (pd, ph) are read until
+File names are worked out from each set's meta.json (campaigns, countries); numbered files (pd, ph, gn, hs) are read until
 the first 404. Usage: python tools/pull_live.py <out folder> [site url]"""
 import json, sys, time, pathlib, concurrent.futures as cf
 import requests
@@ -41,7 +41,7 @@ def one_set(root, main):
         names += [f"{root}c/{c['code']}.json", f"{root}c/{c['code']}p.json"]
     with cf.ThreadPoolExecutor(4) as ex:
         list(ex.map(get, names))
-    n = {d: numbered(f"{root}{d}") for d in (("pd", "ph") if main else ("ph",))}
+    n = {d: numbered(f"{root}{d}") for d in (("pd", "ph", "gn", "hs") if main else ("ph",))}
     print(f"{root or '(main) '}: {len(names)} files, numbered {n}")
 
 one_set("data/", True)
