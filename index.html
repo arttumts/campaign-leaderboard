@@ -3281,6 +3281,7 @@ const seasonOf = ci => (M.campaigns[ci]?.name.split(" ")[0] || "").toLowerCase()
 const ICON = {
   crown: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>',
   podium: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  check: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.6 12.4l3 3 5.9-6.3"/></svg>',
   fall: '<svg class="ci-ic" viewBox="0 0 238 218" aria-hidden="true"><path d="M192.56,176.38l-59.95-6.68-.1,29.84c.16,5.24-3.96,9.62-9.21,9.79-.33,0-.67,0-1-.02-4.79-.35-8.63-4.28-8.79-9.18l.07-30.7-57.61,9.62,11.42-27.94-53.54-28.05,19.42-12.82-23.3-35.54,40.73,10.53,2.88-23.88,35.7,21.2-5.29-54.2,22.33,10.32,17-29.98,13.68,30.16,21.65-11.67-6.17,56.67,33.87-23.25,4.93,22.37,35.82-5.6-18.73,32.04,19.64,10.15-47.3,36.45,11.84,20.39Z"/></svg>',
   winter: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 10.4l3.6-1.1-.6-3.8M20.4 13.6l-3.6 1.1.6 3.8M3.6 13.6l3.6 1.1-.6 3.8M20.4 10.4l-3.6-1.1.6-3.8"/></svg>',
   spring: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(0 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><path transform="rotate(72 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><path transform="rotate(144 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><path transform="rotate(216 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><path transform="rotate(288 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><circle cx="12" cy="12" r="1.2"/></svg>',
@@ -5420,6 +5421,7 @@ function spData(st, sel) {
       o.cards += card("Whole campaign in the top 100", ICON.podium, full.slice(0, 5).map(([x, ci, w]) => cRow(ci, who(x), `top ${w}`)).join(""));
     }
   } else if (st.id === "completion") {
+    o.icon = ICON.check;
     const b = mapBits(r), has = mi => b && (b[mi >> 3] >> (mi & 7)) & 1, miss = M.maps.map((_, mi) => mi).filter(mi => !has(mi)), size = {}, got = {};
     M.maps.forEach((m, mi) => { size[m.c] = (size[m.c] || 0) + 1; if (has(mi)) got[m.c] = (got[m.c] || 0) + 1; });
     o.g = spMaps(has, mi => { const e = mine.get(mi); return e ? spCell(mi, e[1], e[2]) : `${esc(M.maps[mi].name)}\nRank|${has(mi) ? `101–${fmt(M.depth)}` : "Missing"}`; }, `${r[R.name]}'s maps`);
