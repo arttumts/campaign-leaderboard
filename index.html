@@ -1174,9 +1174,9 @@
   .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr) minmax(0, 290px); }
   .campinfo.spcard.sp-no > .mi-body { grid-area: 2 / 1; } .spcard.sp-no .ci-top { grid-area: 1 / 2 / 3 / 3; } .spcard.sp-no > .sp-who { grid-area: 1 / 1; justify-self: end; } #spTop .lk-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
   .sp-g { min-width: 0; min-height: 0; display: flex; align-items: center; } .sp-g > * { width: 100%; height: 100%; }
-  .sp-mos { --rh: minmax(0, 1fr); display: grid; gap: 1.5px 2px; grid-auto-rows: var(--rh); } .sp-mos.lg { gap: 4px; }
-  .sp-mos i { display: block; border-radius: 1.5px; background: rgba(var(--ink), .06); } .sp-mos.lg i { border-radius: 5px; } .sp-mos.cols { grid-auto-flow: column; grid-template-rows: repeat(5, minmax(0, 1fr)); }
-  @media (hover: hover) { .sp-mos i { cursor: pointer; } .sp-mos i:hover { outline: 1.5px solid rgba(var(--ink), .85); } }
+  .sp-mos { display: grid; gap: 4px; grid-auto-rows: minmax(0, 1fr); } .sp-mos i { display: block; border-radius: 5px; } .sp-mos.cols { grid-auto-flow: column; grid-template-rows: repeat(5, minmax(0, 1fr)); }
+  .sp-cols { display: flex; gap: 4px; } .sp-cols > i { flex: 1; display: flex; flex-direction: column; gap: 1.5px; border-radius: 3px; } .sp-cols b { min-height: 2px; border-radius: 2px; }
+  @media (hover: hover) { :is(.sp-mos, .sp-cols) > i { cursor: pointer; } :is(.sp-mos, .sp-cols) > i:hover { outline: 1.5px solid rgba(var(--ink), .8); outline-offset: 1px; } }
   .sp-t25 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 5px; }
   .sp-t25 button { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 9px; border: 1px solid rgba(var(--dc), .28); border-radius: 8px; background: rgba(var(--dc), .08);
     color: var(--strong); font: inherit; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color .15s; }
@@ -1201,7 +1201,7 @@
     .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr); } .spcard.spcard .ci-top { grid-area: 3 / 1 / 4 / -1; } }
   @media (max-width: 760px) { .mapinfo.spcard, .mapinfo.spcard.sp-wide, .mapinfo.spcard.sp-no { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; }
     .spcard > * { grid-area: auto !important; justify-self: stretch !important; } .spcard > .mi-name { order: -3; } .spcard > .sp-who { order: -2; } .campinfo.spcard > .mi-body { order: -1; gap: 14px; } .spcard .ci-top li { padding-block: 7px; }
-    .sp-g > * { height: auto; } .sp-mos { --rh: 8px; gap: 2px; } .sp-mos.lg { --rh: 38px; } .sp-mos.cols { grid-template-rows: repeat(5, 38px); } .sp-bars { gap: 9px 14px; font-size: 13px; }
+    .sp-g > * { height: auto; } .sp-mos { grid-auto-rows: 38px; } .sp-mos.cols { grid-template-rows: repeat(5, 38px); } .sp-cols { height: 170px; } .sp-bars { gap: 9px 14px; font-size: 13px; }
     .campinfo.spcard .mi-stats:is(.n2, .n3, .n4) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .spcard .mi-stats:is(.n2, .n3, .n4) > :last-child:nth-child(n) { grid-column: auto; } .spcard .mi-stats:is(.n2, .n3, .n4) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
     .spcard .mi-stats > div, .spcard.sp-no .mi-stats > div { padding: 9px 11px 10px; }
     #spTop .sp-row { row-gap: 3px; } #spTop .sp-row > * { grid-row: 1; } #spTop .sp-row > :first-child { grid-column: 1 / 3; } #spTop .sp-row > .v { grid-column: 3; }
@@ -5327,12 +5327,14 @@ const SP_CC = {wr: SP_COL[0], t10: SP_COL[1], t100: "120, 170, 240", completion:
 let spIds = null;
 const spTop = r => Array.isArray(r[R.top]) ? r[R.top] : (spIds ??= new Map(TOP.map(x => [x[R.id], x[R.top]]))).get(r[R.id]) || [];      // [map, rank, time …] of the top 100 times
 const spCell = (mi, p, t) => `${esc(M.maps[mi].name)}\n${p ? `Rank|#${p}` : ""}${t ? `\nTime|${fmtTime(t)}` : ""}`.trim();
-// all maps as small squares: a column per campaign, map 01 at the top; sets with few campaigns get bigger squares in rows
-function spMosaic(paint, label) {
-  const nC = M.campaigns.length, big = nC < 6, cols = big ? Math.ceil(M.maps.length / 5) : nC;
-  return `<div class="sp-mos${big ? nC > 1 ? " lg cols" : " lg" : ""}" role="img" aria-label="${esc(label)}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))${big ? "" : `;grid-template-rows:${Array(5).fill("repeat(5,var(--rh))").join(" 1.5px ")}`}">${M.maps.map((m, mi) => {
-    const o = paint(mi), n = trackNo(mi);
-    return `<i data-spmap="${mi}" data-tip="${o.tip}" style="${big ? "" : `grid-area:${n + Math.floor((n - 1) / 5)}/${m.c + 1};`}${o.c ? `background:rgba(${o.c})` : ""}"></i>`; }).join("")}</div>`;
+// what a player has of all maps: a bar per campaign, the missing maps' share in red at the top; in sets with few campaigns a square per map
+const SP_HAS = "140, 212, 168, .42", SP_MISS = "239, 100, 100, .92";
+function spMaps(has, tip, label) {
+  const nC = M.campaigns.length, by = M.campaigns.map(() => []); M.maps.forEach((m, mi) => by[m.c].push(mi));
+  if (nC < 6) return `<div class="sp-mos${nC > 1 ? " cols" : ""}" role="img" aria-label="${esc(label)}" style="grid-template-columns:repeat(${Math.ceil(M.maps.length / 5)},minmax(0,1fr))">${M.maps.map((_, mi) =>
+    `<i data-spmap="${mi}" data-tip="${tip(mi)}" style="background:rgba(${has(mi) ? SP_HAS : SP_MISS})"></i>`).join("")}</div>`;
+  return `<div class="sp-cols" role="img" aria-label="${esc(label)}">${by.map((l, ci) => { const miss = l.filter(mi => !has(mi)), h = l.length - miss.length, part = (n, c) => n ? `<b style="flex:${n} 1 0;background:rgba(${c})"></b>` : "";
+    return `<i data-spcamp="${ci}" data-tip="${esc(M.campaigns[ci].name)}\nMaps|${h} / ${l.length}${miss.length && miss.length <= 8 ? `\nMissing|${miss.map(mi => String(trackNo(mi)).padStart(2, "0")).join(", ")}` : ""}">${part(miss.length, SP_MISS)}${part(h, SP_HAS)}</i>`; }).join("")}</div>`;
 }
 // a smooth line through the points (monotone cubic: it never rises above or falls below them)
 function smooth(p) {
@@ -5420,7 +5422,7 @@ function spData(st, sel) {
   } else if (st.id === "completion") {
     const b = mapBits(r), has = mi => b && (b[mi >> 3] >> (mi & 7)) & 1, miss = M.maps.map((_, mi) => mi).filter(mi => !has(mi)), size = {}, got = {};
     M.maps.forEach((m, mi) => { size[m.c] = (size[m.c] || 0) + 1; if (has(mi)) got[m.c] = (got[m.c] || 0) + 1; });
-    o.g = spMosaic(mi => { const e = mine.get(mi); return {c: e ? `${SP_CC.completion}, .9` : has(mi) ? `${SP_CC.completion}, .4` : "239, 100, 100, .85", tip: e ? spCell(mi, e[1], e[2]) : `${esc(M.maps[mi].name)}\nRank|${has(mi) ? `101–${fmt(M.depth)}` : "Missing"}`}; }, `${r[R.name]}'s maps`);
+    o.g = spMaps(has, mi => { const e = mine.get(mi); return e ? spCell(mi, e[1], e[2]) : `${esc(M.maps[mi].name)}\nRank|${has(mi) ? `101–${fmt(M.depth)}` : "Missing"}`; }, `${r[R.name]}'s maps`);
     const G = SP_CC.completion, red = "239, 100, 100", seg = (n, c) => n ? `<i style="flex:${n} 1 0;background:rgba(${c})"></i>` : "", gs = groups();
     o.mid = gs.length > 1 ? `<div class="sp-bars">${gs.map(([name, c, l]) => { const a = l.filter(mi => mine.has(mi)).length, h = l.filter(has).length;
       return `<span class="l">${c ? `<i class="sq${name === "Black" ? " k" : ""}" style="--dc:${c}"></i>` : ""}${esc(name)}</span><span class="sp-bar" data-tip="${esc(name)}\nTop 100|${a}\n101–${fmt(M.depth)}|${h - a}\nMissing|${l.length - h}">${seg(a, G + ", .9")}${seg(h - a, G + ", .4")}${seg(l.length - h, red + ", .85")}</span><span class="v">${h} <span class="muted">/ ${l.length}</span></span>`; }).join("")}</div>` : "";
@@ -5469,7 +5471,7 @@ function spRender(st) {
     li.onclick = go; li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
   const touch = !matchMedia("(hover: hover)").matches;
   box.querySelectorAll("[data-spmap]").forEach(b => { if (touch && b.tagName === "I") return; b.onclick = () => { const mi = +b.dataset.spmap; fromStat = st.id; openCampaign(M.maps[mi].c, -1, mi); }; });
-  box.querySelectorAll("[data-spcamp]").forEach(b => b.onclick = () => { fromStat = st.id; openCampaign(+b.dataset.spcamp); });
+  box.querySelectorAll("[data-spcamp]").forEach(b => { if (touch && b.tagName === "I") return; b.onclick = () => { fromStat = st.id; openCampaign(+b.dataset.spcamp); }; });
   box.querySelectorAll("[data-sprank]").forEach(b => b.onclick = () => { fromStat = st.id; openPlayer(rows[+b.dataset.sprank]); });
   box.querySelectorAll('.mi-stats [role="button"]').forEach(b => b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } });
   // ranks below the top 100 come from a file of their own
