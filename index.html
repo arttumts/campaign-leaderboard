@@ -1188,7 +1188,7 @@
   .sp-chart .pt { opacity: 0; } .sp-chart .hit { fill: transparent; } .sp-chart g.on .pt { opacity: 1; }
   .spcard .ci-top li { cursor: pointer; transition: border-color .15s, background .15s; } .spcard .ci-top li:hover { border-color: rgba(var(--ink), .18); }
   .spcard .ci-top li.me { background: rgba(var(--cc), .12); border-color: rgba(var(--cc), .5); } .spcard .ci-top li.me .ci-pts { color: var(--strong); }
-  .spcard .ci-pts { font-size: 13px; font-weight: 600; } .ci-p .sp-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; } .ci-p small { font-size: 12px; color: var(--muted); }
+  .spcard .ci-pts { font-size: 13px; font-weight: 600; } .ci-p .sp-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; } .ci-pts .li-x { font-size: 12px; opacity: .85; } .ci-pts .li-x i { width: 13px; }
   .sp-list { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; column-gap: 12px; }
   .sp-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; box-sizing: border-box; min-height: 41px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; cursor: pointer; }
   .sp-row:first-child { border-top: 0; } .sp-row.two > :first-child { grid-column: 1 / 3; } .sp-row:hover .lk-nm { color: var(--accent); }
@@ -1210,7 +1210,7 @@
     #spTop .sp-row > .lk-pl { grid-area: 2 / 1 / 3 / 4; font-size: 13px; } #spTop .sp-row > .v:has(.ago) { grid-row: 1 / 3; display: grid; row-gap: 3px; } #spTop .sp-row:has(.ago) > .lk-pl { grid-column: 1 / 3; }
     .sp-row .ago { font-size: 13px; } .sp-row .ago::before { content: none; } #spTop .sp-row:has(.mthumb) > .lk-pl { padding-left: 54px; }
     .sp-t25 button { flex-direction: column; justify-content: center; gap: 1px; height: 46px; padding: 0 2px; } .sp-t25 small { line-height: 1.1; } }
-  @media (max-width: 640px) { .statfull .c-n { width: 44px; } .statfull .c-x { width: 86px; } .statfull .c-x + .c-v { width: 84px; } .statfull td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } }
+  @media (max-width: 640px) { .statfull .c-n { width: 44px; } .statfull .c-v { width: 180px; } .statfull .c-x { width: 86px; } .statfull .c-x + .c-v { width: 84px; } .statfull td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } }
   .backlink { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; margin: 0 0 14px; border: 0; border-radius: 999px;
     background: var(--panel2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
   .backlink:hover { background: rgba(var(--ink), .08); color: var(--strong); }
@@ -3285,6 +3285,7 @@ const ICON = {
   podium: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
   check: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.6 12.4l3 3 5.9-6.3"/></svg>',
   line: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3.5v14a3 3 0 0 0 3 3h15"/><path d="M7.5 14.5c2.2-6 4-6 6-3.2s3.8 1.6 6.5-4.3"/></svg>',
+  trophy: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v6a5 5 0 0 1-10 0zM12 14.5v5.5M8 20.5h8"/><path d="M7 5.5H3.5v1.6A3.6 3.6 0 0 0 7.2 10.6M17 5.5h3.5v1.6a3.6 3.6 0 0 1-3.7 3.5"/></svg>',
   fall: '<svg class="ci-ic" viewBox="0 0 238 218" aria-hidden="true"><path d="M192.56,176.38l-59.95-6.68-.1,29.84c.16,5.24-3.96,9.62-9.21,9.79-.33,0-.67,0-1-.02-4.79-.35-8.63-4.28-8.79-9.18l.07-30.7-57.61,9.62,11.42-27.94-53.54-28.05,19.42-12.82-23.3-35.54,40.73,10.53,2.88-23.88,35.7,21.2-5.29-54.2,22.33,10.32,17-29.98,13.68,30.16,21.65-11.67-6.17,56.67,33.87-23.25,4.93,22.37,35.82-5.6-18.73,32.04,19.64,10.15-47.3,36.45,11.84,20.39Z"/></svg>',
   winter: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 10.4l3.6-1.1-.6-3.8M20.4 13.6l-3.6 1.1.6 3.8M3.6 13.6l3.6 1.1-.6 3.8M20.4 10.4l-3.6-1.1.6-3.8"/></svg>',
   spring: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(0 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><path transform="rotate(72 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><path transform="rotate(144 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><path transform="rotate(216 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><path transform="rotate(288 12 12)" d="M12 10.4C9.5 9 8.4 5.6 10.2 2.9L12 4.4 13.8 2.9C15.6 5.6 14.5 9 12 10.4Z"/><circle cx="12" cy="12" r="1.2"/></svg>',
@@ -5451,8 +5452,8 @@ function spData(st, sel) {
     const ci = it.i, maps = M.maps.map((m, mi) => mi).filter(mi => M.maps[mi].c === ci), pos = new Map([...mine].map(([mi, e]) => [mi, e[1]]));
     const b = mapBits(r), ps = posCache.get(r); let k = 0;
     if (b) for (let mi = 0; mi < b.length * 8; mi++) if ((b[mi >> 3] >> (mi & 7)) & 1) { if (!pos.has(mi)) { pos.set(mi, ps ? ps[k] : 0); if (!ps && M.maps[mi]?.c === ci) o.wait = true; } k++; }
-    const rk = maps.map(mi => pos.get(mi) || 0), got = rk.filter(Boolean), sea = seasonOf(ci);
-    o.cc = SEASON_RGB[sea] || SP_CC.consistent; o.icon = ICON[sea] || ICON.podium;
+    const rk = maps.map(mi => pos.get(mi) || 0), got = rk.filter(Boolean);
+    o.cc = "176, 176, 186"; o.icon = ICON.trophy;
     o.g = `<div class="sp-t25">${maps.map((mi, j) => { const m = M.maps[mi], dc = mapDiff(m), t = mine.get(mi)?.[2];
       return `<button type="button" data-spmap="${mi}" style="--dc:${dc === "black" ? "150, 150, 160" : dcRgb(m, dc)}" data-tip="${spCell(mi, rk[j] ? fmt(rk[j]) : 0, t)}"><small>${String(trackNo(mi)).padStart(2, "0")}</small><span>${rk[j] ? "#" + fmt(rk[j]) : "–"}</span></button>`; }).join("")}</div>`;
     const cl = M.campaigns.map((_, c) => { let a = null, z = null; rows.forEach(x => { const v = x[R.camp]?.[c] || 0; if (!a || v > a[1]) { z = a; a = [x, v]; } else if (!z || v > z[1]) z = [x, v]; }); return {c, a, z}; }).filter(x => x.a?.[1] && x.z?.[1]);
@@ -5471,7 +5472,7 @@ function spRender(st) {
   if (!top5.length) { box.innerHTML = `<h2>${st.title}</h2>`; return; }
   box.innerHTML = `<div class="mapinfo campinfo spcard${o.wide ? " sp-wide" : ""}${o.g ? "" : " sp-no"}" style="--cc:${o.cc}"><h3 class="mi-name">${o.icon}<span>${st.title}</span></h3>${o.g ? `<div class="sp-g">${o.g}</div>` : ""}
     ${o.one ? `<div class="sp-who">${who(top5[me].r)}${top5[me].x ? ` <span class="muted">· ${top5[me].x}</span>` : ""}</div>` : ""}<div class="mi-body">${tiles(o.all)}${o.mid || ""}${tiles(o.one)}</div>
-    <ol class="ci-top">${top5.map((it, k) => `<li role="button" tabindex="0" data-k="${k}" class="${k === me ? "me" : ""}"${flat ? "" : ` aria-pressed="${k === me}"`}><span class="ci-r ${rkc(k + 1)}">${k + 1}</span><span class="ci-p">${dots ? `<i class="sp-dot" style="background:rgb(${SP_COL[k]})"></i>` : ""}${who(it.r)}${it.x ? ` <small>· ${it.x}</small>` : ""}</span><span class="ci-pts">${st.id === "completion" ? `${pct(it.r)}%` : it.v}</span></li>`).join("")}</ol></div>
+    <ol class="ci-top">${top5.map((it, k) => `<li role="button" tabindex="0" data-k="${k}" class="${k === me ? "me" : ""}"${flat ? "" : ` aria-pressed="${k === me}"`}><span class="ci-r ${rkc(k + 1)}">${k + 1}</span><span class="ci-p">${dots ? `<i class="sp-dot" style="background:rgb(${SP_COL[k]})"></i>` : ""}${who(it.r)}</span><span class="ci-pts">${it.x ? `<span class="li-x">${it.x.replace(/ Discovery$/, "")}<i>·</i></span>` : ""}${st.id === "completion" ? `${pct(it.r)}%` : it.v}</span></li>`).join("")}</ol></div>
     ${o.cards ? `<div class="lk-grid">${o.cards}</div>` : ""}`;
   box.querySelectorAll(".ci-top li").forEach(li => { const go = () => { const k = +li.dataset.k; if (flat) { fromStat = st.id; return openPlayer(top5[k].r); } spSel = k; spRender(st); box.querySelector(`.ci-top li[data-k="${k}"]`)?.focus({preventScroll: true}); };
     li.onclick = go; li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
@@ -5493,8 +5494,8 @@ function openStat(id, push = true) {
     <h3 class="sub-h">Top 100${note ? ` <span class="muted" style="font-weight:400;font-size:13px">· ${esc(note)}</span>` : ""}</h3>
     <div class="wrap"><table class="ptable statfull"><colgroup><col class="c-n"><col>${st.ccol ? `<col class="c-x">` : ""}<col class="c-v"></colgroup>
     <thead><tr><th class="num">#</th><th>Player</th>${st.ccol ? `<th class="num">${st.ccol}</th>` : ""}<th class="num">${st.col}</th></tr></thead><tbody>${st.items.map((it, i) =>
-      `<tr class="click" data-i="${i}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td>${who(it.r)}${it.x ? ` <span class="muted">· ${it.x}</span>` : ""}</td>${st.ccol ? `<td class="num">${it.c}</td>` : ""}
-       <td class="num ${i < 3 ? "r" + (i + 1) : ""}">${it.v}</td></tr>`).join("")}</tbody></table></div>`;
+      `<tr class="click" data-i="${i}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td>${who(it.r)}</td>${st.ccol ? `<td class="num">${it.c}</td>` : ""}
+       <td class="num ${i < 3 ? "r" + (i + 1) : ""}">${it.x ? `<span class="li-x">${it.x}<i>·</i></span>` : ""}${it.v}</td></tr>`).join("")}</tbody></table></div>`;
   spSel = 0; spRender(st);
   B.querySelector(".backlink").onclick = goBackToTab;
   B.querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = () => { fromStat = id; openPlayer(st.items[+tr.dataset.i].r); });

@@ -87,7 +87,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   (a graphic: a bar per campaign with the missing maps in red, the top 5's campaign ranks as lines, or the 25 maps of a campaign), numbers, and the top 5 (picking one changes the
   graphic and their numbers), two smaller cards, then the top 100. The numbers are tiles (the owner's choice), the title is in the same
   place and the card is as high as the campaign cards on every page (246 px, 452 px at 1100 px and below; the owner's wish). Most world records, top 10 and top 100 times have no squares (the owner found them unnecessary there) and no picking: a press opens
-  the profile. Rejected numbers: players with one WR, countries, the top 5's share. `meta.maps[].t10` / `t100` = the times of ranks 10 and 100. They follow the country filter and work in the other sets. `meta.holders` = exact
+  the profile. Rejected numbers: players with one WR, countries, the top 5's share. `meta.maps[].t10` / `t100` = the times of ranks 10 and 100. Best single campaigns: a neutral card (no season colour, the owner's
+  wish), white ranks, and the campaign beside the points in their colour (`.li-x`). They follow the country filter and work in the other sets. `meta.holders` = exact
   numbers of players and countries with a top 10 / top 100 time. A map or player opened from there goes back there (`fromStat`).
 - **Preview mode** (for the Claude preview only): detected when the hostname is not localhost or 127.* and not
   github.io; a fetch shim answers requests for bundled data files. Leave it in place.
