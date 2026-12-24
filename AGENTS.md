@@ -161,7 +161,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   server (e.g. Cloudflare Workers, on the owner's account) to take the requests; their times would come in the nightly run
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
 - **Physics check (24.12.2026):** which maps with changed surfaces still allow a top 1000 time, from the dates of their top 1000 times. The owner's
-  sheet: https://claude.ai/artifact/2UY48XBuW3z4ZE1ZjSC66s. Dates that matter: 18.6.2021 (frozen tyres), 13.10.2021 (ice wall boost), 1.10.2022 15:00 UTC
+  sheet: https://claude.ai/artifact/2UY48XBuW3z4ZE1ZjSC66s (in English since 24.12., keep it so; Claude workspace: scripts in `/home/claude/physics`). Dates that matter: 18.6.2021 (frozen tyres), 13.10.2021 (ice wall boost), 1.10.2022 15:00 UTC
   (ice, bobsleigh, water), 1.7.2023 (ice a bit faster again), 9.1.2024 (wood). No top 1000 time since 1.10.2022: Summer 2020 - 03, 10; Winter 2021 - 03, 10;
   Fall 2021 - 01; Winter 2022 - 07; Summer 2022 - 01, 14 (nor any in ranks 1,001–2,000), and close: Fall 2020 - 03; Winter 2022 - 08, 12; Summer 2022 - 24.
   Ordinary maps of the same age have 10–157. To do when all dates are in: the same check on the maps without those tags. Input for the map tags.
