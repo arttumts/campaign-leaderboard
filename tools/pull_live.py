@@ -6,6 +6,8 @@ the first 404. Usage: python tools/pull_live.py <out folder> [site url]"""
 import json, sys, time, pathlib, concurrent.futures as cf
 import requests
 
+if len(sys.argv) < 2 or sys.argv[1].startswith("-"):
+    sys.exit(__doc__)
 out = pathlib.Path(sys.argv[1])
 base = (sys.argv[2] if len(sys.argv) > 2 else "https://arttumts.github.io/campaign-leaderboard/").rstrip("/") + "/"
 S = requests.Session()
