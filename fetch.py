@@ -1633,8 +1633,8 @@ def update_record_dates(api, campaigns, map_states, account_ids, mapinfo):
 
 
 DATE_REQUESTS = int(os.getenv("DATE_REQUESTS", "40"))   # requests per run for the dates of ranks 101-1000
-# TMX tags of the surfaces whose physics Nadeo has changed (Ice, Water, Bobsleigh, Wood): their dates are fetched first
-CHANGED_TAGS = {14, 38, 44, 51}
+# TMX tags of the surfaces whose physics Nadeo has changed (Ice, Water, Bobsleigh, Wood, Underwater): their dates are fetched first
+CHANGED_TAGS = {14, 38, 44, 51, 52}
 
 
 def update_far_dates(api, campaigns, map_states, account_ids, mapinfo, tmx):
