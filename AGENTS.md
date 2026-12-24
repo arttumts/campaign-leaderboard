@@ -152,6 +152,11 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Planned feature (22.12.2026, no work yet):** hand-kept map tags: "cut" for maps with a shortcut, maybe a separate "trick" for maps
   with a harder trick that may not count as a cut, and maybe a tag for maps where a top 1000 time is no longer
   possible after physics updates (confirmed by the owner). Do together with the "current physics WR" idea below.
+- **Later, once the site is more or less finished (owner, 24.12.2026; no work yet):** a refresh button beside "Last update" on the map pages: any visitor
+  fetches that map's top 100 right away. Needs a small server (e.g. Cloudflare Workers, on the owner's account; the owner enters the server account's
+  credentials there), since the page can't hold them: 1–3 requests a press, a cooldown per map (~10 min) and a daily cap. The map page shows the new times
+  at once, the totals follow in the next normal run. The "add me" button below could use the same server. Lighter option without a server: a second top 100
+  run of the older maps in the afternoon (~715 requests, under half an hour).
 - **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. Needs a small
   server (e.g. Cloudflare Workers, on the owner's account) to take the requests; their times would come in the nightly run
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
