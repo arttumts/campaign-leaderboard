@@ -19,6 +19,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     until a day after its end, and is then fetched first (the owner's wish for Fall 2026, which ends 1.1.2027).
   - Trophy echelons (0–9) for the players on the site: daily and weekly runs, 100 players a request, `ECH_PER_RUN` requests a run,
     each player refreshed monthly (`state/echelons.json.gz`, row field 21). Shown before the flag on the profile; icons in `img/echelon/`.
+  - Dates of ranks 101–1000 (`update_far_dates`, `state/recdates2.json.gz`, `DATE_REQUESTS` a run): 30 requests an hourly run, 300 nightly,
+    900 weekly; first fill from 24.12.2026 on, about four days. Shown in the map pages' Driven column (`camp/<n>d.json`, loaded with "Show more").
   - It also fetches record dates, WR history, display names (api.trackmania.com OAuth), TMX info, WR videos (YouTube API),
     speedrun.com records, and the campaign WR comparison videos.
 - **Saved state:** fetched data lives in `state/` and is not in git. It is stored as **encrypted** assets of the GitHub
@@ -153,6 +155,11 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. Needs a small
   server (e.g. Cloudflare Workers, on the owner's account) to take the requests; their times would come in the nightly run
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
+- **Physics check (24.12.2026):** which maps with changed surfaces still allow a top 1000 time, from the dates of their top 1000 times. The owner's
+  sheet: https://claude.ai/artifact/2UY48XBuW3z4ZE1ZjSC66s. Dates that matter: 18.6.2021 (frozen tyres), 13.10.2021 (ice wall boost), 1.10.2022 15:00 UTC
+  (ice, bobsleigh, water), 1.7.2023 (ice a bit faster again), 9.1.2024 (wood). No top 1000 time since 1.10.2022: Summer 2020 - 03, 10; Winter 2021 - 03, 10;
+  Fall 2021 - 01; Winter 2022 - 07; Summer 2022 - 01, 14 (nor any in ranks 1,001–2,000), and close: Fall 2020 - 03; Winter 2022 - 08, 12; Summer 2022 - 24.
+  Ordinary maps of the same age have 10–157. To do when all dates are in: the same check on the maps without those tags. Input for the map tags.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Open questions:**

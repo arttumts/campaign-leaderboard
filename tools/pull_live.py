@@ -36,7 +36,7 @@ def one_set(root, main):
     if main:
         names += [f"{root}status.json", f"{root}top-mm10.json"] + [f"{root}c/{c['code']}m10.json" for c in meta.get("countries", [])]
     for i in range(len(meta["campaigns"])):
-        names += [f"{root}camp/{i}.json", f"{root}camp/{i}m.json"]
+        names += [f"{root}camp/{i}.json", f"{root}camp/{i}m.json", f"{root}camp/{i}d.json"]
     for c in meta.get("countries", []):
         names += [f"{root}c/{c['code']}.json", f"{root}c/{c['code']}p.json"]
     with cf.ThreadPoolExecutor(4) as ex:
