@@ -1152,6 +1152,8 @@
   .st-q { position: absolute; right: 0; top: 0; width: 16px; height: 16px; color: var(--muted); cursor: help; outline: none; }
   .st-q svg { width: 16px; height: 16px; display: block; }
   .st-q:hover, .st-q:focus-visible { color: var(--text); }
+  .card li > div > span:has(.li-x) { flex: none; white-space: nowrap; } .li-x { font-weight: 400; opacity: .7; text-shadow: none; } .li-x i { display: inline-block; width: 18px; text-align: center; font-style: normal; }
+  @media (max-width: 400px) { .li-x { font-size: 12.5px; } .li-x i { width: 12px; } }
   .statfull { table-layout: fixed; } .statfull .c-n { width: 60px; } .statfull .c-v { width: 190px; } .statfull .c-x { width: 130px; }
   /* the pages behind the Stats cards: a header card (a graphic, numbers, the top 5 to pick from), two smaller cards, then the list */
   /* one height on every page, the same as the campaign cards': the title and the picked player on one line, under it the graphic and the numbers */
@@ -5279,7 +5281,7 @@ function renderStats() {
       <div class="sl-head"><span class="sl-dot" style="background:${styleColor(st)}"></span><span class="sl-name">${esc(st.name)}</span><span class="muted">${st.maps} maps</span><span class="go">${ARROW}</span></div>
       <ol>${top3.map(([r, p], i) => `<li><span class="sl-who">${who(r)}${r === wl && lw ? wrTag(lw) : ""}</span><span class="sl-pts r${i + 1}">${fmt(p)}</span></li>`).join("")}</ol>
 </button>`; }).join("");
-  const li = it => `<li><div><span>${who(it.r)}${it.x ? ` <span class="muted">· ${it.x}</span>` : ""}</span><span>${it.v}</span></div></li>`;
+  const li = it => `<li><div><span>${who(it.r)}</span><span>${it.x ? `<span class="li-x">${it.x}<i>·</i></span>` : ""}${it.v}</span></div></li>`;   // the campaign beside the points, in their colour
   $("statGrid").innerHTML = STATS.map((st, k) => `<div class="card"><h3>${st.title}${st.info ? `<span class="st-q" tabindex="0" data-tip="${esc(st.info)}" aria-label="${tipAria(st.info)}">${QMARK}</span>` : ""}${
       st.items.length > 25 ? `<button type="button" class="viewall" data-stat="${k}">View all ${ARROW}</button>` : ""}</h3>
       <ol>${st.items.slice(0, 25).map(li).join("")}</ol></div>`).join("")
