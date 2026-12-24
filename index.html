@@ -1213,7 +1213,7 @@
     #spTop .sp-row > .lk-pl { grid-area: 2 / 1 / 3 / 4; font-size: 13px; } #spTop .sp-row > .v:has(.ago) { grid-row: 1 / 3; display: grid; row-gap: 3px; } #spTop .sp-row:has(.ago) > .lk-pl { grid-column: 1 / 3; }
     .sp-row .ago { font-size: 13px; } .sp-row .ago::before { content: none; } #spTop .sp-row:has(.mthumb) > .lk-pl { padding-left: 54px; }
     .sp-t25 button { flex-direction: column; justify-content: center; gap: 1px; height: 46px; padding: 0 2px; } .sp-t25 small { line-height: 1.1; } }
-  @media (max-width: 640px) { .statfull .c-n { width: 44px; } .statfull .c-v { width: 180px; } .statfull .c-x { width: 86px; } .statfull .c-x + .c-v { width: 84px; } .statfull td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } }
+  @media (max-width: 640px) { .statfull .c-n { width: 44px; } .statfull .c-v { width: 180px; } .statfull .c-x { width: 95px; } .statfull .c-x + .c-v { width: 84px; } .statfull td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } }
   .backlink { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; margin: 0 0 14px; border: 0; border-radius: 999px;
     background: var(--panel2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
   .backlink:hover { background: rgba(var(--ink), .08); color: var(--strong); }
@@ -1375,7 +1375,7 @@
          background: var(--panel2); color: var(--text); font-size: 12.5px; font-weight: 500; line-height: 1.45; padding: 7px 11px; border-radius: 9px;
          border: 1px solid rgba(var(--ink), .08); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); font-variant-numeric: tabular-nums; }
   #tip .tt-h:last-child { margin-bottom: 0; } #tip .tt-m { color: var(--muted); }
-  #tip.long { white-space: normal; width: max-content; max-width: 320px; }
+  #tip.long { white-space: normal; width: max-content; max-width: 320px; } #tip.long:has(.tt-g) { max-width: min(440px, calc(100vw - 16px)); }
   .ms-mode { display: inline-flex; background: var(--panel2); border: 0; border-radius: 999px; padding: 2px; }
   .ms-mode button { display: grid; place-items: center; width: 34px; height: 26px; background: none; border: 0; color: var(--muted); padding: 0;
                     border-radius: 999px; cursor: pointer; transition: background-color .2s, color .2s; }
@@ -1577,7 +1577,7 @@
   .hstats .hfact .fk { padding-right: 22px; }
   .st-q.hq { top: 12px; right: 12px; }
   .st-q.qin { position: relative; display: inline-block; top: auto; right: auto; width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px; }
-  .st-q.qin svg { width: 14px; height: 14px; }
+  .st-q.qin svg { width: 14px; height: 14px; } .lk-card h3 .st-q.qin { margin-left: 0; }
   .hstats button.hstat:hover { background: var(--hover); border-color: rgba(var(--ink), .14); }
   /* back to top: appears once a long page has been scrolled well down */
   #toTop { position: fixed; right: 24px; bottom: 24px; z-index: 50; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0;
@@ -2002,8 +2002,9 @@ const meter = (n, title, from = null, tot = M.maps.length, count = false) => { c
   return `<span class="comp${count ? " cnt" : ""}" title="${title}"><span class="bar"><i class="${f >= 100 ? "full" : ""}" style="width:${f}%;background-color:${f >= 100 ? "" : meterColor(f)}" data-w="${p}"></i></span>${
     count ? `<span class="pct n${p >= 100 ? " full" : ""}">${fmt(n)}/${fmt(tot)}</span>` : `<span class="pct${p >= 100 ? " full" : ""}" data-from="${f}" data-to="${p}">${f}%</span>`}</span>`; };
 // "?" next to Completion: what it means (hover, or tap / focus on touch screens)
-const compHelp = () => { const t = `Maps with a top ${fmt(deep10() ? M.deep : M.depth)} time\nOut of|${fmt(M.maps.length)}`;
-  return `<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(t)}" aria-label="${tipAria(t)}" onclick="event.stopPropagation()">${QMARK}</span>`; };
+// a small ? with a tip, beside a heading
+const helpQ = t => `<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(t)}" aria-label="${tipAria(t)}" onclick="event.stopPropagation()">${QMARK}</span>`;
+const compHelp = () => helpQ(`Maps with a top ${fmt(deep10() ? M.deep : M.depth)} time\nOut of|${fmt(M.maps.length)}`);
 // Ranking's completion column: percentage or count, remembered in this browser
 let compMode = "pct";
 try { compMode = localStorage.getItem("compMode") === "count" ? "count" : "pct"; } catch (e) {}
@@ -5248,11 +5249,17 @@ const mainStyles = () => M.styles.filter(st => !LEADER_SKIP.has(st.name));
 // for the Stats cards: a player's best rank in each style, their dated top 10 times (oldest first), and those of the last 12 months on maps
 // that were 3 years old or more; long maps by their WR
 const YEAR = 365.25 * 86400, LONG_MAP = 50000, SHORT_MAP = 22000;
-const styleBest = r => { const b = new Map(), n = new Map(); spTop(r).forEach(([mi, p]) => (M.maps[mi].tags || []).forEach(t => { if (p < (b.get(t) || 1e9)) b.set(t, p); if (p <= 3) n.set(t, (n.get(t) || 0) + 1); }));
-  return mainStyles().map(st => ({st, best: b.get(st.id) || 1e9, n: n.get(st.id) || 0})); };
+const styleBest = r => { const b = new Map(), n = new Map(); spTop(r).forEach(([mi, p]) => (M.maps[mi].tags || []).forEach(t => { if (p < (b.get(t)?.[0] || 1e9)) b.set(t, [p, mi]); if (p <= 3) n.set(t, (n.get(t) || 0) + 1); }));
+  return mainStyles().map(st => ({st, best: b.get(st.id)?.[0] || 1e9, mi: b.get(st.id)?.[1], n: n.get(st.id) || 0})); };
 const datedTimes = r => spTop(r).filter(e => e[1] <= 10 && e[3]).sort((a, b) => a[3] - b[3]);
 const ageThen = e => { const at = M.campaigns[M.maps[e[0]].c].start; return at ? (e[3] - at) / YEAR : 0; };      // the map's age (years) when the time was driven
 const oldTimes = r => datedTimes(r).filter(e => e[3] > Date.now() / 1000 - YEAR && ageThen(e) >= 3);
+const longTimes = r => spTop(r).filter(e => e[1] <= 10 && M.maps[e[0]].wrTime > LONG_MAP);
+// tips that tell which maps a number comes from: a line per time ("map|#rank"), the rest as "+N more"
+const monYear = t => new Date(t * 1000).toLocaleDateString("en-GB", {month: "short", year: "numeric", timeZone: "UTC"}), monIdx = t => { const d = new Date(t * 1000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+const mapsTip = (es, val = e => `#${e[1]}`, n = 15) => es.slice(0, n).map(e => `${M.maps[e[0]].name}|${val(e)}`).concat(es.length > n ? [`+${es.length - n} more|`] : []).join("\n");
+const byRank = es => [...es].sort((a, b) => a[1] - b[1]);
+const endsTip = es => es.map(e => `${monYear(e[3])}|${M.maps[e[0]].name} · #${e[1]}`).join("\n");      // the two times at the ends of a career or a break
 const longMaps = () => M.maps.map((m, mi) => mi).filter(mi => M.maps[mi].wrTime > LONG_MAP);
 const openStyle = id => { MS.camp.clear(); MS.style.set([id]); shown = 100; renderRanking(); showTab("ranking"); scrollTo({top: 0}); };
 function renderStats() {
@@ -5266,7 +5273,7 @@ function renderStats() {
   const tot = rows.map(styleTotals);
   // the players with the most of something: get(r) -> their data, key(data) -> what to sort by (the first one is the shown number)
   const ranked = (get, key) => rows.map(r => { const d = r[R.t10] ? get(r) : null; return {r, k: d ? key(d) : [0]}; }).filter(x => x.k[0] > 0).sort((a, b) => b.k[0] - a.k[0] || (b.k[1] || 0) - (a.k[1] || 0)).slice(0, N);
-  // id, title, subtitle, value column name, items [{r, v (shown value), x (extra text after the name), c (one more column, only on the opened page; its heading is ccol)}]
+  // id, title, subtitle, value column name, items [{r, v (shown value), x (extra text after the name), c (one more column, only on the opened page; its heading is ccol)}]; colQ: the card's tip (info) beside the value column's heading too
   STATS = [
     {id: "wr", title: "Most WRs", col: "WRs", items: top("wr").map(r => ({r, v: r[R.wr]}))},
     {id: "t10", title: "Most top 10 times", col: "Top 10", items: top("t10").map(r => ({r, v: r[R.t10]}))},
@@ -5281,14 +5288,16 @@ function renderStats() {
      items: rows.flatMap(r => r[R.camp].map((v, i) => ({r, v, i}))).sort((a, b) => b.v - a.v).slice(0, N)
        .map(x => ({r: x.r, v: fmt(x.v), x: esc(M.campaigns[x.i].name), i: x.i}))},
     {id: "versatile", title: "Most versatile", info: `Styles with a top 3 time\nOut of|${mainStyles().length}`, col: "Styles",
-     items: ranked(r => r[R.t10] ? styleBest(r) : null, b => [b.filter(x => x.best <= 3).length, b.filter(x => x.best === 1).length]).map(x => ({r: x.r, v: x.k[0]}))},
+     items: ranked(styleBest, b => [b.filter(x => x.best <= 3).length, b.filter(x => x.best === 1).length]).map(x => ({r: x.r, v: x.k[0],
+       tip: () => styleBest(x.r).filter(y => y.best <= 3).sort((a, b) => a.best - b.best).map(y => `${y.st.name}|${M.maps[y.mi].name} · #${y.best}`).join("\n")}))},
     {id: "oldmaps", title: "Old map masters", info: "Top 10 times in the last 12 months\nMap age|3+ years", col: "Top 10",
-     items: ranked(oldTimes, a => [a.length]).map(x => ({r: x.r, v: x.k[0]}))},
+     items: ranked(oldTimes, a => [a.length]).map(x => ({r: x.r, v: x.k[0], tip: () => mapsTip(oldTimes(x.r).reverse(), e => `#${e[1]} · ${monYear(e[3])}`)}))},
     // the longest careers: from the first to the latest of the times still in the top 10; only those who still got it (a new one within 12 months)
-    {id: "careers", title: "Unc still got it", info: "Time between the first and latest top 10\nLatest top 10|within 12 months", col: "Career", ccol: "Top 10",
-     items: ranked(datedTimes, a => [a.length > 1 && a[a.length - 1][3] > Date.now() / 1000 - YEAR ? a[a.length - 1][3] - a[0][3] : 0]).map(x => ({r: x.r, v: `${(x.k[0] / YEAR).toFixed(1)} years`, c: x.r[R.t10]}))},
+    {id: "careers", title: "Unc still got it", info: "Time between the first and latest top 10\nLatest top 10|within 12 months", col: "Career", colQ: true, ccol: "Top 10 times",
+     items: ranked(datedTimes, a => [a.length > 1 && a[a.length - 1][3] > Date.now() / 1000 - YEAR ? a[a.length - 1][3] - a[0][3] : 0]).map(x => ({r: x.r, v: `${(x.k[0] / YEAR).toFixed(1)} years`, c: x.r[R.t10],
+       tip: () => { const a = datedTimes(x.r); return endsTip([a[0], a[a.length - 1]]); }, tipC: () => mapsTip(byRank(datedTimes(x.r)))}))},
     {id: "longmaps", title: "Long map masters", info: `Top 10 times on maps\nWR time|over ${LONG_MAP / 1000} s\nMaps|${longMaps().length}`, col: "Top 10",
-     items: ranked(r => spTop(r).filter(e => e[1] <= 10 && M.maps[e[0]].wrTime > LONG_MAP), a => [a.length]).map(x => ({r: x.r, v: x.k[0]}))},
+     items: ranked(longTimes, a => [a.length]).map(x => ({r: x.r, v: x.k[0], tip: () => mapsTip(byRank(longTimes(x.r)))}))},
   ];
   // one tile per style: its top 3 by points; the one with the most WRs gets a WR badge if they're in the top 3
   // (a WR leader outside the top 3 isn't shown);
@@ -5499,15 +5508,19 @@ function spData(st, sel) {
       + card("Highest average map age", ICON.podium, best(x => { const a = x[R.t10] >= 15 ? datedTimes(x).map(ageThen) : []; return a.length >= 15 ? avg(a) : 0; }, 5, .01).map(([x, v]) => pRow(x, yrs(v))).join(""));
   } else if (st.id === "careers") {
     o.icon = ICON.calendar; o.wide = true; o.g = spCareers(top5, sel);
-    const mon = t => new Date(t * 1000).toLocaleDateString("en-GB", {month: "short", year: "numeric", timeZone: "UTC"}), idx = t => { const d = new Date(t * 1000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+    const mon = monYear, idx = monIdx;
     const long = s => s < YEAR ? mths(Math.max(1, Math.round(s / YEAR * 12))) : `${(s / YEAR).toFixed(1)} years`, mths = n => `${n} month${n === 1 ? "" : "s"}`;
-    // the longest run of months in a row with a new time, and the longest gap between two times: [length, from, to]
-    const run = a => { let m = [0, 0, 0], c = 0, from = 0; a.forEach((e, i) => { const d = i ? idx(e[3]) - idx(a[i - 1][3]) : 9; if (d > 1) { c = 1; from = e[3]; } else c += d; if (c > m[0]) m = [c, from, e[3]]; }); return m; };
-    const gap = a => a.reduce((m, e, i) => i && e[3] - a[i - 1][3] > m[0] ? [e[3] - a[i - 1][3], a[i - 1][3], e[3]] : m, [0, 0, 0]);
+    // the longest run of months in a row with a new time, and the longest gap between two times: [length, from, to, the two times]
+    const run = a => { let m = [0, 0, 0], c = 0, from = 0; a.forEach((e, i) => { const d = i ? idx(e[3]) - idx(a[i - 1][3]) : 9; if (d > 1) { c = 1; from = e[3]; } else c += d; if (c > m[0] || from === m[1]) m = [c, from, e[3]]; }); return m; };
+    const gap = a => a.reduce((m, e, i) => i && e[3] - a[i - 1][3] > m[0] ? [e[3] - a[i - 1][3], a[i - 1][3], e[3], [a[i - 1], e]] : m, [0, 0, 0]);
+    // a streak's maps, a line per month; the maps of one campaign share its name ("Fall 2023 - 21, 18")
+    const runTip = ([x, v]) => { const m = new Map(); datedTimes(x).forEach(e => { if (e[3] >= v[1] && e[3] <= v[2]) { const k = mon(e[3]); m.set(k, [...m.get(k) || [], M.maps[e[0]].name]); } });
+      return [...m].map(([k, l]) => { const c = new Map(); l.slice(0, 5).forEach(n => { const [a, b] = n.split(" - "); c.set(a, [...c.get(a) || [], ...(b ? [b] : [])]); });
+        return `${k}|${[...c].map(([a, b]) => b.length ? `${a} - ${b.sort().join(", ")}` : a).join(" · ")}${l.length > 5 ? ` +${l.length - 5}` : ""}`; }).join("\n"); };
     const a = datedTimes(r), f = a[0], l = a[a.length - 1], g = gap(a), s = run(a), at = e => [`${M.maps[e[0]].name}\n#${e[1]}|${fmtTime(e[2])}`, open("data-spmap", e[0])], span = x => `${mon(x[1])} – ${mon(x[2])}`;
-    o.one = num("First", mon(f[3]), ...at(f)) + num("Latest", mon(l[3]), ...at(l)) + num("Top 10 times", fmt(r[R.t10])) + num("Active months", fmt(new Set(a.map(e => idx(e[3]))).size)) + num("Longest streak", mths(s[0]), span(s)) + num("Longest break", long(g[0]), span(g));
-    const top = (get, n) => rows.filter(x => x[R.t10] > 1).map(x => [x, get(datedTimes(x))]).sort((p, q) => q[1][0] - p[1][0]).slice(0, n), cr = ([x, v], txt) => `<div class="sp-row" data-sprank="${rows.indexOf(x)}"><span class="lk-nm">${who(x)}</span><span class="lk-pl muted">${span(v)}</span><span class="v">${txt(v[0])}</span></div>`;
-    o.cards = card("Longest streaks", ICON.calendar, top(run, 5).map(x => cr(x, mths)).join("")) + card("Longest breaks", ICON.podium, top(gap, 5).map(x => cr(x, long)).join(""));
+    o.one = num("First", mon(f[3]), ...at(f)) + num("Latest", mon(l[3]), ...at(l)) + num("Top 10 times", fmt(r[R.t10])) + num("Active months", fmt(new Set(a.map(e => idx(e[3]))).size)) + num("Longest streak", mths(s[0]), runTip([r, s])) + num("Longest break", long(g[0]), endsTip(g[3]));
+    const top = (get, n) => rows.filter(x => x[R.t10] > 1).map(x => [x, get(datedTimes(x))]).filter(x => x[1][0] > 0).sort((p, q) => q[1][0] - p[1][0]).slice(0, n), cr = ([x, v], txt, tip) => `<div class="sp-row" data-sprank="${rows.indexOf(x)}" data-tip="${esc(tip)}"><span class="lk-nm">${who(x)}</span><span class="lk-pl muted">${span(v)}</span><span class="v">${txt(v[0])}</span></div>`;
+    o.cards = card("Longest streaks" + helpQ("Months in a row with a new top 10 time\nCounts|times still in the top 10"), ICON.calendar, top(run, 5).map(x => cr(x, mths, runTip(x))).join("")) + card("Longest breaks" + helpQ("Longest wait between two top 10 times\nCounts|times still in the top 10"), ICON.podium, top(gap, 5).map(x => cr(x, long, endsTip(x[1][3]))).join(""));
   } else if (st.id === "longmaps") {
     o.icon = ICON.route;
     const l = longMaps().sort((a, z) => M.maps[a].wrTime - M.maps[z].wrTime), hi = M.maps[l[l.length - 1]].wrTime - LONG_MAP, has = l.map(mi => mine.get(mi)).filter(e => e?.[1] <= 10), far = has[has.length - 1];
@@ -5521,6 +5534,7 @@ function spData(st, sel) {
   }
   return o;
 }
+const tipAt = f => f ? ` data-tip="${esc(f())}"` : "";
 let spSel = 0;      // the picked player of the header card's top 5 (on the pages without a graphic a press opens the profile instead)
 function spRender(st) {
   const o = spData(st, spSel), box = $("spTop"), top5 = st.items.slice(0, 5), flat = ["wr", "t10", "oldmaps"].includes(st.id), me = flat ? -1 : spSel, dots = st.id === "consistent" || st.id === "careers";
@@ -5528,7 +5542,7 @@ function spRender(st) {
   if (!top5.length) { box.innerHTML = `<h2>${st.title}</h2>`; return; }
   box.innerHTML = `<div class="mapinfo campinfo spcard${o.wide ? " sp-wide" : ""}${o.g ? "" : " sp-no"}" style="--cc:${o.cc}"><h3 class="mi-name">${o.icon}<span>${st.title}</span></h3>${o.g ? `<div class="sp-g">${o.g}</div>` : ""}
     ${o.one ? `<div class="sp-who">${who(top5[me].r)}${top5[me].x ? ` <span class="muted">· ${top5[me].x}</span>` : ""}</div>` : ""}<div class="mi-body">${tiles(o.all)}${tiles(o.one)}</div>
-    <ol class="ci-top">${top5.map((it, k) => `<li role="button" tabindex="0" data-k="${k}" class="${k === me ? "me" : ""}"${flat ? "" : ` aria-pressed="${k === me}"`}><span class="ci-r ${rkc(k + 1)}">${k + 1}</span><span class="ci-p">${dots ? `<i class="sp-dot" style="background:rgb(${SP_COL[k]})"></i>` : ""}${who(it.r)}</span><span class="ci-pts">${it.x ? `<span class="li-x">${it.x.replace(/ Discovery$/, "")}<i>·</i></span>` : ""}${st.id === "completion" ? `${pct(it.r)}%` : it.v}</span></li>`).join("")}</ol></div>
+    <ol class="ci-top">${top5.map((it, k) => `<li role="button" tabindex="0" data-k="${k}" class="${k === me ? "me" : ""}"${flat ? "" : ` aria-pressed="${k === me}"`}><span class="ci-r ${rkc(k + 1)}">${k + 1}</span><span class="ci-p">${dots ? `<i class="sp-dot" style="background:rgb(${SP_COL[k]})"></i>` : ""}${who(it.r)}</span><span class="ci-pts"${tipAt(it.tip)}>${it.x ? `<span class="li-x">${it.x.replace(/ Discovery$/, "")}<i>·</i></span>` : ""}${st.id === "completion" ? `${pct(it.r)}%` : it.v}</span></li>`).join("")}</ol></div>
     ${o.cards ? `<div class="lk-grid">${o.cards}</div>` : ""}`;
   box.querySelectorAll(".ci-top li").forEach(li => { const go = () => { const k = +li.dataset.k; if (flat) { fromStat = st.id; return openPlayer(top5[k].r); } spSel = k; spRender(st); box.querySelector(`.ci-top li[data-k="${k}"]`)?.focus({preventScroll: true}); };
     li.onclick = go; li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
@@ -5551,9 +5565,9 @@ function openStat(id, push = true) {
   B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div id="spTop"></div>
     <h3 class="sub-h">Top 100${note ? ` <span class="muted" style="font-weight:400;font-size:13px">· ${esc(note)}</span>` : ""}</h3>
     <div class="wrap"><table class="ptable statfull"><colgroup><col class="c-n"><col>${st.ccol ? `<col class="c-x">` : ""}<col class="c-v"></colgroup>
-    <thead><tr><th class="num">#</th><th>Player</th>${st.ccol ? `<th class="num">${st.ccol}</th>` : ""}<th class="num">${st.col}</th></tr></thead><tbody>${st.items.map((it, i) =>
-      `<tr class="click" data-i="${i}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td>${who(it.r)}</td>${st.ccol ? `<td class="num">${it.c}</td>` : ""}
-       <td class="num ${i < 3 ? "r" + (i + 1) : ""}">${it.x ? `<span class="li-x">${it.x}<i>·</i></span>` : ""}${it.v}</td></tr>`).join("")}</tbody></table></div>`;
+    <thead><tr><th class="num">#</th><th>Player</th>${st.ccol ? `<th class="num">${st.ccol}</th>` : ""}<th class="num">${st.col}${st.colQ ? helpQ(st.info) : ""}</th></tr></thead><tbody>${st.items.map((it, i) =>
+      `<tr class="click" data-i="${i}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td>${who(it.r)}</td>${st.ccol ? `<td class="num"${tipAt(it.tipC)}>${it.c}</td>` : ""}
+       <td class="num ${i < 3 ? "r" + (i + 1) : ""}"${tipAt(it.tip)}>${it.x ? `<span class="li-x">${it.x}<i>·</i></span>` : ""}${it.v}</td></tr>`).join("")}</tbody></table></div>`;
   spSel = 0; spRender(st);
   B.querySelector(".backlink").onclick = goBackToTab;
   B.querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = () => { fromStat = id; openPlayer(st.items[+tr.dataset.i].r); });

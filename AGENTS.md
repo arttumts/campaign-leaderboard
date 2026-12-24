@@ -91,6 +91,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   within 12 months is needed), streaks and old maps know only the times still in the top 10. Rejected: players with one WR, countries, the top 5's share, completion by difficulty. `meta.maps[].t10` / `t100` = the times of ranks 10 and 100. Best single campaigns: a neutral card (no season colour, the owner's
   wish), white ranks, and the campaign beside the points in their colour (`.li-x`). They follow the country filter and work in the other sets. `meta.holders` = exact
   numbers of players and countries with a top 10 / top 100 time. A map or player opened from there goes back there (`fromStat`).
+  The numbers of the last four tell their maps in a hover tip (`tip` / `tipC` of the items, `mapsTip`, `endsTip`; the owner's wish).
 - **Preview mode** (for the Claude preview only): detected when the hostname is not localhost or 127.* and not
   github.io; a fetch shim answers requests for bundled data files. Leave it in place.
 
