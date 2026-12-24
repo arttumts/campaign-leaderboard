@@ -92,6 +92,12 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   wish), white ranks, and the campaign beside the points in their colour (`.li-x`). They follow the country filter and work in the other sets. `meta.holders` = exact
   numbers of players and countries with a top 10 / top 100 time. A map or player opened from there goes back there (`fromStat`).
   The numbers of the last four tell their maps in a hover tip (`tip` / `tipC` of the items, `mapsTip`, `endsTip`; the owner's wish).
+- **Event achievements on the profile** (`EVENTS`, `playerEvents`, `evIcon`; 25.12.2026): hand-kept results in the achievements strip, one tile per series (the owner's choice)
+  with every year in the hover; the bubble counts the best place. World Cup: top 8; tournaments: at least those who played the final; Kacky Reloaded: top 3; Deep Dip: finishers.
+  Top 3 = gold / silver / bronze shield with a laurel, others a grey shield. EWC has two tiles: participant, and the place of the best eight (top 3 = the EWC key, `img/events/ewc-key-1..3.png`,
+  from the owner's picture). Players are matched by the 10-character id (row field 19), so a name change doesn't matter. Add new events here and to `TIMELINE`.
+  Not found / not matched yet: World Championship 2023 Into The Breach duo (3rd–4th), ZrT Cup 2021 places 2–3 and 2022 places 5–8, Snow (ZrT 2022), Hugo220 (XPEvo 2023, 4th),
+  Mig (Kacky Reloaded 1 winner), Lain (Trackmania Games Trial gold), the team events of the Trackmania Games, Kacky Remixed podiums, Deep Dip places 5–12.
 - **Preview mode** (for the Claude preview only): detected when the hostname is not localhost or 127.* and not
   github.io; a fetch shim answers requests for bundled data files. Leave it in place.
 

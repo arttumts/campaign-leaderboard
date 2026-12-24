@@ -732,8 +732,8 @@
   .tros::-webkit-scrollbar { height: 6px; } .tros::-webkit-scrollbar-thumb { background: rgba(var(--ink), .18); border-radius: 3px; }
   .tro { position: relative; flex: none; width: 50px; height: 50px; display: grid; place-items: center; border: 0; border-radius: 9px; padding: 0;
     background: rgba(var(--ink), .05); cursor: pointer; transition: background .15s, transform .15s; }
-  .tro:hover:not([disabled]) { background: rgba(var(--ink), .1); transform: translateY(-1px); }
-  .tro[disabled] { cursor: default; }
+  .tro:hover:not([disabled], .tro-ev) { background: rgba(var(--ink), .1); transform: translateY(-1px); }
+  .tro[disabled], .tro-ev { cursor: default; } .tro.tro-ev svg { width: 42px; height: 42px; } .tro-ev .tro-img { width: 36px; height: 36px; }
   .tro svg { width: 30px; height: 30px; display: block; }
   .tro-img { width: 34px; height: 34px; display: block; object-fit: contain; }
   .tro-n { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
@@ -1841,7 +1841,7 @@ const tipAria = t => esc(t.replace(/\n/g, ", ").replace(/\|/g, " "));      // th
     tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
   });
   document.addEventListener("scroll", () => tip.hidden = true, true);
-  document.addEventListener("click", () => tip.hidden = true, true);     // the element may be replaced by the click
+  document.addEventListener("click", e => { if (!e.target.closest?.(".tro-ev")) tip.hidden = true; }, true);     // the element may be replaced by the click
 }
 // clicking outside the player / campaign window closes it (only when the press also started outside,
 // so selecting text inside and releasing outside doesn't close it)
@@ -4048,6 +4048,81 @@ function playerBadges(r, hasTop, bestCi, topCamp) {
   return rows3.filter(x => x.length).map(x => `<div class="brow">${x.join("")}</div>`).join("");
 }
 
+// ---- achievements from tournaments and community events (hand-kept, results from esportsworldcup.com, Liquipedia, blog.trackmania.com and kacky.gg)
+// per series: the events, newest first, with place: "player id name, …" (the id is what counts; names are for reading). Duos and trios: every player has the team's place.
+const EVENTS = [
+  {k: "ewc", mark: "EWC", e: [
+    ["2026", {"1": "dba55c7ed5 Gwenn.", "2": "2eeb3522ae Epos.", "3": "2d4cba8b3b PacTM", "4": "fb678553f7 mime-", "5–6": "05477e7925 GranaDy., d46fb45dd4 eLconn21", "7–8": "5be4a170f4 Otaaaq, 76e48117ef Stufts.", "9–12": "0c857bebfd CarlJr., a1051c9f2c Binkss., b05db0f8d8 MASSA_, 7fd38b8a3d pusztitopako", "13–16": "5d6b14db4d BrenTM, 27601571b8 neon.09, 396713baf9 josh1248, d0a811b456 Richie1308", "17–20": "d320a2371b AR_Mudda, 813a391788 WosileTM, ae28ce878b Nayko.TM, f57881685d Whizzy..", "21–24": "6144e67074 Soulja..., a9cbdeffda AffiTM, c2b0623709 FlimsyTM, 1585e07ff2 LinkMaxTm", "25–28": "a41563179e neal.., 0da0a25120 Cemkoo, b981e0b12d L1ngotm, febeaf4df3 charles-..", "29–32": "dae72d20d7 noiszia, 48e8de5224 Spark.__., 9d11262ce8 J_Swag, cfebb36e21 baiwack"}]]},
+  {k: "wc", mark: "globe", win: "World Champion", fin: "World Cup top 8", e: [
+    ["2025", {"1": "0c857bebfd CarlJr., 2d4cba8b3b PacTM", "2": "d320a2371b AR_Mudda, 5d6b14db4d BrenTM", "3–4": "b05db0f8d8 MASSA_, 05477e7925 GranaDy., fb678553f7 mime-, 7fd38b8a3d pusztitopako"}],
+    ["2024", {"1": "0c857bebfd CarlJr.", "2": "2d4cba8b3b PacTM", "3": "a1051c9f2c Binkss.", "4": "5be4a170f4 Otaaaq", "5–8": "2eeb3522ae Epos., b05db0f8d8 MASSA_, d320a2371b AR_Mudda, 7fd38b8a3d pusztitopako"}],
+    ["2023", {"1": "5d6b14db4d BrenTM, 5be4a170f4 Otaaaq", "2": "0c857bebfd CarlJr., 2d4cba8b3b PacTM", "3–4": "d320a2371b AR_Mudda, 6144e67074 Soulja..."}],
+    ["2022", {"1": "0c857bebfd CarlJr.", "2": "fb678553f7 mime-", "3": "d320a2371b AR_Mudda", "4": "5be4a170f4 Otaaaq", "5–8": "a9cbdeffda AffiTM, 2d4cba8b3b PacTM, b05db0f8d8 MASSA_, 05477e7925 GranaDy."}],
+    ["2021", {"1": "0c857bebfd CarlJr.", "2": "2d4cba8b3b PacTM", "3": "52f28ccd89 SINNERS.Kappa", "4": "a9cbdeffda AffiTM", "5": "b05db0f8d8 MASSA_", "6": "1e9ce296c8 Papou.", "7": "da4642f96a Scrapie98", "8": "16a9feeff4 AurelTM."}]]},
+  {k: "rbf", mark: "RBF", win: "Red Bull Faster winner", fin: "Red Bull Faster finalist", e: [
+    ["2026", {"1": "d320a2371b AR_Mudda", "2": "2d4cba8b3b PacTM", "3": "2eeb3522ae Epos.", "4": "dba55c7ed5 Gwenn.", "5–8": "b05db0f8d8 MASSA_, 5d6b14db4d BrenTM, 05477e7925 GranaDy., 3bb0d13063 Spammiej"}],
+    ["2025", {"1": "0c857bebfd CarlJr.", "2": "05477e7925 GranaDy.", "3": "2d4cba8b3b PacTM", "4": "a9cbdeffda AffiTM", "5–8": "d320a2371b AR_Mudda, d46fb45dd4 eLconn21, 813a391788 WosileTM, 3bb0d13063 Spammiej"}]]},
+  {k: "zrt", mark: "ZrT", win: "ZrT Cup winner", fin: "ZrT Cup finalist", e: [
+    ["2022", {"1": "a9cbdeffda AffiTM, dba55c7ed5 Gwenn.", "2": "92f60a7648 Glast.BS", "3–4": "a46159592c Acide., a98c34ef58 YannexTM, 5be4a170f4 Otaaaq, 813a391788 WosileTM"}],
+    ["2021", {"1": "1e9ce296c8 Papou., dba55c7ed5 Gwenn., 16a9feeff4 AurelTM."}],
+    ["2020", {"1": "dba55c7ed5 Gwenn.", "2": "0c857bebfd CarlJr.", "3–4": "5d6b14db4d BrenTM, 16a9feeff4 AurelTM.", "5–8": "1e9ce296c8 Papou., c367a4eb78 XerarTM, 65c6bb2c2e Badlulu00, a98c34ef58 YannexTM"}]]},
+  {k: "asc", mark: "peak", win: "Ascension winner", fin: "Ascension finalist", e: [
+    ["2023", {"1": "dba55c7ed5 Gwenn.", "2": "0c857bebfd CarlJr.", "3": "05477e7925 GranaDy.", "4": "5d6b14db4d BrenTM", "5": "a9cbdeffda AffiTM"}]]},
+  {k: "xpe", mark: "XP", win: "XPEvo winner", fin: "XPEvo finalist", e: [
+    ["2025", {"1": "2eeb3522ae Epos.", "2": "0c857bebfd CarlJr.", "3": "fb678553f7 mime-", "4": "d320a2371b AR_Mudda"}],
+    ["2024", {"1": "2eeb3522ae Epos.", "2": "2d4cba8b3b PacTM", "3": "a1051c9f2c Binkss.", "4": "f8f7c28084 NuPrime_TM"}],
+    ["2023", {"1": "5be4a170f4 Otaaaq", "2": "05477e7925 GranaDy.", "3": "9ebb2ece61 BarbosTM"}]]},
+  {k: "big", mark: "BIG", win: "BIG Cup winner", fin: "BIG Cup top 8", e: [
+    ["2026", {"1": "dba55c7ed5 Gwenn.", "2": "5d6b14db4d BrenTM", "3": "813a391788 WosileTM", "4": "a9cbdeffda AffiTM", "5": "a1051c9f2c Binkss.", "6": "95f2b15acf Jann.-", "7": "c367a4eb78 XerarTM", "8": "8bca7c8186 Walegen.F"}],
+    ["2025", {"1": "5d6b14db4d BrenTM", "2": "813a391788 WosileTM", "3": "ae28ce878b Nayko.TM", "4": "d320a2371b AR_Mudda", "5": "943245e6cc Heav.3Y", "6": "dba55c7ed5 Gwenn.", "7": "b981e0b12d L1ngotm", "8": "d46fb45dd4 eLconn21"}]]},
+  {k: "tmg", mark: "TMG", win: "Trackmania Games gold", fin: "Trackmania Games", e: [
+    ["Mixed Solo 2026", {"1": "2eeb3522ae Epos.", "2": "fb312224a0 bozbez", "3": "d46fb45dd4 eLconn21", "4": "05477e7925 GranaDy."}],
+    ["Fullspeed 2026", {"1": "396713baf9 josh1248", "2": "d3557ada6d deluluna_", "3": "0714d0b4a3 R3.Kyrill"}],
+    ["RPG 2026", {"1": "c1e8bbec8b SkandeaR"}],
+    ["Pathfinding 2026", {"1": "b6a9ef202a raizo_O"}]]},
+  {k: "kr", mark: "K", win: "Kacky Reloaded winner", fin: "Kacky Reloaded top 3", e: [
+    ["KR7 · 2026", {"1": "1585e07ff2 LinkMaxTm", "2": "ed14ac8512 Jxliano", "3": "e2eb59c41f SSanoTM"}],
+    ["KR6 · 2025", {"1": "1585e07ff2 LinkMaxTm", "2": "3433b0f25a iiHugo", "3": "e2eb59c41f SSanoTM"}],
+    ["KR5 · 2024", {"1": "803695f683 simo_900", "2": "7764230b34 mikmos.", "3": "b7afe0f862 Sileenz"}],
+    ["KR4 · 2023", {"1": "a198e64077 Tekky..", "2": "c1e8bbec8b SkandeaR", "3": "c980e52d1f dazzzyy"}],
+    ["KR3 · 2022", {"1": "a198e64077 Tekky..", "2": "c1e8bbec8b SkandeaR", "3": "bd45204c80 WirtualTM"}],
+    ["KR2 · 2021", {"1": "2f5735f404 Tres__", "2": "a198e64077 Tekky..", "3": "70e2f7c8fa Plastorex"}],
+    ["KR1 · 2020", {"2": "2f5735f404 Tres__", "3": "a198e64077 Tekky.."}]]},
+  {k: "dd", mark: "tower", win: "First to finish Deep Dip", fin: "Deep Dip finisher", e: [
+    ["Deep Dip 2", {"1": "5d6b14db4d BrenTM", "2": "d46fb45dd4 eLconn21", "3": "e5a9863b18 Hazardu.", "4": "e3ff2309bc Larstm", "5": "0fd26a9f8f Schmaniol"}],
+    ["Deep Dip", {"1": "5d6b14db4d BrenTM", "2": "bd45204c80 WirtualTM", "3": "af30b7a1fc Ixxonn", "4": "c10a0cb334 Yukemaster"}]]},
+  {k: "ds", mark: "ice", win: "First to finish Deep Slip", fin: "Deep Slip finisher", e: [
+    ["Deep Slip", {"1": "bd45204c80 WirtualTM", "2": "d46fb45dd4 eLconn21", "3": "e3ff2309bc Larstm"}]]}];
+// the icon: a shield with the series' mark; gold, silver or bronze with a laurel for the top 3
+const EV_TIER = {1: ["#fff0b8", "#e3b233", "#8f6200", "#4a3200"], 2: ["#ffffff", "#bcc5cf", "#66707b", "#2c333b"], 3: ["#fbd6b6", "#cc8a57", "#743f1b", "#3d1e0a"]};
+const EV_MARK = {globe: '<circle cx="20" cy="18.6" r="7.4"/><path d="M12.6 18.6h14.8M20 11.2c-5 4.6-5 10.2 0 14.8M20 11.2c5 4.6 5 10.2 0 14.8"/>',
+  tower: '<path d="M15.5 26.5V12.2h2v2h1.6v-2h1.8v2h1.6v-2h2v14.3M13.5 26.5h13M18.6 26.5v-3.6a1.4 1.4 0 0 1 2.8 0v3.6"/>',
+  ice: '<path d="M20 10.8v15.6M13.2 14.7l13.6 7.8M13.2 22.5l13.6-7.8M17.9 12.2l2.1 1.8 2.1-1.8M17.9 25l2.1-1.8 2.1 1.8"/>',
+  peak: '<path d="M11.8 25.4 18 14l3 5 1.8-2.6 5.4 9zM18 14v-3.4l3.6 1.5L18 13.6"/>'};
+let evN = 0;
+const evIcon = (mark, place) => { const t = EV_TIER[place], id = "ev" + ++evN, ink = t ? t[3] : "#d5dbe2";
+  const leaf = [[4.6, 25.4, -28], [3, 19.6, -6], [3.8, 13.8, 14], [6.8, 8.8, 34], [8.6, 30.2, -52]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="1.75" ry="3.5" transform="rotate(${a} ${x} ${y})"/>`).join("");
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".5" y2="1">${t ? `<stop offset="0" stop-color="${t[0]}"/><stop offset=".55" stop-color="${t[1]}"/><stop offset="1" stop-color="${t[2]}"/>` : '<stop offset="0" stop-color="#4a525c"/><stop offset="1" stop-color="#2a2f36"/>'}</linearGradient></defs>`
+    + (t ? `<g fill="${t[1]}">${leaf}<g transform="matrix(-1 0 0 1 40 0)">${leaf}</g></g>` : "")
+    + `<path d="M20 4.2 31.4 8v11.4c0 7.2-4.6 12.2-11.4 15.4C13.2 31.6 8.6 26.6 8.6 19.4V8z" fill="url(#${id})" stroke="${t ? t[0] : "#6b7480"}" stroke-width="1.1" stroke-linejoin="round"/>`
+    + (EV_MARK[mark] ? `<g fill="none" stroke="${ink}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${EV_MARK[mark]}</g>`
+      : `<text x="20" y="${mark.length > 1 ? 22 : 24.4}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="${mark.length > 2 ? 9 : mark.length > 1 ? 11 : 15}" letter-spacing="-.2" fill="${ink}">${mark}</text>`) + "</svg>"; };
+const evPlace = p => p.split("–").map(n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th")).join("–");
+let evOf = null;      // player id -> {series: [[event, place], …]}
+function playerEvents(id) {
+  if (!evOf) { evOf = new Map(); EVENTS.forEach(s => s.e.forEach(([y, d]) => Object.entries(d).forEach(([p, l]) => l.split(", ").forEach(x => { const k = x.slice(0, 10), o = evOf.get(k) || {}; (o[s.k] = o[s.k] || []).push([y, p]); evOf.set(k, o); })))); }
+  const mine = evOf.get(id); if (!mine) return [];
+  const tile = (icon, bubble, head, val, rows = []) => { const t = [val ? `${head}: ${val}` : head, ...rows.map(x => x.join("|"))].join("\n");
+    return `<span class="tro tro-ev" tabindex="0" role="img" data-tip="${esc(t)}" data-tip-html="${esc(`<div class="tt-h tt-hv"><span>${esc(head)}</span>${val ? `<b>${esc(val)}</b>` : ""}</div>${rows.length ? `<div class="tt-g">${rows.map(([a, b]) => `<span>${esc(a)}</span><b>${esc(b)}</b>`).join("")}</div>` : ""}`)}" aria-label="${tipAria(t)}">${icon}${bubble ? `<i class="tro-n">${bubble}</i>` : ""}</span>`; };
+  const out = [];
+  EVENTS.forEach(s => { const l = mine[s.k]; if (!l) return; const no = p => parseInt(p), best = Math.min(...l.map(x => no(x[1]))), n = l.filter(x => no(x[1]) === best).length;
+    if (s.k === "ewc") { const h = `Esports World Cup ${l[0][0]}`;      // two tiles: the place of the best eight (the top 3 a key in gold, silver or bronze) and the participant's
+      if (best <= 8) out.push(tile(best <= 3 ? `<img class="tro-img" src="img/events/ewc-key-${best}.png" width="36" height="36" alt="">` : evIcon("#" + best, 4), "", h, best === 1 ? "Champion" : evPlace(l[0][1])));
+      out.push(tile(evIcon(s.mark, 0), "", h, "Participant")); return; }
+    out.push(tile(evIcon(s.mark, best), n > 1 ? "×" + n : "", best === 1 ? s.win : s.fin, "", l.map(([y, p]) => [y, evPlace(p)]))); });
+  return out;
+}
+
 // the profile card's achievements strip (like a trophy cabinet): a tile per campaign podium place (a coin, how many
 // times), then the counts (WRs, top 3/10/100, best and average campaign rank,
 // most points); scrolls sideways when it doesn't fit. Each tile names itself on hover and opens its list.
@@ -4060,6 +4135,7 @@ function playerTrophies(r, hasTop, bestCi, topCamp) {
   // a tile per place (1st, 2nd, 3rd) with how many times; the hover names the campaigns, a click lists them
   [1, 2, 3].forEach(n => { const at = M.campaigns.map((_, i) => i).filter(i => cr[i] === n).reverse(); if (!at.length) return;
     out.push(tile(`<img class="tro-img" src="img/trophy/${n}.png" width="34" height="34" alt="">`, "×" + at.length, `Campaign rank #${n}s`, `places:${n}`, at.map(i => M.campaigns[i].name), "")); });
+  out.push(...playerEvents(r[R.id]));
   if (r[R.wr]) out.push(tile(BADGE_ICON.wr, fmt(r[R.wr]), `World record${r[R.wr] === 1 ? "" : "s"}`, hasTop ? "list:1" : null));
   if (r[R.t3]) out.push(tile(BADGE_ICON.t3, fmt(r[R.t3]), "Top 3 times", hasTop ? "list:3" : null));
   if (r[R.t10]) out.push(tile(BADGE_ICON.t10, fmt(r[R.t10]), "Top 10 times", hasTop ? "list:10" : null));
@@ -5005,6 +5081,9 @@ const TIMELINE = [
   {d: "2026-01-27", k: "feature", t: "Vistas & Weekly Grands",
    x: "Update 2026 adds four Vistas (Blue Bay, Green Coast, Red Island and White Shore), the free Weekly Grands multi-lap tracks, the Grand Enduro 60-lap race and the Cup of the Week.",
    src: "https://www.trackmania.com/news/8952?lang=it"},
+  {d: "2026-01-16", k: "esports", t: "Trackmania Games",
+   x: "Gear Five runs the first Trackmania Games online until 8 February: solo players and national teams race for medals in Mixed, Tech, Fullspeed, Ice, RPG, Trial, Pathfinding and Mapping. Epos wins the Mixed Solo ahead of bozbez and eLconn21, josh1248 the Fullspeed, and a British duo the Mixed Duo ahead of Germany.",
+   src: "https://liquipedia.net/trackmania/Trackmania_Games/Mixed/Solo"},
   {d: "2026-01-19", k: "esports", t: "Trackmania joins the EWC",
    x: "The Esports World Cup Foundation and Ubisoft Nadeo announce a multi-year partnership: Trackmania joins the Esports World Cup from 2026, with 32 players and a $500,000 prize pool.",
    src: "https://esportsworldcup.com/en/press-releases/ewc-welcomes-trackmania-in-the-2026-games-line-up"},
