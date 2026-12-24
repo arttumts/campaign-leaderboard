@@ -83,11 +83,11 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   (seasonal; found by the start of any word in the name, `data/dn/`, small profile `openDeep` from `data/dp/`, both written by `build_deep`;
   nightly runs fetch their names, best rank first), and campaigns
   and maps of every set (the other sets' `meta.json` load when it is first opened).
-- **Stats card pages** (`#stat=wr|t10|t100|completion|consistent|single`, `openStat`, `spRender`, `spData`; 24.12.2026): a header card like a campaign's
+- **Stats card pages** (`#stat=wr|t10|completion|consistent|single|versatile|oldmaps|careers|longmaps`; "Most top 100 times" was replaced on 25.12.2026 by the last four, `openStat`, `spRender`, `spData`; 24.12.2026): a header card like a campaign's
   (a graphic: a bar per campaign with the missing maps in red, the top 5's campaign ranks as lines, or the 25 maps of a campaign), numbers, and the top 5 (picking one changes the
   graphic and their numbers), two smaller cards, then the top 100. The numbers are tiles (the owner's choice), the title is in the same
-  place and the card is as high as the campaign cards on every page (246 px, 452 px at 1100 px and below; the owner's wish). Most world records, top 10 and top 100 times have no squares (the owner found them unnecessary there) and no picking: a press opens
-  the profile. Rejected: players with one WR, countries, the top 5's share, completion by difficulty. `meta.maps[].t10` / `t100` = the times of ranks 10 and 100. Best single campaigns: a neutral card (no season colour, the owner's
+  place and the card is as high as the campaign cards on every page (246 px, 452 px at 1100 px and below; the owner's wish). Most WRs, Most top 10 times and Old map hunters have no graphic (the owner found the map squares unnecessary) and no picking: a press opens
+  the profile. Most versatile leaves out the same tags as Style masters (`LEADER_SKIP`); careers, streaks and old maps know only the times still in the top 10. Rejected: players with one WR, countries, the top 5's share, completion by difficulty. `meta.maps[].t10` / `t100` = the times of ranks 10 and 100. Best single campaigns: a neutral card (no season colour, the owner's
   wish), white ranks, and the campaign beside the points in their colour (`.li-x`). They follow the country filter and work in the other sets. `meta.holders` = exact
   numbers of players and countries with a top 10 / top 100 time. A map or player opened from there goes back there (`fromStat`).
 - **Preview mode** (for the Claude preview only): detected when the hostname is not localhost or 127.* and not
