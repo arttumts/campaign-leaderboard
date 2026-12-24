@@ -85,7 +85,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   and maps of every set (the other sets' `meta.json` load when it is first opened).
 - **Stats card pages** (`#stat=wr|t10|t100|completion|consistent|single`, `openStat`, `spRender`, `spData`; 24.12.2026): a header card like a campaign's
   (a graphic: all maps as squares, the top 5's campaign ranks as lines, or the 25 maps of a campaign), numbers, and the top 5 (picking one changes the
-  graphic and their numbers), two smaller cards, then the top 100. Most world records has no squares (the owner found them unnecessary there), but a bar of the top 5's shares. They follow the country filter and work in the other sets. `meta.holders` = exact
+  graphic and their numbers), two smaller cards, then the top 100. The numbers are tiles (the owner's choice). Most world records has no squares (the owner found
+  them unnecessary there) and no picking: a press opens the profile. Rejected numbers there: players with one WR, countries, the top 5's share. They follow the country filter and work in the other sets. `meta.holders` = exact
   numbers of players and countries with a top 10 / top 100 time. A map or player opened from there goes back there (`fromStat`).
 - **Preview mode** (for the Claude preview only): detected when the hostname is not localhost or 127.* and not
   github.io; a fetch shim answers requests for bundled data files. Leave it in place.
