@@ -5452,7 +5452,7 @@ function spData(st, sel) {
     const rk = maps.map(mi => pos.get(mi) || 0), got = rk.filter(Boolean), sea = seasonOf(ci);
     o.cc = SEASON_RGB[sea] || SP_CC.consistent; o.icon = ICON[sea] || ICON.podium;
     o.g = `<div class="sp-t25">${maps.map((mi, j) => { const m = M.maps[mi], dc = mapDiff(m), t = mine.get(mi)?.[2];
-      return `<button type="button" data-spmap="${mi}" style="--dc:${dc === "black" ? "150, 150, 160" : dcRgb(m, dc)}" data-tip="${spCell(mi, rk[j] ? fmt(rk[j]) : 0, t)}"><small>${String(trackNo(mi)).padStart(2, "0")}</small><span class="${rkc(rk[j])}">${rk[j] ? "#" + fmt(rk[j]) : "–"}</span></button>`; }).join("")}</div>`;
+      return `<button type="button" data-spmap="${mi}" style="--dc:${dc === "black" ? "150, 150, 160" : dcRgb(m, dc)}" data-tip="${spCell(mi, rk[j] ? fmt(rk[j]) : 0, t)}"><small>${String(trackNo(mi)).padStart(2, "0")}</small><span>${rk[j] ? "#" + fmt(rk[j]) : "–"}</span></button>`; }).join("")}</div>`;
     const cl = M.campaigns.map((_, c) => { let a = null, z = null; rows.forEach(x => { const v = x[R.camp]?.[c] || 0; if (!a || v > a[1]) { z = a; a = [x, v]; } else if (!z || v > z[1]) z = [x, v]; }); return {c, a, z}; }).filter(x => x.a?.[1] && x.z?.[1]);
     const w = cl.find(x => x.c === ci), gap = w && w.a[0] === r ? w.a[1] - w.z[1] : 0, crk = r[R.cranks]?.[ci];
     o.one = num("Points", it.v) + (got.length === maps.length ? num("Average rank", o.wait ? dash : avgS(avg(got))) : num("Maps", `${maps.filter(mi => b && (b[mi >> 3] >> (mi & 7)) & 1).length} / ${maps.length}`)) + (crk ? num("Campaign rank", `#${fmt(crk)}`) : "")
