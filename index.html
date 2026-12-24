@@ -1154,37 +1154,39 @@
   .st-q:hover, .st-q:focus-visible { color: var(--text); }
   .statfull { table-layout: fixed; } .statfull .c-n { width: 60px; } .statfull .c-v { width: 190px; } .statfull .c-x { width: 130px; }
   /* the pages behind the Stats cards: a header card (a graphic, numbers, the top 5 to pick from), two smaller cards, then the list */
-  .mapinfo.spcard { row-gap: 14px; align-items: stretch; grid-template-rows: auto 1fr; } .spcard > .mi-name { grid-column: 1 / -2; margin: 0; padding-top: 2px; font-size: 24px; }
-  .campinfo.spcard .mi-body { gap: 12px; align-self: stretch; padding: 0; } .spcard .ci-top { grid-area: 1 / -2 / 3 / -1; align-self: stretch; } .spcard .ci-top li { flex: 1 0 auto; }
+  /* one height on every page, the same as the campaign cards': the title and the picked player on one line, under it the graphic and the numbers */
+  .mapinfo.spcard { height: 246px; box-sizing: border-box; row-gap: 12px; align-items: stretch; grid-template-rows: 31px minmax(0, 1fr); } .spcard > .mi-name { grid-area: 1 / 1; margin: 0; font-size: 24px; white-space: nowrap; }
+  .spcard > .sp-who { grid-area: 1 / 2; align-self: center; } .spcard > .sp-g { grid-area: 2 / 1; } .campinfo.spcard > .mi-body { grid-area: 2 / 2; gap: 9px; align-self: stretch; min-height: 0; padding: 0; }
+  .spcard .ci-top { grid-area: 1 / 3 / 3 / 4; align-self: stretch; } .spcard .ci-top li { flex: 1 1 38px; max-height: 38px; padding-block: 0; }
   /* the numbers as tiles, a class for the number of columns */
   .campinfo.spcard .mi-stats { flex: 1; grid-auto-rows: minmax(0, 1fr); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .campinfo.spcard .mi-stats.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .campinfo.spcard .mi-stats.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .spcard .mi-stats > div { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 9px 13px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(var(--ink), .025); transition: border-color .15s; }
+  .spcard .mi-stats > div { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 4px 13px; border: 1px solid var(--line); border-radius: 10px; background: rgba(var(--ink), .025); transition: border-color .15s; }
   .spcard .mi-stats.n3 > :last-child:nth-child(3n + 2) { grid-column: span 2; } .spcard .mi-stats.n3 > :last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
   .spcard .mi-stats small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .spcard .mi-stats b { font-size: 18px; white-space: nowrap; }
   .spcard .mi-stats [role="button"] { cursor: pointer; } .spcard .mi-stats [role="button"]:hover { border-color: rgba(var(--ink), .26); }
-  .spcard.sp-no .mi-stats > div { padding: 11px 16px 12px; } .spcard.sp-no .mi-stats b { font-size: 21px; }
-  .sp-who { font-size: 14.5px; font-weight: 600; color: var(--strong); } .sp-who .muted { font-weight: 500; }
-  .sp-bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px 14px; align-items: center; margin: 2px 0 4px; font-size: 13px; color: var(--text); } .sp-bars > span:last-child, .sp-bars > .v { text-align: right; }
+  .spcard.sp-no .mi-stats > div { padding: 4px 16px; } .spcard.sp-no .mi-stats b { font-size: 21px; }
+  .sp-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 600; color: var(--strong); } .sp-who .muted { font-weight: 500; }
+  .sp-bars { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; font-size: 12.5px; line-height: 15px; color: var(--text); } .sp-bars > span:last-child, .sp-bars > .v { text-align: right; }
   .sp-bars .v { color: var(--strong); font-weight: 600; font-variant-numeric: tabular-nums; } .sp-bars .v .muted { font-weight: 400; } .sp-bars .l { display: flex; align-items: center; gap: 8px; }
-  .sp-bar { display: flex; gap: 2px; height: 10px; } .sp-bar i { min-width: 3px; border-radius: 3px; } .sq { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 3px; background: rgb(var(--dc)); } .sq.k { box-shadow: 0 0 0 1px rgba(var(--ink), .4); }
+  .sp-bar { display: flex; gap: 2px; height: 9px; } .sp-bar i { min-width: 3px; border-radius: 3px; } .sq { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 3px; background: rgb(var(--dc)); } .sq.k { box-shadow: 0 0 0 1px rgba(var(--ink), .4); }
   .spcard .mi-stats .sq { margin-right: 6px; }
-  .mapinfo.spcard.sp-wide { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 270px); }
-  .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr) minmax(0, 290px); } #spTop .lk-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
-  .sp-g { min-width: 0; align-self: center; }
-  .sp-mos { display: grid; gap: 2px; } .sp-mos.lg { gap: 4px; }
-  .sp-mos i { display: block; height: 8px; border-radius: 2px; background: rgba(var(--ink), .06); } .sp-mos.lg i { height: 38px; border-radius: 5px; } .sp-mos.cols { grid-auto-flow: column; grid-template-rows: repeat(5, auto); }
-  .sp-mos i.d5 { margin-bottom: 4px; }
+  .mapinfo.spcard.sp-wide { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 290px); }
+  .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr) minmax(0, 290px); }
+  .campinfo.spcard.sp-no > .mi-body { grid-area: 2 / 1; } .spcard.sp-no .ci-top { grid-area: 1 / 2 / 3 / 3; } .spcard.sp-no > .sp-who { grid-area: 1 / 1; justify-self: end; } #spTop .lk-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  .sp-g { min-width: 0; min-height: 0; display: flex; align-items: center; } .sp-g > * { width: 100%; height: 100%; }
+  .sp-mos { --rh: minmax(0, 1fr); display: grid; gap: 1.5px 2px; grid-auto-rows: var(--rh); } .sp-mos.lg { gap: 4px; }
+  .sp-mos i { display: block; border-radius: 1.5px; background: rgba(var(--ink), .06); } .sp-mos.lg i { border-radius: 5px; } .sp-mos.cols { grid-auto-flow: column; grid-template-rows: repeat(5, minmax(0, 1fr)); }
   @media (hover: hover) { .sp-mos i { cursor: pointer; } .sp-mos i:hover { outline: 1.5px solid rgba(var(--ink), .85); } }
-  .sp-t25 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-  .sp-t25 button { display: flex; align-items: center; justify-content: space-between; gap: 4px; height: 42px; padding: 0 9px; border: 1px solid rgba(var(--dc), .28); border-radius: 8px; background: rgba(var(--dc), .08);
+  .sp-t25 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 5px; }
+  .sp-t25 button { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 9px; border: 1px solid rgba(var(--dc), .28); border-radius: 8px; background: rgba(var(--dc), .08);
     color: var(--strong); font: inherit; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; transition: border-color .15s; }
   .sp-t25 button:hover { border-color: rgba(var(--dc), .8); } .sp-t25 small { font-size: 11px; font-weight: 600; color: rgb(var(--dc)); }
-  .sp-chart { display: block; width: 100%; height: auto; overflow: visible; } .sp-chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .sp-chart { display: block; overflow: visible; } .sp-chart text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
   .sp-chart .gl { stroke: rgba(var(--ink), .06); } .sp-chart path { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; opacity: .28; } .sp-chart path.on { stroke-width: 2.4; opacity: .95; }
   .sp-chart .pt { opacity: 0; } .sp-chart .hit { fill: transparent; } .sp-chart g.on .pt { opacity: 1; }
   .spcard .ci-top li { cursor: pointer; transition: border-color .15s, background .15s; } .spcard .ci-top li:hover { border-color: rgba(var(--ink), .18); }
   .spcard .ci-top li.me { background: rgba(var(--cc), .12); border-color: rgba(var(--cc), .5); } .spcard .ci-top li.me .ci-pts { color: var(--strong); }
-  .spcard .ci-pts { font-size: 13px; font-weight: 600; } .ci-p .sp-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; } .ci-p small { display: block; margin-top: 1px; font-size: 11.5px; color: var(--muted); }
+  .spcard .ci-pts { font-size: 13px; font-weight: 600; } .ci-p .sp-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; } .ci-p small { font-size: 12px; color: var(--muted); }
   .sp-list { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; column-gap: 12px; }
   .sp-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; box-sizing: border-box; min-height: 41px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13.5px; cursor: pointer; }
   .sp-row:first-child { border-top: 0; } .sp-row.two > :first-child { grid-column: 1 / 3; } .sp-row:hover .lk-nm { color: var(--accent); }
@@ -1194,9 +1196,14 @@
   .sp-row .lk-nm .flag { margin-right: 7px; }
   .sp-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 7px 0 10px; } .sp-chips button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
   .sp-chips button:hover { border-color: rgba(var(--ink), .3); color: var(--strong); } .sp-chips .muted { align-self: center; font-size: 12.5px; }
-  @media (max-width: 1240px) { .mapinfo.spcard { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); } .mapinfo.spcard.sp-wide { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } .spcard:not(.sp-no) > .mi-name { grid-column: 1 / -1; } .spcard:not(.sp-no) .ci-top { grid-area: auto / 1 / auto / -1; }
-    .campinfo.spcard .mi-stats.n4, .campinfo.spcard:is(.sp-no, .sp-wide) .mi-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .spcard:is(.sp-no, .sp-wide) .mi-stats.n3 > :last-child:nth-child(n) { grid-column: auto; } .spcard:is(.sp-no, .sp-wide) .mi-stats.n3 > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
-  @media (max-width: 760px) { .mapinfo.spcard, .mapinfo.spcard.sp-wide, .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr); gap: 16px; grid-template-rows: none; } .spcard.spcard > .mi-name { order: -2; grid-column: 1; } .spcard.spcard .ci-top { grid-area: auto; } .campinfo.spcard .mi-stats:is(.n2, .n3, .n4) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .spcard .mi-stats:is(.n2, .n3, .n4) > :last-child:nth-child(n) { grid-column: auto; } .spcard .mi-stats:is(.n2, .n3, .n4) > :last-child:nth-child(odd) { grid-column: 1 / -1; } .spcard .mi-body { order: -1; } .spcard .mi-stats > div, .spcard.sp-no .mi-stats > div { padding: 9px 11px 10px; }
+  @media (max-width: 1240px) { .spcard:not(.sp-no) .mi-stats > div { padding-inline: 9px; } }
+  @media (max-width: 1100px) { .mapinfo.spcard { height: 452px; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-rows: 31px minmax(0, 1fr) 206px; } .mapinfo.spcard.sp-wide { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr); } .spcard.spcard .ci-top { grid-area: 3 / 1 / 4 / -1; } }
+  @media (max-width: 760px) { .mapinfo.spcard, .mapinfo.spcard.sp-wide, .mapinfo.spcard.sp-no { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; }
+    .spcard > * { grid-area: auto !important; justify-self: stretch !important; } .spcard > .mi-name { order: -3; } .spcard > .sp-who { order: -2; } .campinfo.spcard > .mi-body { order: -1; gap: 14px; } .spcard .ci-top li { padding-block: 7px; }
+    .sp-g > * { height: auto; } .sp-mos { --rh: 8px; gap: 2px; } .sp-mos.lg { --rh: 38px; } .sp-mos.cols { grid-template-rows: repeat(5, 38px); } .sp-bars { gap: 9px 14px; font-size: 13px; }
+    .campinfo.spcard .mi-stats:is(.n2, .n3, .n4) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .spcard .mi-stats:is(.n2, .n3, .n4) > :last-child:nth-child(n) { grid-column: auto; } .spcard .mi-stats:is(.n2, .n3, .n4) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .spcard .mi-stats > div, .spcard.sp-no .mi-stats > div { padding: 9px 11px 10px; }
     #spTop .sp-row { row-gap: 3px; } #spTop .sp-row > * { grid-row: 1; } #spTop .sp-row > :first-child { grid-column: 1 / 3; } #spTop .sp-row > .v { grid-column: 3; }
     #spTop .sp-row > .lk-pl { grid-area: 2 / 1 / 3 / 4; font-size: 13px; } #spTop .sp-row > .v:has(.ago) { grid-row: 1 / 3; display: grid; row-gap: 3px; } #spTop .sp-row:has(.ago) > .lk-pl { grid-column: 1 / 3; }
     .sp-row .ago { font-size: 13px; } .sp-row .ago::before { content: none; } #spTop .sp-row:has(.mthumb) > .lk-pl { padding-left: 54px; }
@@ -5323,9 +5330,9 @@ const spCell = (mi, p, t) => `${esc(M.maps[mi].name)}\n${p ? `Rank|#${p}` : ""}$
 // all maps as small squares: a column per campaign, map 01 at the top; sets with few campaigns get bigger squares in rows
 function spMosaic(paint, label) {
   const nC = M.campaigns.length, big = nC < 6, cols = big ? Math.ceil(M.maps.length / 5) : nC;
-  return `<div class="sp-mos${big ? nC > 1 ? " lg cols" : " lg" : ""}" role="img" aria-label="${esc(label)}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${M.maps.map((m, mi) => {
+  return `<div class="sp-mos${big ? nC > 1 ? " lg cols" : " lg" : ""}" role="img" aria-label="${esc(label)}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))${big ? "" : `;grid-template-rows:${Array(5).fill("repeat(5,var(--rh))").join(" 1.5px ")}`}">${M.maps.map((m, mi) => {
     const o = paint(mi), n = trackNo(mi);
-    return `<i data-spmap="${mi}" data-tip="${o.tip}" class="${!big && n % 5 === 0 && n < 25 ? "d5" : ""}" style="${big ? "" : `grid-area:${n}/${m.c + 1};`}${o.c ? `background:rgba(${o.c})` : ""}"></i>`; }).join("")}</div>`;
+    return `<i data-spmap="${mi}" data-tip="${o.tip}" style="${big ? "" : `grid-area:${n + Math.floor((n - 1) / 5)}/${m.c + 1};`}${o.c ? `background:rgba(${o.c})` : ""}"></i>`; }).join("")}</div>`;
 }
 // a smooth line through the points (monotone cubic: it never rises above or falls below them)
 function smooth(p) {
@@ -5335,7 +5342,7 @@ function smooth(p) {
 }
 // each campaign's rank of the top 5, one line a player, rank 1 at the top (logarithmic)
 function spLines(items, sel) {
-  const small = matchMedia("(max-width: 760px)").matches, W = small ? 340 : matchMedia("(max-width: 1240px)").matches ? 440 : 600, H = small ? 230 : 270, L = 42, B = 24, T = 12, n = M.campaigns.length, all = items.flatMap(it => it.r[R.cranks].filter(Boolean)), hi = Math.max(10, ...all);
+  const small = matchMedia("(max-width: 760px)").matches, W = small ? 340 : matchMedia("(max-width: 1100px)").matches ? 440 : 500, H = small ? 230 : 170, L = 42, B = 22, T = 8, n = M.campaigns.length, all = items.flatMap(it => it.r[R.cranks].filter(Boolean)), hi = Math.max(10, ...all);
   const x = i => L + (W - L - 10) * (n > 1 ? i / (n - 1) : .5), y = v => T + (H - T - B) * Math.log(v) / Math.log(hi);
   const grid = [1, 10, 100, 1000, 10000].filter(v => v <= hi).map(v => `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">#${fmt(v)}</text>`).join("");
   const years = M.campaigns.map((c, i) => [i, /\b(20\d\d)\b/.exec(c.name)?.[1]]).filter(([i, yr], k, a) => yr && (k === 0 || a[k - 1][1] !== yr)).filter(([i], k, a) => !a[k + 1] || x(a[k + 1][0]) - x(i) > 34).map(([i, yr]) => `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${yr}</text>`).join("");
@@ -5428,7 +5435,7 @@ function spData(st, sel) {
     const run = x => { let c = 0, m = 0, e = 0; (x[R.cranks] || []).forEach((v, i) => { c = v && v <= 10 ? c + 1 : 0; if (c > m) { m = c; e = i; } }); return [m, e]; };
     o.wide = M.campaigns.length > 2; o.g = o.wide ? spLines(top5, sel) : "";
     const next = top5.filter(x => x !== it).map(av).sort((a, c) => a - c)[0], mineA = av(it);
-    o.one = num("Average rank", avgS(mineA)) + num("Best", `#${fmt(Math.min(...cr))}`) + num("Worst", `#${fmt(Math.max(...cr))}`) + num("Wins", fmt(wins(r)), "Campaign wins") + num("Top 10", `${cr.filter(v => v <= 10).length} / ${M.campaigns.length}`, "Campaigns in the top 10")
+    o.one = num("Avg rank", avgS(mineA)) + num("Best", `#${fmt(Math.min(...cr))}`) + num("Worst", `#${fmt(Math.max(...cr))}`) + num("Wins", fmt(wins(r)), "Campaign wins") + num("Top 10", `${cr.filter(v => v <= 10).length} / ${M.campaigns.length}`, "Campaigns in the top 10")
       + (next > mineA ? num("Ahead of #2", `${(next / mineA).toFixed(next / mineA < 10 ? 1 : 0)}×`, `Average rank\n#1|${avgS(mineA)}\n#2|${avgS(next)}`) : "");
     if (o.wide) o.cards = card("Most campaign wins", ICON.crown, best(wins).map(([x, v]) => pRow(x, fmt(v))).join(""), true)
       + card("Longest top 10 streaks", ICON.podium, best(x => run(x)[0], 5, 2).map(([x, v]) => { const e = run(x)[1]; return `<div class="sp-row" data-sprank="${rows.indexOf(x)}"><span class="lk-nm">${who(x)}</span><span class="lk-pl muted">${esc(M.campaigns[e - v + 1].name)} – ${esc(M.campaigns[e].name)}</span><span class="v">${v}</span></div>`; }).join(""));
@@ -5455,9 +5462,8 @@ function spRender(st) {
   const tiles = h => { const n = h.split("<small>").length - 1; return n ? `<div class="mi-stats n${n === 2 || n === 4 ? n : 3}">${h}</div>` : ""; };
   if (!top5.length) { box.innerHTML = `<h2>${st.title}</h2>`; return; }
   box.innerHTML = `<div class="mapinfo campinfo spcard${o.wide ? " sp-wide" : ""}${o.g ? "" : " sp-no"}" style="--cc:${o.cc}"><h3 class="mi-name">${o.icon}<span>${st.title}</span></h3>${o.g ? `<div class="sp-g">${o.g}</div>` : ""}
-    <div class="mi-body">${tiles(o.all)}${
-      o.one ? `<div class="sp-who">${who(top5[me].r)}${top5[me].x ? ` <span class="muted">· ${top5[me].x}</span>` : ""}</div>${o.mid || ""}${tiles(o.one)}` : ""}</div>
-    <ol class="ci-top">${top5.map((it, k) => `<li role="button" tabindex="0" data-k="${k}" class="${k === me ? "me" : ""}"${flat ? "" : ` aria-pressed="${k === me}"`}><span class="ci-r ${rkc(k + 1)}">${k + 1}</span><span class="ci-p">${dots ? `<i class="sp-dot" style="background:rgb(${SP_COL[k]})"></i>` : ""}${who(it.r)}${it.x ? `<small>${it.x}</small>` : ""}</span><span class="ci-pts">${st.id === "completion" ? `${pct(it.r)}%` : it.v}</span></li>`).join("")}</ol></div>
+    ${o.one ? `<div class="sp-who">${who(top5[me].r)}${top5[me].x ? ` <span class="muted">· ${top5[me].x}</span>` : ""}</div>` : ""}<div class="mi-body">${tiles(o.all)}${o.mid || ""}${tiles(o.one)}</div>
+    <ol class="ci-top">${top5.map((it, k) => `<li role="button" tabindex="0" data-k="${k}" class="${k === me ? "me" : ""}"${flat ? "" : ` aria-pressed="${k === me}"`}><span class="ci-r ${rkc(k + 1)}">${k + 1}</span><span class="ci-p">${dots ? `<i class="sp-dot" style="background:rgb(${SP_COL[k]})"></i>` : ""}${who(it.r)}${it.x ? ` <small>· ${it.x}</small>` : ""}</span><span class="ci-pts">${st.id === "completion" ? `${pct(it.r)}%` : it.v}</span></li>`).join("")}</ol></div>
     ${o.cards ? `<div class="lk-grid">${o.cards}</div>` : ""}`;
   box.querySelectorAll(".ci-top li").forEach(li => { const go = () => { const k = +li.dataset.k; if (flat) { fromStat = st.id; return openPlayer(top5[k].r); } spSel = k; spRender(st); box.querySelector(`.ci-top li[data-k="${k}"]`)?.focus({preventScroll: true}); };
     li.onclick = go; li.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
