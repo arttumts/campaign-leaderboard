@@ -524,6 +524,7 @@
   #rankTable th[data-k="rank"]::after { content: none; }   /* # is the order itself: no arrow */
   th.num.sortable::after { position: absolute; right: 0; top: 46%; margin: 0; transform: translateY(-50%); line-height: 1; }
   tbody tr.click { cursor: pointer; }
+  :is(tr, li, .lk-row, .pk-row, .sp-row)[tabindex]:focus-visible { outline-offset: -2px; }
   tbody tr.click:hover { background: var(--panel); }
   ::selection { background: rgba(143, 220, 198, .28); color: var(--strong); }
   .r1 { color: var(--gold); text-shadow: 0 0 9px color-mix(in srgb, var(--gold) 45%, transparent); font-weight: 700; } .r2 { color: var(--silver); text-shadow: 0 0 9px color-mix(in srgb, var(--silver) 45%, transparent); font-weight: 700; } .r3 { color: var(--bronze); text-shadow: 0 0 9px color-mix(in srgb, var(--bronze) 45%, transparent); font-weight: 700; }
@@ -584,16 +585,17 @@
   /* text centred in the box: the letter spacing's trailing gap is taken off the right padding */
   .newtag { display: inline-flex; align-items: center; height: 16px; margin-left: 7px; padding: 0 calc(6px - .06em) 0 6px; border-radius: 6px; font-style: normal; font-size: 9.5px; font-weight: 700;
     letter-spacing: .06em; text-transform: uppercase; line-height: 1; color: var(--accent); background: rgba(143, 220, 198, .12); border: 1px solid rgba(143, 220, 198, .35); vertical-align: 1px; }
-  /* Learn in the top bar: a filled green NEW */
+  /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled green NEW */
   /* ...and a white highlight that sweeps through the word now and then */
-  #tabs .settab[data-set="learn"] { --lc: var(--muted); background: linear-gradient(100deg, var(--lc) 38%, #fff 50%, var(--lc) 62%) 100% 0 / 260% 100% no-repeat;
+  #tabs .settab.navnew { --lc: var(--muted); background: linear-gradient(100deg, var(--lc) 38%, #fff 50%, var(--lc) 62%) 100% 0 / 260% 100% no-repeat;
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: learnShine 4s ease-in-out 1s infinite; }
-  #tabs .settab[data-set="learn"]:hover, #tabs .settab[data-set="learn"].on { --lc: var(--strong); }
-  #tabs .settab[data-set="learn"].on { animation: none; background: none; color: var(--strong); }   /* real text colour: clipped text draws thinner */   /* on the Learn page: plain white like the other current tabs */
+  #tabs .settab.navnew:hover, #tabs .settab.navnew.on { --lc: var(--strong); }
+  #tabs .settab.navnew.on { animation: none; background: none; color: var(--strong); }   /* real text colour: clipped text draws thinner */   /* on the Learn page: plain white like the other current tabs */
   @keyframes learnShine { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0 0; } }
-  @media (prefers-reduced-motion: reduce) { #tabs .settab[data-set="learn"] { animation: none; } }
-  @media (max-width: 900px) { #tabs .settab[data-set="learn"]:not(.on) { --lc: var(--text); } }   /* phone menu: same colour as the other items */
-  #tabs .settab[data-set="learn"] .newtag { -webkit-text-fill-color: #0d1a10; color: #0d1a10; background: #5fd872; border: 0; box-shadow: 0 0 10px rgba(95, 216, 114, .45); }
+  @media (prefers-reduced-motion: reduce) { #tabs .settab.navnew { animation: none; } }
+  @media (max-width: 900px) { #tabs .settab.navnew:not(.on) { --lc: var(--text); } }   /* phone menu: same colour as the other items */
+  #tabs .settab.navnew .newtag { -webkit-text-fill-color: #0d1a10; color: #0d1a10; background: #5fd872; border: 0; box-shadow: 0 0 10px rgba(95, 216, 114, .45); }
+  @media (min-width: 901px) and (max-width: 980px) { #tabs:has(#navCamp) > :is(button, .settab), #tabs:has(#navCamp) .tabmenu-btn { padding-inline: 9px; } }      /* "Winter 2027" is longer than "Learn" */
   .tabmenu-btn .newtag { margin-right: 4px; }
   .tabmenu-pop .newtag { margin-left: auto; }
   .rank-none { padding: 96px 16px !important; text-align: center; color: var(--muted); font-size: 22px; font-weight: 600; letter-spacing: -.01em; border: 0 !important; }
@@ -1674,9 +1676,9 @@
     <button type="button" class="gsx" id="gsX" aria-label="Close search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="gs-list" id="gsList" role="listbox"></div>
   <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><i></i></button>
-  <nav id="tabs">
+  <nav id="tabs" data-new="">
     <button data-tab="home" class="on" hidden>Home</button>
-    <a class="settab" href="?set=learn" data-set="learn">Learn<em class="newtag">New</em></a>
+    <a class="settab navnew" href="?set=learn" data-set="learn">Learn<em class="newtag">New</em></a>
     <button data-tab="campaigns">Campaigns</button>
     <button data-tab="stats">Stats</button>
     <span class="tabmenu-sep mob-only" aria-hidden="true"></span>
@@ -2090,6 +2092,21 @@ lbMenuOn();
 })();
 document.querySelector("h1 a.home").href = setHref("");          // the title always leads to the seasonal front page
 document.querySelectorAll("#tabs .settab:not(.soon)").forEach(a => a.href = setHref(a.dataset.set));
+// the top bar's first place is for the newest release: Learn (15.12.2026) until the next seasonal campaign is out, then always the newest
+// campaign, and Learn moves into the Leaderboards menu. The build writes the campaign's name into data-new (.github/build-site.sh), so it's there
+// at once on every page; elsewhere (local preview, the copy inside Claude) it comes with meta.json and is remembered in this browser
+let NAV_NEW = "";
+function navNew(name) {
+  if (!name || name === NAV_NEW) return;
+  NAV_NEW = name; const old = $("navCamp"); if (old) { old.firstChild.data = name; return; }
+  const learn = document.querySelector("#tabs .navnew"), a = document.createElement("a");
+  a.id = "navCamp"; a.className = "settab navnew"; a.href = setHref("") + "#campaign=new"; a.innerHTML = `${esc(name)}<em class="newtag">New</em>`;
+  learn.before(a); learn.classList.remove("navnew"); learn.querySelector(".newtag").remove(); document.querySelector('#lbMenu [data-set="discovery"]').before(learn); lbMenuOn();
+  a.onclick = e => { if (SET || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); whenReady(() => { lastTab = "home"; openCampaign(M.campaigns.length - 1, -1, null, true); }); };
+}
+try { navNew($("tabs").dataset.new || localStorage.getItem("navNew")); } catch (e) {}
+const navNewOn = on => $("navCamp")?.classList.toggle("on", on && lastTab === "home");
 document.querySelector("h1 a.home").addEventListener("click", e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || !M || SET) return;
   e.preventDefault(); showTab("home"); try { history.pushState(null, "", listHash()); } catch (e2) {} scrollTo({top: 0, behavior: "smooth"}); });
@@ -2127,6 +2144,7 @@ const getJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r
 const getEarly = u => { const p = window.EARLY?.[u]; return p ? p.then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }) : getJson(u); };
 const metaP = getEarly(DATA + "meta.json");
 // the front page draws its reel and newest-times lists from meta.json alone, before the big top.json arrives
+metaP.then(meta => { const c = !SET && meta.campaigns.at(-1); if (c?.start * 1000 > Date.UTC(2026, 11, 15)) { navNew(c.name); try { localStorage.setItem("navNew", c.name); } catch (e) {} } }).catch(() => {});
 metaP.then(meta => { if (TOP || SET || !$("home").querySelector(".home-sk") || document.documentElement.classList.contains("no-sk")) return;
   M = meta; M.maps.forEach(m => { if (m.ytAsWr && m.ytOld && !m.yt) { m.yt = m.ytOld[0]; m.ytStar = m.ytOld[1]; } });
   try { renderHome(); } catch (e) { console.error(e); } }).catch(() => {});
@@ -2867,11 +2885,16 @@ function capsTop(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) if (/\b[Tt]op ?[\d$]/.test(n.data) && !n.parentElement.closest("script, style")) n.data = n.data.replace(TOP_RX, "TOP");
 }
+// rows that open something work by keyboard too: Tab stops at each, Enter does what a click does
+const ROWS = "tr.click, li.click, .lk-row.click, .pk-row.click, .sp-row[data-sprank], .sp-row[data-spmap], .sp-row[data-spcamp], .pcampinfo .ci-top li[data-prank]:not(.me)";
+function rowStops(root) { if (root.nodeType !== 1) return; if (root.matches(ROWS)) root.tabIndex = 0; root.querySelectorAll(ROWS).forEach(el => { el.tabIndex = 0; }); }
+document.addEventListener("keydown", e => { if (e.key !== "Enter" || e.defaultPrevented || !e.target.matches?.(ROWS)) return;
+  e.preventDefault(); (e.target.querySelector("[data-pl]") || e.target).click(); });      // the front page's standings: the player, not the whole card
 capsTop(document.body);
 new MutationObserver(ms => { for (const m of ms) {
   if (m.type === "characterData") capsTop(m.target);
   else if (m.type === "attributes") capsTop(m.target);
-  else m.addedNodes.forEach(capsTop); } })
+  else m.addedNodes.forEach(n => { capsTop(n); rowStops(n); }); } })
   .observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "data-tip", "aria-label", "placeholder"]});
 // light / dark mode: dark is the default; the choice is remembered in this browser (the button sits in the footer)
 document.fonts?.ready.then(() => moveTabInd(true));
@@ -2892,7 +2915,7 @@ let rankJump = false;   // set before opening the ranking from another page: lan
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
   if (tab === "campaigns" && lastTab !== "campaigns" && lastTab !== undefined) nextDiscCar();
-  lastTab = tab; fromStat = null;
+  lastTab = tab; fromStat = null; navNewOn(false);
   // the ranking is part of the front page, below the recent records: "Ranking" shows the front page and scrolls down to it
   const front = !SET && (tab === "home" || tab === "ranking");
   document.body.dataset.tab = front ? "home" : tab;
@@ -2924,7 +2947,7 @@ function showPage(kind) {
   document.querySelectorAll("dialog[open]").forEach(dl => dl.close());
   TABS.forEach(id => $(id).classList.add("hidden"));
   $("campview").classList.remove("hidden"); $("campview").dataset.kind = kind;
-  $("campBody").hidden = kind === "player"; $("playerPage").hidden = kind !== "player";
+  $("campBody").hidden = kind === "player"; $("playerPage").hidden = kind !== "player"; navNewOn(false);
   // the tab it was opened from stays marked, except Compare: a player's or a campaign's page isn't part of it
   document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === lastTab && lastTab !== "compare")); lbMenuOn();
   moveTabInd();
@@ -3045,7 +3068,7 @@ function routeHash(push = false) {
 }
 // #campaign=25 (campaign page) or #campaign=25&map=640 (one map of it)
 function campHash() {
-  const p = new URLSearchParams(location.hash.slice(1)), c = p.get("campaign");
+  const p = new URLSearchParams(location.hash.slice(1)), c = p.get("campaign") === "new" ? M.campaigns.length - 1 : p.get("campaign");      // new: the newest one (the top bar's link)
   if (c == null || !M.campaigns[+c]) return null;
   const mi = p.get("map");
   return {ci: +c, mi: mi != null && M.maps[+mi]?.c === +c ? +mi : null};
@@ -4823,7 +4846,7 @@ function campNav(ci, fromUpcoming = false) {
 async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const c = M.campaigns[ci], seq = ++campSeq, body0 = $("campBody");
   const wasOpen = !$("campview").classList.contains("hidden") && $("campview").dataset.kind === "camp";
-  showPage("camp");
+  showPage("camp"); navNewOn(c.name === NAV_NEW);
   const back = SOLO ? "" : `<button type="button" class="backlink">${backHtml()}</button>`;     // Learn / Training: the campaign page is the page
   if (!wasOpen) body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="waitrest">${SK_PAGE}</div>`;
   if (!FULL && MS.country.state.set.size) return later(() => openCampaign(ci, k, mapIdx, push));      // the country's list needs whole rows

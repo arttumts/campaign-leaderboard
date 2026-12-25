@@ -89,6 +89,10 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
 - **Hover tips** (`data-tip`, `tipLines`): short, no sentences. With several lines (`\n`) the first is a bold heading; a `label|value` line becomes two
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
+- **Newest release in the top bar** (`navNew`, `#navCamp`, `.navnew`; the owner's wish, 25.12.2026): Learn with its NEW tag has the first place until the next seasonal
+  campaign is in the data (Winter 2027, 1.1.2027), then always the newest campaign ("Winter 2027 NEW", `#campaign=new`), and Learn moves into the Leaderboards menu. By the data,
+  not the calendar: releases can be weeks late. `.github/build-site.sh` writes the name into `data-new` of `#tabs`, so it's there before any data has loaded, in the other sets too.
+- **Rows by keyboard** (`ROWS`, `rowStops`): every row that opens something gets a Tab stop as it appears, and Enter does what a click does. Add new kinds of rows to `ROWS`.
 - **Top bar menus:** Leaderboards (`#lbMenu`; Ranking there leads to the front page's ranking, which has no page of its own) and More (`#moreMenu`: Calculator, Timeline); both `.tabmenu`, one script for all.
 - **Calculator** (`#calculator`, `renderCalc`, `calcSum`): without a player, 25 generic maps (01–25, a column per difficulty): a rank gives
   its points (`mapPts`, any rank), the total and, once a campaign is chosen (none at first; the field lights up when all 25 are filled), the rank it would give there (`calcCamp`, `calcPlace`); under the maps
@@ -230,7 +234,6 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Open questions:**
-  - From the full review of 25.12.2026 (don't do before the owner answers): table rows that open something also by keyboard (Tab and Enter).
   - Should the player's campaign view (`.pcampinfo`) also get the season icon?
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the
   campaign page's Latest cards.

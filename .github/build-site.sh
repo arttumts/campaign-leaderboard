@@ -9,6 +9,15 @@ if (mkdir -p /tmp/min && cd /tmp/min && npm i --silent --no-audit --no-fund --pr
 else
   echo "::warning::index.html could not be made smaller; publishing it as it is"; rm -f _site/min.html
 fi
+# the newest seasonal campaign's name for the top bar, once one has come out after Learn (navNew in index.html)
+python3 - <<'PY' || echo "::warning::the newest campaign's name was not written into the page"
+import datetime, json
+c = json.load(open("_site/data/meta.json"))["campaigns"][-1]
+if (c["start"] or 0) > datetime.datetime(2026, 12, 15, tzinfo=datetime.timezone.utc).timestamp():
+    page = open("_site/index.html", encoding="utf-8").read()
+    assert page.count('data-new=""') == 1 and '"' not in c["name"]
+    open("_site/index.html", "w", encoding="utf-8").write(page.replace('data-new=""', f'data-new="{c["name"]}"'))
+PY
 # Discovery, Training and Learn at their own addresses (…/discovery/ …): the same page, files read from the folder above
 for s in discovery training learn; do mkdir -p "_site/$s"; sed '0,/<head>/s||<head><base href="../">|' _site/index.html > "_site/$s/index.html"; done
 # small map thumbnails made by thumbs.py (kept in the saved state)
