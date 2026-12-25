@@ -222,6 +222,15 @@
   html[data-theme="light"] .tl-camp span { color: #fff; }   /* campaign name on its coloured bar */
   html[data-theme="light"] .tl-camp.on { box-shadow: 0 0 0 2px rgba(24, 24, 27, .75); }
   .burger { display: none; }
+  /* front page: the last 7 days in one line above the cards */
+  .wk { display: flex; align-items: center; height: 64px; margin: 0 0 34px; padding: 0 0 0 24px; border: 1px solid transparent; border-radius: 14px; font-size: 14.5px; --bc: 143, 220, 198;
+    background: radial-gradient(120% 140% at 0 0, rgba(var(--bc), .08), transparent 55%) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, rgba(var(--bc), .55), rgba(var(--bc), .12) 45%, rgba(var(--ink), .04) 100%) border-box; }
+  .wk h3 { display: flex; align-items: center; gap: 8px; margin: 0; padding-right: 34px; font-size: 14.5px; font-weight: 600; white-space: nowrap; }
+  .wk-l { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .wk-c { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 28px; padding: 0 12px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); font: inherit; white-space: nowrap; }
+  .wk-c b { color: var(--strong); font-weight: 600; overflow: hidden; text-overflow: ellipsis; } .wk-c .wk-n { flex: none; font-size: 19px; font-weight: 700; } .wk-c .flag { flex: none; margin: 0 2px 0 0; } .wk-c i { flex: none; font-style: normal; font-weight: 600; color: #6fd8a4; }
+  button.wk-c { cursor: pointer; } button.wk-c b { transition: color .15s; } button.wk-c:hover b { color: var(--accent); } .wk-c:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  @media (max-width: 1100px) { .wk { flex-direction: column; align-items: stretch; height: auto; padding: 16px 18px 12px; } .wk h3 { padding: 0 0 8px; } .wk-l { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .wk-c { justify-content: flex-start; height: 38px; padding: 0; border-left: 0; } }
+  @media (max-width: 480px) { .wk-l { grid-template-columns: 1fr; } .wk-c { border-top: 1px solid var(--line); height: 42px; } .wk-c i { margin-left: auto; } }
   /* Compare: the left player mint, the right one violet */
   #compare { --ca: 143, 220, 198; --cb: 184, 166, 255; font-variant-numeric: tabular-nums; }
   #compare .a { color: rgb(var(--ca)); } #compare .b { color: rgb(var(--cb)); }
@@ -3345,7 +3354,14 @@ function renderHome() {
   const facts = early ? [] : buildFacts().filter(f => !SAID.has(f.k)).map(f => [Math.random(), f]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(x => x[1]);
   const upd = M.generated ? new Date(M.generated).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : "";
   const skList = n => `<ul class="hlist">${Array.from({length: n}, (_, i) => `<li class="sk-li"><span class="sk-flag"></span>${skBar(["52%", "40%", "60%", "46%"][i % 4])}${skBar("54px")}</li>`).join("")}</ul>`;
-  const rest = `
+  // "This week": the last 7 days in one line (meta.week, see week_recap in fetch.py); the counts list theirs on hover, the players open
+  const wk = SET ? null : M.week, wkRows = (h, l) => esc(`<div class="tt-h">${h}</div><div class="tt-g">${l.map(([a, b]) => `<span>${esc(a)}</span><b>${esc(b)}</b>`).join("")}</div>`);
+  const wkN = (n, one, many, tip) => `<span class="wk-c"${tip ? ` tabindex="0" data-tip="${n === 1 ? one : many}" data-tip-html="${tip}"` : ""}><b class="wk-n">${fmt(n)}</b>${n === 1 ? one : many}</span>`;
+  const wkP = ([name, code, id], v) => `<button type="button" class="wk-c" data-wk="${id}" data-name="${esc(name)}">${flag(code)}<b>${esc(name)}</b><i>${v}</i></button>`;
+  const week = !wk ? "" : `<div class="wk"><h3>${ICON.calendar}This week</h3><div class="wk-l">${wkN(wk.wr, "new WR", "new WRs", wk.wrs.length ? wkRows("New WRs", wk.wrs.map(([mi, n]) => [M.maps[mi].name, n])) : "")}${
+    wkN(wk.t10, "new top 10 time", "new top 10 times", wk.top.length ? wkRows("New TOP 10 times", wk.top.map(x => [x[0], x[3]])) : "")}${
+    wk.top.length ? wkP(wk.top[0], `${wk.top[0][3]} top 10${wk.top[0][3] === 1 ? "" : "s"}`) : ""}${wk.up ? wkP(wk.up, `+${wk.up[3]} map${wk.up[3] === 1 ? "" : "s"}`) : ""}</div></div>`;
+  const rest = `${week}
     <div class="home-grid">
       ${wrList ? `<div class="card hcard hc hc-wr"><h3>${ICON.crown}Latest ${cname} WRs</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${wrList}</ul></div></div></div>` : ""}
       ${early && !single ? `<div class="card hcard hc hc-st" style="--cc: ${SEASON_RGB[seasonOf(cur)] || "143, 220, 198"}"><h3>${seasonIcon(cur)}${cname} standings</h3><div class="hs-box"><div class="hs-scroll">${skList(9)}</div></div></div>`
@@ -3382,6 +3398,7 @@ function wireHome(h) {
   // the standings card opens the campaign's full leaderboard (the ranking filtered to it); a player's name opens their profile
   h.querySelectorAll(".hstand li[data-rank] .hs-name").forEach(n => n.onclick = e => { e.stopPropagation();
     const r = rowByRank(+n.closest("li").dataset.rank); if (r) openPlayer(r, true); });
+  h.querySelectorAll("[data-wk]").forEach(b => b.onclick = () => { const id = b.dataset.wk, r = TOP.find(x => x[R.id] === id); r ? openPlayer(r) : openFar(id, b.dataset.name, -1, true); });
   h.querySelectorAll(".hstandcard").forEach(c => c.onclick = () => {
     MS.style.clear(); MS.camp.set([+c.dataset.cur]); shown = 100; renderRanking(); showTab("ranking"); scrollTo({top: 0}); });
 }
@@ -5420,11 +5437,14 @@ const TIMELINE = [
   {d: "2020-09-01", k: "community", t: "Kacky Reloaded 1",
    x: "The Kackiest Kacky series moves from Nations Forever to the new game: 682 players try to finish as many of the 75 short but brutally hard maps as they can within the month.",
    src: "https://liquipedia.net/trackmania/Kacky/Reloaded/1"},
+  {d: "2020-12-01", k: "community", t: "Kacky Remixed 1",
+   x: "The first Kacky Remixed runs through December 2020: community members have remade 75 maps of the old Kackiest Kacky events for the new game.",
+   src: "https://kacky.gg/event/201"},
   {d: "2021-08-31", m: 1, k: "community", t: "Kacky Reloaded 2",
    x: "The second Kacky Reloaded runs through August 2021.",
    src: "https://liquipedia.net/trackmania/Tekky"},
   {d: "2022-05-01", m: 1, k: "community", t: "Kacky Remixed 2",
-   x: "Kacky Remixed, the spin-off series of reworked Kacky maps, holds its second edition.",
+   x: "The second Kacky Remixed is held in May 2022.",
    src: "https://kacky.gg/events"},
   {d: "2022-08-19", k: "community", t: "Kacky Reloaded 3",
    x: "Kacky Reloaded 3 runs for a month from 19 August with 3,561 players and a €2,320 prize pool. Tekky wins.",
@@ -5432,6 +5452,9 @@ const TIMELINE = [
   {d: "2023-08-18", k: "community", t: "Kacky Reloaded 4",
    x: "Kacky Reloaded 4 opens with Kacky taking over the Cup of the Day, then runs until 17 September with 3,437 players and a €5,214 prize pool. Tekky wins again.",
    src: "https://liquipedia.net/trackmania/Kacky/Reloaded/4"},
+  {d: "2024-02-29", k: "community", t: "Kacky Remixed 3",
+   x: "Kacky Remixed 3 runs for a month with 1,248 players. simo wins with all 75 maps finished.",
+   src: "https://kacky.gg/event/203"},
   {d: "2024-11-01", k: "community", t: "Kacky Reloaded 5",
    x: "Kacky Reloaded 5 runs through November 2024 with 3,487 players and a €3,500 prize pool. simo wins.",
    src: "https://liquipedia.net/trackmania/Kacky/Reloaded/5"},

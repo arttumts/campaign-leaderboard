@@ -92,6 +92,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   wish), white ranks, and the campaign beside the points in their colour (`.li-x`). They follow the country filter and work in the other sets. `meta.holders` = exact
   numbers of players and countries with a top 10 / top 100 time. A map or player opened from there goes back there (`fromStat`).
   The numbers of the last four tell their maps in a hover tip (`tip` / `tipC` of the items, `mapsTip`, `endsTip`; the owner's wish).
+- **"This week"** (front page, above the three cards; `.wk`, `meta.week`, `week_recap` in fetch.py; 25.12.2026, the owner chose the one-line version): the last 7 days' new WRs
+  and top 10 times (hover: which maps, whose), the player with the most of those times and the one with the most new maps in the top 1000. Seasonal only.
 - **Compare** (`#compare=<id>,<id>`, `renderCompare`, `CMP`; 25.12.2026; More menu and a button on the profile): two players side by side, left mint, right violet.
   "Maps ahead" = the better rank on a map, also when only one has a time. Works for every player the search finds. `playerField` is the player field it
   shares with the Calculator, `findRow` a player's row by id, `playerRanks` their ranks (`.t` = the times below the top 1,000).
@@ -164,7 +166,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 
 ## Unfinished / open
 - **Ideas the owner picked for later (25.12.2026):** link previews for Discord (og tags, a picture per page), favourites (a star beside players, their newest
-  times, kept in the browser), maybe a daily "guess the map" game. **Waiting for the owner's choice:** a weekly recap on the front page (two sketches shown 25.12.).
+  times, kept in the browser), maybe a daily "guess the map" game.
+- **Later (owner, 25.12.2026):** add the Kacky players whose account wasn't found on the site (Ant1socialik0_o, JabTM, B.l.u.r.s, pdrook.-., shen.TM) to `EVENTS`.
+- **"This week" on the front page:** once `state/history.npz` has a week of days (from about 8.1.2027), the week's biggest climb in the ranking could join it.
 - **Season-end (frozen) leaderboards:** started 20.12.2026 with the owner's OK. The nightly run fetches each ended
   seasonal campaign's own leaderboard group (`seasonUid`), ranks 1–10,000, once per map (`F_PER_RUN` = 60 maps a night,
   into `state/frozen/`; Discovery, Training and Learn are not included). Shown on the Status page as "Season-end

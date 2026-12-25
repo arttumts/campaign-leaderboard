@@ -527,6 +527,24 @@ class Activity:
         save_json(self.path, self.log, compress=True)
 
 
+def week_recap(wrhist, map_uids, week10, maps_delta, world_rank, week_from, who):
+    """The front page's "This week": new WRs ([map, name], newest first) and top 10 times of the last 7 days, the players with the
+    most of those times ([name, country, id, times]) and the one with the most new maps in the top 1000. None without any."""
+    wrs = sorted(((ev[0], mi, ev[1]) for mi, uid in enumerate(map_uids) for ev in wrhist.get(uid) or []
+                  if ev[0] >= week_from and (ev[3] if len(ev) > 3 else 0) in (0, 3)), reverse=True)
+    per = {}
+    for i, p in week10:
+        v = per.setdefault(i, [0, 0, 0])
+        v[0] += 1; v[1] += p == 1; v[2] += p <= 3
+    best = sorted(per, key=lambda i: (*(-x for x in per[i]), int(world_rank[i]) or 10 ** 9))
+    ranked = np.nonzero((maps_delta > 0) & (world_rank > 0))[0]
+    up = min(ranked.tolist(), key=lambda i: (-int(maps_delta[i]), int(world_rank[i])), default=None)
+    if not wrs and not week10:
+        return None
+    return {"wr": len(wrs), "wrs": [[mi, who(aid)[0]] for _, mi, aid in wrs[:8]], "t10": len(week10),
+            "top": [[*who(i), per[i][0]] for i in best[:8]], "up": None if up is None else [*who(up), int(maps_delta[up])]}
+
+
 def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags=None, ech=None):
     """Build every set; returns the seasonal meta and the accounts any set shows (for display names)."""
     meta, wanted, seen = None, [], set()
@@ -1199,6 +1217,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     (out / "camp").mkdir(parents=True, exist_ok=True)
     for old in (out / "camp").glob("*.json"):
         old.unlink()
+    week_from, week10 = now - 7 * 86400, []        # top 10 times driven in the last 7 days: (account, rank)
     latest10 = []        # newest dated top 10 times, LATEST10 per campaign: [map, pos, time, ts, name, country]
     more_ids = []
     for ci in range(n_camp):
@@ -1228,6 +1247,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     r = rd.get(account_ids[i]) if p <= 10 else None
                     if r and r[0] == t:
                         l10.append([mi, p, t, int(r[1]), names.get(account_ids[i]) or account_ids[i][:8], zone_info[i][1]])
+                        if r[1] >= week_from:
+                            week10.append((i, p))
         latest10 += sorted(l10, key=lambda x: -x[3])[:LATEST10]
         # campaign top 100 by campaign points: [world rank, points, campaign rank]
         col = np.round(camp[:, ci])
@@ -1327,6 +1348,11 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     per[j].append([mi, int(p), int(t)])
         for k in range(0, len(per), PH_ROWS):
             save_json(out / "pd" / f"{k // PH_ROWS}.json", per[k:k + PH_ROWS])
+    def week_who(x):
+        """[name, country, short id] of an account (its index or id)"""
+        i = acc_ix.get(x) if isinstance(x, str) else x
+        aid = account_ids[i] if i is not None else x
+        return [names.get(aid) or aid[:8], zone_info[i][1] if i is not None else "", aid.replace("-", "")[:10]]
     # the maps where a small improvement gives the most points, in files like ph/; and the history (from 2027). Seasonal only
     first_day = None
     if out == OUT:
@@ -1425,6 +1451,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "fresh": {s: summary(fresh[s], {"A": 1, "B": B_DAYS, "C": C_DAYS}[s]) for s in SEGMENTS},
         "countryRows": COUNTRY_ROWS,
         "latest10": sorted(latest10, key=lambda x: -x[3]),
+        "week": week_recap(wrhist, map_uids, week10, maps_delta, world_rank, week_from, week_who),
         "hist": first_day,        # the first day of hs/ (days since 1970), None before there is any
         # different players with at least one top 10 / top 100 time, and their countries (top.json alone misses a few)
         "holders": {k: [int((stats[k] > 0).sum()), len({zone_info[int(i)][1] for i in np.nonzero(stats[k] > 0)[0]} - {"", None})]
