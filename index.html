@@ -996,6 +996,11 @@
   .mi-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px 22px; }
   .mi-stats div { min-width: 0; }
   .campinfo .mi-stats { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 44px; }
+  /* a campaign's numbers: three beside each other, the speedrun WR (time and player) takes the room of two; phones: two, and a row for the speedrun */
+  .campinfo .ci-st { grid-template-columns: repeat(3, minmax(0, max-content)); column-gap: clamp(14px, 2.2vw, 32px); } .ci-st .mi-sr { grid-column: span 2; min-width: 0; }
+  @media (min-width: 1101px) and (max-width: 1279px) { .ci-st div .muted { display: none; } }      /* no room for "points" */
+  @media (min-width: 1101px) and (max-width: 1179px) { .mapinfo.campinfo:has(.ci-st) { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 290px); } }
+  @media (max-width: 760px) { .campinfo .ci-st { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 44px; } }
   .campinfo .mi-img img, .pcampinfo .mi-img img { object-position: right center; }
   .pcampinfo { margin-top: 18px; }
   .pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
@@ -1671,7 +1676,6 @@
   <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><i></i></button>
   <nav id="tabs">
     <button data-tab="home" class="on" hidden>Home</button>
-    <button data-tab="ranking" hidden>Ranking</button>
     <a class="settab" href="?set=learn" data-set="learn">Learn<em class="newtag">New</em></a>
     <button data-tab="campaigns">Campaigns</button>
     <button data-tab="stats">Stats</button>
@@ -1680,6 +1684,7 @@
       <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">Leaderboards<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabmenu-pop" role="menu">
         <span class="tabmenu-label" aria-hidden="true">Leaderboards</span>
+        <button data-tab="ranking">Ranking</button>
         <button data-tab="maps">Maps</button>
         <button data-tab="countries">Countries</button>
         <span class="tabmenu-sep" aria-hidden="true"></span>
@@ -2234,6 +2239,7 @@ function init() {
       try { sessionStorage.setItem("openTab", b.dataset.tab); sessionStorage.setItem("setSwitch", "1"); } catch (e) {}
       document.body.classList.add("leaving"); setTimeout(() => { location.href = setHref("") + "#" + b.dataset.tab; }, 220); return;
     }
+    if (b.dataset.tab === "ranking" && $("home").classList.contains("hidden")) rankJump = true;      // from another page straight to it
     showTab(b.dataset.tab);
     if (b.dataset.tab !== "ranking") scrollTo({top: 0});
     const to = listHash();
@@ -2319,7 +2325,7 @@ addEventListener("scroll", () => {
     && r.getBoundingClientRect().top <= document.querySelector("header").getBoundingClientRect().bottom + 60) ? "ranking" : "home";
   if (!SET && document.body.dataset.tab === "home" && $("campview").classList.contains("hidden") && want !== lastTab) {
     lastTab = want;
-    document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === want)); lbMenuOn();
+    document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === want)); lbMenuOn(); moveTabInd();
     try { history.replaceState(null, "", listHash()); } catch (e) {}
     setTitle(want === "ranking" ? "Ranking" : "");
   }
@@ -3899,6 +3905,7 @@ function campInfoCard(ci, d, person) {
   const c = M.campaigns[ci], up = campStart(ci), n = d.maps.length;
   const sc = SEASON_RGB[seasonOf(ci)] || "143, 220, 198";
   const top5 = (d.top || []).slice(0, 5);
+  const t100 = (d.top || []).length >= 100 ? d.top.findLast(x => x[2] <= 100)?.[1] : null;      // the points the campaign's top 100 needs
   // every map's WR added up (only when all of them are known)
   const wrSum = d.maps.every(mi => M.maps[mi].wrTime) ? d.maps.reduce((t, mi) => t + M.maps[mi].wrTime, 0) : null;
   // the campaign's WR comparison video (day 1 / 7 / 90), only when one is listed (the running campaign's is added by
@@ -3908,9 +3915,10 @@ function campInfoCard(ci, d, person) {
     <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}"></div>
     <div class="mi-body">
       <h3 class="mi-name">${ICON[seasonOf(ci)] || ""}<span>${campTitle(c)}</span></h3>
-      <div class="mi-stats">
+      <div class="mi-stats ci-st">
         <div><small>Released</small><b>${up ? relBtn(up) : dash}</b></div>
         <div><small>Last update</small><b>${d.upd ? `<span data-tip="${esc(new Date(d.upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(d.upd)}</span>` : dash}</b></div>
+        ${t100 ? `<div><small>TOP 100 cutoff</small><b>${fmt(t100)} <span class="muted">points</span></b></div>` : ""}
         <div><small>All WRs combined</small><b>${wrSum ? `<span data-tip="Sum of all ${n} WRs">${fmtTime(wrSum)}</span>` : dash}</b></div>
         ${c.sr && /^https:\/\//.test(c.sr.u || "") ? `<a class="mi-sr" href="${esc(c.sr.u)}" target="_blank" rel="noopener" data-tip="speedrun.com"><small>Speedrun WR</small><b>${fmtTime(c.sr.t)} <span class="muted">· ${esc(c.sr.p)}</span></b></a>` : ""}
       </div>

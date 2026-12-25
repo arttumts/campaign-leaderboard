@@ -640,7 +640,7 @@ def fetch_segment(api: Nadeo, accounts: Accounts, uid: str, seg: str):
 
 
 # Season-end leaderboards: a seasonal campaign's own leaderboard group (its seasonUid) stops taking records when the
-# season ends, so it keeps the standings as they were at the end (checked Dec 2026 with tools/probe_season.py: Summer
+# season ends, so it keeps the standings as they were at the end (checked Dec 2026: Summer
 # 2024's newest top-100 record there is from 1 Oct 2024, while Personal_Best has 2026 records). Only the official
 # seasonal campaigns have one (not Discovery, Training or Learn). Each map is fetched once, ranks 1-10,000.
 def frozen_jobs(campaigns, now):

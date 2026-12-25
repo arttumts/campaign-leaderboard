@@ -54,7 +54,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - **`deploy.yml` (Deploy site):** runs on push to main.
   - **Both share** the concurrency group `site`: a deploy queued behind a long nightly run can be cancelled by a newer one.
     The next Update run then deploys the current main anyway.
-  - **Manual tools:** `find-campaign.yml`, `grab-images.yml` and `probe.yml` run `tools/find_campaign.py`, `grab_images.py` and `probe_map.py`.
+  - **Manual tool:** `probe.yml` runs `tools/probe_map.py` (a map's records with their dates). The other one-off tools were removed on 25.12.2026 (in git history).
 - **Files added by hand:**
   - `campaign-videos.json`: WR comparison video per campaign. The running campaign's video is added by hand after the season.
   - `videos-manual.json`: WR videos by map uid, used while that time is still the WR.
@@ -89,7 +89,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
 - **Hover tips** (`data-tip`, `tipLines`): short, no sentences. With several lines (`\n`) the first is a bold heading; a `label|value` line becomes two
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
-- **Top bar menus:** Leaderboards (`#lbMenu`) and More (`#moreMenu`: Calculator, Timeline); both `.tabmenu`, one script for all.
+- **Top bar menus:** Leaderboards (`#lbMenu`; Ranking there leads to the front page's ranking, which has no page of its own) and More (`#moreMenu`: Calculator, Timeline); both `.tabmenu`, one script for all.
 - **Calculator** (`#calculator`, `renderCalc`, `calcSum`): without a player, 25 generic maps (01–25, a column per difficulty): a rank gives
   its points (`mapPts`, any rank), the total and, once a campaign is chosen (none at first; the field lights up when all 25 are filled), the rank it would give there (`calcCamp`, `calcPlace`); under the maps
   (number, rank field, points at the right edge; no map pictures: the owner found them unclear) `calcBoard` shows that place on the campaign's leaderboard and the points its top places take. With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
@@ -205,7 +205,6 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   to turn a time into a rough rank, plus the top 10,000 players' missing times (~43,000 requests). Ranks come out too good, since
   players without any top 10,000 rank are unknown; mark such points as estimates.
 - **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
-- **Planned feature:** show on campaign pages the points needed for the top 100 (the cutoff), or similar.
 - **Planned feature (22.12.2026, no work yet):** hand-kept map tags: "cut" for maps with a shortcut, maybe a separate "trick" for maps
   with a harder trick that may not count as a cut, and maybe a tag for maps where a top 1000 time is no longer
   possible after physics updates (confirmed by the owner). Do together with the "current physics WR" idea below.
@@ -231,10 +230,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Open questions:**
-  - From the full review of 25.12.2026 (don't do these before the owner answers):
-    - "Ranking" in the Leaderboards menu (today only the front page's button leads there).
-    - The one-off probe workflows and tools (`probe-season`, `probe-trophy`, `grab-images`, `find-campaign`): remove them?
-    - Is "points needed for the top 100" on campaign pages still wanted (see Planned feature)?
+  - From the full review of 25.12.2026 (don't do before the owner answers): table rows that open something also by keyboard (Tab and Enter).
   - Should the player's campaign view (`.pcampinfo`) also get the season icon?
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the
   campaign page's Latest cards.
