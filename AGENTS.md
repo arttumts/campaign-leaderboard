@@ -116,10 +116,12 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   wish), white ranks, and the campaign beside the points in their colour (`.li-x`). They follow the country filter and work in the other sets. `meta.holders` = exact
   numbers of players and countries with a top 10 / top 100 time. A map or player opened from there goes back there (`fromStat`).
   The numbers of the last four tell their maps in a hover tip (`tip` / `tipC` of the items, `mapsTip`, `endsTip`; the owner's wish).
-- **"This week" / "This month"** (front page, above the three cards; `.wk`, `wkShow`, `meta.week` / `meta.month`, `recap` in fetch.py; 25.12.2026, the owner chose the one-line version
-  and that the two take turns, every `WK_SEC` seconds): the last 7 / 30 days' new WRs and top 10 times still standing (hover: which maps, whose), the player with the most of those times
-  and the one with the most new maps in the top 1000. The month's new maps need 30 days of `state/mapcount_month.npz` (from about 15.1.2027); until then the month shows
-  the player with the most WRs there. Seasonal only.
+- **"This week" / "This month"** (front page, above the three cards; `.wk`, `wkPart`, `wkShow`, `meta.week` / `meta.month`, `recap` in fetch.py; remade 26.12.2026 with the owner): one line,
+  the two take turns every `WK_SEC` seconds. The last 7 / 30 days' new WRs with the newest maps' pictures (hover: all of them), most points gained, the closest WR (beaten by the
+  least; of equal ones the newest that beat another player) and the oldest WR beaten; a press opens the map or the player. Points are saved from 25.12.2026 on (`p<day>` in
+  `state/mapcount_month.npz`, `period_changes`), so the week's come about 1.1.2027 and the month's about 23.1.; until then the week shows the most new maps and the month the most WRs.
+  When points from ranks 1,001–10,000 are added, start them again (every total jumps that day). The owner turned down: hottest map, "biggest WR cut" (a cut is a shortcut), most TOP 10s.
+  Seasonal only. No pictures in the preview (map pictures are left out there).
 - **Compare** (`#compare=<id>,<id>`, `renderCompare`, `CMP`; 25.12.2026; More menu and a button on the profile): two players side by side, left mint, right violet.
   "Maps ahead" = the better rank on a map, also when only one has a time. Works for every player the search finds. `playerField` is the player field it
   shares with the Calculator (Random picks two players from the world's top 100, 1,000 or 10,000: `cmpRandom`), `findRow` a player's row by id, `playerRanks` their ranks (`.t` = the times below the top 1,000).

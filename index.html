@@ -228,14 +228,17 @@
   /* front page: the last 7 days in one line above the cards */
   .wk { display: grid; margin: 0 0 34px; border: 1px solid transparent; border-radius: 14px; font-size: 14.5px; --bc: 143, 220, 198;
     background: radial-gradient(120% 140% at 0 0, rgba(var(--bc), .08), transparent 55%) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box, linear-gradient(135deg, rgba(var(--bc), .55), rgba(var(--bc), .12) 45%, rgba(var(--ink), .04) 100%) border-box; }
-  .wk-p { grid-area: 1 / 1; display: flex; align-items: center; min-height: 62px; padding: 0 0 0 24px; opacity: 0; visibility: hidden; transform: translateY(5px); transition: opacity .3s, transform .3s, visibility 0s .3s; }
+  .wk-p { grid-area: 1 / 1; display: flex; align-items: center; min-width: 0; min-height: 80px; padding: 0 0 0 24px; opacity: 0; visibility: hidden; transform: translateY(5px); transition: opacity .3s, transform .3s, visibility 0s .3s; }
   .wk-p.on { opacity: 1; visibility: visible; transform: none; transition: opacity .35s .22s, transform .35s .22s; } @media (prefers-reduced-motion: reduce) { .wk-p, .wk-p.on { transition: none; transform: none; } }
-  .wk h3 { width: 146px; margin: 0; font-size: 14.5px; } .wk-t { display: flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: none; color: var(--strong); font: inherit; font-weight: 600; letter-spacing: inherit; white-space: nowrap; cursor: pointer; } .wk-t:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-  .wk-l { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } .wk-c { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 28px; padding: 0 12px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); font: inherit; white-space: nowrap; }
-  .wk-c b { color: var(--strong); font-weight: 600; overflow: hidden; text-overflow: ellipsis; } .wk-c .wk-n { flex: none; font-size: 19px; font-weight: 700; } .wk-c .flag { flex: none; margin: 0 2px 0 0; } .wk-c i { flex: none; font-style: normal; font-weight: 600; color: #6fd8a4; }
+  .wk h3 { flex: none; width: 124px; margin: 0; font-size: 14.5px; } .wk-t { display: flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: none; color: var(--strong); font: inherit; font-weight: 600; letter-spacing: inherit; white-space: nowrap; cursor: pointer; } .wk-t:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+  .wk-l { flex: 1; display: flex; min-width: 0; } .wk-c { flex: 1 1 auto; display: flex; align-items: center; gap: 12px; min-width: 0; height: 46px; padding: 0 12px 0 18px; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); font: inherit; letter-spacing: inherit; text-align: left; white-space: nowrap; }
+  .wk-c b { color: var(--strong); font-weight: 650; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; } .wk-c .wk-n { flex: none; margin-right: 7px; font-size: 21px; font-weight: 700; } .wk-c .flag { flex: none; margin: 0; } .wk-c i { flex: none; font-style: normal; font-weight: 600; color: #6fd8a4; }
+  .wk-x { min-width: 0; } .wk-x small { display: block; margin-bottom: 3px; font-size: 12px; font-weight: 500; line-height: 1.3; } .wk-v { display: flex; align-items: center; gap: 7px; line-height: 1.35; }
+  .wk-th { flex: none; display: block; width: 64px; height: 38px; border-radius: 6px; object-fit: cover; background: var(--panel2); } .wk-st { flex: none; display: flex; } .wk-st .wk-th + .wk-th { margin-left: -38px; box-shadow: -3px 0 0 var(--panel); }
   button.wk-c { cursor: pointer; } button.wk-c b { transition: color .15s; } button.wk-c:hover b { color: var(--accent); } .wk-c:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  @media (max-width: 1100px) { .wk-p { flex-direction: column; align-items: stretch; padding: 10px 18px 12px; } .wk h3 { width: auto; padding: 0 0 4px; } .wk-l { flex: none; } .wk-l { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .wk-c { justify-content: flex-start; height: 38px; padding: 0; border-left: 0; } }
-  @media (max-width: 480px) { .wk-l { grid-template-columns: 1fr; } .wk-c { border-top: 1px solid var(--line); height: 42px; } .wk-c i { margin-left: auto; } }
+  /* narrower: two beside each other, phones one a row; the texts line up on the left and the pictures on the right */
+  @media (max-width: 1160px) { .wk-p { flex-direction: column; align-items: stretch; padding: 10px 18px 8px; } .wk h3 { width: auto; padding: 0 0 4px; } .wk-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; } .wk-c { flex-direction: row-reverse; justify-content: space-between; height: 58px; padding: 0; border-left: 0; border-top: 1px solid var(--line); } .wk-c > :last-child { margin-right: auto; } }
+  @media (max-width: 560px) { .wk-l { grid-template-columns: minmax(0, 1fr); } }
   /* Compare: the left player mint, the right one violet */
   #compare .tools { display: flex; flex-wrap: nowrap; } #compare .tools > :is(.backlink, .dd) { flex: none; width: auto; } #compare .tools > .push-right { display: block; width: auto; }
   #compare .tools > .dd, #compare .tools .dd-btn { width: 140px; min-width: 0; white-space: nowrap; } #compare .tools > .resetbtn { flex: none; width: auto; }
@@ -3324,13 +3327,15 @@ function renderHome() {
   // "This week" and "This month" (the last 7 and 30 days, see recap in fetch.py) in one line, taking turns (wkShow); the counts list theirs
   // on hover, the players open their profile
   const wkRows = (h, l) => esc(`<div class="tt-h">${h}</div><div class="tt-g">${l.map(([a, b]) => `<span>${esc(a)}</span><b>${esc(b)}</b>`).join("")}</div>`);
-  const wkN = (n, one, many, tip) => `<span class="wk-c"${tip ? ` tabindex="0" data-tip="${n === 1 ? one : many}" data-tip-html="${tip}"` : ""}><b class="wk-n">${fmt(n)}</b>${n === 1 ? one : many}</span>`;
-  const wkP = ([name, code, id, n], pre, one) => `<button type="button" class="wk-c" data-wk="${id}" data-name="${esc(name)}">${flag(code)}<b>${esc(name)}</b><i>${pre}${n} ${one}${n === 1 ? "" : "s"}</i></button>`;
-  const wkPart = (w, title) => `<div class="wk-p"><h3><button type="button" class="wk-t">${ICON.calendar}${title}</button></h3><div class="wk-l">${
-    wkN(w.wr, "new WR", "new WRs", !w.wr ? "" : wkRows("New WRs", w.wr <= w.wrs.length ? w.wrs.map(([mi, n]) => [M.maps[mi].name, n]) : w.wrTop.map(x => [x[0], x[3]])))}${
-    wkN(w.t10, "new top 10 time", "new top 10 times", !w.t10 ? "" : wkRows("New TOP 10 times", w.top.map(x => [x[0], x[3]])))}${
-    w.top.length ? wkP(w.top[0], "", "top 10") : ""}${w.up ? wkP(w.up, "+", "map") : w.wrTop?.length ? wkP(w.wrTop[0], "", "WR") : ""}</div></div>`;
-  const wks = SET ? [] : [[M.week, "This week"], [M.month, "This month"]].filter(x => x[0]?.wrTop), week = wks.length ? `<div class="wk">${wks.map(x => wkPart(...x)).join("")}</div>` : "";
+  const wkImg = mi => M.maps[mi].mid ? `<img class="wk-th" decoding="async" alt="" src="data/th/${M.maps[mi].mid}.jpg" onerror="this.remove()">` : "";
+  const wkAge = d => d < 100 ? `${d} day${d === 1 ? "" : "s"}` : d < 730 ? `${Math.floor(d / 30.44)} months` : `${(d / 365.25).toFixed(1).replace(".0", "")} years`;
+  const wkC = (label, [name, code, id], val, mi, tip) => `<button type="button" class="wk-c" ${mi != null ? `data-mi="${mi}" data-tip="${esc(M.maps[mi].name)}" data-tip-html="${tip}"` : `data-wk="${id}" data-name="${esc(name)}"`}>${mi != null ? wkImg(mi) : ""}<span class="wk-x"><small>${label}</small><span class="wk-v">${flag(code)}<b>${esc(name)}</b><i>${val}</i></span></span></button>`;
+  // a beaten WR: [map, name, country, id, time, ms it was beaten by, seconds it had stood, whose it was]; a press opens the map
+  const wkB = (label, x, val) => x ? wkC(label, x.slice(1), val(x), x[0], wkRows(M.maps[x[0]].name, [["Time", fmtTime(x[4])], ["Before", `${x[7]} ${fmtTime(x[4] + x[5])}`]])) : "";
+  const wkPart = (w, title) => `<div class="wk-p"><h3><button type="button" class="wk-t">${ICON.calendar}${title}</button></h3><div class="wk-l"><span class="wk-c" tabindex="0" data-tip="New WRs" data-tip-html="${wkRows("New WRs", w.wr <= w.wrs.length ? w.wrs.map(([mi, n]) => [M.maps[mi].name, n]) : w.wrTop.map(x => [x[0], x[3]]))}"><span class="wk-st">${[...new Set(w.wrs.map(x => x[0]))].slice(0, 3).map(wkImg).join("")}</span><span><b class="wk-n">${fmt(w.wr)}</b>${w.wr === 1 ? "new WR" : "new WRs"}</span></span>${
+    w.gain ? wkC("Most points gained", w.gain, "+" + fmt(w.gain[3])) : w.up ? wkC("Most new maps", w.up, "+" + fmt(w.up[3])) : wkC("Most WRs", w.wrTop[0], fmt(w.wrTop[0][3]))}${
+    wkB("Closest WR", w.close, x => `−${(x[5] / 1000).toFixed(3)}`)}${wkB("Oldest WR beaten", w.old, x => wkAge(Math.max(1, Math.round(x[6] / 86400))))}</div></div>`;
+  const wks = SET ? [] : [[M.week, "This week"], [M.month, "This month"]].filter(x => x[0]?.wrTop && "close" in x[0]), week = wks.length ? `<div class="wk">${wks.map(x => wkPart(...x)).join("")}</div>` : "";
   const rest = `${week}
     <div class="home-grid">
       ${wrList ? `<div class="card hcard hc hc-wr"><h3>${ICON.crown}Latest ${cname} WRs</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${wrList}</ul></div></div></div>` : ""}
@@ -3366,6 +3371,7 @@ function wireHome(h) {
   const player = (id, name) => whenReady(() => { const r = TOP.find(x => x[R.id] === id); r ? openPlayer(r) : openFar(id, name, -1, true); });
   h.querySelectorAll(".hstand [data-pl]").forEach(n => n.onclick = e => { e.stopPropagation(); player(n.dataset.pl, n.dataset.name); });
   wkShow(wkAt); h.querySelectorAll(".wk-t").forEach(b => b.onclick = () => { wkShow(wkAt + 1); h.querySelector(".wk-p.on .wk-t")?.focus({preventScroll: true}); });
+  h.querySelectorAll(".wk [data-mi]").forEach(b => b.onclick = () => { const mi = +b.dataset.mi; whenReady(() => openCampaign(M.maps[mi].c, -1, mi, true)); });
   h.querySelectorAll("[data-wk]").forEach(b => b.onclick = () => player(b.dataset.wk, b.dataset.name));
   h.querySelectorAll(".hstandcard").forEach(c => c.onclick = () => whenReady(() => {
     MS.style.clear(); MS.camp.set([+c.dataset.cur]); shown = 100; renderRanking(); showTab("ranking"); scrollTo({top: 0}); }));

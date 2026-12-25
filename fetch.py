@@ -557,36 +557,45 @@ class Activity:
 MONTH = 30                # days in the front page's "This month"
 
 
-def recap(days, now, wrhist, map_uids, new10, maps_delta, world_rank, who):
-    """The front page's "This week" / "This month": the last days' new WRs (their number, the newest as [map, name], and the players
-    with the most) and top 10 times (new10 = [account, rank, unix time], their number and the players with the most; players as
-    [name, country, id, times]), and the player with the most new maps in the top 1000 (None without maps_delta). None without any."""
-    start = now - days * 86400
-    wrs = sorted(((ev[0], mi, ev[1]) for mi, uid in enumerate(map_uids) for ev in wrhist.get(uid) or []
-                  if ev[0] >= start and (ev[3] if len(ev) > 3 else 0) in (0, 3, 4)), reverse=True)
-    by_wr = {}
-    for _, _, aid in wrs:
-        by_wr[aid] = by_wr.get(aid, 0) + 1
-    per, times = {}, 0
-    for i, p, ts in new10:
-        if ts >= start:
-            v = per.setdefault(i, [0, 0, 0])
-            v[0] += 1; v[1] += p == 1; v[2] += p <= 3; times += 1
-    if not wrs and not times:
+def recap(days, now, wrhist, map_uids, maps_delta, gained, world_rank, who):
+    """The front page's "This week" / "This month", from the last days: the new WRs (their number, the newest as [map, name], the players
+    with the most), the WR beaten by the least ("close") and the one that had stood the longest ("old"), both as [map, player's name,
+    country, id, time, ms it was beaten by, seconds it had stood, whose it was], and the players with the most points gained and the most
+    new maps in the top 1000 as [name, country, id, number] (None until that's known). None without any new WRs."""
+    start, wrs, by_wr, beaten = now - days * 86400, [], {}, []
+    for mi, uid in enumerate(map_uids):
+        evs = wrhist.get(uid) or []
+        for k, ev in enumerate(evs):
+            kind = ev[3] if len(ev) > 3 else 0
+            if ev[0] < start or kind not in (0, 3, 4):
+                continue
+            wrs.append((ev[0], mi, ev[1]))
+            by_wr[ev[1]] = by_wr.get(ev[1], 0) + 1
+            was = evs[k - 1] if k else None
+            if was and was[2] > ev[2]:
+                known = (was[3] if len(was) > 3 else 0) != 1                    # 1: the date of the one it beat isn't known
+                beaten.append((mi, ev[1], ev[2], was[2] - ev[2], ev[0] - was[0] if known else 0, was[1], ev[0]))
+    if not wrs:
         return None
-    best = sorted(per, key=lambda i: (*(-x for x in per[i]), int(world_rank[i]) or 10 ** 9))
-    up = None
-    if maps_delta is not None:
-        ranked = np.nonzero((maps_delta > 0) & (world_rank > 0))[0]
-        up = min(ranked.tolist(), key=lambda i: (-int(maps_delta[i]), int(world_rank[i])), default=None)
+    wrs.sort(reverse=True)
+    show = lambda x: None if x is None else [x[0], *who(x[1]), *x[2:5], who(x[5])[0]]
+    # of equally close ones the newest that beat another player
+    close = min(beaten, key=lambda x: (x[3], x[1] == x[5], -x[6]), default=None)
+    old = max((x for x in beaten if x[4]), key=lambda x: x[4], default=None)
+    def most(delta):
+        if delta is None:
+            return None
+        i = min(np.nonzero((delta > 0) & (world_rank > 0))[0].tolist(), key=lambda i: (-int(delta[i]), int(world_rank[i])), default=None)
+        return None if i is None else [*who(i), int(delta[i])]
     return {"wr": len(wrs), "wrs": [[mi, who(aid)[0]] for _, mi, aid in wrs[:8]],
-            "wrTop": [[*who(a), n] for a, n in sorted(by_wr.items(), key=lambda x: -x[1])[:8]], "t10": times,
-            "top": [[*who(i), per[i][0]] for i in best[:8]], "up": None if up is None else [*who(up), int(maps_delta[up])]}
+            "wrTop": [[*who(a), n] for a, n in sorted(by_wr.items(), key=lambda x: -x[1])[:8]],
+            "close": show(close), "old": show(old), "gain": most(gained), "up": most(maps_delta)}
 
 
-def month_delta(now, maps, account_ids, week_hist):
-    """Change in each player's maps in the top 1000 over MONTH days, or None until that much is known. state/mapcount_month.npz: per UTC
-    day the accounts with any (i<day>) and how many (n<day>); started from the week's snapshots (mapcount_hist)."""
+def period_changes(now, maps, total, account_ids, week_hist):
+    """Changes per player: maps in the top 1000 over MONTH days, points over 7 days and over MONTH days; each None until that much is known.
+    state/mapcount_month.npz: per UTC day the accounts with any (i<day>), how many maps (n<day>; started from the week's snapshots,
+    mapcount_hist) and their points (p<day>, from 25.12.2026 on)."""
     path, day, hist = STATE / "mapcount_month.npz", int(now // 86400), {}
     if path.exists():
         with np.load(path) as z:
@@ -597,19 +606,22 @@ def month_delta(now, maps, account_ids, week_hist):
             got = [(index[a], n) for a, n in per.items() if a in index]
             k = int(datetime.fromisoformat(d + "T00:00:00+00:00").timestamp()) // 86400
             hist[f"i{k}"], hist[f"n{k}"] = np.array([x[0] for x in got], np.uint32), np.array([x[1] for x in got], np.uint16)
+    pts = np.round(total).astype(np.int64)
     if WRITE_SNAPSHOT:
         ix = np.nonzero(maps)[0]
-        hist[f"i{day}"], hist[f"n{day}"] = ix.astype(np.uint32), maps[ix].astype(np.uint16)
+        hist[f"i{day}"], hist[f"n{day}"], hist[f"p{day}"] = ix.astype(np.uint32), maps[ix].astype(np.uint16), pts[ix].astype(np.uint32)
         hist = {k: v for k, v in hist.items() if int(k[1:]) >= day - MONTH}
         tmp = path.with_suffix(".tmp.npz")
         np.savez_compressed(tmp, **hist)
         tmp.replace(path)
-    base = min((int(k[1:]) for k in hist if k[0] == "i" and int(k[1:]) >= day - MONTH), default=day)
-    if base > day - MONTH + 2:                                             # a missed day or two is fine
-        return None
-    was = np.zeros(len(account_ids), np.int64)
-    was[hist[f"i{base}"].astype(np.int64)] = hist[f"n{base}"]
-    return maps.astype(np.int64) - was
+    def change(key, value, days):
+        base = min((int(k[1:]) for k in hist if k[0] == key and int(k[1:]) >= day - days), default=day)
+        if base > day - days + (2 if days == MONTH else 1):                    # a missed day or two is fine
+            return None
+        was = np.zeros(len(account_ids), np.int64)
+        was[hist[f"i{base}"].astype(np.int64)] = hist[f"{key}{base}"]
+        return value - was
+    return change("n", maps.astype(np.int64), MONTH), change("p", pts, 7), change("p", pts, MONTH)
 
 
 def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, ech=None):
@@ -1232,7 +1244,6 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     (out / "camp").mkdir(parents=True, exist_ok=True)
     for old in (out / "camp").glob("*.json"):
         old.unlink()
-    new10 = []           # top 10 times driven in the last MONTH days: (account, rank, unix time)
     latest10 = []        # newest dated top 10 times, LATEST10 per campaign: [map, pos, time, ts, name, country]
     more_ids = []
     own = {}             # account -> its top 1000 times in map order, flat: rank, time ms, unix minutes when driven (0 = not known), rank, …
@@ -1266,8 +1277,6 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     r = rd.get(account_ids[i]) if p <= 10 else None
                     if r and r[0] == t:
                         l10.append([mi, p, t, int(r[1]), names.get(account_ids[i]) or account_ids[i][:8], zone_info[i][1]])
-                        if r[1] >= now - MONTH * 86400:
-                            new10.append((i, p, r[1]))
         latest10 += sorted(l10, key=lambda x: -x[3])[:LATEST10]
         # campaign top 100 by campaign points: [world rank, points, campaign rank]
         col = np.round(camp[:, ci])
@@ -1366,6 +1375,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     per[j].append([mi, int(p), int(t)])
         for k in range(0, len(per), PH_ROWS):
             save_json(out / "pd" / f"{k // PH_ROWS}.json", per[k:k + PH_ROWS])
+    month_maps, week_pts, month_pts = period_changes(now, stats["maps"], total, account_ids, hist) if out == OUT else (None, None, None)
     def week_who(x):
         """[name, country, short id] of an account (its index or id)"""
         i = acc_ix.get(x) if isinstance(x, str) else x
@@ -1482,8 +1492,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "fresh": {s: summary(fresh[s], {"A": 1, "B": B_DAYS, "C": C_DAYS}[s]) for s in SEGMENTS},
         "countryRows": COUNTRY_ROWS,
         "latest10": sorted(latest10, key=lambda x: -x[3]),
-        "week": recap(7, now, wrhist, map_uids, new10, maps_delta, world_rank, week_who),
-        "month": recap(MONTH, now, wrhist, map_uids, new10, month_delta(now, stats["maps"], account_ids, hist), world_rank, week_who) if out == OUT else None,
+        "week": recap(7, now, wrhist, map_uids, maps_delta, week_pts, world_rank, week_who),
+        "month": recap(MONTH, now, wrhist, map_uids, month_maps, month_pts, world_rank, week_who) if out == OUT else None,
         "tt": tt_rows,            # players per file in tt/
         "more": int(out == OUT),  # 1: part of each row of top.json is in top-more.json
         # the front page's standings card: [world rank, name, country, short id, points] in the newest campaign
