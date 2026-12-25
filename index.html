@@ -234,8 +234,9 @@
   @media (max-width: 1100px) { .wk-p { flex-direction: column; align-items: stretch; padding: 10px 18px 12px; } .wk h3 { width: auto; padding: 0 0 4px; } .wk-l { flex: none; } .wk-l { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .wk-c { justify-content: flex-start; height: 38px; padding: 0; border-left: 0; } }
   @media (max-width: 480px) { .wk-l { grid-template-columns: 1fr; } .wk-c { border-top: 1px solid var(--line); height: 42px; } .wk-c i { margin-left: auto; } }
   /* Compare: the left player mint, the right one violet */
-  #compare .tools { display: flex; flex-wrap: nowrap; } #compare .tools > :is(.backlink, .dd) { flex: none; width: auto; } #compare .tools > .push-right { display: block; }
-  #compare .tools > .dd, #compare .tools .dd-btn { width: 140px; min-width: 0; white-space: nowrap; } @media (max-width: 480px) { #compare .tools > .dd, #compare .tools .dd-btn { width: 122px; font-size: 14px; } }
+  #compare .tools { display: flex; flex-wrap: nowrap; } #compare .tools > :is(.backlink, .dd) { flex: none; width: auto; } #compare .tools > .push-right { display: block; width: auto; }
+  #compare .tools > .dd, #compare .tools .dd-btn { width: 140px; min-width: 0; white-space: nowrap; } #compare .tools > .resetbtn { flex: none; width: auto; }
+  @media (max-width: 480px) { #compare .tools { gap: 6px; } #compare .tools > .backlink { padding: 0 12px; } #compare .tools > .dd { flex: 1 1 0; min-width: 84px; max-width: 122px; } #compare .tools .dd-btn { width: 100%; padding: 0 10px; font-size: 13.5px; } #compare .tools > .resetbtn { width: 40px; padding: 0; justify-content: center; gap: 0; font-size: 0; } }
   #compare { --ca: 143, 220, 198; --cb: 184, 166, 255; font-variant-numeric: tabular-nums; }
   #compare .a { color: rgb(var(--ca)); } #compare .b { color: rgb(var(--cb)); }
   .cmp-card { padding: 22px 26px; border-radius: 16px; border: 1px solid transparent;
@@ -1803,7 +1804,7 @@
   </section>
 
   <section id="campview" class="hidden"><div id="campBody"></div>
-    <div id="playerPage" hidden><div class="camp-h camp-top"><button type="button" class="backlink" id="playerBackLink"></button><div id="playerNav"></div><button type="button" class="backlink" id="shareBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M4.5 14v4.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V14"/></svg>Share</button></div><div id="playerBody"></div></div></section>
+    <div id="playerPage" hidden><div class="camp-h camp-top"><button type="button" class="backlink" id="playerBackLink"></button><div id="playerNav"></div><button type="button" class="backlink" id="shareBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.6l7-4.1M8.5 13.4l7 4.1"/></svg>Share</button></div><div id="playerBody"></div></div></section>
   <section id="countries" class="hidden">
     <div class="tools"><div id="ctryCampMS"></div><div id="ctryStyleMS"></div><select id="ctryTop" aria-label="Players counted"><option value="0">All players</option><option value="5">Top 5 players</option><option value="10">Top 10 players</option><option value="25">Top 25 players</option><option value="50">Top 50 players</option><option value="100">Top 100 players</option></select><span class="push-right"></span><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select></div>
     <div class="wrap"><table id="countryTable"></table></div></section>
@@ -2739,8 +2740,9 @@ async function renderCompare() {
   if (!$("cmpRnd").onclick) {
     const sel = $("cmpTop"); try { const v = localStorage.getItem("cmpTop"); if (v && [...sel.options].some(o => o.value === v)) sel.value = v; } catch (e) {}
     fancySelect(sel); sel.addEventListener("input", () => { try { localStorage.setItem("cmpTop", sel.value); } catch (e) {} });
+    addReset(document.querySelector("#compare .push-right"), () => CMP.ids.some(Boolean), () => { CMP.ids = ["", ""]; CMP.open.clear(); try { history.pushState(null, "", cmpHash()); } catch (e) {} renderCompare(); });
     $("cmpRnd").onclick = cmpRandom; }
-  cmpRead();
+  cmpRead(); syncResets();
   const tok = ++cmpTok, box = $("cmpBody"), ids = CMP.ids;
   // each side: the player (a click opens the profile, the x removes them) or a search
   const X = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>`;
