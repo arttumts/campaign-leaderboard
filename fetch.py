@@ -1014,7 +1014,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     style_ids = sorted(tag_count, key=lambda t: -tag_count[t])
     # Maps are grouped by their exact set of tags. Per-player points are stored per group, so the site can add up
     # any combination of included/excluded styles without counting a map with several tags twice.
-    group_ix, groups, map_groups = {}, [], []
+    group_ix, groups = {}, []
     n_acc, n_camp = len(account_ids), len(campaigns)
     total = np.zeros(n_acc, np.float64)
     camp = np.zeros((n_acc, n_camp), np.float64)
@@ -1071,7 +1071,6 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     score = np.fromiter((e[2] for e in entries), np.int64, len(entries))
                     np.add.at(stats["at"], idx[score <= at], 1)
                 np.minimum.at(best, idx, pos)
-                map_groups.append((g, idx, pos, pts))
                 map_entries.append((idx, pos, np.fromiter((e[2] for e in entries), np.int64, len(entries))))
             else:
                 map_entries.append(None)
@@ -1194,10 +1193,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         r = [int(world_rank[i]), names.get(aid) or aid[:8], code, round(float(total[i])),
              int(stats["wr"][i]), int(stats["t10"][i]), int(stats["t100"][i]), int(stats["at"][i]),
              int(stats["maps"][i]), [int(camp_best[i]), int(camp_best_n[i]),
-              round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0, int(camp_best_ci[i])],
+              round(float(camp_rank_sum[i] / camp_count[i]), 1) if camp_count[i] else 0, int(camp_best_ci[i]), int(camp_count[i])],
              [int(round(x)) for x in camp[i]],
-             # [group, points, WRs, sum of positions, best position(, times at best if > 1)]; the number of maps comes from the map bitset
-             [[g, int(round(v[0])), int(v[1]), int(v[2]), int(v[4])] + ([v[5]] if v[5] > 1 else []) for g, v in sorted(gacc.get(i, {}).items())],
+             0,          # was the points per style: the site adds them up from the ranks (top-pos.json, c/<code>p.json, tt/)
              crank or 0, "", top100.get(i, []), camp_rank[i].tolist(),
              base64.b64encode(map_bits[i].tobytes()).decode(), int(stats["t3"][i]), int(maps_delta[i]),
              # short, stable player id for links (first 10 hex digits of the account id), so a link survives rank and name changes
@@ -1219,24 +1217,6 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     shown[order[:TOP_ROWS]] = True
     for v in by_country.values():
         shown[v["ids"][:COUNTRY_ROWS]] = True
-
-    # per-player points and WRs per tag group, only for players that appear on the site
-    gacc = {}
-    for g, idx, pos, pts in map_groups:
-        mask = shown[idx]
-        for i, p, ps in zip(idx[mask].tolist(), pts[mask].tolist(), pos[mask].tolist()):
-            v = gacc.setdefault(i, {}).get(g)
-            if v is None:     # [points, WRs, sum of positions, maps, best position, times at best]
-                gacc[i][g] = [p, 1 if ps == 1 else 0, ps, 1, ps, 1]
-            else:
-                v[0] += p
-                v[1] += ps == 1
-                v[2] += ps
-                v[3] += 1
-                if ps < v[4]:
-                    v[4], v[5] = ps, 1
-                elif ps == v[4]:
-                    v[5] += 1
 
     # every top-100 time of a player shown on the site: [map index, position, time] (for the WR / top 10 / top 100 lists)
     # top 10 times also carry when they were driven (unix time), if known for that exact time: [map, pos, time, ts]
@@ -1545,19 +1525,32 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "week": recap(7, now, wrhist, map_uids, new10, maps_delta, world_rank, week_who),
         "month": recap(MONTH, now, wrhist, map_uids, new10, month_delta(now, stats["maps"], account_ids, hist), world_rank, week_who) if out == OUT else None,
         "tt": tt_rows,            # players per file in tt/
+        "more": int(out == OUT),  # 1: part of each row of top.json is in top-more.json
+        # the front page's standings card: [world rank, name, country, short id, points] in the newest campaign
+        "stand": [[int(world_rank[i]), *week_who(i), int(np.round(camp[i, -1]))] for i in np.argsort(-camp[:, -1], kind="stable")[:STAND].tolist() if camp[i, -1] > 0]
+        if out == OUT else None,
         "hist": first_day,        # the first day of hs/ (days since 1970), None before there is any
         # different players with at least one top 10 / top 100 time, and their countries (top.json alone misses a few)
         "holders": {k: [int((stats[k] > 0).sum()), len({zone_info[int(i)][1] for i in np.nonzero(stats[k] > 0)[0]} - {"", None})]
                     for k in ("t10", "t100")},
     }
     save_json(out / "meta.json", meta)
-    # per-player style points (index 11) are two thirds of the list's size and only the style filter and a profile's
-    # "Strongest styles" use them: they go to top-grp.json (same order), loaded when needed; top.json keeps a 0 there
-    save_json(out / "top-grp.json", [r[11] for r in top_rows])
+    (out / "top-grp.json").unlink(missing_ok=True)       # an older format's file
     save_json(out / "top-pos.json", [map_pos.get(i, "") for i in order[:TOP_ROWS]])     # positions per map, see map_pos
     if any(deep_entries):
         save_json(out / "top-mm10.json", [bits10(i) for i in order[:TOP_ROWS]])
-    save_json(out / "top.json", [r[:11] + [0] + r[12:] for r in top_rows])
+    if out == OUT:
+        # the front page, the ranking and the search need a fifth of a row's data: the rest comes from top-more.json (same order) right after
+        save_json(out / "top.json", [[0 if k in ROW_LATER else v for k, v in enumerate(r)] for r in top_rows])
+        more = [[r[k] for k in ROW_LATER] for r in top_rows]
+        save_json(out / "top-more.json", more)
+        (out / "rw").mkdir(parents=True, exist_ok=True)      # the same in files of PH_ROWS players, for a profile opened from a link
+        for old in (out / "rw").glob("*.json"):
+            old.unlink()
+        for k in range(0, len(more), PH_ROWS):
+            save_json(out / "rw" / f"{k // PH_ROWS}.json", more[k:k + PH_ROWS])
+    else:
+        save_json(out / "top.json", top_rows)
     # accounts shown anywhere on the site, best world rank first (for display-name fetching)
     wr_ids = [a for a in (account_ids[i] for i in order if shown[i])]
     seen = set(wr_ids)
@@ -1567,6 +1560,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     return meta, wr_ids
 
 
+ROW_LATER = (10, 14, 15, 16, 20)     # campaign points, top 100 times, campaign ranks, map bits, the week's change per campaign: see top-more.json
+STAND = 50                           # players of the newest campaign's standings on the front page
 LATEST10 = 25                   # newest top 10 times kept per campaign for the Maps tab's "Latest top 10s"
 TIER_LIMITS = (250, 500, 750)   # extra per-campaign tiers for the profile page (top 10/50/100 come from the row itself)
 TT_ROWS = 50                    # players per file of their own top 1000 times (tt/)

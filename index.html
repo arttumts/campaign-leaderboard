@@ -3,11 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // the data is asked for at once, before the rest of this file has arrived (used by getEarly below)
+  (() => { const q = new URLSearchParams(location.search).get("set"), set = /^(training|discovery|learn)$/.test(q) ? q : (/\/(training|discovery|learn)\/?$/.exec(location.pathname) || [])[1];
+    const d = set ? `data/x/${set}/` : "data/"; window.EARLY = {}; for (const f of ["meta", "top"]) (EARLY[d + f + ".json"] = fetch(d + f + ".json", f === "top" ? {priority: "low"} : {})).catch(() => {}); })();
+</script>
+<link rel="preload" href="img/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>NADEO CAMPAIGN POINTS</title>
 <style>
+  /* Inter (the same files as Google Fonts serves, see img/fonts/OFL.txt), from this site: no third party, no extra connections */
+  @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(img/fonts/inter-cyrillic-ext.woff2) format("woff2"); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
+  @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(img/fonts/inter-cyrillic.woff2) format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+  @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(img/fonts/inter-greek-ext.woff2) format("woff2"); unicode-range: U+1F00-1FFF; }
+  @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(img/fonts/inter-greek.woff2) format("woff2"); unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
+  @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(img/fonts/inter-vietnamese.woff2) format("woff2"); unicode-range: U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB; }
+  @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(img/fonts/inter-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(img/fonts/inter-latin.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
   :root {
     /* zinc palette (after passes.com): grey ground, cards a shade darker than it, faint lines */
     --bg: #18181b; --panel: #141417; --panel2: #222226; --hover: #2a2a2f; --line: rgba(var(--ink), .07); --field-line: #3f3f46;
@@ -1580,6 +1591,7 @@
   @keyframes skel { to { background-position: -200% 0; } }
   /* skeleton screens (tables, cards and the campaign page while their data loads) */
   .skb { display: block; height: 12px; border-radius: 6px; }
+  .mapbanner.mb-sk { height: 140px; padding: 0; } .ml-sk { height: 349px; overflow: hidden; } @media (max-width: 820px) { .mapbanner.mb-sk { height: 212px; } .ml-sk { height: 339px; } } @media (max-width: 600px) { .mapbanner.mb-sk { height: 317px; } }
   .skb, .sk-flag, .sk-thumb, .sk-img { background: linear-gradient(90deg, var(--sk1) 25%, var(--sk2) 50%, var(--sk1) 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
   td.num .skb { margin-left: auto; }
   .sk-row td { height: 21px; }
@@ -1868,7 +1880,7 @@
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
 const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18, id: 19, dmc: 20, ech: 21, idr: 22};
-const fmt = n => Math.round(n).toLocaleString("en-GB");
+const NUM = new Intl.NumberFormat("en-GB"), fmt = n => NUM.format(Math.round(n));
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1891,7 +1903,7 @@ const bestCamp = (r, bn = r[R.best]) => { const [b, n] = bn; return `<span class
 // Avg rank sorting only ranks players who played at least half of the campaigns in view (others go below), so a player
 // with one good campaign doesn't top the list
 const avgMin = (n = M.campaigns.length) => Math.ceil(n / 2);
-const campsPlayed = r => r[R.camp].reduce((n, v) => n + (v > 0), 0);
+const campsPlayed = r => r[R.best][4] ?? r[R.camp].reduce((n, v) => n + (v > 0), 0);
 const avgRank = (r, a = r[R.best][2], n = campsPlayed(r), need = avgMin(), unit = "campaign", plain = false) => { if (!a) return "–";
   const txt = a < 100 ? a.toFixed(1) : fmt(a);
   return n < need ? `<span class="muted" data-tip="Not ranked
@@ -1905,7 +1917,7 @@ if (window.ResizeObserver) {
   const ro = new ResizeObserver(() => {
     const root = document.documentElement.style;
     root.setProperty("--hdrH", document.querySelector("header").getBoundingClientRect().height + "px");   // exact, not rounded: sticky rows line up with the pages that scroll
-    root.setProperty("--toolsH", document.querySelector("#ranking .tools").offsetHeight + "px");
+    root.setProperty("--toolsH", (document.querySelector("#ranking .tools")?.offsetHeight || 0) + "px");
     const f = document.getElementById("siteFoot"); if (f) root.setProperty("--ftH", f.offsetHeight + parseFloat(getComputedStyle(f).marginTop) + "px");
   });
   ro.observe(document.querySelector("header")); ro.observe(document.querySelector("#ranking .tools"));
@@ -2186,6 +2198,7 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   $("campGrid").innerHTML = Array.from({length: 8}, () => `<div class="card sk-card">${skBar("46%", "big")}${skBar("80%")}${skBar("64%")}${skBar("72%")}</div>`).join("");
   $("mapTable").innerHTML = `<tbody>${skRows(12, i => [[`<span class="sk-thumb"></span>${skBar("110px")}`], [`<span class="sk-flag"></span>${skBar(skW(i + 2))}`], [skBar("60px"), "num"], [skBar("70px"), "num"], [skBar("56px"), "num"], [skBar("120px")]])}</tbody>`;
   $("countryTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i + 4))}`], [skBar("60px"), "num"], [skBar("80px"), "num"], [skBar("70px"), "num"]])}</tbody>`;
+  $("mapBanner").innerHTML = `<div class="mapbanner mb-sk"></div>`; $("mapLatest").innerHTML = `<div class="ml-sk"><h3 class="sub-h">${skBar("120px")}</h3>${SK_TABLE}</div>`;      // as high as what comes in their place
   $("statGrid").innerHTML = Array.from({length: 9}, () => `<div class="card sk-card">${skBar("50%", "big")}${skBar("90%")}${skBar("84%")}${skBar("88%")}${skBar("76%")}</div>`).join("");
   let tab = SET ? "ranking" : null; try { if (!SET) tab = sessionStorage.getItem("openTab"); } catch (e) {}
   const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline", "compare", "calculator", "status"].includes(hk);
@@ -2198,15 +2211,35 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   }
 })();
 const getJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
-const metaP = getJson(DATA + "meta.json");
+const getEarly = u => { const p = window.EARLY?.[u]; return p ? p.then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }) : getJson(u); };
+const metaP = getEarly(DATA + "meta.json");
 // the front page draws its reel and newest-times lists from meta.json alone, before the big top.json arrives
 metaP.then(meta => { if (TOP || SET || !$("home").querySelector(".home-sk") || document.documentElement.classList.contains("no-sk")) return;
   M = meta; M.maps.forEach(m => { if (m.ytAsWr && m.ytOld && !m.yt) { m.yt = m.ytOld[0]; m.ytStar = m.ytOld[1]; } });
   try { renderHome(); } catch (e) { console.error(e); } }).catch(() => {});
-Promise.all([metaP, getJson(DATA + "top.json")])
-  .then(([meta, top]) => { M = meta; TOP = top; SOLO = !!SET && M.campaigns.length === 1;
+// top.json has the part of each row that the front page, the ranking and the search need; campaign points and ranks, top 100 times and map
+// bits follow in top-more.json (ROW_LATER in fetch.py). whenFull(f) runs f once they're in, later(f) only if the same page is still open then
+const ROW_LATER = [R.camp, R.top, R.cranks, R.mm, R.dmc], fullQueue = new Set();
+let FULL = false, restP = null, restTries = 0, navN = 0, rowP = null;
+const fillRow = (r, x) => ROW_LATER.forEach((k, j) => { r[k] = x[j]; });
+const whenFull = f => { if (FULL) return f(); fullQueue.add(f); loadRest(); };
+const later = f => { const n = navN; whenFull(() => { if (n === navN) f(); }); };
+function loadRest() {
+  restP ??= getJson(DATA + "top-more.json").then(a => { a.forEach((x, i) => { if (!Array.isArray(TOP[i][R.camp])) fillRow(TOP[i], x); });
+    FULL = true; const q = [...fullQueue]; fullQueue.clear(); redraw("campaigns", "stats", "maps"); q.forEach(f => f());
+  }, () => { restP = null; if (++restTries < 3) setTimeout(loadRest, 2500);
+    else document.querySelectorAll("section:not(.hidden) .waitrest").forEach(el => { el.innerHTML = `<div class="muted">Could not load the data. Reload the page to try again.</div>`; }); });
+}
+// a tab is drawn when it's shown, and again only when something in it has changed (redraw)
+const STALE = new Set();
+const DRAW = {home: () => renderHome(), ranking: () => renderRanking(), campaigns: () => renderCampaigns(), maps: () => renderMaps(), countries: () => renderCountries(), stats: () => renderStats()};
+function redraw(...tabs) { tabs.forEach(t => { STALE.add(t); if (!$(t).classList.contains("hidden")) drawTab(t); }); }
+function drawTab(t) { if (!STALE.has(t) || !FULL && (t === "campaigns" || t === "stats")) return; STALE.delete(t); DRAW[t](); }
+Promise.all([metaP, getEarly(DATA + "top.json")])
+  .then(([meta, top]) => { M = meta; TOP = top; FULL = !M.more; SOLO = !!SET && M.campaigns.length === 1;
     M.maps.forEach(m => { if (m.ytAsWr && m.ytOld && !m.yt) { m.yt = m.ytOld[0]; m.ytStar = m.ytOld[1]; } });
-    init(); setSearchHint(); readyQueue.splice(0).forEach(fn => fn()); })
+    init(); setSearchHint(); readyQueue.splice(0).forEach(fn => fn());
+    if (!FULL) (rowP || Promise.resolve()).then(loadRest); })
   .catch(e => { document.querySelector("main").innerHTML =
     `<div class="err">Could not load the data (${esc(e.message)}).</div>`; });
 
@@ -2323,7 +2356,7 @@ function init() {
   cmpRead();
   if (params.get("country")) MS.country.set(params.get("country").split(",").filter(c => M.countries.some(x => x.code === c)));
   loadCountry();
-  renderMaps(); renderCountries(); renderHome();
+  redraw("home", "maps", "countries");
   let openTab = null; try { openTab = sessionStorage.getItem("openTab"); sessionStorage.removeItem("openTab"); } catch (e) {}
   if (firstTab === "ranking") { rankJump = true;      // and stays there when the web font changes the heights above it
     document.fonts?.ready.then(() => { if (lastTab === "ranking" && !$("ranking").classList.contains("hidden") && Math.abs($("ranking").getBoundingClientRect().top) < 400) { alignRank(); $("ranking").scrollIntoView({block: "start"}); } }); }
@@ -2506,6 +2539,7 @@ async function playerRanks(r, id) {
 }
 // a player's row by id: from the world list, or from their country's file below it; null without points
 async function findRow(id) {
+  await new Promise(whenFull);
   const top = TOP.find(r => r[R.id] === id); if (top) return top;
   const f = (await loadFar()).find(r => r[R.id] === id), c = f?.[R.code]; if (!f) return null;
   let row = null;
@@ -2952,12 +2986,13 @@ function showTab(tab) {
   document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === tab)); lbMenuOn();
   moveTabInd();
   TABS.forEach(id => $(id).classList.toggle("hidden", !(id === tab || front && (id === "home" || id === "ranking"))));
-  $("campview").classList.add("hidden");
+  $("campview").classList.add("hidden"); navN++;
+  (front ? ["home", "ranking"] : [tab]).forEach(drawTab);
   if (front && tab === "ranking") { const jump = rankJump; rankJump = false;
     requestAnimationFrame(() => { alignRank(); $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
-  if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats(), () => {});   // style masters need the style points
+  if (tab === "stats") whenFull(() => { const c = MS.country.state; if (!posReady(rows)) ensurePos(c.mode === "include" ? [...c.set] : []).then(() => { if (posReady(rows)) redraw("stats"); }); });   // style masters need the ranks
   if (tab === "timeline") whenReady(renderTimeline);
-  if (tab === "calculator") whenReady(renderCalc);
+  if (tab === "calculator") whenReady(() => whenFull(renderCalc));
   if (tab === "compare") whenReady(renderCompare);
   if (tab === "status") renderStatus();
 }
@@ -2968,6 +3003,7 @@ const backLabel = () => fromStat ? `← ${STATS.find(x => x.id === fromStat).tit
 // a back button's inside: the ‹ arrow of the previous / next bars, then the label (without the old ← )
 const backHtml = (label = backLabel()) => `<span class="cn-arr">‹</span>${esc(label.replace(/^← /, ""))}`;
 function showPage(kind) {
+  navN++;
   document.querySelectorAll("dialog[open]").forEach(dl => dl.close());
   TABS.forEach(id => $(id).classList.add("hidden"));
   $("campview").classList.remove("hidden"); $("campview").dataset.kind = kind;
@@ -3081,7 +3117,7 @@ function routeHash(push = false) {
   if (location.hash === "#upcoming" && openUpcoming(push)) return true;
   const h = campHash(); if (h) return openCampaign(h.ci, -1, h.mi, push), true;
   const p = new URLSearchParams(location.hash.slice(1)), n = p.get("player");
-  if (p.get("stat") && STATS.some(x => x.id === p.get("stat"))) { lastTab = "stats"; return openStat(p.get("stat"), push), true; }
+  if (STAT_IDS.includes(p.get("stat"))) { lastTab = "stats"; return openStat(p.get("stat"), push), true; }
   if (n && p.has("f") && lastPF && pid(lastPF.r) === n) return playerPage(lastPF.r, lastPF.f, push), true;
   const r = n && rowByPid(n);
   const ci = SET && p.has("c") && M.campaigns[+p.get("c")] ? +p.get("c") : -1;      // &c=N: straight to the player's view of campaign N
@@ -3123,7 +3159,7 @@ async function loadCountry() {
     rows = codes.length === 1 ? countryCache[codes[0]] : codes.flatMap(c => countryCache[c]).sort((a, b) => a[R.rank] - b[R.rank]);
   }
   shown = 100;
-  renderRanking(); renderCampaigns(); renderStats(); renderMaps();
+  redraw("ranking", "campaigns", "stats", "maps");
 }
 
 const CHEVRON = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -3268,18 +3304,14 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
 }
 // current filter states (filled in init)
 let MS = {};
-// per-player style points (R.grp) come from top-grp.json, loaded the first time they're needed (the style filter,
-// a profile's strongest styles); country lists carry them already. grpOf gives [] until they're there.
-const grpOf = r => Array.isArray(r[R.grp]) ? r[R.grp] : [];
-let grpLoad = null;
-const groupsReady = () => !TOP?.length || Array.isArray(TOP[0][R.grp]);
-function ensureGroups() {
-  if (groupsReady()) return Promise.resolve();
-  return grpLoad ??= getJson(`${DATA}top-grp.json`).then(g => { TOP.forEach((r, i) => { r[R.grp] = g[i] || []; }); }, e => { grpLoad = null; throw e; });
-}
-const styleTotals = r => {      // style id -> [points, WRs]; a map with several tags counts for each of its styles
-  const out = {};
-  for (const [g, p, w] of grpOf(r)) for (const t of M.groups[g].tags) { const v = out[t] ??= [0, 0]; v[0] += p; v[1] += w; }
+// points and WRs per style, added up from the ranks on each map (posCache, see ensurePos; own = a profile's own ranks, see topTimes):
+// style id -> [points, WRs]; a map with several tags counts for each of its styles
+const posReady = list => list.every(r => posCache.has(r));
+const styleTotals = (r, own) => {
+  const out = {}, add = (mi, p) => { const v = mapPts(p); for (const t of M.maps[mi].tags || []) { const o = out[t] ??= [0, 0]; o[0] += v; o[1] += p === 1; } };
+  if (own) { own.forEach((x, mi) => add(mi, x[0])); return out; }
+  const b = mapBits(r), ps = posCache.get(r); let k = 0;
+  if (b && ps) for (let byte = 0; byte < b.length; byte++) for (let v = b[byte]; v; v &= v - 1) { const p = ps[k++]; if (p) add(byte * 8 + 31 - Math.clz32(v & -v), p); }
   return out;
 };
 // tag group of each map (same grouping as M.groups: the map's exact set of styles)
@@ -3310,13 +3342,6 @@ const groupSel = st => {        // which tag groups count under the style filter
 // ---------- home: what the site is, what changed lately, a few numbers worth knowing
 function renderHome() {
   const cur = M.campaigns.length - 1, single = M.campaigns.length === 1, cname = esc(M.campaigns[cur]?.name ?? "");
-  const title = SET === "discovery" ? "Every Discovery campaign, one live ranking."
-    : SET === "training" ? "All 25 Training maps, one ranking." : SET === "learn" ? "All 25 Learn maps, one ranking."
-    : "All seasonal campaigns, one live ranking.";
-  const intro = `Points for every top 1,000 time on ${fmt(M.maps.length)} official ${SET ? "" : "seasonal "}maps${single ? "" : `, ${esc(M.campaigns[0].name)} to ${cname}`},
-    added up per player from Nadeo's live leaderboards with the in-game campaign formula.`;
-  const go = (tab, label, cls = "") => `<button type="button" class="hbtn ${cls}" data-go="${tab}">${label}</button>`;
-  const kpi = (v, l) => `<div><b>${v}</b><span>${l}</span></div>`;
   // newest WRs in the current campaign (from each map's WR date)
   const wrs = M.maps.map((m, mi) => ({m, mi})).filter(x => x.m.c === cur && x.m.wrDate?.[0])
     .sort((a, b) => b.m.wrDate[0] - a.m.wrDate[0]).slice(0, 10);
@@ -3349,34 +3374,11 @@ function renderHome() {
           <span class="rc-t"><span class="rc-time">${fmtTime(x.t)}</span>${gap > 0 ? `<span class="rc-gap">+${(gap / 1000).toFixed(3)}</span>`
             : x.wr && x.t === m.wrTime && m.wrPrev > x.t ? `<span class="rc-gap imp" data-tip="Previous WR|${fmtTime(m.wrPrev)}">−${((m.wrPrev - x.t) / 1000).toFixed(3)}</span>`
             : `<span class="rc-gap new">–</span>`}</span></span></button>`; });
-  // current campaign standings (and the facts) need top.json: before it has arrived they are skeletons
-  const early = !TOP;
-  const lead = early ? [] : [...TOP].filter(r => r[R.camp][cur] > 0).sort((a, b) => b[R.camp][cur] - a[R.camp][cur]).slice(0, 50);
-  const standings = lead.map((r, i) => `<li class="click" data-rank="${r[R.rank]}"><span class="hs-n ${rkc(i + 1)}">${i + 1}</span>
-      <span class="hl-who"><span class="hs-name">${who(r)}</span></span><span class="hs-pts ${rkc(i + 1)}">${fmt(r[R.camp][cur])}</span></li>`).join("");
-  // a few facts, a different mix on every visit
-  const SAID = new Set(["Official campaigns", "Players with points"]);   // already in the hero numbers
-  // a peek at the Stats tab: the leader of five of its lists (each opens that list), the sixth card opens the tab
-  // five stats picked at random on each visit, one per player: the Stats tab's list leaders, a few more records and
-  // each campaign's leader; a card opens its list, the campaign or the player
-  const statPeek = early ? [] : (() => {
-    const pool = STATS.filter(st => st.items.length).map(st => ({k: st.title, v: st.items[0].v, r: st.items[0].r, x: st.items[0].x, stat: st.id, info: st.info}));
-    const lead = (k, info, f, show = f) => { const r = TOP.reduce((b, x) => f(x) > (b ? f(b) : 0) ? x : b, null); if (r) pool.push({k, v: show(r), r, info}); };
-    lead("Most top 3 times", "Times in the top 3 right now, counted over all official campaign maps", r => r[R.t3] || 0, r => fmt(r[R.t3]));
-    lead("Most times under AT", "Times faster than the author medal, counted over all official campaign maps", r => r[R.ats] || 0, r => fmt(r[R.ats]));
-    lead("Most campaign wins", "Campaigns where the player is #1 in campaign points", r => r[R.best][0] === 1 ? r[R.best][1] : 0, r => fmt(r[R.best][1]));
-    M.campaigns.forEach((c, ci) => { const r = TOP.reduce((b, x) => (x[R.camp][ci] || 0) > (b ? b[R.camp][ci] || 0 : 0) ? x : b, null);
-      if (r) pool.push({k: `${c.name} leader`, v: fmt(r[R.camp][ci]), r, camp: ci, info: `Most campaign points in ${c.name}`}); });
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    const used = new Set(), out = [];
-    let campN = 0;                        // at most two campaign leaders, so the records get their turn
-    for (const p of pool) { if (out.length === 5) break; if (used.has(p.r) || (p.camp != null && campN >= 2)) continue;
-      used.add(p.r); if (p.camp != null) campN++; out.push(p); }
-    for (const p of pool) { if (out.length === 5) break; if (!used.has(p.r)) { used.add(p.r); out.push(p); } }   // fill up if needed
-    return out;
-  })();
-  const facts = early ? [] : buildFacts().filter(f => !SAID.has(f.k)).map(f => [Math.random(), f]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(x => x[1]);
-  const upd = M.generated ? new Date(M.generated).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : "";
+  // the current campaign's standings come with meta.json ([world rank, name, country, short id, points]); without them, from the world list
+  const early = !TOP, lead = M.stand || (early || !FULL ? [] : [...TOP].filter(r => r[R.camp][cur] > 0).sort((a, b) => b[R.camp][cur] - a[R.camp][cur]).slice(0, 50).map(r => [r[R.rank], r[R.name], r[R.code], r[R.id], r[R.camp][cur]]));
+  if (!early && M.stand && $("homeRest") && $("home").querySelector(".reel:not(.reel-sk)")) return;      // drawn already
+  const standings = lead.map(([, name, code, id, pts], i) => `<li class="click"><span class="hs-n ${rkc(i + 1)}">${i + 1}</span>
+      <span class="hl-who"><span class="hs-name" data-pl="${id}" data-name="${esc(name)}">${flag(code)}${esc(name)}</span></span><span class="hs-pts ${rkc(i + 1)}">${fmt(pts)}</span></li>`).join("");
   const skList = n => `<ul class="hlist">${Array.from({length: n}, (_, i) => `<li class="sk-li"><span class="sk-flag"></span>${skBar(["52%", "40%", "60%", "46%"][i % 4])}${skBar("54px")}</li>`).join("")}</ul>`;
   // "This week" and "This month" (the last 7 and 30 days, see recap in fetch.py) in one line, taking turns (wkShow); the counts list theirs
   // on hover, the players open their profile
@@ -3391,7 +3393,7 @@ function renderHome() {
   const rest = `${week}
     <div class="home-grid">
       ${wrList ? `<div class="card hcard hc hc-wr"><h3>${ICON.crown}Latest ${cname} WRs</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${wrList}</ul></div></div></div>` : ""}
-      ${early && !single ? `<div class="card hcard hc hc-st" style="--cc: ${SEASON_RGB[seasonOf(cur)] || "143, 220, 198"}"><h3>${seasonIcon(cur)}${cname} standings</h3><div class="hs-box"><div class="hs-scroll">${skList(9)}</div></div></div>`
+      ${!standings && !single ? `<div class="card hcard hc hc-st" style="--cc: ${SEASON_RGB[seasonOf(cur)] || "143, 220, 198"}"><h3>${seasonIcon(cur)}${cname} standings</h3><div class="hs-box"><div class="hs-scroll">${skList(9)}</div></div></div>`
         : standings && !single ? `<div class="card hcard hstandcard hc hc-st" style="--cc: ${SEASON_RGB[seasonOf(cur)] || "143, 220, 198"}" data-cur="${cur}"><h3>${seasonIcon(cur)}${cname} standings</h3><div class="hs-box"><div class="hs-scroll"><ol class="hstand">${standings}</ol></div></div></div>` : ""}
       ${oldList ? `<div class="card hcard hc hc-t10"><h3>${ICON.podium}Latest TOP 10s</h3><div class="hs-box"><div class="hs-scroll"><ul class="hlist">${oldList}</ul></div></div></div>` : ""}
     </div>`;
@@ -3412,9 +3414,6 @@ let readyQueue = [];
 const whenReady = fn => { if (TOP && MS.country) fn(); else readyQueue.push(fn); };
 function wireHome(h) {
   h.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { showTab(b.dataset.go); scrollTo({top: 0}); });
-  h.querySelectorAll(".hstat[data-stat]").forEach(b => b.onclick = () => openStat(b.dataset.stat));
-  h.querySelectorAll(".hstat[data-pcamp]").forEach(b => b.onclick = () => openCampaign(+b.dataset.pcamp, -1, null, true));
-  h.querySelectorAll(".hstat[data-prank]").forEach(b => b.onclick = () => { const r = rowByRank(+b.dataset.prank); if (r) openPlayer(r, true); });
   h.querySelectorAll("[data-camp]").forEach(b => b.onclick = () => openCampaign(+b.dataset.camp, -1, null, true));
   h.querySelectorAll(".hlist li[data-mi]").forEach(li => li.onclick = () => { const mi = +li.dataset.mi; whenReady(() => openCampaign(M.maps[mi].c, -1, mi, true)); });
   // the standings fill their card's height and scroll inside it, fading at the edges like the other lists
@@ -3423,12 +3422,12 @@ function wireHome(h) {
     sc.parentElement.classList.toggle("end", sc.classList.contains("end")); }; sc.addEventListener("scroll", upd, {passive: true}); upd();
     const card = sc.closest(".card"); if (card) scrollHome(card, sc); });
   // the standings card opens the campaign's full leaderboard (the ranking filtered to it); a player's name opens their profile
-  h.querySelectorAll(".hstand li[data-rank] .hs-name").forEach(n => n.onclick = e => { e.stopPropagation();
-    const r = rowByRank(+n.closest("li").dataset.rank); if (r) openPlayer(r, true); });
+  const player = (id, name) => whenReady(() => { const r = TOP.find(x => x[R.id] === id); r ? openPlayer(r) : openFar(id, name, -1, true); });
+  h.querySelectorAll(".hstand [data-pl]").forEach(n => n.onclick = e => { e.stopPropagation(); player(n.dataset.pl, n.dataset.name); });
   wkShow(wkAt); h.querySelectorAll(".wk-t").forEach(b => b.onclick = () => { wkShow(wkAt + 1); h.querySelector(".wk-p.on .wk-t")?.focus({preventScroll: true}); });
-  h.querySelectorAll("[data-wk]").forEach(b => b.onclick = () => { const id = b.dataset.wk, r = TOP.find(x => x[R.id] === id); r ? openPlayer(r) : openFar(id, b.dataset.name, -1, true); });
-  h.querySelectorAll(".hstandcard").forEach(c => c.onclick = () => {
-    MS.style.clear(); MS.camp.set([+c.dataset.cur]); shown = 100; renderRanking(); showTab("ranking"); scrollTo({top: 0}); });
+  h.querySelectorAll("[data-wk]").forEach(b => b.onclick = () => player(b.dataset.wk, b.dataset.name));
+  h.querySelectorAll(".hstandcard").forEach(c => c.onclick = () => whenReady(() => {
+    MS.style.clear(); MS.camp.set([+c.dataset.cur]); shown = 100; renderRanking(); showTab("ranking"); scrollTo({top: 0}); }));
 }
 
 // the hero reel: cards sit at slots -2..+2 around the focused one and step one slot left every few seconds;
@@ -3646,6 +3645,7 @@ const cols = [
   ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["completion", "Completion", "num comp-th"],
 ];
 
+const rankWait = () => { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`; };
 const rankFail = () => { $("rankTable").innerHTML = `<tbody><tr><td class="muted">Could not load the players. Try again.</td></tr></tbody>`; $("more").classList.add("hidden"); };
 let setNone = false;          // Discovery / Training: every campaign toggle off
 function renderRanking() {
@@ -3657,16 +3657,14 @@ function renderRanking() {
   const campOn = cs.set.size > 0, styleOn = !!gsel, inCountries = ctry.set.size > 0 && ctry.mode === "include";
   const ts = MS.track?.state, trackOn = !!ts?.set.size;
   const campSum = r => { let t = 0; cs.set.forEach(i => t += r[R.camp][i]); return cs.mode === "include" ? t : r[R.total] - t; };
-  if (styleOn && !groupsReady()) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
-    ensureGroups().then(renderRanking, rankFail); return; }
-  // campaign + style together, or a track filter: points are added up map by map from the positions
-  const both = campOn && styleOn || trackOn, posCodes = inCountries ? [...ctry.set] : [];
-  if (both && rows.some(r => !posCache.has(r))) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
+  if ((campOn || styleOn || trackOn) && !FULL) { rankWait(); whenFull(renderRanking); return; }
+  // a style or a track filter: points are added up map by map from the positions
+  const both = styleOn || trackOn, posCodes = inCountries ? [...ctry.set] : [];
+  if (both && !posReady(rows)) { rankWait();
     const rs = rows; ensurePos(posCodes).then(() => { if (rows !== rs) return; rows.every(r => posCache.has(r)) ? renderRanking() : rankFail(); }); return; }
   const d10 = deep10();
-  if (d10 && rows.some(r => !m10Cache.has(r))) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
+  if (d10 && rows.some(r => !m10Cache.has(r))) { rankWait();
     const rs = rows; ensureM10(posCodes).then(() => { if (rows !== rs) return; rows.every(r => m10Cache.has(r)) ? renderRanking() : rankFail(); }); return; }
-  const styleSum = r => { let p = 0, w = 0; for (const [g, pts, wr] of grpOf(r)) if (gsel[g]) { p += pts; w += wr; } return [p, w]; };
   // maps that count for completion under the current campaign and style filters
   let sel = null;
   if (campOn || styleOn || trackOn) {
@@ -3690,11 +3688,6 @@ function renderRanking() {
     (r[R.cranks] || []).forEach((v, i) => { if (!v || !camps[i]) return; k++; sum += v;
       if (!b || v < b) { b = v; n = 1; } else if (v === b) n++; });
     return {bn: [b, n], avg: k ? sum / k : 0, k}; };
-  // style filter: Best rank / Avg rank are map positions (best, and the average over the matching maps in the top 1000)
-  const mapRanks = (r, k) => { let b = 0, n = 0, sum = 0;
-    for (const [g, , , ps, best, bn = 1] of grpOf(r)) { if (!gsel[g] || !best) continue; sum += ps;
-      if (!b || best < b) { b = best; n = bn; } else if (best === b) n += bn; }
-    return {bn: [b, n], avg: k ? sum / k : 0, k}; };
   const byMap = styleOn || trackOn;     // Best rank / Avg rank over map positions
   const avgNeed = byMap ? Math.ceil(selN / 2) : avgMin(nCamps), avgUnit = byMap ? "map" : "campaign";
   // one campaign (the Training set, or one campaign chosen in the filter): a Top 25 count instead of
@@ -3704,8 +3697,8 @@ function renderRanking() {
   let list = rows.map(r => { const c = d10 ? count10(r, sel) : sel ? countMaps(r, sel) : r[R.maps];
     const [w, t3, t10] = sel ? tops(r) : [r[R.wr], r[R.t3], r[R.t10]];
     const ps = both ? posStats(r, selSet) : null;
-    const rk = both ? {bn: [ps.best, ps.bn], avg: ps.n ? ps.sum / ps.n : 0, k: ps.n} : styleOn ? mapRanks(r, c) : camps ? ranks(r) : {bn: r[R.best], avg: r[R.best][2], k: campsPlayed(r)};
-    const s = both ? Math.round(ps.pts) : styleOn ? styleSum(r)[0] : campOn ? campSum(r) : r[R.total];
+    const rk = both ? {bn: [ps.best, ps.bn], avg: ps.n ? ps.sum / ps.n : 0, k: ps.n} : camps ? ranks(r) : {bn: r[R.best], avg: r[R.best][2], k: campsPlayed(r)};
+    const s = both ? Math.round(ps.pts) : campOn ? campSum(r) : r[R.total];
     return {r, s, w, t3, t10, c, rk, t25: single ? top25(r) : 0}; });
   if (campOn || styleOn || trackOn) list = list.filter(x => x.s > 0);
   list.sort((a, b) => b.s - a.s);
@@ -4158,6 +4151,14 @@ const pnavBar = (nav, r) => { const k = nav ? nav.rows.indexOf(r) : -1; if (k < 
     return `<button type="button" class="cn-btn" data-pj="${j}">${dir < 0 ? `<span class="cn-arr">‹</span>` : ""}<span class="pn-pos">#${fmt(nav.pos[j])}</span><span class="pn-flag">${flag(x[R.code])}</span>${esc(x[R.name])}${dir > 0 ? `<span class="cn-arr">›</span>` : ""}</button>`; };
   return `<div class="camp-nav">${nb(k - 1, -1)}${nb(k + 1, 1)}</div>`; };
 function openPlayer(r, push = true, nav = null) {
+  if (!Array.isArray(r[R.camp])) {      // the rest of the world list is still on its way
+    playerRow = r; pcCtx = null; showPage("player"); resetBackLink(); $("playerNav").innerHTML = ""; const h = playerHash(r);
+    if (location.hash !== h) try { history[push ? "pushState" : "replaceState"](null, "", h); } catch (e) {}
+    $("playerBody").innerHTML = `<div class="ph"><h2>${who(r)}</h2></div><div class="waitrest">${SK_TABLE}</div>`; scrollTo({top: 0});
+    const i = TOP.indexOf(r), n = navN, go = () => { if (n === navN) openPlayer(r, false, nav); };
+    // this player's part alone comes sooner; the rest waits for it, so the two don't share a slow connection
+    rowP = getJson(`${DATA}rw/${Math.floor(i / PH_ROWS)}.json`).then(a => { if (!Array.isArray(r[R.camp])) fillRow(r, a[i % PH_ROWS]); go(); }).catch(() => whenFull(go));
+    return; }
   pnav = nav && nav.rows.includes(r) ? nav : null; pcCtx = null;
   playerRow = r; pcSort = {k: "camp", dir: -1}; compSort = {k: "", dir: 1}; compFilter = {camp: "all", style: ""}; showPage("player");
   const hash = playerHash(r);
@@ -4515,19 +4516,13 @@ function playerMain() {
         <td class="num ${rkc(cr)}">${cr ? "#" + fmt(cr) : dash}</td>
         <td class="num">${camp[i] ? fmt(camp[i]) : dash}</td>${shownT.map(j => `<td class="num">${tierN[i][j] || dash}</td>`).join("")}
         <td class="num muted">${countMaps(r, mis)}/${mis.length}</td></tr>`; }).join("")}</tbody></table></div></div>`;
-  if (!groupsReady()) ensureGroups().then(() => { if (playerRow === r && $("playerBody").querySelector("#pcamps") && !$("playerBody").querySelector(".back")) playerMain(); }, () => {});
   // Strongest styles and Latest top 10s: two cards side by side, like the campaign page's latest WRs / top 10s
   const stIcon = `<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="4.5" height="8" rx="1"/><rect x="9.75" y="8" width="4.5" height="13" rx="1"/><rect x="16.5" y="3" width="4.5" height="18" rx="1"/></svg>`;
-  const styles = !M.styles.length ? "" : `<div class="lk-card pk-card pk-st"><h3>${stIcon}Strongest styles</h3>${!groupsReady()
-    ? [0, 1, 2, 3, 4].map(() => `<div class="pk-row"><span class="sk-pill" style="width:150px"></span></div>`).join("")
-    : (() => { const top5 = Object.entries(styleTotals(r)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5);
-      return top5.map(([t, [p, w]]) => { const st = styleById(+t), c = styleColor(st);
-      return `<div class="pk-row pk-srow"><span class="lk-map"><i class="pk-dot" style="background:${c}"></i><span class="lk-nm">${esc(st.name)}</span></span>
-        <span class="lk-dr">${w ? `${w} WR${w > 1 ? "s" : ""}` : ""}</span><span class="lk-tm">${fmt(p)} <small class="pk-u">points</small></span></div>`; }).join(""); })()}</div>`;
+  const styles = !M.styles.length ? "" : `<div class="lk-card pk-card pk-st"><h3>${stIcon}Strongest styles</h3>${stRows(r)}</div>`;
   const cards = [styles, latestTop10(r), latest1000(r), gainCard(r)].filter(Boolean), pkGrid = cards.length ? `<div class="lk-grid pk-grid">${cards.join("")}</div>` : "";
   $("playerBody").innerHTML = `<div class="pcard"${flagEdge(r[R.code])}>${playerHead(r, true)}${playerTrophies(r, hasTop, bestCi, topCamp)}</div>
     ${campChartHtml(r)}${histCards(r)}${pkGrid}${campTable}${xcCards(r)}`;
-  drawCampChart(r); fillHist(r); fillLatest(r, () => fillGain(r)); fillXc(r); linkTmio(r);
+  fillStyles(r); drawCampChart(r); fillHist(r); fillLatest(r, () => fillGain(r)); fillXc(r); linkTmio(r);
   wrGains($("playerBody"));
   // previous / next player in the list the profile came from
   $("playerNav").innerHTML = pnavBar(pnav, r);
@@ -4654,6 +4649,14 @@ function fillGain(r) {
 }
 // Latest top 1000s: the same rows as Latest top 10s, from the player's own times (topTimes); five, and 20 with "Show more"
 const latest1000 = r => !M.tt || !mapBits(r) ? "" : `<div class="lk-card pk-card l1k"><h3>${ICON.podium}Latest top ${fmt(M.depth).replace(",", "")}s</h3><div class="l1k-rows">${skPk}</div></div>`;
+const stRows = r => { const own = ttOf.get(r);
+  if (!own) return `<div class="pk-strows">${[0, 1, 2, 3, 4].map(() => `<div class="pk-row"><span class="sk-pill" style="width:150px"></span></div>`).join("")}</div>`;
+  return `<div class="pk-strows">${Object.entries(styleTotals(r, own)).sort((a, b) => b[1][0] - a[1][0]).slice(0, 5).map(([t, [p, w]]) => { const st = styleById(+t);
+    return `<div class="pk-row pk-srow"><span class="lk-map"><i class="pk-dot" style="background:${styleColor(st)}"></i><span class="lk-nm">${esc(st.name)}</span></span>
+        <span class="lk-dr">${w ? `${w} WR${w > 1 ? "s" : ""}` : ""}</span><span class="lk-tm">${fmt(p)} <small class="pk-u">points</small></span></div>`; }).join("")}</div>`; };
+function fillStyles(r) { const box = $("playerBody").querySelector(".pk-strows"); if (!box) return;
+  const go = () => { if (box.isConnected) ttOf.get(r) ? box.outerHTML = stRows(r) : box.closest(".lk-card").remove(); };
+  if (topTimes(r, go) !== undefined) { if (!ttOf.get(r)) go(); } }
 function fillLatest(r, then) {
   const card = $("playerBody").querySelector(".l1k"); if (!card) return then();
   const go = () => { if (!card.isConnected) return; const own = ttOf.get(r);
@@ -4681,7 +4684,9 @@ const wireBack = () => { const b = $("playerBackLink"); $("shareBtn").hidden = t
   $("playerNav").querySelectorAll("[data-pj]").forEach(x => x.onclick = () => openPlayerCampaign(ctx.nav.rows[+x.dataset.pj], ctx));
   // the name opens the full profile
   const nm = $("playerBody").querySelector(".ph h2"); if (nm) { nm.classList.add("tofull"); nm.title = "Full profile"; nm.onclick = () => openPlayer(playerRow); } };
-function openPlayerCampaign(r, ctx) { openPlayer(r, true); pcCtx = ctx; playerCampaign(ctx.ci); }
+function openPlayerCampaign(r, ctx) { openPlayer(r, true);
+  if (!Array.isArray(r[R.camp])) return whenFull(() => { if (playerRow === r && !$("campview").classList.contains("hidden")) openPlayerCampaign(r, ctx); });
+  pcCtx = ctx; playerCampaign(ctx.ci); }
 
 // every map where the player has a time in the top `lim` (1 = world records)
 // the campaigns the player finished 1st, 2nd or 3rd in; a row opens that campaign's maps
@@ -4728,7 +4733,7 @@ function topTimes(r, redraw) {
     if (a) for (let mi = 0; mi < b.length * 8; mi++) if ((b[mi >> 3] >> (mi & 7)) & 1) { out.set(mi, a.slice(n, n + 3)); n += 3; }
     ttOf.set(r, a && n === a.length ? out : null); redraw(); });
 }
-const dayOf = min => min ? `<span class="when" data-tip="${esc(fullTime(min * 60))}">${new Date(min * 6e4).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"})}</span>` : dash;
+const dayOf = min => min ? `<span class="when" data-tip="${esc(fullTime(min * 60))}">${SHORT_DATE.format(min * 6e4)}</span>` : dash;
 function playerCompletion(inTop) {
   const r = playerRow, b = mapBits(r), rank = new Map((Array.isArray(r[R.top]) ? r[R.top] : []).map(([mi, p, t]) => [mi, [p, t]]));
   const again = k => () => { if (playerRow === r && $("playerBody").querySelector(`.ctog [data-in="${k}"].on`)) { const y = scrollY; playerCompletion(k); scrollTo({top: y}); } };
@@ -4800,11 +4805,12 @@ function playerList(lim) {
 // the player's results on every map of one campaign, and their rank in that campaign
 async function playerCampaign(ci) {
   const r = playerRow, c = M.campaigns[ci];
+  if (!Array.isArray(r[R.camp])) return whenFull(() => { if (playerRow === r && !$("campview").classList.contains("hidden")) playerCampaign(ci); });
   $("playerBody").innerHTML = `${backBtn}${playerHead(r)}<h3 class="sub-h">${esc(c.name)}</h3>${SK_TABLE}`;
   wireBack();
   let d;
   try { d = await loadCamp(ci); } catch (e) {
-    if (playerRow === r) $("playerBody").querySelector(".muted:last-child").textContent = "Could not load this campaign."; return; }
+    if (playerRow === r) $("playerBody").querySelector(".wrap").outerHTML = `<div class="muted">Could not load this campaign.</div>`; return; }
   if (playerRow !== r) return;
   // campaign points and rank from the player's row (all their top 1000 times), maps in the top 1000 from the map bitset;
   // the per-map ranks below come from the campaign's top 100 lists
@@ -4923,7 +4929,8 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const wasOpen = !$("campview").classList.contains("hidden") && $("campview").dataset.kind === "camp";
   showPage("camp");
   const back = SOLO ? "" : `<button type="button" class="backlink">${backHtml()}</button>`;     // Learn / Training: the campaign page is the page
-  if (!wasOpen) body0.innerHTML = `${back}<h2>${campTitle(c)}</h2>${SK_PAGE}`;
+  if (!wasOpen) body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="waitrest">${SK_PAGE}</div>`;
+  if (!FULL && MS.country.state.set.size) return later(() => openCampaign(ci, k, mapIdx, push));      // the country's list needs whole rows
   let d;
   try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="muted">Could not load this campaign.</div>`; const bl = body0.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; return; }
   if (seq !== campSeq) return;
@@ -5075,11 +5082,12 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
 
 // a WR's date: hovering shows the full date and time in the visitor's own time zone.
 // kind 1 = not known yet ("≤ date", on or before), kind 3 = when the site saw it ("≈ date"), others exact
-const fullTime = t => new Date(t * 1000).toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric",
-  hour: "2-digit", minute: "2-digit", timeZoneName: "short"});
+const FULL_DATE = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short"}),
+  SHORT_DATE = new Intl.DateTimeFormat("en-GB", {day: "numeric", month: "short", year: "numeric"});
+const fullTime = t => FULL_DATE.format(t * 1000);
 const wrWhen = (t, kind) => {
   if (t == null) return dash;
-  const txt = timeAgo(t), day = new Date(t * 1000).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+  const txt = timeAgo(t), day = SHORT_DATE.format(t * 1000);
   if (kind === 1) return `<span class="when" data-tip="Driven before|${day}">≤ ${txt}</span>`;
   if (kind === 3) return `<span class="when" data-tip="Seen|${esc(fullTime(t))}">≈ ${txt}</span>`;
   return `<span class="when" data-tip="${esc(fullTime(t))}">${txt}</span>`; };
@@ -5201,18 +5209,22 @@ function renderMaps() {
     return (typeof x === "string" ? x.localeCompare(y) : x - y) * mapSort.dir || M.maps.indexOf(a) - M.maps.indexOf(b); });
   const th = ([k, lab, cls]) => { const on = mapSort ? mapSort.k === k : k === "map";
     return `<th data-k="${k}" class="${cls} sortable ${on ? "sorted" + ((mapSort?.dir ?? 1) > 0 ? " asc" : "") : ""}">${lab}</th>`; };
-  $("mapTable").innerHTML = `${MAPGRID}<thead><tr>${MCOLS.map(th).join("")}<th class="styles-th">Styles</th><th class="more-th"></th></tr></thead>
-    <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}"><td>${name(m)}</td>
+  const row = m => `<tr class="click" data-mi="${M.maps.indexOf(m)}"><td>${name(m)}</td>
       ${cells(m)}<td class="num muted">${fmtTime(m.at)}</td>
       <td class="styles-td"><span class="sty-wrap">${stylesCell(m.tags || [])}</span></td>
-      ${moreTd(m)}</tr>`).join("") || `<tr><td class="muted" colspan="7">No maps match</td></tr>`}</tbody>`;
+      ${moreTd(m)}</tr>`;
+  $("mapTable").innerHTML = `${MAPGRID}<thead><tr>${MCOLS.map(th).join("")}<th class="styles-th">Styles</th><th class="more-th"></th></tr></thead>
+    <tbody>${maps.slice(0, 60).map(row).join("") || `<tr><td class="muted" colspan="7">No maps match</td></tr>`}</tbody>`;
+  // the rows below the first screen follow in pieces, so a long list doesn't hold the page up
+  const tb = $("mapTable").tBodies[0], rest = at => { if (tb.isConnected && at < maps.length) setTimeout(() => { if (!tb.isConnected) return; tb.insertAdjacentHTML("beforeend", maps.slice(at, at + 150).map(row).join("")); rest(at + 150); }, 30); };
+  rest(60);
   $("mapTable").querySelectorAll("th.sortable").forEach(h => h.onclick = () => {
     const k = h.dataset.k, first = MCOLS.find(c => c[0] === k)[3], cur = mapSort ?? {k: "map", dir: 1};
     mapSort = cur.k === k ? {k, dir: -cur.dir} : {k, dir: first};
     renderMaps(); });
-  $("mapTable").querySelectorAll("tbody tr[data-mi]").forEach(tr => tr.onclick = e => {
-    if (e.target.closest("a")) return;                       // the TMX link opens TMX
-    const mi = +tr.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); });
+  tb.onclick = e => {
+    const tr = e.target.closest("tr[data-mi]"); if (!tr || e.target.closest("a, .more-td")) return;      // links and the ⋯ menu do their own thing
+    const mi = +tr.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); };
 }
 
 // Countries tab: click a column heading to sort by it (again to reverse). Regions are Nadeo's own continent zones.
@@ -5305,6 +5317,7 @@ function renderCountries() {
 
 // Stats tab: lists of the world top 10,000 (or the country filter); each card shows its top 25, "View all" opens the top 100
 let STATS = [];
+const STAT_IDS = ["wr", "t10", "completion", "consistent", "single", "versatile", "oldmaps", "careers", "longmaps"];
 // Timeline tab: the game's history on one scrolling line. Events (hand-written, each with its source) above the axis,
 // the official campaigns as bars below it; hovering shows what it is, a click opens the details under the line.
 // kinds: game, car, physics, feature, esports, community, incident, staff; m: 1 = only the month is known
@@ -5752,7 +5765,7 @@ function renderStats() {
   const top = (k, f = r => r[R[k]]) => rows.filter(r => f(r) > 0).sort((a, b) => f(b) - f(a)).slice(0, N);
   const nCamp = r => r[R.camp].filter(x => x > 0).length;
   const consNeed = Math.ceil(M.campaigns.length * .75);   // Most consistent: campaigns a player must have played
-  const tot = rows.map(styleTotals);
+  const posOk = posReady(rows), tot = posOk ? rows.map(r => styleTotals(r)) : [];
   // the players with the most of something: get(r) -> their data, key(data) -> what to sort by (the first one is the shown number)
   const ranked = (get, key) => rows.map(r => { const d = r[R.t10] ? get(r) : null; return {r, k: d ? key(d) : [0]}; }).filter(x => x.k[0] > 0).sort((a, b) => b.k[0] - a.k[0] || (b.k[1] || 0) - (a.k[1] || 0)).slice(0, N);
   // id, title, subtitle, value column name, items [{r, v (shown value), x (extra text after the name), c (one more column, only on the opened page; its heading is ccol)}]; colQ: the card's tip (info) beside the value column's heading too
@@ -5791,7 +5804,7 @@ function renderStats() {
     .sort((a, b) => styleRank(a[0]) - styleRank(b[0]) || a[1] - b[1]).map(([st]) => st).map(st => {
     const ps = [];
     let wl = null, lw = 0;
-    if (!groupsReady()) return `<div class="sl-tile"><div class="sl-head"><span class="sl-dot" style="background:${styleColor(st)}"></span><span class="sl-name">${esc(st.name)}</span><span class="muted">${st.maps} maps</span></div>
+    if (!posOk) return `<div class="sl-tile"><div class="sl-head"><span class="sl-dot" style="background:${styleColor(st)}"></span><span class="sl-name">${esc(st.name)}</span><span class="muted">${st.maps} maps</span></div>
       <ol>${[0, 1, 2].map(i => `<li class="sk-li"><span class="sk-flag"></span>${skBar(["50%", "40%", "56%"][i])}${skBar("54px")}</li>`).join("")}</ol></div>`;
     rows.forEach((r, k) => { const v = tot[k][st.id]; if (!v) return; if (v[0] > 0) ps.push([r, v[0]]); if (v[1] > lw) { lw = v[1]; wl = r; } });
     ps.sort((a, b) => b[1] - a[1]);
@@ -6039,6 +6052,9 @@ function spRender(st) {
   if (o.wait) ensurePos([...MS.country.state.set]).then(() => { if ($("spTop") === box && box.isConnected) { const x = spData(st, spSel); if (!x.wait) spRender(st); } });
 }
 function openStat(id, push = true) {
+  if (!FULL) { fromStat = null; showPage("camp"); $("campview").dataset.kind = "stat"; $("campBody").innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div class="waitrest">${SK_PAGE}</div>`;
+    $("campBody").querySelector(".backlink").onclick = goBackToTab; return later(() => openStat(id, push)); }
+  if (STALE.delete("stats")) renderStats();
   const st = STATS.find(x => x.id === id); if (!st) return showTab("stats");
   fromStat = null; showPage("camp"); $("campview").dataset.kind = "stat";
   const hash = `#stat=${id}`;
