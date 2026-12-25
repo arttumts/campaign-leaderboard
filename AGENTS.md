@@ -101,7 +101,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   shares with the Calculator, `findRow` a player's row by id, `playerRanks` their ranks (`.t` = the times below the top 1,000).
 - **Most points to gain** (profile; `gainCard`, `fillGain`, `points_to_gain` in fetch.py, `data/gn/`): per player the 20 maps with the most points for a small
   improvement (at most 15 % of their gap to the WR), shown by points. Points as on the site, so ranks 1,001+ gain 1,000 by reaching the top 1000.
-- **Share as an image** (profile; `shareProfile`, `profileCanvas`): draws a 1200×630 picture in the browser; campaign bars in the season colours, art from the best campaign.
+- **A player's own top 1000 times** (`data/tt/`, `topTimes`, `own` in fetch.py): rank, time and when driven, `meta.tt` players a file, the players below the world list
+  in `f<n>.json`. Used by the profile's **Latest TOP 1000s** (`fillLatest`; only dated times) and the completion page (its **Driven** column, and the exact ranks and times).
+- **Share as an image** (profile, the Share button in the row above the card, the owner's choice; `shareProfile`, `profileCanvas`): draws a 1200×630 picture in the browser; campaign bars in the season colours, art from the best campaign.
 - **Ranking history and Activity** (profile; `histCards`, `fillHist`, `drawHist`, `drawCal`; `update_history`, `build_history`, `Activity` in fetch.py, `data/hs/`):
   saved from 1.1.2027 on (`HISTORY_START`, the owner's choice: no earlier years), and the cards appear by themselves with the first data (`meta.hist`).
   `state/history.npz` = the top 12,000 of each day, kept daily for 90 days, then weekly. `state/activity.json.gz` = maps with a new top 1000 time per day,

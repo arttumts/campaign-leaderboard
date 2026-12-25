@@ -1260,6 +1260,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     new10 = []           # top 10 times driven in the last MONTH days: (account, rank, unix time)
     latest10 = []        # newest dated top 10 times, LATEST10 per campaign: [map, pos, time, ts, name, country]
     more_ids = []
+    own = {}             # account -> its top 1000 times in map order, flat: rank, time ms, unix minutes when driven (0 = not known), rank, …
     for ci in range(n_camp):
         mis = [mi for mi, m in enumerate(maps_out) if m["c"] == ci]
         e, l10, far = [], [], []
@@ -1283,6 +1284,9 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             e.append([] if me is None else
                      [entry(i, p, t) for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1])])
             if me is not None:
+                days = [x[3] // 60 if len(x) > 3 else 0 for x in e[-1] if x[0] <= 100] + rows
+                for (i, p, t), d in zip(sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1]), days):
+                    own.setdefault(i, []).extend((p, t, d))
                 for i, p, t in zip(me[0].tolist(), me[1].tolist(), me[2].tolist()):
                     r = rd.get(account_ids[i]) if p <= 10 else None
                     if r and r[0] == t:
@@ -1393,6 +1397,19 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         i = acc_ix.get(x) if isinstance(x, str) else x
         aid = account_ids[i] if i is not None else x
         return [names.get(aid) or aid[:8], zone_info[i][1] if i is not None else "", aid.replace("-", "")[:10]]
+    # every player's own top 1000 times (see own), for the profile's Latest top 1000s and the completion page: TT_ROWS players a file in
+    # the order of top.json, the players below it in f<n>.json by short id (n = its first 6 bits, 64 files)
+    (out / "tt").mkdir(parents=True, exist_ok=True)
+    for old in (out / "tt").glob("*.json"):
+        old.unlink()
+    tt_rows, below = TT_ROWS if out == OUT else 500, {}
+    for k in range(0, len(shown_ix), tt_rows):
+        save_json(out / "tt" / f"{k // tt_rows}.json", [own.get(int(i), []) for i in shown_ix[k:k + tt_rows]])
+    for i in order[TOP_ROWS:].tolist():
+        aid = account_ids[i].replace("-", "")
+        below.setdefault(int(aid[:3], 16) >> 6, {})[aid[:10]] = own.get(i, [])
+    for k, v in below.items():
+        save_json(out / "tt" / f"f{k}.json", v)
     # the maps where a small improvement gives the most points, in files like ph/; and the history (from 2027). Seasonal only
     first_day = None
     if out == OUT:
@@ -1493,6 +1510,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "latest10": sorted(latest10, key=lambda x: -x[3]),
         "week": recap(7, now, wrhist, map_uids, new10, maps_delta, world_rank, week_who),
         "month": recap(MONTH, now, wrhist, map_uids, new10, month_delta(now, stats["maps"], account_ids, hist), world_rank, week_who) if out == OUT else None,
+        "tt": tt_rows,            # players per file in tt/
         "hist": first_day,        # the first day of hs/ (days since 1970), None before there is any
         # different players with at least one top 10 / top 100 time, and their countries (top.json alone misses a few)
         "holders": {k: [int((stats[k] > 0).sum()), len({zone_info[int(i)][1] for i in np.nonzero(stats[k] > 0)[0]} - {"", None})]
@@ -1517,6 +1535,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
 
 LATEST10 = 25
 TIER_LIMITS = (250, 500, 750)   # extra per-campaign tiers for the profile page (top 10/50/100 come from the row itself)
+TT_ROWS = 50                    # players per file of their own top 1000 times (tt/)
 PH_ROWS = 200                   # players per profile-extras file        # newest top 10 times kept per campaign for the Maps tab's "Latest top 10s"
 
 

@@ -41,6 +41,8 @@ def one_set(root, main):
         names += [f"{root}camp/{i}.json", f"{root}camp/{i}m.json", f"{root}camp/{i}d.json"]
     for c in meta.get("countries", []):
         names += [f"{root}c/{c['code']}.json", f"{root}c/{c['code']}p.json"]
+    if meta.get("tt"):
+        names += [f"{root}tt/{i}.json" for i in range(-(-10000 // meta["tt"]))] + [f"{root}tt/f{i}.json" for i in range(64)]
     with cf.ThreadPoolExecutor(4) as ex:
         list(ex.map(get, names))
     n = {d: numbered(f"{root}{d}") for d in (("pd", "ph", "gn", "hs") if main else ("ph",))}
