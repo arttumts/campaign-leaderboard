@@ -123,7 +123,7 @@
   #homeBg img { position: absolute; left: 50%; top: var(--py); width: max(1400px, min(133vw, 1920px), 112vw); max-width: none; height: auto; transform: translate(calc(-1 * var(--fx)), calc(-1 * var(--fy))); opacity: 0; transition: opacity .6s; }
   #homeBg img.ok { opacity: .82; }
   #homeBg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(58% 52% at 50% 44%, rgba(10, 12, 14, .5), transparent), linear-gradient(rgba(10, 12, 14, .42), rgba(10, 12, 14, .12) 60%); }
-  body:not(:has(#home:not(.hidden))) #homeBg { display: none; }
+  body:not(:has(#home:not(.hidden))) #homeBg, .no-sk body:has(.home-sk) #homeBg { display: none; }      /* .no-sk: a link to another page, which hasn't opened yet */
   @media (max-width: 760px) { #homeBg { --py: 300px; --fx: 50.16%; --fy: 68.48%; height: calc(var(--py) + 150px); } #homeBg img { width: 768px; } } @media (max-width: 440px) { #homeBg { --py: 374px; } }
   .lhero { text-align: center; padding: 42px 0 8px; }
   .lhero-h { margin: 0 auto; font-size: clamp(36px, 6vw, 78px); line-height: 1; font-weight: 700; letter-spacing: -.045em; color: var(--strong); text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
