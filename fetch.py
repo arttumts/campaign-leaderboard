@@ -1017,7 +1017,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     group_ix, groups, map_groups = {}, [], []
     n_acc, n_camp = len(account_ids), len(campaigns)
     total = np.zeros(n_acc, np.float64)
-    camp = np.zeros((n_acc, n_camp), np.float32)
+    camp = np.zeros((n_acc, n_camp), np.float64)
     tiers = np.zeros((n_acc, n_camp, len(TIER_LIMITS)), np.int16)   # per campaign: maps in the top 250 / 500 / 750
     stats = {k: np.zeros(n_acc, np.int32) for k in ("wr", "t3", "t10", "t100", "at", "maps")}
     best = np.full(n_acc, 10 ** 6, np.int32)
@@ -1060,7 +1060,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                 pos = np.fromiter((e[1] for e in entries), np.int64, len(entries))
                 pts = np.array([map_points(p) for p in pos])
                 np.add.at(total, idx, pts)
-                np.add.at(camp[:, ci], idx, pts.astype(np.float32))
+                np.add.at(camp[:, ci], idx, pts)
                 np.add.at(stats["maps"], idx, 1)
                 for k, lim in (("wr", 1), ("t3", 3), ("t10", 10), ("t100", 100)):
                     np.add.at(stats[k], idx[pos <= lim], 1)

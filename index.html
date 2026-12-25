@@ -769,6 +769,7 @@
   .ph-left { flex: none; }
   .ph-left h2 { margin: 0 0 2px; }
   .ph-ech { width: 44px; height: 44px; vertical-align: -11px; margin-right: 12px; }
+  @media (max-width: 760px) { .phead h2, .ph h2 { overflow-wrap: anywhere; } .pcard.deep .ph-side { gap: 4px 18px; } .deep + .sc-card .mthumb { display: none; } .deep + .sc-card :is(td, th) { padding-inline: 5px; } }
   @media (max-width: 600px) { .ph-ech { width: 36px; height: 36px; vertical-align: -9px; margin-right: 10px; } }
   .ph-left .ph-side { margin: 14px 0 0; gap: 22px; }
   /* the profile card's head on one row: echelon, flag and name, the ranks, then points and completion on the right */
@@ -2038,9 +2039,10 @@ let posTop = null;
 const setPos = (r, str) => { const b = str ? Uint8Array.from(atob(str), c => c.charCodeAt(0)) : new Uint8Array(0);
   posCache.set(r, new Uint16Array(b.buffer, 0, b.length >> 1)); };
 function ensurePos(codes) {
-  const load = (url, list) => fetch(url).then(x => x.ok ? x.json() : []).catch(() => []).then(a => list.forEach((r, i) => setPos(r, a[i])));
-  const jobs = [posTop ??= load(`${DATA}top-pos.json`, TOP)];
-  codes.forEach(c => { if (countryCache[c]) jobs.push(posCountry[c] ??= load(`${DATA}c/${c}p.json`, countryCache[c])); });
+  // a file that didn't load leaves its players without positions and is asked for again the next time
+  const load = (url, list, again) => getJson(url).then(a => list.forEach((r, i) => setPos(r, a[i])), again);
+  const jobs = [posTop ??= load(`${DATA}top-pos.json`, TOP, () => { posTop = null; })];
+  codes.forEach(c => { if (countryCache[c]) jobs.push(posCountry[c] ??= load(`${DATA}c/${c}p.json`, countryCache[c], () => { delete posCountry[c]; })); });
   return Promise.all(jobs);
 }
 // points, best position (and how often) and the sum / number of positions over the maps in selSet
@@ -2087,10 +2089,10 @@ const deep10 = () => compDepth === "10k" && M.deep > M.depth;
 const m10Cache = new WeakMap(), m10Country = {};
 let m10Top = null;
 function ensureM10(codes) {
-  const load = (url, list) => fetch(url).then(x => x.ok ? x.json() : []).catch(() => []).then(a => list.forEach((r, i) =>
-    m10Cache.set(r, a[i] ? Uint8Array.from(atob(a[i]), c => c.charCodeAt(0)) : null)));
-  const jobs = [m10Top ??= load(`${DATA}top-mm10.json`, TOP)];
-  codes.forEach(c => { if (countryCache[c]) jobs.push(m10Country[c] ??= load(`${DATA}c/${c}m10.json`, countryCache[c])); });
+  const load = (url, list, again) => getJson(url).then(a => list.forEach((r, i) =>
+    m10Cache.set(r, a[i] ? Uint8Array.from(atob(a[i]), c => c.charCodeAt(0)) : null)), again);
+  const jobs = [m10Top ??= load(`${DATA}top-mm10.json`, TOP, () => { m10Top = null; })];
+  codes.forEach(c => { if (countryCache[c]) jobs.push(m10Country[c] ??= load(`${DATA}c/${c}m10.json`, countryCache[c], () => { delete m10Country[c]; })); });
   return Promise.all(jobs);
 }
 // maps in the top 10,000 (all maps, or those in sel); without the bits, the top-1,000 count
@@ -2953,7 +2955,7 @@ function showTab(tab) {
   $("campview").classList.add("hidden");
   if (front && tab === "ranking") { const jump = rankJump; rankJump = false;
     requestAnimationFrame(() => { alignRank(); $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
-  if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats());   // style masters need the style points
+  if (tab === "stats" && !groupsReady()) ensureGroups().then(() => renderStats(), () => {});   // style masters need the style points
   if (tab === "timeline") whenReady(renderTimeline);
   if (tab === "calculator") whenReady(renderCalc);
   if (tab === "compare") whenReady(renderCompare);
@@ -3040,7 +3042,7 @@ function deepRows(q) {
 async function deepPlayer(id) {
   if (SET || !/^[0-9a-f]{10}$/.test(id)) return null;
   const n = parseInt(id.slice(0, 3), 16) >> 2;
-  return (await (dpCache[n] ??= getJson(`data/dp/${n}.json`).catch(() => ({}))))[id] || null;
+  return (await (dpCache[n] ??= getJson(`data/dp/${n}.json`).catch(() => { delete dpCache[n]; return {}; })))[id] || null;
 }
 const deepRow = (id, [name, code, rest]) => { const r = []; r[R.rank] = 0; r[R.name] = name; r[R.code] = code; r[R.id] = id; r[R.idr] = rest; r[R.camp] = []; r[R.top] = []; return r; };
 function openDeep(id, deep, push) {
@@ -3102,9 +3104,12 @@ const listHash = () => { const st = MS.country.state, codes = [...st.set], parts
   if (codes.length && st.mode === "include" && lastTab !== "home") parts.push(`country=${codes.join(",")}`);
   return parts.length ? "#" + parts.join("&") : location.pathname + location.search; };
 
+let ctryTok = 0;
 async function loadCountry() {
-  const st = MS.country.state, codes = [...st.set];
-  if (!campHash() && !location.hash.startsWith("#player=") && !location.hash.startsWith("#stat=") && location.hash !== "#upcoming") try { history.replaceState(null, "", listHash()); } catch (e) {}
+  const st = MS.country.state, codes = [...st.set], tok = ++ctryTok;
+  if (!campHash() && !location.hash.startsWith("#player=") && !location.hash.startsWith("#stat=") && location.hash !== "#upcoming") try {
+    // a country picked while the ranking is still below the bar on the front page: the address keeps it too
+    history.replaceState(null, "", !SET && lastTab === "home" && codes.length && st.mode === "include" ? `#ranking&country=${codes.join(",")}` : listHash()); } catch (e) {}
   if (!codes.length) rows = TOP;
   else if (st.mode === "exclude") rows = TOP.filter(r => !st.set.has(r[R.code]));
   else {
@@ -3112,7 +3117,9 @@ async function loadCountry() {
     const tb = $("rankTable").tBodies[0], n = $("rankTable").tHead?.rows[0]?.cells.length;
     if (tb && n && codes.some(c => !countryCache[c]))
       tb.innerHTML = skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], ...Array.from({length: n - 2}, () => [skBar("44px"), "num"])]);
-    await Promise.all(codes.map(async c => { countryCache[c] ??= await fetch(`${DATA}c/${c}.json`).then(r => r.json()); }));
+    try { await Promise.all(codes.map(async c => { countryCache[c] ??= await getJson(`${DATA}c/${c}.json`); })); }
+    catch (e) { if (tok === ctryTok) rankFail(); return; }
+    if (tok !== ctryTok) return;                 // another country was picked meanwhile
     rows = codes.length === 1 ? countryCache[codes[0]] : codes.flatMap(c => countryCache[c]).sort((a, b) => a[R.rank] - b[R.rank]);
   }
   shown = 100;
@@ -3268,8 +3275,7 @@ let grpLoad = null;
 const groupsReady = () => !TOP?.length || Array.isArray(TOP[0][R.grp]);
 function ensureGroups() {
   if (groupsReady()) return Promise.resolve();
-  return grpLoad ??= fetch(`${DATA}top-grp.json`).then(x => x.ok ? x.json() : []).catch(() => [])
-    .then(g => { TOP.forEach((r, i) => { r[R.grp] = g[i] || []; }); });
+  return grpLoad ??= getJson(`${DATA}top-grp.json`).then(g => { TOP.forEach((r, i) => { r[R.grp] = g[i] || []; }); }, e => { grpLoad = null; throw e; });
 }
 const styleTotals = r => {      // style id -> [points, WRs]; a map with several tags counts for each of its styles
   const out = {};
@@ -3640,6 +3646,7 @@ const cols = [
   ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["completion", "Completion", "num comp-th"],
 ];
 
+const rankFail = () => { $("rankTable").innerHTML = `<tbody><tr><td class="muted">Could not load the players. Try again.</td></tr></tbody>`; $("more").classList.add("hidden"); };
 let setNone = false;          // Discovery / Training: every campaign toggle off
 function renderRanking() {
   syncResets();
@@ -3651,14 +3658,14 @@ function renderRanking() {
   const ts = MS.track?.state, trackOn = !!ts?.set.size;
   const campSum = r => { let t = 0; cs.set.forEach(i => t += r[R.camp][i]); return cs.mode === "include" ? t : r[R.total] - t; };
   if (styleOn && !groupsReady()) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
-    ensureGroups().then(renderRanking); return; }
+    ensureGroups().then(renderRanking, rankFail); return; }
   // campaign + style together, or a track filter: points are added up map by map from the positions
   const both = campOn && styleOn || trackOn, posCodes = inCountries ? [...ctry.set] : [];
   if (both && rows.some(r => !posCache.has(r))) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
-    ensurePos(posCodes).then(() => { if (rows.every(r => posCache.has(r))) renderRanking(); }); return; }
+    const rs = rows; ensurePos(posCodes).then(() => { if (rows !== rs) return; rows.every(r => posCache.has(r)) ? renderRanking() : rankFail(); }); return; }
   const d10 = deep10();
   if (d10 && rows.some(r => !m10Cache.has(r))) { $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
-    ensureM10(posCodes).then(() => { if (rows.every(r => m10Cache.has(r))) renderRanking(); }); return; }
+    const rs = rows; ensureM10(posCodes).then(() => { if (rows !== rs) return; rows.every(r => m10Cache.has(r)) ? renderRanking() : rankFail(); }); return; }
   const styleSum = r => { let p = 0, w = 0; for (const [g, pts, wr] of grpOf(r)) if (gsel[g]) { p += pts; w += wr; } return [p, w]; };
   // maps that count for completion under the current campaign and style filters
   let sel = null;
@@ -3760,7 +3767,7 @@ function renderRanking() {
         <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
         ${single ? `<td class="num">${x.t25 || dash}</td>` : `<td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, avgNeed, avgUnit)}</td>`}
         <td class="num"><span class="compcell">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(d10 ? M.deep : M.depth)}`, meterAnim === "zero" ? 0 : null, selN, compMode === "count")}${
-          d10 ? "" : !sel ? weekDelta(r) : campOn && !styleOn && !trackOn ? weekDelta(r, camps) : ""}</span></td></tr>`; }).join("")}</tbody>`;
+          d10 ? "" : !sel ? weekDelta(r) : campOn && !styleOn && !trackOn ? weekDelta(r, camps) : ""}</span></td></tr>`; }).join("") || `<tr><td></td><td class="muted" colspan="9">No players match</td></tr>`}</tbody>`;
   $("more").classList.toggle("hidden", shown >= list.length);
   $("rankTable").querySelectorAll("[data-cmode]").forEach(b => b.onclick = e => { e.stopPropagation();
     compMode = b.dataset.cmode; try { localStorage.setItem("compMode", compMode); } catch (e2) {} renderRanking(); });
@@ -3773,7 +3780,7 @@ function renderRanking() {
   const nav = {rows: view.map(x => x.r), pos: view.map(x => x.pos), pts: view.map(x => x.s)};
   // only one campaign picked (no style or track filter): the player's own campaign view; other filters: the filtered view
   const oneCamp = campOn && !styleOn && !trackOn && cs.mode === "include" && cs.set.size === 1 ? [...cs.set][0] : -1;
-  $("rankTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => { const x = view[tr.dataset.i];
+  $("rankTable").querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => { const x = view[tr.dataset.i];
     if (oneCamp >= 0) { const y0 = scrollY;
       return openPlayerCampaign(x.r, {ci: oneCamp, nav, backLabel: backLabel(), back: () => { goBackToTab(); requestAnimationFrame(() => scrollTo({top: y0})); }}); }
     rankFilter ? playerPage(x.r, {...rankFilter, pts: x.s, nav}) : openPlayer(x.r, true, nav); });
@@ -4122,7 +4129,7 @@ document.addEventListener("mouseover", e => {
   thumbPop.hidden = false; });
 addEventListener("scroll", () => { thumbPop.hidden = true; }, {passive: true});
 const campCache = {};
-const loadCamp = ci => campCache[ci] ??= fetch(`${DATA}camp/${ci}.json`).then(x => { if (!x.ok) throw new Error(x.status); return x.json(); });
+const loadCamp = ci => campCache[ci] ??= getJson(`${DATA}camp/${ci}.json`).catch(e => { delete campCache[ci]; throw e; });
 // ranks 101-1000 (campaign) and the names of everyone else in the map top 1000s, loaded on "Show more"
 const moreCache = {};
 const loadMore = ci => moreCache[ci] ??= Promise.all([loadCamp(ci), fetch(`${DATA}camp/${ci}m.json`).then(x => x.ok ? x.json() : {top: [], players: {}}).catch(() => ({top: [], players: {}}))])
@@ -4508,7 +4515,7 @@ function playerMain() {
         <td class="num ${rkc(cr)}">${cr ? "#" + fmt(cr) : dash}</td>
         <td class="num">${camp[i] ? fmt(camp[i]) : dash}</td>${shownT.map(j => `<td class="num">${tierN[i][j] || dash}</td>`).join("")}
         <td class="num muted">${countMaps(r, mis)}/${mis.length}</td></tr>`; }).join("")}</tbody></table></div></div>`;
-  if (!groupsReady()) ensureGroups().then(() => { if (playerRow === r && $("playerBody").querySelector("#pcamps") && !$("playerBody").querySelector(".back")) playerMain(); });
+  if (!groupsReady()) ensureGroups().then(() => { if (playerRow === r && $("playerBody").querySelector("#pcamps") && !$("playerBody").querySelector(".back")) playerMain(); }, () => {});
   // Strongest styles and Latest top 10s: two cards side by side, like the campaign page's latest WRs / top 10s
   const stIcon = `<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="4.5" height="8" rx="1"/><rect x="9.75" y="8" width="4.5" height="13" rx="1"/><rect x="16.5" y="3" width="4.5" height="18" rx="1"/></svg>`;
   const styles = !M.styles.length ? "" : `<div class="lk-card pk-card pk-st"><h3>${stIcon}Strongest styles</h3>${!groupsReady()
@@ -4918,7 +4925,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const back = SOLO ? "" : `<button type="button" class="backlink">${backHtml()}</button>`;     // Learn / Training: the campaign page is the page
   if (!wasOpen) body0.innerHTML = `${back}<h2>${campTitle(c)}</h2>${SK_PAGE}`;
   let d;
-  try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="muted">Could not load this campaign.</div>`; return; }
+  try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="muted">Could not load this campaign.</div>`; const bl = body0.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; return; }
   if (seq !== campSeq) return;
   if (mapIdx != null) k = d.maps.indexOf(mapIdx);
   // Learn / Training: their campaign page sits at the plain address (…/learn/), a map adds #campaign=0&map=…
@@ -5198,12 +5205,12 @@ function renderMaps() {
     <tbody>${maps.map(m => `<tr class="click" data-mi="${M.maps.indexOf(m)}"><td>${name(m)}</td>
       ${cells(m)}<td class="num muted">${fmtTime(m.at)}</td>
       <td class="styles-td"><span class="sty-wrap">${stylesCell(m.tags || [])}</span></td>
-      ${moreTd(m)}</tr>`).join("")}</tbody>`;
+      ${moreTd(m)}</tr>`).join("") || `<tr><td class="muted" colspan="7">No maps match</td></tr>`}</tbody>`;
   $("mapTable").querySelectorAll("th.sortable").forEach(h => h.onclick = () => {
     const k = h.dataset.k, first = MCOLS.find(c => c[0] === k)[3], cur = mapSort ?? {k: "map", dir: 1};
     mapSort = cur.k === k ? {k, dir: -cur.dir} : {k, dir: first};
     renderMaps(); });
-  $("mapTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = e => {
+  $("mapTable").querySelectorAll("tbody tr[data-mi]").forEach(tr => tr.onclick = e => {
     if (e.target.closest("a")) return;                       // the TMX link opens TMX
     const mi = +tr.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); });
 }
@@ -5291,7 +5298,7 @@ function renderCountries() {
     renderCountries(); });
   $("countryTable").querySelectorAll(".ct-p a, .ct-c a").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation(); const id = a.getAttribute("href").slice(8), x = TOP.find(r => r[R.id] === id);
     if (x) openPlayer(x, true); else openFar(id, a.dataset.n, -1, true); });
-  $("countryTable").querySelectorAll("tbody tr").forEach(tr => tr.onclick = () => {
+  $("countryTable").querySelectorAll("tbody tr[data-c]").forEach(tr => tr.onclick = () => {
     if (campOn) { MS.style.clear(); MS.camp.set([...cs.set], cs.mode); } else if (styleOn) { MS.camp.clear(); MS.style.set([...MS.cstyle.state.set], MS.cstyle.state.mode, MS.cstyle.state.match); }
     MS.country.set([tr.dataset.c]); rankJump = true; document.querySelector('[data-tab="ranking"]').click(); loadCountry(); });
 }
