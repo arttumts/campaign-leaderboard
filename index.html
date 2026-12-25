@@ -2977,7 +2977,8 @@ function showPage(kind) {
   TABS.forEach(id => $(id).classList.add("hidden"));
   $("campview").classList.remove("hidden"); $("campview").dataset.kind = kind;
   $("campBody").hidden = kind === "player"; $("playerPage").hidden = kind !== "player";
-  document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === lastTab)); lbMenuOn();
+  // the tab it was opened from stays marked, except Compare: a player's or a campaign's page isn't part of it
+  document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === lastTab && lastTab !== "compare")); lbMenuOn();
   moveTabInd();
 }
 const goBackToTab = () => { if (fromStat) return openStat(fromStat); try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); };
