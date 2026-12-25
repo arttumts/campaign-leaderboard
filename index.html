@@ -10,6 +10,7 @@
 </script>
 <link rel="preload" href="img/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>NADEO CAMPAIGN POINTS</title>
+<meta name="description" content="All-time points leaderboard of Trackmania's official campaigns: players, countries, maps and world records, updated every hour.">
 <style>
   /* Inter (the same files as Google Fonts serves, see img/fonts/OFL.txt), from this site: no third party, no extra connections */
   @font-face { font-family: Inter; font-style: normal; font-weight: 100 900; font-display: swap; src: url(img/fonts/inter-cyrillic-ext.woff2) format("woff2"); unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F; }
@@ -45,8 +46,6 @@
   header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--hbg, transparent); pointer-events: none; transition: background .2s; }
   h1 { margin: 0 0 4px; font-size: 26px; font-weight: 600; }
   h1 a.home { color: inherit; text-decoration: none; }
-  .toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 4px; }
-  .toprow h1 { margin: 0; }
   .sets { position: relative; display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
   .sets a { position: relative; z-index: 1; padding: 6px 13px; border-radius: 7px; color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: color .25s; }
   .sets a:hover { color: var(--text); }
@@ -54,11 +53,11 @@
   /* the highlight behind the chosen set; slides to the clicked one before the page switches */
   .sets .ind { position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; border-radius: 7px; background: var(--panel2); box-shadow: inset 0 0 0 1px var(--line); }
   .sets .ind.anim { transition: transform .28s cubic-bezier(.3, .7, .2, 1), width .28s cubic-bezier(.3, .7, .2, 1); }
-  main, #infobar, #tabs { transition: opacity .2s ease; }
-  body.leaving main, body.leaving #infobar, body.leaving #tabs { opacity: 0; }
+  main, #tabs { transition: opacity .2s ease; }
+  body.leaving main, body.leaving #tabs { opacity: 0; }
   /* fill "backwards" and the class goes after the fade: an animation left holding its end state on #tabs makes Chrome treat it
      as the backdrop for the Leaderboards menu, so the menu's blur stopped working after switching to Discovery / Training */
-  body.arriving main, body.arriving #infobar, body.arriving #tabs { animation: arrive .35s ease backwards; }
+  body.arriving main, body.arriving #tabs { animation: arrive .35s ease backwards; }
   @keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
   h1 a.home:hover { opacity: .85; }
   h1 span { color: var(--accent); }
@@ -142,11 +141,6 @@
   .stat-ring h3 { margin: 0; font-size: 15.5px; font-weight: 600; color: var(--strong); }
   .stat-ring p { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
   .sub-h.st-runs-h { margin: 0 0 12px; }
-  /* filtered player page: what the ranking filter picked, then how many maps that is */
-  .pf-what { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 16px; }
-  .pf-pick { display: inline-flex; align-items: baseline; gap: 8px; padding: 6px 12px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line);
-    font-size: 14px; font-weight: 600; color: var(--strong); }
-  .pf-pick em { font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .pf-n { margin-left: 4px; font-size: 14px; color: var(--muted); }
   .card.st-list { padding: 4px 0; }
   .nw { white-space: nowrap; }
@@ -168,9 +162,6 @@
     --tc: 104, 226, 88; --tbg: #142012; border: 0;
     background: radial-gradient(120% 90% at 100% 0%, rgba(var(--tc), .22), transparent 60%), linear-gradient(180deg, var(--tbg), #141417); }
   .card.trainlink.disc { --tc: 232, 166, 93; --tbg: #211b15; }      /* Discovery: the colour of the car in the picture (Rally orange) */
-  /* Learn isn't fetched yet: a "coming soon" tag on the card and a greyed item in the Leaderboards menu */
-  .tl-soon { position: absolute; top: 16px; right: 16px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: .02em;
-    color: var(--strong); background: rgba(20, 20, 23, .55); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
   #tabs .settab.soon { cursor: default; color: var(--idle); gap: 10px; } #tabs .settab.soon:hover { background: none; color: var(--idle); }
   #tabs .settab.soon em { margin-left: auto; font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--ink), .06); color: var(--muted); }
   .card.trainlink.tr-learn { --tc: 96, 214, 120; --tbg: #13201a; }      /* Learn picture: green */
@@ -429,7 +420,6 @@
   h1 .beta { display: inline-block; margin-left: 8px; padding: 3px 8px; vertical-align: 6px; border-radius: 6px; font-style: normal;
              font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #e6cf8c; background: rgba(230, 207, 140, .1);
              border: 1px solid rgba(230, 207, 140, .35); cursor: help; }
-  .sub { color: var(--muted); font-size: 13px; }
   .banner[hidden] { display: none; }
   .banner { position: relative; overflow: hidden; margin: 18px 0; cursor: pointer; min-height: 132px; border-radius: 14px;
             background: linear-gradient(180deg, var(--b-top, #e85c17), var(--b-bot, #df4f13)); transition: background .45s; }
@@ -460,14 +450,8 @@
   .fact .fb .flag { width: 26px; height: 19px; vertical-align: 1px; }
   .fact .fs { color: var(--muted); font-size: 14px; }
   .fact .fs b { color: var(--text); font-weight: 600; }
-  .fact-dots { display: flex; gap: 6px; }
-  .fact-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: var(--field-line); cursor: pointer; transition: background .3s, width .3s; }
-  .fact-dots button.on { width: 22px; border-radius: 4px; background: linear-gradient(90deg, #9ee6cf, #8cc9e3); }
   @media (max-width: 600px) { .banner-img { opacity: .45; } .fact .fb { font-size: 26px; } }
   @media (prefers-reduced-motion: reduce) { .fact { transition: none; } }
-  .infobox { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; font-size: 12.5px;
-             background: var(--panel); border: 0; color: var(--muted); }
-  .infobox svg { color: var(--accent); flex: none; }
   main { max-width: 1320px; margin: 0 auto; padding: 16px 24px 48px;
     min-height: calc(100vh - var(--hdrH, 120px) - var(--ftH, 110px)); }     /* short pages: the footer still sits at the bottom of the window */
   header nav { margin: 14px 0 0; }
@@ -480,19 +464,12 @@
     #ranking .wrap { overflow: visible; }
     #rankTable th { top: calc(var(--hdrH, 0px) + var(--toolsH, 0px)); z-index: 10; }
   }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 18px 0; }
-  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
-  .kpi { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .kpi b { font-size: 22px; font-variant-numeric: tabular-nums; }
-  .kpi small { color: var(--muted); }
-  .kpi small .flag { width: 16px; height: 12px; margin: 0 5px 0 2px; vertical-align: -1px; }
   nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   nav button { background: none; border: 0; color: var(--idle); padding: 10px 14px; font: inherit; cursor: pointer;
                border-bottom: 2px solid transparent; margin-bottom: -1px; }
   nav button:hover { color: var(--text); }
   nav button.on { color: var(--strong); border-color: var(--strong); }
   .ms-count { margin-left: auto; padding-left: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-  #tabs .tabsep { width: 1px; align-self: center; height: 18px; margin: 0 6px; background: var(--line); }
   .tools { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
   input, select { background: var(--panel2); border: 1px solid transparent; color: var(--text);
                   padding: 8px 10px; border-radius: 8px; font: inherit; }
@@ -553,7 +530,6 @@
   .pn-rk:is(.r1, .r2, .r3) :is(a, span) { color: inherit; }   /* top 3 names in their medal colour, like the points */
   .pts { color: var(--accent); font-weight: 600; }
   .pts-plain { font-weight: 600; }
-  .sub-rank { color: var(--muted); font-size: 12px; font-weight: 400; }
   .flag { width: 20px; height: 15px; border-radius: 2px; vertical-align: -2px; margin-right: 10px; box-shadow: 0 0 0 1px rgba(var(--ink), .08); }
   .ph h2 .flag, .ph-left h2 .flag { width: 32px; height: 24px; border-radius: 3px; vertical-align: -1.5px; margin-right: 12px; }
   /* no country set in game: an empty flag in trackmania.io's "world" green */
@@ -657,19 +633,9 @@
   .tl-camp.on { background: rgb(var(--c)); box-shadow: 0 0 0 2px rgba(255, 255, 255, .85); }
   .tl-camp.fut { background: repeating-linear-gradient(90deg, rgba(var(--c), .55) 0 6px, transparent 6px 10px); cursor: default; }
   .tl-camp.fut:hover { background: rgba(var(--c), .55); }
-  .tl-card { position: relative; margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 20px 22px; border-left: 3px solid rgb(var(--c)); }
-  .tl-x { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--muted);
-    font-size: 22px; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
-  .tl-x:hover, .tl-x:focus-visible { background: var(--panel2); color: var(--strong); outline: none; }
-  .tl-kick { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-  .tl-kick i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 8px rgba(var(--c), .7); }
-  .tl-card h3 { margin: 6px 0 8px; font-size: 22px; color: var(--strong); letter-spacing: -.02em; }
-  .tl-card p { margin: 0 0 14px; max-width: 72ch; line-height: 1.55; }
-  .tl-card .mi-links { margin-top: 0; }
   .mi-sr { color: inherit; text-decoration: none; }
   .mi-sr b .muted { font-weight: 500; }
   .mi-sr:hover b, .mi-sr:focus-visible b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  .tl-card .mi-links + .mi-links { margin-top: 10px; }
   .tl-list { position: relative; margin-top: 14px; background: var(--panel); border-radius: 14px; padding: 0 0 10px; max-height: 62vh; overflow-y: auto; overscroll-behavior: contain;
     scrollbar-width: thin; scrollbar-color: var(--field-line) transparent; }
   .tl-list h4 { position: sticky; top: 0; z-index: 1; background: var(--panel); margin: 0; padding: 16px 22px 6px; font-size: 13px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
@@ -791,10 +757,7 @@
   .mi-btn:is(.ph-tmio, .ph-btn) { padding: 0; width: 32px; height: 32px; justify-content: center; margin-top: 2px; } .ph-btns { display: inline-flex; gap: 8px; }
   .ph-btn { color: var(--muted); } .ph-btn svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 900px) { .pcard .ph-left .ph-side { margin: 4px 0 0; flex-basis: 100%; } }
-  .phead .badges { flex-direction: column; align-items: flex-end; margin: 4px 0 0; }
-  .brow { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-  @media (max-width: 900px) { .phead { flex-direction: column; } .phead .badges { align-items: flex-start; } .brow { justify-content: flex-start; } }
-  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 6px; }
+  @media (max-width: 900px) { .phead { flex-direction: column; } }
   /* the profile card: name, ranks and points, then the achievements strip along its bottom */
   .pcard { --f1: 163, 173, 186; --f2: var(--f1); border: 1px solid transparent;      /* edge: the flag's colours, fading out like the other cards' */
     background: radial-gradient(420px 220px at 0 0, rgba(var(--f1), .13), transparent) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box,
@@ -811,22 +774,11 @@
   .tro-img { width: 34px; height: 34px; display: block; object-fit: contain; }
   .tro-n { position: absolute; right: -3px; bottom: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center;
     background: var(--panel2); box-shadow: 0 0 0 2px var(--panel); color: var(--strong); font-style: normal; font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .badge { display: flex; align-items: center; gap: 9px; background: var(--panel2); border: 0; border-radius: 10px; padding: 7px 14px 7px 9px;
-           color: var(--text); font: inherit; text-align: left; }
-  .badge.stat-link { cursor: pointer; position: static; }
-  .badge.stat-link:hover { background: var(--hover); box-shadow: inset 0 0 0 1px rgba(143, 220, 198, .3); }
-  .badge .bi { width: 30px; height: 30px; flex: none; display: grid; place-items: center; }
-  .badge .bi svg { width: 28px; height: 28px; display: block; }
-  .badge b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin: 14px 0; }
   .stats div { background: var(--panel2); border-radius: 8px; padding: 8px 10px; }
   .stats b { display: block; font-size: 18px; }
   .stats small { color: var(--muted); font-size: 12px; }
   .camps { }
-  .camprow.click { cursor: pointer; border-radius: 6px; }
-  .camprow .crk { color: var(--muted); }
-  .camprow .crk.r1 { color: var(--gold); text-shadow: 0 0 9px color-mix(in srgb, var(--gold) 45%, transparent); } .camprow .crk.r2 { color: var(--silver); text-shadow: 0 0 9px color-mix(in srgb, var(--silver) 45%, transparent); } .camprow .crk.r3 { color: var(--bronze); text-shadow: 0 0 9px color-mix(in srgb, var(--bronze) 45%, transparent); }
-  .camprow.click:hover { background: var(--panel2); }
   .stats .stat-link { position: relative; display: block; text-align: left; background: var(--panel2); border: 0; border-radius: 8px;
                       padding: 8px 10px; color: inherit; font: inherit; cursor: pointer; transition: background .15s, box-shadow .15s; }
   .stats .stat-link b { display: block; font-size: 18px; }
@@ -901,11 +853,7 @@
   .mthumb { display: inline-block; width: 54px; height: 32px; margin: -6px 12px -6px 0; vertical-align: middle; object-fit: cover;
             border-radius: 5px; background: var(--panel2); }
   .cthumb { object-position: center bottom; }
-  /* placeholder campaign picture: a gradient in the season's colour */
-  .cgrad { --sc: 120, 120, 120; background: linear-gradient(135deg, rgb(var(--sc)) 0%, rgba(var(--sc), .55) 45%, rgba(var(--sc), .12) 100%); }
-  .cgrad.season-fall { --sc: 232, 92, 23; } .cgrad.season-winter { --sc: 78, 128, 206; }
-  .cgrad.season-spring { --sc: 196, 92, 116; } .cgrad.season-summer { --sc: 191, 208, 60; }
-  .thumbgap { display: inline-block; width: 66px; }   /* campaign names start where the map names do (after their thumbnails) */   /* season artwork: the car is at its right edge */
+  /* placeholder campaign picture: a gradient in the season's colour */   /* campaign names start where the map names do (after their thumbnails) */   /* season artwork: the car is at its right edge */
   .ytb.star { position: relative; }
   .ytb.star::after { content: "*"; position: absolute; top: -5px; right: -7px; font-size: 13px; font-weight: 700; color: var(--muted); }
   .mapmenu small { margin-left: auto; padding-left: 12px; font-size: 12px; }
@@ -979,10 +927,8 @@
   .sl-who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sl-pts { font-variant-numeric: tabular-nums; font-weight: 600; }
   .sl-wr { margin-left: 6px; font-size: 11px; color: var(--accent); background: rgba(143, 220, 198, .1); padding: 1px 6px; border-radius: 5px; }
-  .sl-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .maptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
   #setCard .set-card { margin: 14px 0 18px; }
-  #setCard .sc-h { margin: 0 0 14px; font-size: 26px; }
   /* the card keeps one height whichever cars are on: the three numbers share a row, so the body never outgrows the picture */
   #setCard .set-card .mi-stats { grid-template-columns: repeat(3, minmax(0, max-content)); column-gap: 44px; }
   #setCard .sc-tabs { display: grid; grid-template-columns: 112px repeat(var(--n), minmax(0, 1fr)); gap: 3px; margin: 0 0 6px; }
@@ -1011,13 +957,8 @@
   .maptabs button { background: var(--panel2); border: 0; color: var(--muted); font: inherit; font-size: 12.5px; padding: 5px 9px; border-radius: 6px;
                     cursor: pointer; font-variant-numeric: tabular-nums; }
   .maptabs button:hover { color: var(--text); background: var(--hover); }
-  /* campaign page: two columns on wide screens (latest lists | campaign top 100, map top 100 | WR history) */
-  .cgrid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0 40px; align-items: start; }
-  .cgrid.narrow-left { grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); }
-  @media (max-width: 1050px) { .cgrid, .cgrid.narrow-left { grid-template-columns: minmax(0, 1fr); } }
   .latest { table-layout: fixed; }
-  .latest td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .latest .c-day { width: 126px; } .latest .c-rk { width: 58px; } .latest .c-tm { width: 92px; } .latest .c-df { width: 96px; }
+  .latest td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .latest .c-rk { width: 58px; } .latest .c-tm { width: 92px; } .latest .c-df { width: 96px; }
   .morebtn { display: block; margin: 14px auto 0; padding: 9px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2);
     color: var(--text); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: border-color .15s, color .15s; }
   .morebtn:hover:not(:disabled) { border-color: rgba(var(--ink), .3); color: var(--strong); }
@@ -1028,7 +969,6 @@
   .ptable tr.medrow .t { color: rgb(var(--mt)); }
   .medimg { width: 26px; height: 26px; vertical-align: -8px; margin: 0 7px 0 -3px; }
   .ctop { table-layout: fixed; } .ctop .c-n { width: 52px; } .ctop .c-p { width: 110px; } .ctop .c-w { width: 80px; }
-  .maptitle { margin-bottom: 0; font-size: 18px; }
   /* map page: the map's picture beside its basic facts, medals and links */
   .mapinfo { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 26px; align-items: start; margin: 20px 0 26px;
              padding: 16px; background: var(--panel); border-radius: 14px; }
@@ -1078,7 +1018,7 @@
   .ph-hs-grid { margin: 18px 0 0; } .ph-hs-grid > .lk-card { padding-bottom: 12px; } .ph-hs-grid > .lk-card:only-child { grid-column: 1 / -1; }
   .ph-hs-tog { display: inline-flex; gap: 12px; margin-left: auto; font-size: 13px; font-weight: 500; } .ph-hs-tog button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; } .ph-hs-tog button:hover, .ph-hs-tog button.on { color: var(--strong); } .ph-hs-tog button.on { font-weight: 600; } .ph-hs-tog b { font-weight: 600; color: var(--muted); }
   .ph-hs-plot { height: 176px; } .ph-hs-plot svg, .ph-hs-cal svg { display: block; } .ph-hs-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ph-hs-pt circle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; opacity: 0; } .ph-hs-pt:hover circle { opacity: 1; }
-  .ph-hs-cal { overflow-x: auto; scrollbar-width: none; padding-top: 6px; } @media (min-width: 1301px) { .ph-hs-cal { display: grid; align-content: center; height: 176px; padding: 0; } } .ph-hs-cal::-webkit-scrollbar { display: none; } .hl0 { fill: rgba(var(--ink), .07); } .hl1 { fill: rgba(143, 220, 198, .3); } .hl2 { fill: rgba(143, 220, 198, .52); } .hl3 { fill: rgba(143, 220, 198, .76); } .hl4 { fill: rgb(143, 220, 198); } .ph-hs-cal .off { fill: rgba(var(--ink), .025); }
+  .ph-hs-cal { overflow-x: auto; scrollbar-width: none; padding-top: 6px; } @media (min-width: 1301px) { .ph-hs-cal { display: grid; align-content: center; height: 176px; padding: 0; } } .ph-hs-cal::-webkit-scrollbar { display: none; } .ph-hs-cal .off { fill: rgba(var(--ink), .025); }
   .ph-hs-cal rect[data-tip]:hover { stroke: rgba(var(--ink), .7); stroke-width: 1; }
   .pk-grid > .gn-card.wide { grid-column: 1 / -1; } .gn-rows { display: grid; grid-template-rows: repeat(var(--n, 5), auto); } .gn-card.wide .gn-rows { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 42px; }
   .gn-card .pk-row { grid-template-columns: 54px minmax(0, 1fr) 126px 58px 74px; } :is(.gn-rows, .l1k-rows) > .pk-row:first-child { border-top: 0; } @media (min-width: 1001px) { .gn-rows > .pk-row.top { border-top: 0; } }
@@ -1174,12 +1114,12 @@
   @media (max-width: 760px) { .mapinfo.campinfo { grid-template-columns: 1fr; } }
   .mi-stats small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; margin-bottom: 2px; }
   .mi-stats b { display: block; color: var(--strong); font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mi-stats b .flagimg, .mi-stats b img { vertical-align: -2px; }
+  .mi-stats b img { vertical-align: -2px; }
   .mi-stats b.r1 { overflow: visible; }   /* the WR's gold glow isn't cut off */
   .mi-medals { display: flex; flex-wrap: wrap; gap: 8px; }
   .mi-medal { display: inline-flex; align-items: center; gap: 8px; padding: 3.5px 12px 2.5px 4px;   /* Inter sits high: text 0.5px lower, the medal kept centred */ border-radius: 999px; background: var(--panel2);
               border: 1px solid var(--line); font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--text); }
-  .mi-medal img, .mi-medal .mi-svgmed, .mi-div { translate: 0 -.5px; }
+  .mi-medal img, .mi-div { translate: 0 -.5px; }
   /* gold, silver and bronze stacked in one small pill; hovering it spreads them out with their times */
   .mstack { gap: 0; padding-right: 4px; cursor: default; transition: padding .3s cubic-bezier(.2, .8, .2, 1); outline: none; }
   .mstack .ms-i { display: inline-flex; align-items: center; position: relative; transition: margin .3s cubic-bezier(.2, .8, .2, 1); }
@@ -1194,7 +1134,6 @@
   /* opening is slower than closing */
   .mstack:hover, .mstack:focus-visible { transition-duration: .55s; }
   .mstack:hover .ms-i, .mstack:focus-visible .ms-i { transition-duration: .55s; }
-  .mi-medal .mi-svgmed { width: 30px; height: 30px; flex: none; display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
   .mi-medal img { width: 30px; height: 30px; flex: none; display: block; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
   .mi-medal span { color: var(--muted); font-size: 12px; font-weight: 500; }
   .mi-medal .mi-q { display: inline-flex; width: 16px; height: 16px; margin-left: -2px; color: var(--muted); cursor: help; outline: none; translate: 0 -.5px; }
@@ -1209,8 +1148,6 @@
   .mi-cnt svg { opacity: .85; }
   .mi-medal.ch { border-color: rgba(255, 92, 138, .35); background: rgba(255, 92, 138, .08); text-decoration: none; transition: border-color .15s, background .15s; }
   .mi-medal.ch:hover, .mi-medal.ch:focus-visible { border-color: rgba(255, 92, 138, .7); background: rgba(255, 92, 138, .16); outline: none; }
-  .mi-src { color: var(--muted); font-size: 11.5px; margin-top: -6px; }
-  .mi-src a { color: var(--muted); }
   .mi-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
   .mi-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2);
             color: var(--text); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1; text-decoration: none; cursor: pointer; transition: border-color .15s, color .15s; }
@@ -1229,17 +1166,13 @@
   .mi-old { display: inline-flex; align-items: center; font-size: 13px; }
   @media (max-width: 760px) { .mapinfo { grid-template-columns: 1fr; gap: 16px; } .mi-name { font-size: 22px; } }
   .oldvid { font-weight: 400; font-size: 13px; } .oldvid .ytb { margin: 0 6px 0 2px; }
-  .fhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-  .fhead > div { min-width: 0; }
   .fullprof { flex: none; margin-top: 0; background: var(--panel2); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 13px;
               padding: 7px 12px; border-radius: 8px; cursor: pointer; }
-  .fullprof:hover { border-color: var(--accent); color: var(--accent); }
-  .fhead h2.tofull { cursor: pointer; transition: color .15s; } .fhead h2.tofull:hover { color: var(--accent); }   /* the name opens the full profile too */
+  .fullprof:hover { border-color: var(--accent); color: var(--accent); }   /* the name opens the full profile too */
   .fmaps { table-layout: fixed; } .fmaps td:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fmaps .c-rk { width: 70px; } .fmaps .c-tm { width: 96px; } .fmaps .c-df { width: 90px; } .fmaps .c-pt { width: 84px; } .fmaps .c-dt { width: 130px; }
   /* profile tables: the name column takes 30%, the number columns share the rest evenly */
   .pcamps { table-layout: fixed; } .pcamps col:first-child { width: 30%; } .pcamps col + col { width: 11.66%; }
-  .pstyles { display: flex; flex-wrap: wrap; gap: 6px; }
   #statGrid .card h3 { position: relative; padding-right: 100px; }
   #statGrid .card.click { cursor: pointer; }
   .viewall { position: absolute; right: 0; top: 1px; background: none; border: 0; padding: 0; color: var(--muted); font: inherit; font-size: 12px;
@@ -1388,8 +1321,6 @@
   .maptabs button.d-black.on { background: #000; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .6); }
   a.plink { color: inherit; text-decoration: none; } a.plink:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ptable td, .ptable th { padding: 7px 10px; }
-  .camprow { display: grid; grid-template-columns: 120px 56px 1fr 76px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
-  .camprow .bar { height: 10px; }
   .hidden { display: none; }
   /* themed dropdowns (wrap the native <select>, which stays hidden and holds the value) */
   .native-hidden { display: none; }
@@ -1511,7 +1442,6 @@
   .hero { position: relative; overflow: hidden; border-radius: 18px; margin: 8px 0 22px; min-height: 340px; display: flex; align-items: center;
           background: var(--panel);
           border: 1px solid var(--line); }
-  .hero-body { padding: 44px 48px; max-width: 820px; color: #fff; flex: 1 1 auto; min-width: 0; }
   /* recent WRs and top 10 times as cards gliding right to left: one large in focus, smaller ones either side */
   .reel { position: relative; height: 460px; margin: 21px 0 33px;   /* tall enough that the focused card's shadow isn't cut off */ overflow: hidden; --rw: 460px;
           -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
@@ -1577,6 +1507,7 @@
   /* grey placeholder cards in the reel's places until the data has loaded */
   .reel-sk { cursor: default; }
   .rc.sk { transition: none; cursor: default; box-shadow: none; }
+  .rc-img:has(img[data-src]) { animation: none !important; }     /* cards waiting out of sight */
   .rc.sk .rc-img, .rc.sk .skb { background: linear-gradient(90deg, var(--sk1) 25%, var(--sk2) 50%, var(--sk1) 75%) 0 0 / 200% 100%; animation: skel 1.4s linear infinite; }
   .rc.sk .rc-img::after { display: none; }
   .rc.sk .skb { display: block; height: 17px; border-radius: 6px; }
@@ -1607,20 +1538,6 @@
   .sk-info .mi-body { gap: 16px; }
   .sk-info .skb { height: 14px; } .sk-info .skb.big { height: 26px; }
   #maps .tools select, #countries .tools select { visibility: hidden; }   /* the plain selects until they become the site's dropdowns */
-  .hero-kick { margin: 0 0 12px; font-size: 12.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
-  .hero-title { margin: 0; font-size: clamp(34px, 4vw, 56px); line-height: 1.02; font-weight: 800; letter-spacing: -.035em; color: #fff; text-wrap: balance; }
-  .hero-intro { margin: 16px 0 0; max-width: 60ch; font-size: 16px; line-height: 1.55; color: #bdbdbd; }
-  .hero-kpis { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 26px 0 0; }
-  .hero-kpis b { display: block; font-size: 26px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .hero-kpis span { font-size: 12.5px; color: var(--muted); }
-  .hero-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-  .hbtn { font: inherit; font-size: 14px; font-weight: 600; padding: 11px 18px; border-radius: 10px; cursor: pointer; color: var(--text);
-          background: var(--panel2); border: 1px solid var(--line);
-          transition: background .2s, transform .15s, border-color .2s; }
-  .hbtn:hover { background: var(--hover); border-color: var(--field-line); color: var(--strong); }
-  .hbtn:active { transform: translateY(1px); }
-  .hbtn.primary { background: var(--accent); color: #0f1a17; border-color: var(--accent); }
-  .hbtn.primary:hover { background: #a4e6d3; border-color: #a4e6d3; color: #0f1a17; }
   .home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .hcard h3 .muted { font-weight: 400; font-size: 12.5px; }
   .hlist, .hstand { list-style: none; margin: 0; padding: 0; }
@@ -1669,15 +1586,8 @@
   .card .hstand li { padding: 3px 8px 3px 0; margin: 0; line-height: 1.5; }
   .hstand .hl-who { flex: 1; color: var(--text); font-size: 14px; }
   .hstand .hs-pts { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .home-h { margin-top: 30px; }
-  .hstats { margin-top: 14px; }
-  .hstats .facts-grid { gap: 10px; }
-  .hstats .hfact { background: var(--panel2); border-color: transparent; padding: 14px 16px; border-radius: 12px; position: relative; }
-  .hstats .hfact .fk { padding-right: 22px; }
-  .st-q.hq { top: 12px; right: 12px; }
   .st-q.qin { position: relative; display: inline-block; top: auto; right: auto; width: 14px; height: 14px; margin-left: 6px; vertical-align: -2px; }
   .st-q.qin svg { width: 14px; height: 14px; } .lk-card h3 .st-q.qin { margin-left: 0; }
-  .hstats button.hstat:hover { background: var(--hover); border-color: rgba(var(--ink), .14); }
   /* back to top: appears once a long page has been scrolled well down */
   #toTop { position: fixed; right: 24px; bottom: 24px; z-index: 50; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; padding: 0;
            background: var(--panel2); color: var(--strong); border: 1px solid var(--field-line); box-shadow: 0 10px 28px rgba(0, 0, 0, .5); cursor: pointer;
@@ -1686,26 +1596,10 @@
   #toTop:hover { background: var(--hover); border-color: rgba(var(--ink), .3); }
   #toTop:active { transform: scale(.94); }
   @media (max-width: 640px) { #toTop { right: 14px; bottom: 14px; } }
-  .reel-h { margin: 34px 0 -6px; letter-spacing: .08em; text-align: center; }
-  .facts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .hfact { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
-  .hfact .fk { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .1em; }
-  .hfact .fb { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 6px 0 4px; color: var(--strong); }
-  .hfact .fb .flag { width: 24px; height: 18px; vertical-align: 1px; margin-right: 6px; }
-  .hfact .fs { color: var(--muted); font-size: 13.5px; }
-  button.hstat { text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .15s, background .15s, transform .15s; }
-  button.hstat:hover { border-color: rgba(var(--ink), .22); background: var(--panel2); transform: translateY(-2px); }
-  .hstat .fb { font-size: 24px; } .hstat .fs { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hstat.hall .fb { color: var(--accent); display: flex; align-items: center; gap: 8px; }
-  .hfact .fs b { color: var(--text); font-weight: 600; }
-  .home-upd { font-size: 12.5px; margin: 22px 0 0; }
-  @media (max-width: 1100px) { .home-grid, .facts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1100px) { .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 760px) {
     .hero { min-height: 0; border-radius: 14px; }
-    .hero-body { padding: 28px 22px; }
-    .hero-kpis { gap: 10px 24px; } .hero-kpis b { font-size: 22px; }
-    .hero-acts .hbtn { flex: 1 1 auto; } .hero-acts .hbtn.primary { flex-basis: 100%; }
-    .home-grid, .facts-grid { grid-template-columns: 1fr; }
+    .home-grid { grid-template-columns: 1fr; }
   }
 
   /* ---- browser surfaces in the site's palette ---- */
@@ -1722,8 +1616,6 @@
     header { padding: 20px 16px 4px; }
     main { padding: 12px 16px 40px; }
     h1 { font-size: 21px; }
-    .toprow { gap: 12px; }
-    .toprow h1 { white-space: nowrap; }
     .sets { display: flex; width: 100%; }
     .sets a { flex: 1; text-align: center; padding: 8px 6px; }
     /* filters: two side by side, search and country across the full width */
@@ -1873,8 +1765,6 @@
   <button class="close" onclick="this.closest('dialog').close()" aria-label="Close">×</button>
   <div id="videoBody"></div>
 </dialog>
-
-
 
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
@@ -3369,7 +3259,7 @@ function renderHome() {
     const dc = !no || no > 20 ? "black" : no > 15 ? "red" : no > 10 ? "blue" : no > 5 ? "green" : "white";
     return `<button type="button" class="rc d-${dc}" data-mi="${x.mi}" tabindex="-1">
       <span class="rc-img"><span class="rc-rank ${med}">${x.wr ? "WR" : "#" + x.p}</span><span class="rc-when">${wrWhen(x.ts, x.kind)}</span>
-        <img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onload="this.classList.add('ok')" onerror="thumbFail(this)"></span>
+        <img alt="" decoding="async" data-src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onload="this.classList.add('ok')" onerror="thumbFail(this)"></span>
       <span class="rc-body"><span class="rc-l"><span class="rc-map"><span>${esc(m.name)}</span></span><span class="rc-who">${flag(x.code)}${esc(x.name)}</span></span>
           <span class="rc-t"><span class="rc-time">${fmtTime(x.t)}</span>${gap > 0 ? `<span class="rc-gap">+${(gap / 1000).toFixed(3)}</span>`
             : x.wr && x.t === m.wrTime && m.wrPrev > x.t ? `<span class="rc-gap imp" data-tip="Previous WR|${fmtTime(m.wrPrev)}">−${((m.wrPrev - x.t) / 1000).toFixed(3)}</span>`
@@ -3452,6 +3342,8 @@ function startReel(el) {
     cards.forEach((c, i) => {
       let k = ((i - pos) % n + n) % n; if (k > n / 2) k -= n;              // slot relative to the focused card
       const a = Math.abs(k), prev = lastK.get(c);
+      // a picture loads when its card is one step from being seen, not all twelve at once
+      if (a <= 2.01) { const im = c.querySelector("img[data-src]"); if (im) { im.src = im.dataset.src; im.removeAttribute("data-src"); } }
       // a card that wraps round from one end to the other jumps there unseen, without a transition
       c.classList.toggle("jump", prev == null || Math.abs(k - prev) > n / 2);
       lastK.set(c, k);
@@ -4016,7 +3908,6 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
   const up = campStart(m.c) || upDate(m.up);
   const t100 = list.length && list[list.length - 1][0] >= 100 ? list.findLast(e => e[0] <= 100) : null;      // the time the top 100 needs
   const holder = wrWho ? `${flag(wrWho[1])}${nameLink(wrWho[0])}` : m.wrName ? `${flag(m.wrCode)}${nameLink(m.wrName)}` : dash;
-  const players = m.pc ? fmt(m.pc) : m.n >= 990 ? "1,000+" : fmt(m.n);     // the exact count arrives with the nightly update
   const medal = (label, t, img) => t ? `<span class="mi-medal"><img src="img/medals/${img}.png" alt="${label}">${fmtTime(t)}</span>` : "";
   const med = m.med || [];
   const vid = m.yt || m.ytOld?.[0];
@@ -4157,7 +4048,7 @@ function openPlayer(r, push = true, nav = null) {
     $("playerBody").innerHTML = `<div class="ph"><h2>${who(r)}</h2></div><div class="waitrest">${SK_TABLE}</div>`; scrollTo({top: 0});
     const i = TOP.indexOf(r), n = navN, go = () => { if (n === navN) openPlayer(r, false, nav); };
     // this player's part alone comes sooner; the rest waits for it, so the two don't share a slow connection
-    rowP = getJson(`${DATA}rw/${Math.floor(i / PH_ROWS)}.json`).then(a => { if (!Array.isArray(r[R.camp])) fillRow(r, a[i % PH_ROWS]); go(); }).catch(() => whenFull(go));
+    rowP = getJson(`${DATA}rw/${Math.floor(i / RW_ROWS)}.json`).then(a => { if (!Array.isArray(r[R.camp])) fillRow(r, a[i % RW_ROWS]); go(); }).catch(() => whenFull(go));
     return; }
   pnav = nav && nav.rows.includes(r) ? nav : null; pcCtx = null;
   playerRow = r; pcSort = {k: "camp", dir: -1}; compSort = {k: "", dir: 1}; compFilter = {camp: "all", style: ""}; showPage("player");
@@ -4229,8 +4120,6 @@ async function playerPage(r, f, push = true) {
   B.querySelectorAll("tr[data-mi]").forEach(tr => tr.onclick = () => openCampaign(M.maps[+tr.dataset.mi].c, -1, +tr.dataset.mi));
 }
 
-// badges = the profile's achievement badges: then the header has two columns, the player on the left
-// (name, ranks, points and completion) and the badges on the right
 // "World #16 · Portugal #2"
 const playerSub = r => `World #${fmt(r[R.rank])}${r[R.code] ? ` · ${esc(countryName(r[R.code]))}${r[R.crank] ? ` #${fmt(r[R.crank])}` : ""}` : ""}`;
 // each flag's one or two main colours (softened so they show in both themes), for the edge of the profile's top card
@@ -4255,7 +4144,7 @@ const flagEdge = code => { const c = FLAG_RGB[code]; if (!c) return "";
   const edge = !FLAG_WHITE.has(code) ? "" : c[1] ? `; --fe: linear-gradient(110deg, rgba(${c[0]}, .9), ${w} 17%, rgba(${c[1]}, .85) 36%, ${end})`
     : `; --fe: linear-gradient(110deg, rgba(${c[0]}, .9), rgba(${c[0]}, .8) 14%, ${w} 34%, ${end})`;
   return ` style="--f1: ${c[0]}; --f2: ${c[1] || c[0]}${edge}"`; };
-function playerHead(r, full = false, badges = "") {
+function playerHead(r, full = false) {
   const p = pct(r);
   const side = full ? `<div class="ph-side">
       <button type="button" class="ph-pts" data-tip="Campaigns by points">${"<b>" + fmt(r[R.total])}</b> <small>points</small></button>
@@ -4267,7 +4156,7 @@ function playerHead(r, full = false, badges = "") {
   // the player's trophy echelon (0-9, Nadeo's trophy ranking) before the flag; none until it's been fetched
   const ech = r[R.ech] ?? null;
   const echIc = ech === null ? "" : `<img class="ph-ech" src="img/echelon/${ech}.png" width="44" height="44" alt="Echelon ${ech}" data-tip="Echelon ${ech}">`;
-  if (full) return `<div class="phead"><div class="ph-left"><h2>${echIc}${who(r)}</h2>${ranks}<span class="ph-btns">${tmioPlayer(r)}${profBtns(r)}</span>${side}</div>${badges ? `<div class="badges">${badges}</div>` : ""}</div>`;
+  if (full) return `<div class="phead"><div class="ph-left"><h2>${echIc}${who(r)}</h2>${ranks}<span class="ph-btns">${tmioPlayer(r)}${profBtns(r)}</span>${side}</div></div>`;
   return `<div class="ph"><h2>${who(r)}</h2>${side}</div>${ranks}`;
 }
 
@@ -4281,32 +4170,6 @@ const BADGE_ICON = {
   most: `<svg viewBox="0 0 24 24"><path d="M12 2.5 14.8 9l7 .6-5.3 4.6 1.6 6.8L12 17.4 5.9 21l1.6-6.8L2.2 9.6l7-.6z" fill="#e8a65d"/></svg>`,
   camp: `<svg viewBox="0 0 24 24" fill="none" stroke="#9aa4b2" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></svg>`,
 };
-const coinIcon = (n, c1, c2) => `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${c1}"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="${c2}" stroke-width="1.4"/><text x="12" y="16.3" text-anchor="middle" font-size="11.5" font-weight="800" font-family="Inter,system-ui,sans-serif" fill="${c2}">${n}</text></svg>`;
-function playerBadges(r, hasTop, bestCi, topCamp) {
-  const badge = (icon, val, label, view = null, cls = "") => {
-    // the label is shown on hover only
-    const inner = `<span class="bi">${icon}</span><b class="${cls}">${val}</b>`, tip = ` data-tip="${esc(label)}" aria-label="${tipAria(label)}: ${String(val).replace(/<[^>]*>/g, "")}"`;
-    return view ? `<button type="button" class="badge stat-link" data-view="${view}"${tip}>${inner}</button>` : `<div class="badge"${tip}>${inner}</div>`; };
-  // three rows: map times · campaign podiums (or best campaign rank) · average rank and best campaign
-  const rows3 = [[], [], []]; let out = rows3[0];
-  if (r[R.wr]) out.push(badge(BADGE_ICON.wr, fmt(r[R.wr]), `World record${r[R.wr] === 1 ? "" : "s"}`, hasTop ? "list:1" : null));
-  if (r[R.t3]) out.push(badge(BADGE_ICON.t3, fmt(r[R.t3]), "Top 3 times", hasTop ? "list:3" : null));
-  if (r[R.t10]) out.push(badge(BADGE_ICON.t10, fmt(r[R.t10]), "Top 10 times", hasTop ? "list:10" : null));
-  if (r[R.t100]) out.push(badge(BADGE_ICON.t100, fmt(r[R.t100]), "Top 100 times", hasTop ? "list:100" : null));
-  // campaign podiums: a coin per place, with how many times
-  out = rows3[1];
-  const cr = r[R.cranks] || [];
-  [[1, "#f2c94c", "#5a4300", "Campaign win"], [2, "#d5dbe2", "#3d4550", "Campaign 2nd place"], [3, "#d39a6a", "#4a2a12", "Campaign 3rd place"]].forEach(([n, c1, c2, lab]) => {
-    const at = cr.map((v, i) => v === n ? i : -1).filter(i => i >= 0);
-    if (at.length) out.push(badge(coinIcon(n, c1, c2), `×${at.length}`, `${lab}${at.length > 1 ? "s" : ""}`, `places:${n}`));
-  });
-  const best = r[R.best][0];
-  if (best > 3) out.push(badge(BADGE_ICON.camp, `#${fmt(best)}`, "Best campaign rank", bestCi >= 0 ? `camp:${bestCi}` : null));
-  out = rows3[2];
-  if (r[R.best][2]) { const a = r[R.best][2]; out.push(badge(BADGE_ICON.avg, a < 100 ? a.toFixed(1) : fmt(a), `Average campaign rank\nCampaigns|${campsPlayed(r)}`, "scroll:pcamps")); }
-  if (r[R.camp][topCamp] > 0) out.push(badge(BADGE_ICON.most, esc(M.campaigns[topCamp].name), `Most points|${fmt(r[R.camp][topCamp])}`, `camp:${topCamp}`));
-  return rows3.filter(x => x.length).map(x => `<div class="brow">${x.join("")}</div>`).join("");
-}
 
 // ---- achievements from tournaments and community events (hand-kept, results from esportsworldcup.com, Liquipedia, blog.trackmania.com and kacky.gg)
 // per series: the events, newest first, with place: "player id name, …" (the id is what counts; names are for reading). Duos and trios: every player has the team's place.
@@ -4421,7 +4284,7 @@ function playerTrophies(r, hasTop, bestCi, topCamp) {
 }
 // profile count columns: [position limit, heading]; 250-750 come from data/ph/<n>.json (PH_ROWS players per file)
 const TIERS = [[1, "WRs"], [10, "Top 10"], [50, "Top 50"], [100, "Top 100"], [250, "Top 250"], [500, "Top 500"], [750, "Top 750"]];
-const PH_ROWS = 200, phCache = {};
+const PH_ROWS = 200, RW_ROWS = 50, phCache = {};
 function profileExtras(r) {
   const i = TOP.indexOf(r);
   if (i < 0) return null;                       // not in the world list (e.g. a country-only row)
@@ -5138,16 +5001,6 @@ function mapBanner(maps, ci) {
 }
 // Maps tab: click a heading to sort by it (again to reverse); default is campaign order
 let mapSort = null;
-// newest top 10 times: items {mi, p, t, ts, name, code}; attr(item) gives the row's click attribute
-function latest10Html(items, attr, title = "Latest top 10s", showMap = true) {
-  if (!items.length) return "";
-  return `<h3 class="sub-h">${title}</h3><div class="wrap"><table class="latest${showMap ? " mapgrid" : ""}">${showMap ? MAPGRID : ""}
-    <thead><tr>${showMap ? "<th>Map</th>" : ""}<th>Player</th><th class="num">Time</th><th class="num">Driven</th><th class="num">Rank</th><th class="num">To WR</th><th></th></tr></thead><tbody>${items.map(x => {
-      const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : null;
-      return `<tr class="click" ${attr(x)}>${showMap ? `<td>${mapLink(m)}</td>` : ""}<td>${flag(x.code)}${nameLink(x.name)}</td>
-        <td class="num">${fmtTime(x.t)}</td><td class="num muted">${wrWhen(x.ts, 0)}</td><td class="num ${rkc(x.p)}">#${x.p}</td>
-        <td class="num">${gap > 0 ? `<span class="behind">+${(gap / 1000).toFixed(3)}</span>` : dash}</td><td></td></tr>`; }).join("")}</tbody></table></div>`;
-}
 
 // a player's name that opens their profile, when they're in the ranking (anyone else stays plain text)
 const nameLink = name => TOP && TOP.some(r => r[R.name] === name) ? `<a href="#" class="plink nlink" data-pname="${esc(name)}">${esc(name)}</a>` : esc(name);

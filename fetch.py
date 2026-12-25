@@ -750,15 +750,6 @@ def champion(name):
     return v[:2] if v else None
 
 
-PCOUNT = {}      # mapUid -> player count (player_counts); the other build paths read the saved counts
-
-
-def pcount(uid):
-    if not PCOUNT:
-        PCOUNT.update({u: v[0] for u, v in load_json(STATE / "pcount.json", {}).items()})
-    return PCOUNT.get(uid)
-
-
 def map_info(api, uids):
     """mapUid -> {"at": author time ms, "name": map name}. Fetched once per map and cached (~7 requests in total).
     Names matter: since 2026 the last five maps of a campaign have their own names (e.g. "Egypt 2026")."""
@@ -788,41 +779,6 @@ def map_info(api, uids):
     if missing:
         save_json(path, info)
     return info
-
-
-def player_counts(api, uids, now):
-    """mapUid -> number of players with a time on the map (any rank), for the map page. Asks for the world position
-    of a time slower than anyone's (one hour): that position is the player count + 1. Batched 50 maps a request
-    and refreshed at most once a day (~15 requests); cached in state/pcount.json. Never stops the run."""
-    path = STATE / "pcount.json"
-    pc = load_json(path, {})
-    SLOW = 3_600_000          # one hour: slower than any real time on a campaign map
-    due = [u for u in uids if now - pc.get(u, [0, 0])[1] > 20 * 3600]
-    got = 0
-    for i in range(0, len(due), 50):
-        chunk = due[i:i + 50]
-        try:
-            # POST with the maps in the body and each map's time in the query (Nadeo's "positions by time" call)
-            qs = "&".join(f"scores[{u}]={SLOW}" for u in chunk)     # literal brackets: the server doesn't read %5B%5D
-            data = api.get(f"{LIVE}/api/token/leaderboard/group/map?{qs}",
-                           body={"maps": [{"mapUid": u, "groupUid": "Personal_Best"} for u in chunk]})
-        except Exception as e:                      # an endpoint change or error: keep what we have
-            print(f"  player counts: {e}", flush=True)
-            break
-        if i == 0:
-            print(f"  player counts sample: {str(data)[:300]}", flush=True)
-        for item in data if isinstance(data, list) else []:
-            uid = item.get("mapUid")
-            zones = item.get("zones") or []
-            world = next((z for z in zones if (z.get("zoneName") or "").lower() == "world"), zones[0] if zones else None)
-            pos = (world or {}).get("ranking", {}).get("position")
-            if uid and isinstance(pos, int) and pos > 1:
-                pc[uid] = [pos - 1, now]
-                got += 1
-    if due:
-        print(f"  player counts: {got} of {len(due)} maps updated", flush=True)
-        save_json(path, pc)
-    return {u: v[0] for u, v in pc.items()}
 
 
 def tmx_info(uids):
@@ -1083,7 +1039,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             mi_ = mapinfo.get(m["uid"], {})
             maps_out.append({"name": real or m["name"], "uid": m["uid"], "c": ci, "n": len(entries), "at": mi_.get("at"),
                              "med": [mi_.get("gold"), mi_.get("silver"), mi_.get("bronze")] if mi_.get("gold") else None,
-                             "up": mi_.get("up"), "pc": pcount(m["uid"]),
+                             "up": mi_.get("up"),
                              "ch": champion(real or m["name"]),
                              # the slowest time still in the top 1000 (None while fewer than 1000 players have a time)
                              "cut": max((e[2] for e in entries), default=None) if any(e[1] >= SCORE_DEPTH for e in entries) else None,
@@ -1544,11 +1500,11 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         save_json(out / "top.json", [[0 if k in ROW_LATER else v for k, v in enumerate(r)] for r in top_rows])
         more = [[r[k] for k in ROW_LATER] for r in top_rows]
         save_json(out / "top-more.json", more)
-        (out / "rw").mkdir(parents=True, exist_ok=True)      # the same in files of PH_ROWS players, for a profile opened from a link
+        (out / "rw").mkdir(parents=True, exist_ok=True)      # the same in files of RW_ROWS players, for a profile opened from a link
         for old in (out / "rw").glob("*.json"):
             old.unlink()
-        for k in range(0, len(more), PH_ROWS):
-            save_json(out / "rw" / f"{k // PH_ROWS}.json", more[k:k + PH_ROWS])
+        for k in range(0, len(more), RW_ROWS):
+            save_json(out / "rw" / f"{k // RW_ROWS}.json", more[k:k + RW_ROWS])
     else:
         save_json(out / "top.json", top_rows)
     # accounts shown anywhere on the site, best world rank first (for display-name fetching)
@@ -1564,6 +1520,7 @@ ROW_LATER = (10, 14, 15, 16, 20)     # campaign points, top 100 times, campaign 
 STAND = 50                           # players of the newest campaign's standings on the front page
 LATEST10 = 25                   # newest top 10 times kept per campaign for the Maps tab's "Latest top 10s"
 TIER_LIMITS = (250, 500, 750)   # extra per-campaign tiers for the profile page (top 10/50/100 come from the row itself)
+RW_ROWS = 50                    # players per file of rw/ (also in index.html)
 TT_ROWS = 50                    # players per file of their own top 1000 times (tt/)
 PH_ROWS = 200                   # players per profile-extras file
 
@@ -2174,7 +2131,6 @@ def main():
     countries = zone_countries(api)
     mapinfo = map_info(api, [m["uid"] for c in every for m in c["maps"]])
     tmx = tmx_info([m["uid"] for c in every for m in c["maps"]])
-    # player_counts() is off: Nadeo's positions-by-time call answers [] for this account (tried Dec 2026)
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in every for m in c["maps"]}
 
     for step in (lambda: update_wr_history(api, every, map_states, accounts.ids, mapinfo),

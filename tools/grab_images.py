@@ -1,7 +1,7 @@
 """Manual helper (Actions → Grab images): downloads candidate pictures for the Discovery cars into ./grab/
 (the official key art on blog.trackmania.com and the in-game media of the Discovery club campaigns) so they can be
 looked at and picked. Nothing here goes on the site by itself."""
-import json, os, sys, pathlib, requests
+import os, sys, pathlib, requests
 sys.path.insert(0, os.getcwd())
 import fetch
 

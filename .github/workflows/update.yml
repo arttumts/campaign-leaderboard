@@ -108,14 +108,7 @@ jobs:
           fi
 
       - name: Build site
-        run: |
-          mkdir _site
-          cp -r index.html flags img data _site/
-          # Discovery and Training at their own addresses (…/discovery/, …/training/): the same page, files read from the folder above
-          for s in discovery training learn; do mkdir -p _site/$s; sed '0,/<head>/s||<head><base href="../">|' index.html > _site/$s/index.html; done
-          # small map thumbnails made by thumbs.py (kept in the saved state)
-          if [ -d state/thumbs ]; then mkdir -p _site/data/th; cp state/thumbs/*.jpg _site/data/th/ 2>/dev/null || true; fi
-          if [ -d state/thumbs-m ]; then mkdir -p _site/data/tm; cp state/thumbs-m/*.jpg _site/data/tm/ 2>/dev/null || true; fi
+        run: bash .github/build-site.sh
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

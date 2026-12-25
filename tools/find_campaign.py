@@ -2,7 +2,7 @@
 Tries the live-services campaign endpoints and lists Nadeo's newest maps on Trackmania Exchange. Usage: find_campaign.py <id>"""
 import sys, os, json, requests
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from fetch import Nadeo, LIVE, CORE
+from fetch import Nadeo, LIVE
 
 cid = sys.argv[1] if len(sys.argv) > 1 else "166687"
 api = Nadeo()

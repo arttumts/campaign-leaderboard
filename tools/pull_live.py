@@ -14,9 +14,13 @@ S = requests.Session()
 
 def get(rel):
     for wait in (1, 2, 4, 8, 16, 0):        # GitHub Pages / the proxy sometimes answers 503 to bursts
-        r = S.get(base + rel, timeout=30)
-        if r.status_code not in (429, 502, 503) or not wait:
-            break
+        try:
+            r = S.get(base + rel, timeout=30)
+            if r.status_code not in (429, 502, 503) or not wait:
+                break
+        except requests.ConnectionError:
+            if not wait:
+                raise
         time.sleep(wait)
     if r.status_code == 404:
         return None

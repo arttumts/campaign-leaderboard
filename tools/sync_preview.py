@@ -3,7 +3,7 @@ Usage: python tools/sync_preview.py <site clone> <preview dir>. Map pictures (da
 The preview artifact holds at most 512 files, so the many small files are bundled (the page reads them from the bundles
 when it runs as the preview): data/c/<code>p.json -> data/c-p.json, data/c/<code>m10.json -> data/c-m10.json, data/x/<set>/c/* -> data/x/<set>/b-c.json,
 data/x/<set>/ph/* -> data/x/<set>/b-ph.json, data/gn/* -> data/b-gn.json, data/hs/* -> data/b-hs.json, data/tt/* (and each set's) -> b-tt.json."""
-import sys, shutil, hashlib, json, pathlib, re
+import sys, hashlib, json, pathlib, re
 src, dst = map(pathlib.Path, sys.argv[1:3])
 parts = ["data/meta.json", "data/status.json", "data/top.json", "data/top-more.json", "data/top-pos.json", "data/top-mm10.json", "data/cxc.json", "data/cxg.json", "data/ids.json", "data/players.json", "data/nocc.json",
          "data/camp", "data/c", "data/pd", "data/ph", "data/gn", "data/hs", "data/tt", "data/x", "img"]
