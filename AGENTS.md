@@ -92,8 +92,10 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   wish), white ranks, and the campaign beside the points in their colour (`.li-x`). They follow the country filter and work in the other sets. `meta.holders` = exact
   numbers of players and countries with a top 10 / top 100 time. A map or player opened from there goes back there (`fromStat`).
   The numbers of the last four tell their maps in a hover tip (`tip` / `tipC` of the items, `mapsTip`, `endsTip`; the owner's wish).
-- **"This week"** (front page, above the three cards; `.wk`, `meta.week`, `week_recap` in fetch.py; 25.12.2026, the owner chose the one-line version): the last 7 days' new WRs
-  and top 10 times (hover: which maps, whose), the player with the most of those times and the one with the most new maps in the top 1000. Seasonal only.
+- **"This week" / "This month"** (front page, above the three cards; `.wk`, `wkShow`, `meta.week` / `meta.month`, `recap` in fetch.py; 25.12.2026, the owner chose the one-line version
+  and that the two take turns, every `WK_SEC` seconds): the last 7 / 30 days' new WRs and top 10 times still standing (hover: which maps, whose), the player with the most of those times
+  and the one with the most new maps in the top 1000. The month's new maps need 30 days of `state/mapcount_month.npz` (from about 15.1.2027); until then the month shows
+  the player with the most WRs there. Seasonal only.
 - **Compare** (`#compare=<id>,<id>`, `renderCompare`, `CMP`; 25.12.2026; More menu and a button on the profile): two players side by side, left mint, right violet.
   "Maps ahead" = the better rank on a map, also when only one has a time. Works for every player the search finds. `playerField` is the player field it
   shares with the Calculator, `findRow` a player's row by id, `playerRanks` their ranks (`.t` = the times below the top 1,000).

@@ -527,22 +527,62 @@ class Activity:
         save_json(self.path, self.log, compress=True)
 
 
-def week_recap(wrhist, map_uids, week10, maps_delta, world_rank, week_from, who):
-    """The front page's "This week": new WRs ([map, name], newest first) and top 10 times of the last 7 days, the players with the
-    most of those times ([name, country, id, times]) and the one with the most new maps in the top 1000. None without any."""
+MONTH = 30                # days in the front page's "This month"
+
+
+def recap(days, now, wrhist, map_uids, new10, maps_delta, world_rank, who):
+    """The front page's "This week" / "This month": the last days' new WRs (their number, the newest as [map, name], and the players
+    with the most) and top 10 times (new10 = [account, rank, unix time], their number and the players with the most; players as
+    [name, country, id, times]), and the player with the most new maps in the top 1000 (None without maps_delta). None without any."""
+    start = now - days * 86400
     wrs = sorted(((ev[0], mi, ev[1]) for mi, uid in enumerate(map_uids) for ev in wrhist.get(uid) or []
-                  if ev[0] >= week_from and (ev[3] if len(ev) > 3 else 0) in (0, 3)), reverse=True)
-    per = {}
-    for i, p in week10:
-        v = per.setdefault(i, [0, 0, 0])
-        v[0] += 1; v[1] += p == 1; v[2] += p <= 3
-    best = sorted(per, key=lambda i: (*(-x for x in per[i]), int(world_rank[i]) or 10 ** 9))
-    ranked = np.nonzero((maps_delta > 0) & (world_rank > 0))[0]
-    up = min(ranked.tolist(), key=lambda i: (-int(maps_delta[i]), int(world_rank[i])), default=None)
-    if not wrs and not week10:
+                  if ev[0] >= start and (ev[3] if len(ev) > 3 else 0) in (0, 3, 4)), reverse=True)
+    by_wr = {}
+    for _, _, aid in wrs:
+        by_wr[aid] = by_wr.get(aid, 0) + 1
+    per, times = {}, 0
+    for i, p, ts in new10:
+        if ts >= start:
+            v = per.setdefault(i, [0, 0, 0])
+            v[0] += 1; v[1] += p == 1; v[2] += p <= 3; times += 1
+    if not wrs and not times:
         return None
-    return {"wr": len(wrs), "wrs": [[mi, who(aid)[0]] for _, mi, aid in wrs[:8]], "t10": len(week10),
+    best = sorted(per, key=lambda i: (*(-x for x in per[i]), int(world_rank[i]) or 10 ** 9))
+    up = None
+    if maps_delta is not None:
+        ranked = np.nonzero((maps_delta > 0) & (world_rank > 0))[0]
+        up = min(ranked.tolist(), key=lambda i: (-int(maps_delta[i]), int(world_rank[i])), default=None)
+    return {"wr": len(wrs), "wrs": [[mi, who(aid)[0]] for _, mi, aid in wrs[:8]],
+            "wrTop": [[*who(a), n] for a, n in sorted(by_wr.items(), key=lambda x: -x[1])[:8]], "t10": times,
             "top": [[*who(i), per[i][0]] for i in best[:8]], "up": None if up is None else [*who(up), int(maps_delta[up])]}
+
+
+def month_delta(now, maps, account_ids, week_hist):
+    """Change in each player's maps in the top 1000 over MONTH days, or None until that much is known. state/mapcount_month.npz: per UTC
+    day the accounts with any (i<day>) and how many (n<day>); started from the week's snapshots (mapcount_hist)."""
+    path, day, hist = STATE / "mapcount_month.npz", int(now // 86400), {}
+    if path.exists():
+        with np.load(path) as z:
+            hist = {k: z[k] for k in z.files}
+    elif week_hist:
+        index = {a: i for i, a in enumerate(account_ids)}
+        for d, per in week_hist.items():
+            got = [(index[a], n) for a, n in per.items() if a in index]
+            k = int(datetime.fromisoformat(d + "T00:00:00+00:00").timestamp()) // 86400
+            hist[f"i{k}"], hist[f"n{k}"] = np.array([x[0] for x in got], np.uint32), np.array([x[1] for x in got], np.uint16)
+    if WRITE_SNAPSHOT:
+        ix = np.nonzero(maps)[0]
+        hist[f"i{day}"], hist[f"n{day}"] = ix.astype(np.uint32), maps[ix].astype(np.uint16)
+        hist = {k: v for k, v in hist.items() if int(k[1:]) >= day - MONTH}
+        tmp = path.with_suffix(".tmp.npz")
+        np.savez_compressed(tmp, **hist)
+        tmp.replace(path)
+    base = min((int(k[1:]) for k in hist if k[0] == "i" and int(k[1:]) >= day - MONTH), default=day)
+    if base > day - MONTH + 2:                                             # a missed day or two is fine
+        return None
+    was = np.zeros(len(account_ids), np.int64)
+    was[hist[f"i{base}"].astype(np.int64)] = hist[f"n{base}"]
+    return maps.astype(np.int64) - was
 
 
 def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags=None, ech=None):
@@ -1217,7 +1257,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     (out / "camp").mkdir(parents=True, exist_ok=True)
     for old in (out / "camp").glob("*.json"):
         old.unlink()
-    week_from, week10 = now - 7 * 86400, []        # top 10 times driven in the last 7 days: (account, rank)
+    new10 = []           # top 10 times driven in the last MONTH days: (account, rank, unix time)
     latest10 = []        # newest dated top 10 times, LATEST10 per campaign: [map, pos, time, ts, name, country]
     more_ids = []
     for ci in range(n_camp):
@@ -1247,8 +1287,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                     r = rd.get(account_ids[i]) if p <= 10 else None
                     if r and r[0] == t:
                         l10.append([mi, p, t, int(r[1]), names.get(account_ids[i]) or account_ids[i][:8], zone_info[i][1]])
-                        if r[1] >= week_from:
-                            week10.append((i, p))
+                        if r[1] >= now - MONTH * 86400:
+                            new10.append((i, p, r[1]))
         latest10 += sorted(l10, key=lambda x: -x[3])[:LATEST10]
         # campaign top 100 by campaign points: [world rank, points, campaign rank]
         col = np.round(camp[:, ci])
@@ -1451,7 +1491,8 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         "fresh": {s: summary(fresh[s], {"A": 1, "B": B_DAYS, "C": C_DAYS}[s]) for s in SEGMENTS},
         "countryRows": COUNTRY_ROWS,
         "latest10": sorted(latest10, key=lambda x: -x[3]),
-        "week": week_recap(wrhist, map_uids, week10, maps_delta, world_rank, week_from, week_who),
+        "week": recap(7, now, wrhist, map_uids, new10, maps_delta, world_rank, week_who),
+        "month": recap(MONTH, now, wrhist, map_uids, new10, month_delta(now, stats["maps"], account_ids, hist), world_rank, week_who) if out == OUT else None,
         "hist": first_day,        # the first day of hs/ (days since 1970), None before there is any
         # different players with at least one top 10 / top 100 time, and their countries (top.json alone misses a few)
         "holders": {k: [int((stats[k] > 0).sum()), len({zone_info[int(i)][1] for i in np.nonzero(stats[k] > 0)[0]} - {"", None})]
