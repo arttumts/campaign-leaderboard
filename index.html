@@ -3338,7 +3338,7 @@ function renderHome() {
   // on hover, the players open their profile
   const wkRows = (h, l) => esc(`<div class="tt-h">${h}</div><div class="tt-g">${l.map(([a, b]) => `<span>${esc(a)}</span><b>${esc(b)}</b>`).join("")}</div>`);
   const wkImg = mi => M.maps[mi].mid ? `<img class="wk-th" decoding="async" alt="" src="data/th/${M.maps[mi].mid}.jpg" onerror="this.remove()">` : "";
-  const wkAge = d => d < 100 ? `${d} day${d === 1 ? "" : "s"}` : d < 730 ? `${Math.floor(d / 30.44)} months` : `${(d / 365.25).toFixed(1).replace(".0", "")} years`;
+  const wkAge = d => `${fmt(d)} day${d === 1 ? "" : "s"}`;      // always in days (the owner's wish)
   const wkC = (label, [name, code, id], val, mi, tip) => `<button type="button" class="wk-c" ${mi != null ? `data-mi="${mi}" data-tip="${esc(M.maps[mi].name)}" data-tip-html="${tip}"` : `data-wk="${id}" data-name="${esc(name)}"`}>${mi != null ? wkImg(mi) : ""}<span class="wk-x"><small>${label}</small><span class="wk-v">${flag(code)}<b>${esc(name)}</b><i>${val}</i></span></span></button>`;
   // a beaten WR: [map, name, country, id, time, ms it was beaten by, seconds it had stood, whose it was]; a press opens the map
   const wkB = (label, x, val) => x ? wkC(label, x.slice(1), val(x), x[0], wkRows(M.maps[x[0]].name, [["Time", fmtTime(x[4])], ["Before", `${x[7]} ${fmtTime(x[4] + x[5])}`]])) : "";
