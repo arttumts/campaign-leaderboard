@@ -98,7 +98,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   the player with the most WRs there. Seasonal only.
 - **Compare** (`#compare=<id>,<id>`, `renderCompare`, `CMP`; 25.12.2026; More menu and a button on the profile): two players side by side, left mint, right violet.
   "Maps ahead" = the better rank on a map, also when only one has a time. Works for every player the search finds. `playerField` is the player field it
-  shares with the Calculator, `findRow` a player's row by id, `playerRanks` their ranks (`.t` = the times below the top 1,000).
+  shares with the Calculator (Random picks two players from the world's top 100, 1,000 or 10,000: `cmpRandom`), `findRow` a player's row by id, `playerRanks` their ranks (`.t` = the times below the top 1,000).
 - **Most points to gain** (profile; `gainCard`, `fillGain`, `points_to_gain` in fetch.py, `data/gn/`): per player the 20 maps with the most points for a small
   improvement (at most 15 % of their gap to the WR), shown by points. Points as on the site, so ranks 1,001+ gain 1,000 by reaching the top 1000.
 - **A player's own top 1000 times** (`data/tt/`, `topTimes`, `own` in fetch.py): rank, time and when driven, `meta.tt` players a file, the players below the world list

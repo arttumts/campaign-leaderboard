@@ -234,6 +234,8 @@
   @media (max-width: 1100px) { .wk-p { flex-direction: column; align-items: stretch; padding: 10px 18px 12px; } .wk h3 { width: auto; padding: 0 0 4px; } .wk-l { flex: none; } .wk-l { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; } .wk-c { justify-content: flex-start; height: 38px; padding: 0; border-left: 0; } }
   @media (max-width: 480px) { .wk-l { grid-template-columns: 1fr; } .wk-c { border-top: 1px solid var(--line); height: 42px; } .wk-c i { margin-left: auto; } }
   /* Compare: the left player mint, the right one violet */
+  #compare .tools { display: flex; flex-wrap: nowrap; } #compare .tools > :is(.backlink, .dd) { flex: none; width: auto; } #compare .tools > .push-right { display: block; }
+  #compare .tools > .dd, #compare .tools .dd-btn { width: 140px; min-width: 0; white-space: nowrap; } @media (max-width: 480px) { #compare .tools > .dd, #compare .tools .dd-btn { width: 122px; font-size: 14px; } }
   #compare { --ca: 143, 220, 198; --cb: 184, 166, 255; font-variant-numeric: tabular-nums; }
   #compare .a { color: rgb(var(--ca)); } #compare .b { color: rgb(var(--cb)); }
   .cmp-card { padding: 22px 26px; border-radius: 16px; border: 1px solid transparent;
@@ -1298,7 +1300,7 @@
   #campBody .pf-who h2 .flag { width: 24px; height: 17px; border-radius: 3px; margin: 0; }
   .pf-who .muted { font-size: 13.5px; }
   .pf-card .stats { margin: 0; }
-  #shareBtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .camp-top #shareBtn[hidden] { display: none; } #playerNav:empty + #shareBtn { margin-left: auto; }
+:is(#shareBtn, #cmpRnd) svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .camp-top #shareBtn[hidden] { display: none; } #playerNav:empty + #shareBtn { margin-left: auto; }
   @media (max-width: 760px) { #playerPage .camp-top { flex-wrap: wrap; } #playerPage .camp-top #shareBtn { margin-left: auto; } #playerNav:not(:empty) { order: 3; flex-basis: 100%; } #playerNav .cn-btn { flex: 1 1 0; min-width: 0; justify-content: center; white-space: nowrap; overflow: hidden; } }
   #playerNav, .pf-nav { margin-left: auto; } .pf-nav .camp-nav { margin-left: 0; }
   #playerNav .cn-btn, .pf-nav .cn-btn { --c: var(--ink); }   /* player buttons: a neutral hover */ #playerNav .camp-nav { margin-left: 0; } .pn-pos { color: var(--muted); font-weight: 500; }
@@ -1819,7 +1821,7 @@
     <div id="tlDetail"></div>
   </section>
   <section id="compare" class="hidden">
-    <div class="pagetop"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button></div>
+    <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><select id="cmpTop" aria-label="Random players from"><option value="100">Top 100</option><option value="1000">Top 1,000</option><option value="10000">Top 10,000</option></select><button type="button" class="backlink pillback" id="cmpRnd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5H21V8M21 3.5 4 20.5M16.5 20.5H21V16M21 20.5l-6-6M4 3.5l5.5 5.5"/></svg>Random</button></div>
     <div id="cmpBody"></div>
   </section>
   <section id="calculator" class="hidden">
@@ -2726,8 +2728,18 @@ function openCompare(id) { CMP.ids = [id, ""]; CMP.open.clear(); try { history.p
 const cmpBar = (a, b) => `<span class="cmp-bar">${a + b ? `<i class="a" style="flex:${a}"></i><i class="b" style="flex:${b}"></i>` : ""}</span>`;
 // 1 = A is ahead, 2 = B, 0 = level or no result from either
 const cmpLead = (p, q) => p && (!q || p < q) ? 1 : q && (!p || q < p) ? 2 : 0;
+// Random: two different players from the chosen top of the world list (the choice is kept in this browser)
+function cmpRandom() {
+  const n = Math.min(+$("cmpTop").value, TOP.length), i = Math.floor(Math.random() * n), j = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
+  CMP.ids = [TOP[i][R.id], TOP[j][R.id]]; CMP.open.clear(); try { history.pushState(null, "", cmpHash()); } catch (e) {}
+  renderCompare();
+}
 let cmpTok = 0;
 async function renderCompare() {
+  if (!$("cmpRnd").onclick) {
+    const sel = $("cmpTop"); try { const v = localStorage.getItem("cmpTop"); if (v && [...sel.options].some(o => o.value === v)) sel.value = v; } catch (e) {}
+    fancySelect(sel); sel.addEventListener("input", () => { try { localStorage.setItem("cmpTop", sel.value); } catch (e) {} });
+    $("cmpRnd").onclick = cmpRandom; }
   cmpRead();
   const tok = ++cmpTok, box = $("cmpBody"), ids = CMP.ids;
   // each side: the player (a click opens the profile, the x removes them) or a search
