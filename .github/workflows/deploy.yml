@@ -20,8 +20,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    outputs:
-      published: ${{ steps.publish.outputs.published }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -47,24 +45,13 @@ jobs:
           # small map thumbnails made by thumbs.py (kept in the saved state)
           if [ -d state/thumbs ]; then mkdir -p _site/data/th; cp state/thumbs/*.jpg _site/data/th/ 2>/dev/null || true; fi
           if [ -d state/thumbs-m ]; then mkdir -p _site/data/tm; cp state/thumbs-m/*.jpg _site/data/tm/ 2>/dev/null || true; fi
-      # with SITE_DEPLOY_KEY set, the site goes to the public site repo (this repo can be private);
-      # without it, GitHub Pages serves it from this repo as before
-      - name: Publish to the public site repo
-        id: publish
-        env:
-          SITE_DEPLOY_KEY: ${{ secrets.SITE_DEPLOY_KEY }}
-          SITE_REPO: ${{ vars.SITE_REPO }}
-        run: bash .github/publish-site.sh
-      - if: steps.publish.outputs.published != 'true'
-        uses: actions/configure-pages@v5
-      - if: steps.publish.outputs.published != 'true'
-        uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
   deploy:
     needs: build
-    if: needs.build.outputs.published != 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

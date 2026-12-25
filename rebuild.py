@@ -20,6 +20,5 @@ map_states = {m["uid"]: L(fetch.MAPS_DIR / f"{m['uid']}.json.gz", {})
 meta, _ = fetch.build_all(campaigns, extra, map_states, acc, fetch.zone_countries(None),
                           L(fetch.STATE / "names.json.gz", {}), generated, time.time(),
                           L(fetch.STATE / "mapinfo.json", {}), L(fetch.STATE / "tmx.json", {}),
-                          L(fetch.STATE / "clubtags.json.gz", {"tags": {}})["tags"],
                           ech=L(fetch.STATE / "echelons.json.gz", {}))
 print(f"Rebuilt: {meta['players']} players, {len(meta['maps'])} maps (data from {generated or 'unknown'}).")

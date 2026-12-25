@@ -30,6 +30,7 @@ Tuning (optional):
 """
 
 import base64
+import functools
 import gzip
 import json
 import math
@@ -101,6 +102,7 @@ class Nadeo:
             sys.exit("Set NADEO_USER_AGENT (project / contact), Nadeo requires it.")
         self.s = requests.Session()
         self.s.headers["User-Agent"] = USER_AGENT
+        self.s.request = functools.partial(self.s.request, timeout=60)      # without a limit a dead connection would hang the run
         self.tokens = {}
         self.ubi_ticket = None
         self.requests = 0
@@ -148,10 +150,17 @@ class Nadeo:
     def get(self, url, audience="NadeoLiveServices", params=None, reauth=True, body=None):
         r = None
         for attempt in range(6):
-            h = {"Authorization": f"nadeo_v1 t={self.token(audience)}"}
-            r = (self.s.post(url, params=params, json=body, headers=h) if body is not None
-                 else self.s.get(url, params=params, headers=h))
-            self.requests += 1
+            try:
+                h = {"Authorization": f"nadeo_v1 t={self.token(audience)}"}
+                self.requests += 1
+                r = (self.s.post(url, params=params, json=body, headers=h) if body is not None
+                     else self.s.get(url, params=params, headers=h))
+            except (requests.ConnectionError, requests.Timeout) as e:
+                if attempt == 5:
+                    raise
+                print(f"  {type(e).__name__}, trying again in {30 * (attempt + 1)}s …", flush=True)
+                time.sleep(30 * (attempt + 1))
+                continue
             if r.status_code in (401, 403) and not reauth:
                 r.raise_for_status()
             if r.status_code == 401:
@@ -170,13 +179,21 @@ class Nadeo:
 
 
 # --------------------------------------------------------------------------- state helpers
+# saved files that can't be fetched again (or only at a great cost): a damaged one stops the run, so an empty one never replaces it
+KEEP = {"accounts.json.gz", "wrhist.json", "recdates.json.gz", "recdates2.json.gz", "names.json.gz", "activity.json.gz"}
+
+
 def load_json(path, default):
     try:
         if str(path).endswith(".gz"):
             with gzip.open(path, "rt", encoding="utf-8") as f:
                 return json.load(f)
         return json.loads(Path(path).read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError, OSError):
+    except FileNotFoundError:
+        return default
+    except (OSError, EOFError, ValueError, zlib.error) as e:
+        if Path(path).name in KEEP:
+            sys.exit(f"{path} is damaged ({type(e).__name__}); stopping before anything is overwritten.")
         return default
 
 
@@ -184,11 +201,16 @@ def save_json(path, data, compress=False):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    if not path.is_relative_to(STATE):
+        path.write_text(text, encoding="utf-8")
+        return
+    tmp = path.with_name(path.name + ".tmp")          # a run stopped in the middle leaves the old file as it was
     if compress:
-        with gzip.open(path, "wt", encoding="utf-8") as f:
+        with gzip.open(tmp, "wt", encoding="utf-8") as f:
             f.write(text)
     else:
-        path.write_text(text, encoding="utf-8")
+        tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
 
 
 class Accounts:
@@ -237,7 +259,11 @@ def get_campaigns(api: Nadeo):
         out.append({"name": name, "start": c.get("startTimestamp"), "end": c.get("endTimestamp"), "id": c.get("id"),
                     "season": c.get("seasonUid") or c.get("leaderboardGroupUid"),
                     "maps": [{"uid": m["mapUid"], "name": f"{name} - {m['position'] + 1:02d}"} for m in maps]})
+    # one listed before its start would become the "current" campaign with empty leaderboards
+    out = [c for c in out if (c["start"] or 0) <= time.time()]
     out.sort(key=lambda c: c["start"] or 0)
+    if not out:
+        sys.exit("Nadeo answered without any campaigns; stopping, the saved data stays as it is.")
     save_json(STATE / "campaigns.json", out)
     return out
 
@@ -585,11 +611,11 @@ def month_delta(now, maps, account_ids, week_hist):
     return maps.astype(np.int64) - was
 
 
-def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, tags=None, ech=None):
+def build_all(campaigns, extra, map_states, acc, countries, names, generated, now, mapinfo, tmx, ech=None):
     """Build every set; returns the seasonal meta and the accounts any set shows (for display names)."""
     meta, wanted, seen = None, [], set()
     for out, cs in all_sets(campaigns, extra):
-        m, w = build(cs, map_states, acc["ids"], acc["zones"], countries, names, generated, now, mapinfo, tmx, tags,
+        m, w = build(cs, map_states, acc["ids"], acc["zones"], countries, names, generated, now, mapinfo, tmx,
                      out=out, ech=ech, snap="mapcount_hist" if out == OUT else f"mapcount_hist_{out.name}")
         meta = meta or m
         wanted += [a for a in w if a not in seen]
@@ -745,7 +771,11 @@ def map_info(api, uids):
             data = api.get(f"{LIVE}/api/token/map/get-multiple", params={"mapUidList": ",".join(chunk)})
             maps = data.get("mapList", []) if isinstance(data, dict) else data
         except requests.HTTPError:
-            maps = api.get(f"{CORE}/maps/", audience="NadeoServices", params={"mapUidList": ",".join(chunk)})
+            try:
+                maps = api.get(f"{CORE}/maps/", audience="NadeoServices", params={"mapUidList": ",".join(chunk)})
+            except requests.RequestException as e:                 # asked again next run
+                print(f"  map info failed ({e})", flush=True)
+                break
         for m in maps or []:
             uid = m.get("uid") or m.get("mapUid")
             at = m.get("authorTime", m.get("authorScore"))
@@ -799,7 +829,8 @@ def tmx_info(uids):
     """Map styles from Trackmania Exchange: mapUid -> {"id": TMX id, "tags": [tag ids]}, plus the tag catalog.
     The first time, every map uploaded by "Ubisoft Nadeo" is listed in pages of 100 (~11 requests for all
     official campaign maps). After that only maps that are still missing (a new campaign) are looked up one
-    by one; maps not found on TMX are retried weekly. Everything is cached, so styles are fetched once."""
+    by one; maps not found on TMX are retried daily for two weeks (a new campaign's maps get there some time after its
+    start), then weekly. Everything is cached, so styles are fetched once."""
     path = STATE / "tmx.json"
     d = load_json(path, {"maps": {}, "tags": {}})
     now = time.time()
@@ -837,8 +868,9 @@ def tmx_info(uids):
         except (requests.RequestException, ValueError) as e:
             print(f"  TMX listing failed ({e}), falling back to per-map lookups", flush=True)
 
+    wait = lambda v: 86400 if now - v.get("new", 0) < 14 * 86400 else 7 * 86400
     todo = [u for u in uids if u not in d["maps"]
-            or (d["maps"][u]["id"] is None and now - d["maps"][u]["t"] > 7 * 86400)]
+            or (d["maps"][u]["id"] is None and now - d["maps"][u]["t"] > wait(d["maps"][u]) - 3600)]
     if todo:
         print(f"Looking up styles for {len(todo)} maps on Trackmania Exchange …", flush=True)
     for u in todo:
@@ -853,7 +885,7 @@ def tmx_info(uids):
             if results:
                 keep(results[0])
             else:
-                d["maps"][u] = {"id": None, "tags": [], "t": now}
+                d["maps"][u] = {"id": None, "tags": [], "t": now, "new": d["maps"].get(u, {}).get("new", now)}
         except (requests.RequestException, ValueError) as e:
             print(f"  TMX lookup failed for {u}: {e}", flush=True)
         time.sleep(TMX_DELAY)
@@ -935,20 +967,23 @@ def display_names(account_ids):
         return names
     s = requests.Session()
     s.headers["User-Agent"] = USER_AGENT
-    r = s.post("https://api.trackmania.com/api/access_token",
-               data={"grant_type": "client_credentials", "client_id": cid, "client_secret": secret})
-    r.raise_for_status()
-    s.headers["Authorization"] = "Bearer " + r.json()["access_token"]
-    print(f"Fetching {len(missing)} display names …", flush=True)
-    for i in range(0, len(missing), 50):
-        chunk = missing[i:i + 50]
-        r = s.get("https://api.trackmania.com/api/display-names", params=[("accountId[]", a) for a in chunk])
-        if r.status_code == 429:
-            print("  name API rate limited, stopping for this run")
-            break
-        if r.ok and isinstance(r.json(), dict):
-            names.update(r.json())
-        time.sleep(1.5)
+    try:
+        r = s.post("https://api.trackmania.com/api/access_token", timeout=60,
+                   data={"grant_type": "client_credentials", "client_id": cid, "client_secret": secret})
+        r.raise_for_status()
+        s.headers["Authorization"] = "Bearer " + r.json()["access_token"]
+        print(f"Fetching {len(missing)} display names …", flush=True)
+        for i in range(0, len(missing), 50):
+            chunk = missing[i:i + 50]
+            r = s.get("https://api.trackmania.com/api/display-names", params=[("accountId[]", a) for a in chunk], timeout=60)
+            if r.status_code == 429:
+                print("  name API rate limited, stopping for this run")
+                break
+            if r.ok and isinstance(r.json(), dict):
+                names.update(r.json())
+            time.sleep(1.5)
+    except (requests.RequestException, KeyError, ValueError) as e:        # the missing names wait for the next run
+        print(f"  display names stopped ({type(e).__name__})", flush=True)
     save_json(path, names, compress=True)
     return names
 
@@ -965,7 +1000,7 @@ def merged_entries(state):
     return out
 
 
-def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now, mapinfo=None, tmx=None, tags=None,
+def build(campaigns, map_states, account_ids, account_zones, countries, names, generated, now, mapinfo=None, tmx=None,
           out=OUT, snap="mapcount_hist", ech=None):
     videos = load_json(STATE / "youtube.json", {"videos": {}})["videos"]
     mapinfo = mapinfo or {}
@@ -1163,7 +1198,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
              [int(round(x)) for x in camp[i]],
              # [group, points, WRs, sum of positions, best position(, times at best if > 1)]; the number of maps comes from the map bitset
              [[g, int(round(v[0])), int(v[1]), int(v[2]), int(v[4])] + ([v[5]] if v[5] > 1 else []) for g, v in sorted(gacc.get(i, {}).items())],
-             crank or 0, (tags or {}).get(aid, ""), top100.get(i, []), camp_rank[i].tolist(),
+             crank or 0, "", top100.get(i, []), camp_rank[i].tolist(),
              base64.b64encode(map_bits[i].tobytes()).decode(), int(stats["t3"][i]), int(maps_delta[i]),
              # short, stable player id for links (first 10 hex digits of the account id), so a link survives rank and name changes
              aid.replace("-", "")[:10], camp_delta_row(i),
@@ -1299,7 +1334,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         o = np.argsort(-col, kind="stable")[:100]
         o = o[col[o] > 0]
         ctop = [[int(world_rank[i]), int(col[i]), int((col > col[i]).sum()) + 1] for i in o]
-        # names of everyone in the campaign top 100 or in a map's top 100: world rank -> [name, country, club tag]
+        # names of everyone in the campaign top 100 or in a map's top 100: world rank -> [name, country]
         who = set(o.tolist())
         for mi in mis:
             me = map_entries[mi]
@@ -1308,7 +1343,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         pl = {}
         for i in who:
             aid = account_ids[i]
-            pl[int(world_rank[i])] = [names.get(aid) or aid[:8], zone_info[i][1], (tags or {}).get(aid, "")]
+            pl[int(world_rank[i])] = [names.get(aid) or aid[:8], zone_info[i][1]]
         # when this campaign's leaderboards were last fetched (newest segment of any of its maps), for the campaign page
         upd = max((map_states.get(m["uid"], {}).get(sg, {}).get("t", 0) for m in campaigns[ci]["maps"] for sg in ("A", "B")), default=0)
         # and per map (the map page's "Last update")
@@ -1331,8 +1366,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
         more_ids.extend(account_ids[i] for i in more)
         save_json(out / "camp" / f"{ci}m.json", {
             "top": [[int(world_rank[i]), int(col[i]), int((col > col[i]).sum()) + 1] for i in o2],
-            "players": {int(world_rank[i]): [names.get(account_ids[i]) or account_ids[i][:8], zone_info[i][1],
-                                             (tags or {}).get(account_ids[i], "")] for i in more}})
+            "players": {int(world_rank[i]): [names.get(account_ids[i]) or account_ids[i][:8], zone_info[i][1]] for i in more}})
 
     # one bit per map (in site map order): is the player in that map's top 1000? Lets the site count
     # completion for any campaign/style filter combination.
@@ -1533,10 +1567,10 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
     return meta, wr_ids
 
 
-LATEST10 = 25
+LATEST10 = 25                   # newest top 10 times kept per campaign for the Maps tab's "Latest top 10s"
 TIER_LIMITS = (250, 500, 750)   # extra per-campaign tiers for the profile page (top 10/50/100 come from the row itself)
 TT_ROWS = 50                    # players per file of their own top 1000 times (tt/)
-PH_ROWS = 200                   # players per profile-extras file        # newest top 10 times kept per campaign for the Maps tab's "Latest top 10s"
+PH_ROWS = 200                   # players per profile-extras file
 
 
 # --------------------------------------------------------------------------- main
@@ -1657,7 +1691,7 @@ def comparison_videos():
                 break
         print(f"Comparison videos: {len(data)} campaigns ({pages} requests).", flush=True)
     except (requests.RequestException, KeyError) as e:
-        print(f"Comparison videos: skipped ({e})", flush=True)
+        print(f"Comparison videos: skipped ({type(e).__name__})", flush=True)
     save_json(path, data)
     return data
 
@@ -1777,7 +1811,7 @@ def youtube_videos():
             data["complete"] = True                 # the whole channel has been listed once
         print(f"YouTube: {added} new videos ({pages} requests, {len(data['videos'])} known).", flush=True)
     except (requests.RequestException, KeyError, IndexError) as e:
-        print(f"YouTube: skipped ({e})", flush=True)
+        print(f"YouTube: skipped ({type(e).__name__})", flush=True)
     save_json(path, data)
     return data["videos"]
 
@@ -1978,7 +2012,7 @@ def write_status(campaigns, extra_maps, map_states, now, t_start, run):
     parts.append({"key": "A", "name": "All maps, ranks 1–100", "every": "Every night", **stats(every, "A")})
     parts.append({"key": "B", "name": "All maps, ranks 101–1,000", "every": "Every week (Sunday night)", **stats(every, "B")})
     if "C" in SEGMENTS:
-        parts.append({"key": "C", "name": f"All maps, ranks 1,001–{DEPTH:,}", "every": f"{C_PER_RUN} maps a night, each map every {C_DAYS:g} days",
+        parts.append({"key": "C", "name": f"All maps, ranks 1,001–{DEPTH:,}", "every": f"Each map every {C_DAYS:g} days",
                       "rotationDays": C_DAYS, **stats(every, "C")})
     ended = [m for c in campaigns if c.get("season") and c.get("end") and c["end"] + 86400 <= now for m in c["maps"]]
     if ended:
@@ -2079,7 +2113,7 @@ def main():
         jobs = plan(campaigns, now, extra_maps, [m for k in HOT_SETS for c in extra.get(k, []) for m in c["maps"]])
     cost = {s: math.ceil((b - a) / 100) for s, (a, b) in SEGMENTS.items()}
     print(f"{len(jobs)} segments due, request budget {MAX_REQUESTS}", flush=True)
-    done = 0
+    done, failed, in_row = 0, [], 0
     try:
         for m, seg in jobs:
             if api.requests + cost[seg] > MAX_REQUESTS:
@@ -2087,9 +2121,23 @@ def main():
                 break
             path = MAPS_DIR / f"{m['uid']}.json.gz"
             st = load_json(path, {})
-            st[seg] = {"t": now, "e": fetch_segment(api, accounts, m["uid"], seg)}
-            save_json(path, st, compress=True)
             done += 1
+            try:
+                entries = fetch_segment(api, accounts, m["uid"], seg)
+            except requests.RequestException as e:                 # this map keeps its saved times and is due again next run
+                failed.append((m, seg))
+                in_row += 1
+                print(f"  {m['name']} {seg}: {e}", flush=True)
+                if in_row == 3:                                       # not one map's trouble: the service is down
+                    raise
+                continue
+            in_row = 0
+            if not entries and st.get(seg, {}).get("e"):             # an empty answer for a map that had times
+                failed.append((m, seg))
+                print(f"  {m['name']} {seg}: empty answer, the saved times stay", flush=True)
+                continue
+            st[seg] = {"t": now, "e": entries}
+            save_json(path, st, compress=True)
             if done % 25 == 0:
                 print(f"  {done}/{len(jobs)} segments, {api.requests} requests", flush=True)
                 accounts.save()
@@ -2097,8 +2145,9 @@ def main():
         accounts.save()
     print(f"Fetched {done} segments with {api.requests} requests.", flush=True)
     got = {}
-    for m, seg in jobs[:done]:
-        got[seg] = got.get(seg, 0) + 1
+    for job in jobs[:done]:
+        if job not in failed:
+            got[job[1]] = got.get(job[1], 0) + 1
     budget_hit = done < len(jobs)
 
     # nightly run (or FROZEN=1 by hand): the season-end leaderboards still missing, F_PER_RUN maps at a time
@@ -2110,12 +2159,17 @@ def main():
             for m, group in fjobs[:F_PER_RUN]:
                 if api.requests + FROZEN_DEPTH // 100 > MAX_REQUESTS:
                     break
-                save_json(FROZEN_DIR / f"{m['uid']}.json.gz", {"t": now, "group": group,
-                          "e": fetch_frozen(api, accounts, m["uid"], group)}, compress=True)
+                entries = fetch_frozen(api, accounts, m["uid"], group)
+                if not entries:            # a season-end leaderboard is never empty: ask again another night
+                    print(f"  {m['name']}: empty season-end leaderboard, not saved", flush=True)
+                    continue
+                save_json(FROZEN_DIR / f"{m['uid']}.json.gz", {"t": now, "group": group, "e": entries}, compress=True)
                 fdone += 1
                 if fdone % 10 == 0:
                     print(f"  {fdone} season-end leaderboards, {api.requests} requests", flush=True)
                     accounts.save()
+        except requests.RequestException as e:                       # the rest another night
+            print(f"  season-end leaderboards stopped: {e}", flush=True)
         finally:
             accounts.save()
         if fdone:
@@ -2128,12 +2182,14 @@ def main():
     # player_counts() is off: Nadeo's positions-by-time call answers [] for this account (tried Dec 2026)
     map_states = {m["uid"]: load_json(MAPS_DIR / f"{m['uid']}.json.gz", {}) for c in every for m in c["maps"]}
 
-    update_wr_history(api, every, map_states, accounts.ids, mapinfo)
-    update_record_dates(api, every, map_states, accounts.ids, mapinfo)
-    update_far_dates(api, every, map_states, accounts.ids, mapinfo, tmx)
-    youtube_videos()
-    comparison_videos()
-    speedrun_records(os.getenv("SPEEDRUN_FORCE") == "1")
+    for step in (lambda: update_wr_history(api, every, map_states, accounts.ids, mapinfo),
+                 lambda: update_record_dates(api, every, map_states, accounts.ids, mapinfo),
+                 lambda: update_far_dates(api, every, map_states, accounts.ids, mapinfo, tmx),
+                 youtube_videos, comparison_videos, lambda: speedrun_records(os.getenv("SPEEDRUN_FORCE") == "1")):
+        try:                                       # these only add to the leaderboards: a failure waits for the next run
+            step()
+        except requests.RequestException as e:
+            print(f"  step failed ({type(e).__name__}), continuing", flush=True)
     names = load_json(STATE / "names.json.gz", {})
     acc = {"ids": accounts.ids, "zones": accounts.zones}
     _, wanted = build_all(campaigns, extra, map_states, acc, countries, names, "", now, mapinfo, tmx)
