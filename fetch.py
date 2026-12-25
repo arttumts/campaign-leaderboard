@@ -5,8 +5,9 @@ Trackmania 2020 – live all-time points for every official campaign (open / Per
 Every map's top DEPTH is split into segments refreshed at different rates (points and completion count the top 1000):
 
   A  ranks 1–100        every map, every run (daily)            1 request per map
-  B  ranks 101–1000     current campaign every run,              9 requests per map
-                        older maps on a 7-day rotation
+  B  ranks 101–1000     every map weekly,                        9 requests per map
+                        the current campaign every night, and a new one
+                        from an hour after its start (NEW_B_DAYS)
   C  ranks 1001–DEPTH   only if DEPTH > 1000, 90-day rotation
 
 Each run is capped by MAX_REQUESTS. With DEPTH=1000 the first full fetch is ~6,500 requests
@@ -663,10 +664,12 @@ def fetch_frozen(api: Nadeo, accounts: Accounts, uid: str, group: str):
     return entries
 
 
-RANKS = os.getenv("RANKS", "")   # "top100" = ranks 1-100 of every map (daily run), "all" = ranks 1-1000 on every map (weekly run),
+RANKS = os.getenv("RANKS", "")   # "top100" = ranks 1-100 of every map and 1-1000 of the current campaign (daily run), "all" = ranks 1-1000 on every map (weekly run),
                                  # "current" = ranks 1-100 of the current campaign (hourly run)
 
 
+NEW_B_DAYS = 2            # a new campaign's ranks 101-1000: an hour after its start, then every ~6 hours for this many days (hourly runs);
+                          # after that the current campaign's are fetched every night
 HOT_SETS = ("learn",)     # new extra sets fetched like the current campaign: ranks 1-100 every hour, 1-1000 every ~6 hours
 
 
@@ -695,18 +698,19 @@ def plan(campaigns, now, extra_maps=(), hot_maps=()):
                     ages[m["uid"]]["C"] = 1e9
     deep_maps = [m for m in all_maps if m["uid"] not in wait]
 
+    current_b = [(m, "B") for m in current["maps"] if ages[m["uid"]]["B"] > 0.24]      # older than ~6 hours
     if RANKS == "current":                 # hourly run: ranks 1-100 of the current campaign (and of the hot sets),
-        hot = list(hot_maps)               # plus the hot sets' ranks 101-1000 when older than ~6 hours
+        hot = list(hot_maps)               # plus ranks 101-1000 of a new campaign and of the hot sets every ~6 hours
+        new = 3600 <= now - (current["start"] or 0) < NEW_B_DAYS * 86400
         return ([(m, "A") for m in current["maps"] + hot if ages[m["uid"]]["A"] > 0.02]
-                + [(m, "B") for m in hot if ages[m["uid"]]["B"] > 0.24])
+                + (current_b if new else []) + [(m, "B") for m in hot if ages[m["uid"]]["B"] > 0.24])
     jobs = []
     # A: every map, if older than ~a day (or missing)
     jobs += [(m, "A") for m in sorted(all_maps, key=lambda m: -ages[m["uid"]]["A"]) if ages[m["uid"]]["A"] > 0.8]
-    if RANKS == "top100":                  # daily run: also ranks 1001-DEPTH of the maps due on their rotation
-        return jobs + deep_jobs(deep_maps, ages)
+    if RANKS == "top100":                  # daily run: also the current campaign's ranks 101-1000, and ranks 1001-DEPTH of the maps due on their rotation
+        return jobs + current_b + deep_jobs(deep_maps, ages)
     if RANKS == "all":                     # weekly run: every map's ranks 101-1000
-        jobs += [(m, "B") for m in sorted(all_maps, key=lambda m: -ages[m["uid"]]["B"]) if ages[m["uid"]]["B"] > 0.8]
-        return jobs
+        return jobs + current_b + [(m, "B") for m in sorted(all_maps, key=lambda m: -ages[m["uid"]]["B"]) if m["uid"] not in cur_uids and ages[m["uid"]]["B"] > 0.8]
     # B: current campaign daily, older maps on rotation
     jobs += [(m, "B") for m in current["maps"] if ages[m["uid"]]["B"] > 0.8]
     pool = sorted([m for m in all_maps if m["uid"] not in cur_uids], key=lambda m: -ages[m["uid"]]["B"])

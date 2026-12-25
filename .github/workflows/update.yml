@@ -1,11 +1,13 @@
 name: Update points
 
 # Fetches leaderboards from Nadeo, rebuilds the data and deploys the site.
-#   daily  (every night except Sun→Mon): ranks 1-100 of every map + record dates + WR videos, ~700-800 requests, ~20 min,
+#   daily  (every night except Sun→Mon): ranks 1-100 of every map, ranks 101-1000 of the current campaign (225 requests)
+#                                        + record dates + WR videos, ~900-1,000 requests, ~30 min,
 #                                        plus ranks 1001-10,000 of ~9 maps (90-day rotation, ~800 requests, ~20 min;
 #                                        the first fill does up to 90 maps a night, ~4 h, for about a week)
 #   weekly (Sun→Mon night):              ranks 1-1000 of every map + the same, ~6,500-7,500 requests, ~3 h
-#   "hourly" (every hour):               ranks 1-100 of the current campaign + record dates, ~25-50 requests
+#   "hourly" (every hour):               ranks 1-100 of the current campaign + record dates, ~25-50 requests; a new campaign's
+#                                        ranks 101-1000 too (225 requests), an hour after its start and then every ~6 hours for 2 days
 # Times are UTC: 00:17 UTC = 02:17 Finnish winter time, 22:17 UTC Sunday = 00:17 Monday Finnish winter time.
 
 on:

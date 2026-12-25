@@ -10,6 +10,7 @@
 </script>
 <link rel="preload" href="img/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>NADEO CAMPAIGN POINTS</title>
+<link rel="icon" href="img/icon-48.png" sizes="48x48" type="image/png"><link rel="icon" href="img/icon.svg" sizes="any" type="image/svg+xml"><link rel="apple-touch-icon" href="img/icon-180.png">
 <meta name="description" content="All-time points leaderboard of Trackmania's official campaigns: players, countries, maps and world records, updated every hour.">
 <style>
   /* Inter (the same files as Google Fonts serves, see img/fonts/OFL.txt), from this site: no third party, no extra connections */
@@ -820,6 +821,18 @@
   @media (max-width: 900px) { :is(.mapgrid, #mapTable) :is(td, th) { padding-left: 8px; padding-right: 8px; } #mapTable .styles-th, #mapTable .styles-td { padding-left: 8px; } .mg-pl { width: 129px; } .mg-sty { width: 143px; } .mg-wr { width: 76px; } .mg-dr { width: 112px; } .mg-at { width: 77px; } .mg-more { width: 30px; }
     :is(.mapgrid, #mapTable, .cptable) .mthumb { width: 48px; height: 28px; margin-right: 8px; } :is(.mapgrid, #mapTable, .cptable) :is(td, th) { font-size: 13.5px; } }
   #mapTable .styles-td { white-space: nowrap; }
+  /* phones: two lines a map (map and player, times beside them), no sideways scrolling; styles and AT are on the map's own page.
+     Rank and To WR have a column of their own, so they sit at the same place on every row */
+  @media (max-width: 760px) {
+    #mapTable, #mapLatest table, :is(#mapTable, #mapLatest) :is(thead, tbody) { display: block; } :is(#mapTable, #mapLatest) colgroup { display: none; }
+    :is(#mapTable, #mapLatest) tr { display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; gap: 3px 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+    #mapLatest tr { grid-template-columns: minmax(0, 1fr) max(56px, 18%) clamp(90px, 30%, 130px); column-gap: 8px; }
+    :is(#mapTable, #mapLatest) :is(td, th) { width: auto; padding: 0; border: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } :is(#mapTable, #mapLatest) td.num { overflow: visible; } :is(#mapTable, #mapLatest) .mthumb { display: none; }
+    :is(#mapTable, #mapLatest) tr > :nth-child(1) { grid-area: 1 / 1; } :is(#mapTable, #mapLatest) tr > :nth-child(2) { grid-area: 2 / 1; } :is(#mapTable, #mapLatest) tr > :is(:nth-child(2), :nth-child(4)) { font-size: 12.5px; } :is(#mapTable, #mapLatest) td:nth-child(2) { color: var(--muted); }
+    #mapTable tr > :nth-child(3) { grid-area: 1 / 2; } #mapTable tr > :nth-child(4) { grid-area: 2 / 2; } #mapTable tr > :is(:nth-child(5), :nth-child(6)) { display: none; } #mapTable tr > :is(.more-td, .more-th) { display: block; grid-area: 1 / 3 / 3 / 4; }
+    #mapTable tr:has(> [colspan="3"]) > :is(:nth-child(3), :nth-child(4)) { display: none; }
+    #mapLatest tr > :nth-child(3) { grid-area: 1 / 3; } #mapLatest tr > :nth-child(4) { grid-area: 2 / 3; } #mapLatest tr > :nth-child(5) { grid-area: 1 / 2; } #mapLatest tr > :nth-child(6) { grid-area: 2 / 2; font-size: 12.5px; } #mapLatest tr > :nth-child(7) { display: none; }
+    #mapTable th.num.sortable::after { position: static; margin-left: 4px; line-height: 0; transform: none; } #mapTable th.num:not(.sorted)::after { content: none; } }
   .chip.more-chip { cursor: default; color: var(--muted); padding-left: 0; padding-right: 0; min-width: 32px; justify-content: center; font-variant-numeric: tabular-nums; }
   /* styles column: chips pinned to the right edge (a long name grows to the left, never past the edge) */
   .sty-wrap { display: flex; justify-content: flex-end; align-items: center; white-space: nowrap; }
@@ -1628,7 +1641,7 @@
     #mapCountrySlot, #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     /* wide tables keep their columns and scroll sideways; the name column stays put */
-    table.mapgrid, #mapTable, table.pcamps { min-width: 820px; }
+    table.pcamps { min-width: 820px; }
     .ph-side { flex-wrap: wrap; row-gap: 6px; }
     #rankTable { min-width: 860px; }
     #rankTable th:nth-child(-n+2), #rankTable td:nth-child(-n+2) { position: sticky; z-index: 2; background: var(--bg); }
@@ -2075,7 +2088,12 @@ document.querySelectorAll("#tabs .settab:not(.soon)").forEach(a => a.href = setH
 document.querySelector("h1 a.home").addEventListener("click", e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || !M || SET) return;
   e.preventDefault(); showTab("home"); try { history.pushState(null, "", listHash()); } catch (e2) {} scrollTo({top: 0, behavior: "smooth"}); });
-if (SET) document.title = `${SET[0].toUpperCase() + SET.slice(1)} · ${document.title}`;
+// every page's own name in the browser's tab and history ("Maps · NADEO CAMPAIGN POINTS"). Call it once the address has changed: the
+// microtask lets a pushState in the same click go first, so the page left behind keeps its own name in the history
+const SET_NAME = SET ? SET[0].toUpperCase() + SET.slice(1) : "", SITE_NAME = `${SET ? SET_NAME + " · " : ""}${document.title}`;
+let pageName = "";
+function setTitle(t) { pageName = t && t !== SET_NAME ? t.replace(TOP_RX, "TOP") + " · " : ""; queueMicrotask(() => { document.title = pageName + SITE_NAME; }); }
+document.title = SITE_NAME;
 // skeleton screens while the data loads: grey rows and cards in the shape of each tab, replaced when it renders;
 // the tab that will open (a set's ranking, or the tab chosen in a set) is shown right away
 const skBar = (w, cls = "") => `<i class="skb ${cls}" style="width:${w}"></i>`;
@@ -2303,6 +2321,7 @@ addEventListener("scroll", () => {
     lastTab = want;
     document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === want)); lbMenuOn();
     try { history.replaceState(null, "", listHash()); } catch (e) {}
+    setTitle(want === "ranking" ? "Ranking" : "");
   }
 }, {passive: true});
 // phones: the menu button opens the list of pages; choosing one, tapping elsewhere or Esc closes it
@@ -2679,6 +2698,7 @@ async function renderCompare() {
   const pl = await Promise.all(ids.map(id => id ? cmpGet(id).catch(() => null) : null));
   if (tok !== cmpTok) return;
   ids.forEach((id, k) => { if (id && !pl[k]) ids[k] = ""; else if (id) cmpPl[id].d = pl[k]; });      // an unknown player: the search again
+  if (!$("compare").classList.contains("hidden")) setTitle(pl[0] && pl[1] ? `${pl[0].r[R.name]} vs ${pl[1].r[R.name]}` : "Compare");
   if (!pl[0] || !pl[1]) return draw(pl);
   const [A, B] = pl, a = A.r, b = B.r;
   const lead = M.maps.map((_, mi) => cmpLead(A.ranks.get(mi), B.ranks.get(mi))), count = (v, mis) => mis.reduce((t, mi) => t + (lead[mi] === v), 0), all = M.maps.map((_, i) => i);
@@ -2877,6 +2897,7 @@ function showTab(tab) {
   moveTabInd();
   TABS.forEach(id => $(id).classList.toggle("hidden", !(id === tab || front && (id === "home" || id === "ranking"))));
   $("campview").classList.add("hidden"); navN++;
+  setTitle(SET || tab === "home" ? "" : tab === "status" ? "Status" : $("tabs").querySelector(`[data-tab="${tab}"]`).textContent);
   (front ? ["home", "ranking"] : [tab]).forEach(drawTab);
   if (front && tab === "ranking") { const jump = rankJump; rankJump = false;
     requestAnimationFrame(() => { alignRank(); $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
@@ -2942,7 +2963,7 @@ function fillXc(r) {
 }
 const campsHead = r => SET ? `<span>Campaigns</span>${setSwitch(r)}` : "<span>Seasonal campaigns</span>";
 function openMissingPlayer(name) {
-  playerRow = null; showPage("player"); resetBackLink();
+  playerRow = null; showPage("player"); resetBackLink(); setTitle(name || "Player");
   $("playerBody").innerHTML = `<div class="ph"><h2>${esc(name || "Player")}</h2></div>
     <div class="muted">Not in the ${esc(SET_SW.find(x => x[0] === SET)?.[1] ?? "")} ranking</div>
     <h3 class="sub-h sub-h-sw" id="pcamps">${campsHead(null)}</h3>`;
@@ -2975,6 +2996,7 @@ function openDeep(id, deep, push) {
   const [, code, , ts] = deep, r = deepRow(id, deep);
   playerRow = r;
   const hash = playerHash(r); if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
+  setTitle(r[R.name]);
   const times = []; for (let i = 0; i < ts.length; i += 3) if (M.maps[ts[i]]) times.push([ts[i], ts[i + 1], ts[i + 2]]);
   times.sort((a, b) => a[1] - b[1]);
   $("playerBody").innerHTML = `<div class="pcard deep"${flagEdge(code)}><div class="phead"><div class="ph-left"><h2>${who(r)}</h2>${code ? `<div class="muted">${esc(countryName(code))}</div>` : ""}${tmioPlayer(r)}
@@ -3789,6 +3811,7 @@ function openUpcoming(push = true) {
   const u = upcoming(); if (!u) return false;
   showPage("camp");
   if (location.hash !== "#upcoming") try { history[push ? "pushState" : "replaceState"](null, "", "#upcoming"); } catch (e) {}
+  setTitle(u.name);
   const B = $("campBody"), col = SEASON_RGB[u.key] || "143, 220, 198";
   B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div class="camp-h"><h2>${esc(u.name)}</h2>${campNav(u.prev, true)}</div>
     <div class="mapinfo campinfo up-card" style="--cc:${col}">
@@ -4045,6 +4068,7 @@ function openPlayer(r, push = true, nav = null) {
   if (!Array.isArray(r[R.camp])) {      // the rest of the world list is still on its way
     playerRow = r; pcCtx = null; showPage("player"); resetBackLink(); $("playerNav").innerHTML = ""; const h = playerHash(r);
     if (location.hash !== h) try { history[push ? "pushState" : "replaceState"](null, "", h); } catch (e) {}
+    setTitle(r[R.name]);
     $("playerBody").innerHTML = `<div class="ph"><h2>${who(r)}</h2></div><div class="waitrest">${SK_TABLE}</div>`; scrollTo({top: 0});
     const i = TOP.indexOf(r), n = navN, go = () => { if (n === navN) openPlayer(r, false, nav); };
     // this player's part alone comes sooner; the rest waits for it, so the two don't share a slow connection
@@ -4054,6 +4078,7 @@ function openPlayer(r, push = true, nav = null) {
   playerRow = r; pcSort = {k: "camp", dir: -1}; compSort = {k: "", dir: 1}; compFilter = {camp: "all", style: ""}; showPage("player");
   const hash = playerHash(r);
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
+  setTitle(r[R.name]);
   playerMain(); scrollTo({top: 0});
 }
 const resetBackLink = () => { const b = $("playerBackLink"); b.innerHTML = backHtml(); b.onclick = goBackToTab; $("shareBtn").hidden = true; };
@@ -4068,7 +4093,7 @@ async function playerPage(r, f, push = true) {
   showPage("pf");
   const hash = playerHash(r, true);
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
-  scrollTo({top: 0});
+  setTitle(r[R.name]); scrollTo({top: 0});
   const B = $("campBody");
   const back = `<button type="button" class="backlink">${backHtml(f.backLabel || "Back")}</button>`;
   // previous / next player in the filtered ranking, with the same filter
@@ -4801,6 +4826,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   // Learn / Training: their campaign page sits at the plain address (…/learn/), a map adds #campaign=0&map=…
   const hash = SOLO && k < 0 ? "" : `#campaign=${ci}${k >= 0 ? `&map=${d.maps[k]}` : ""}`;
   if (location.hash !== hash) try { history[push && !wasOpen ? "pushState" : "replaceState"](null, "", hash || location.pathname + location.search); } catch (e) {}
+  setTitle(k < 0 ? c.name : M.maps[d.maps[k]].name);
   const P = d.players || {};
   const person = wr => { const p = P[wr]; if (!p) return `<span class="muted">world #${fmt(wr)}</span>`;
     const row = TOP.find(r => r[R.rank] === wr && r[R.name] === p[0]);
@@ -4822,13 +4848,6 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const latest = d.maps.map((mi, j) => { const h = d.wrh?.[j]; const w = h?.[h.length - 1], prev = h?.[h.length - 2];
         return w && {mi, j, t: w[0], name: w[1], code: w[2], score: w[3], kind: w[4], gain: prev ? prev[3] - w[3] : null}; })
       .filter(Boolean).filter(w => inCtry(w.code)).sort((a, b) => b.t - a.t).slice(0, 5);
-    const lday = w => wrWhen(w.t, w.kind);
-    // same column grid as the Maps tab (Map · Player · Time · Driven · Rank · To WR)
-    const latestHtml = latest.length ? `<h3 class="sub-h">Latest WRs</h3><div class="wrap"><table class="latest mapgrid">${MAPGRID}
-      <thead><tr><th>Map</th><th>Player</th><th class="num">Time</th><th class="num">Driven</th><th></th><th class="num">Improvement</th><th></th></tr></thead><tbody>${latest.map(w =>
-        `<tr class="click" data-k="${w.j}"><td>${mapLink(M.maps[w.mi])}</td><td>${flag(w.code)}${esc(w.name)}</td>
-         <td class="num">${fmtTime(w.score)}</td><td class="num muted">${lday(w)}</td><td></td>
-         <td class="num">${w.gain != null ? `<span class="gain">−${(w.gain / 1000).toFixed(3)}</span>` : dash}</td><td></td></tr>`).join("")}</tbody></table></div>` : "";
     const l10 = d.maps.flatMap((mi, j) => (d.e[j] || []).filter(x => x[0] <= 10 && x[3])
         .map(x => ({mi, j, p: x[0], t: x[1], ts: x[3], name: P[x[2]]?.[0] ?? `world #${fmt(x[2])}`, code: P[x[2]]?.[1] ?? ""})))
       .filter(x => inCtry(x.code)).sort((a, b) => b.ts - a.ts).slice(0, 5);
@@ -5912,6 +5931,7 @@ function openStat(id, push = true) {
   fromStat = null; showPage("camp"); $("campview").dataset.kind = "stat";
   const hash = `#stat=${id}`;
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
+  setTitle(st.title);
   const B = $("campBody"), note = $("statsNote").textContent.replace(/^Stats for /, "").replace(/\.$/, "");
   B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div id="spTop"></div>
     <h3 class="sub-h">Top 100${note ? ` <span class="muted" style="font-weight:400;font-size:13px">· ${esc(note)}</span>` : ""}</h3>
