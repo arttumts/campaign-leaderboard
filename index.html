@@ -116,8 +116,17 @@
     .tabmenu, .tabmenu-pop { display: contents; visibility: inherit; }
   }          /* trying the chosen tab as plain white text */
   #tabs button.on, #tabs .settab.on { font-weight: 600; }
+  /* front page: the owner's picture behind the title, fading into the page. The spot between the two nearest cars (--fx, --fy in the picture) stays
+     in the middle at --py, just under the button, at every width; loads only when the front page is open (loading="lazy" in a hidden box) */
+  #homeBg { --py: min(455px, 299px + 12vw); --fx: 45.94%; --fy: 69.77%; position: absolute; inset: 0 0 auto; height: calc(var(--py) + 175px); z-index: -1; overflow: hidden; pointer-events: none;
+    -webkit-mask: linear-gradient(#000 52%, transparent); mask: linear-gradient(#000 52%, transparent); }
+  #homeBg img { position: absolute; left: 50%; top: var(--py); width: max(1400px, min(133vw, 1920px), 112vw); max-width: none; height: auto; transform: translate(calc(-1 * var(--fx)), calc(-1 * var(--fy))); opacity: 0; transition: opacity .6s; }
+  #homeBg img.ok { opacity: .82; }
+  #homeBg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(58% 52% at 50% 44%, rgba(10, 12, 14, .5), transparent), linear-gradient(rgba(10, 12, 14, .42), rgba(10, 12, 14, .12) 60%); }
+  body:not(:has(#home:not(.hidden))) #homeBg { display: none; }
+  @media (max-width: 760px) { #homeBg { --py: 300px; --fx: 50.16%; --fy: 68.48%; height: calc(var(--py) + 150px); } #homeBg img { width: 768px; } } @media (max-width: 440px) { #homeBg { --py: 374px; } }
   .lhero { text-align: center; padding: 42px 0 8px; }
-  .lhero-h { margin: 0 auto; font-size: clamp(36px, 6vw, 78px); line-height: 1; font-weight: 700; letter-spacing: -.045em; color: var(--strong); }
+  .lhero-h { margin: 0 auto; font-size: clamp(36px, 6vw, 78px); line-height: 1; font-weight: 700; letter-spacing: -.045em; color: var(--strong); text-shadow: 0 2px 24px rgba(0, 0, 0, .45); }
   .lhero-h span { color: inherit; }   /* the whole title white (the second line used to be an accent gradient) */
   .lhero-btn { margin-top: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 17px 54px; border: 0; border-radius: 999px; cursor: pointer;
     background: linear-gradient(180deg, #a5e3d2, var(--accent)); color: #08120f; font-size: 15px; font-weight: 600; line-height: 1;   /* accent button under the white title */
@@ -1710,6 +1719,7 @@
   </nav>
   </div>
 </header>
+<div id="homeBg" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="img/home-s.webp"><img src="img/home.webp" alt="" loading="lazy" fetchpriority="low" decoding="async" onload="this.classList.add('ok')"></picture></div>
 <main>
   <section class="banner" id="banner" aria-label="Facts" hidden>
     <img class="banner-img" id="bannerImg" src="img/fall.jpg" alt="" aria-hidden="true">

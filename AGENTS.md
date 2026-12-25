@@ -89,6 +89,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
 - **Hover tips** (`data-tip`, `tipLines`): short, no sentences. With several lines (`\n`) the first is a bold heading; a `label|value` line becomes two
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
+- **Front page background** (`#homeBg`; 26.12.2026): the owner's own picture behind the title, dimmed and fading into the page (`img/home.webp`, phones `img/home-s.webp`: crops of a
+  1920×1080 original). `--fx` / `--fy` = the spot in the picture (between the two nearest cars) that stays under the button at `--py`; set them again for a new picture. Not on other tabs or sets.
 - **Newest release in the top bar** (`navNew`, `#navCamp`, `.navnew`; the owner's wish, 25.12.2026): Learn with its NEW tag has the first place until the next seasonal
   campaign is in the data (Winter 2027, 1.1.2027), then always the newest campaign ("Winter 2027 NEW", `#campaign=new`), and Learn moves into the Leaderboards menu. By the data,
   not the calendar: releases can be weeks late. `.github/build-site.sh` writes the name into `data-new` of `#tabs`, so it's there before any data has loaded, in the other sets too.
