@@ -10,7 +10,7 @@
 <style>
   :root {
     /* zinc palette (after passes.com): grey ground, cards a shade darker than it, faint lines */
-    --bg: #18181b; --panel: #141417; --panel2: #222226; --hover: #2a2a2f; --line: rgba(var(--ink), .07); --field-line: var(--field-line);
+    --bg: #18181b; --panel: #141417; --panel2: #222226; --hover: #2a2a2f; --line: rgba(var(--ink), .07); --field-line: #3f3f46;
     --text: #e4e4e7; --strong: #fafafa; --muted: #a1a1aa; --idle: #8b8b94; --accent: #8fdcc6;
     --gold: #e6cf8c; --silver: #b3bfcc; --bronze: #d6a582;
     --ink: 255, 255, 255; --glass: rgba(30, 30, 34, .45); --sk1: #1b1b1f; --sk2: #26262b;
@@ -58,7 +58,7 @@
   .topbar::before, .tabmenu-pop { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
   .topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
   /* front page: the header is see-through and the bar floats over the page while it scrolls underneath, blurred */
-  #ranking { scroll-margin-top: var(--hdrH, 90px); }
+  #ranking { scroll-margin-top: var(--hdrH, 90px); } @media (max-width: 899px) { #ranking { scroll-margin-top: calc(var(--hdrH, 90px) + 16px); } } @media (max-width: 760px) { #ranking { scroll-margin-top: calc(var(--hdrH, 90px) + 12px); } }
   body[data-tab="home"] #ranking:not(.hidden) { margin-top: 96px; }
   /* front page: once the ranking reaches the bar, the header turns solid, so the table scrolls away under it instead of showing through */
   body.rank-on[data-tab="home"] header { --hbg: var(--bg); }
@@ -122,7 +122,7 @@
   .st-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 8px 0 18px; }
   .st-h h2 { margin: 0; font-size: 28px; letter-spacing: -.02em; }
   /* status: a coverage ring per part, then the latest runs */
-  .stat-grid { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 12px; margin-bottom: 26px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
   .stat-ring { padding: 22px 16px; text-align: center; min-height: 248px; }
   .stat-ring.sk { background: linear-gradient(90deg, var(--sk1), var(--sk2), var(--sk1)); background-size: 200% 100%; animation: skel 1.4s linear infinite; }
   .stat-ring svg { width: 110px; height: 110px; display: block; margin: 0 auto 8px; }
@@ -431,8 +431,6 @@
   .banner .fact .fk { color: rgba(255, 255, 255, .78); }
   .banner .fact .fs { color: rgba(255, 255, 255, .85); }
   .banner .fact .fs b, .banner .fact .fb { color: #fff; }
-  /* in the banner, club tags read like the rest of the text (no colours, same size) */
-  .banner .fact .ctag, .banner .fact .ctag span { color: inherit !important; font: inherit !important; }
   /* campaign artwork on the right, fading into the panel towards the text on the left */
   /* the whole artwork at full banner height on the right; the rest of the banner is the panel colour, and the
      artwork's left edge fades into it */
@@ -687,7 +685,7 @@
   .tl-exp .mi-links { margin-top: 0; }
   .tl-exp .mi-links + .mi-links { margin-top: 10px; }
   @media (max-width: 640px) { .tl-exp { padding-left: 0; } }
-  @media (max-width: 640px) { .tl-row { grid-template-columns: 84px 1fr; } .tl-row small { display: none; } }
+  @media (max-width: 640px) { .tl-row { grid-template-columns: 90px 1fr; gap: 10px; padding-inline: 18px; } .tl-row time { white-space: nowrap; } .tl-row small { display: none; } }
   .card th { background: var(--panel); }
   .card h3 { margin: 0 0 10px; font-size: 15px; }
   .card ol { margin: 0; padding-left: 24px; }
@@ -756,6 +754,13 @@
   .ctog button span { margin-left: 6px; font-weight: 400; opacity: .75; }
   .ctog button:hover { color: var(--text); }
   .ctog button.on { background: var(--panel2); color: var(--text); }
+  .ctog button { white-space: nowrap; } .cp-camp { display: none; font-size: 12px; line-height: 1.3; }
+  @media (max-width: 900px) { .cptable :is(td, th) { padding-inline: 6px; } .cptable tr > :nth-child(2) { display: none; } .cptable tr > :nth-child(1) { width: 1%; white-space: nowrap; } .cp-camp { display: block; margin: -2px 0 -3px 56px; } .allsty { min-width: 164px; } }
+  @media (max-width: 760px) { .ctools .ctog { grid-column: 1 / -1; } .ctools .ctog button { flex: 1; }
+    .cptable, .cptable :is(thead, tbody) { display: block; } .cptable tr { display: grid; grid-template-columns: minmax(0, 1fr) 80px 94px; gap: 4px 8px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+    .cptable :is(td, th) { width: auto !important; padding: 0 !important; border: 0 !important; } .cptable th { font-size: 12px; white-space: nowrap; } .cptable .mthumb { display: none; } .cp-camp { margin: 1px 0 0; } .allsty { min-width: 0; } .cptable tr > :nth-child(1) { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cptable tr > :nth-child(3) { grid-area: 2 / 1; }
+    .cptable.in tr > :nth-child(5) { grid-area: 1 / 2; } .cptable.in tr > :nth-child(6) { grid-area: 1 / 3; } .cptable.in tr > :nth-child(4) { grid-area: 2 / 2; white-space: nowrap; } .cptable.in tr > :nth-child(7) { grid-area: 2 / 3; }
+    .cptable:not(.in) tr > :nth-child(4) { grid-area: 1 / 2; } .cptable:not(.in) tr > :nth-child(5) { grid-area: 1 / 3; } .cptable:not(.in) tr > :nth-child(6) { grid-area: 2 / 3; } .cptable.out tr > :nth-child(6) { grid-area: 2 / 2; } .cptable.out tr > :nth-child(7) { grid-area: 2 / 3; } }
   .ph-comp .bar { width: 90px; min-width: 90px; height: 8px; }
   dialog::backdrop { background: rgba(0,0,0,.6); }
   dialog h2 { margin: 0 0 2px; }
@@ -829,6 +834,15 @@
   #mapTable .styles-td { white-space: normal; line-height: 2; }
   .ptable.mapt { table-layout: fixed; }
   .ptable.mapt .c-time { width: 19%; } .ptable.mapt .c-date { width: 22%; } .ptable.mapt .c-pts { width: 14%; }
+  @media (max-width: 600px) {
+    .ptable.mapt, .ptable.mapt :is(thead, tbody) { display: block; } .ptable.mapt colgroup { display: none; }
+    .ptable.mapt tr { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 54px; column-gap: 10px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+    .ptable.mapt :is(td, th) { padding: 0 !important; border: 0 !important; background: none !important; }
+    .ptable.mapt tr > :nth-child(1) { grid-area: 1 / 1 / 3 / 2; } .ptable.mapt tr > :nth-child(2) { grid-area: 1 / 2; } .ptable.mapt tr > :nth-child(3) { grid-area: 1 / 3 / 3 / 4; }
+    .ptable.mapt tr > :nth-child(4) { grid-area: 2 / 2; text-align: left; font-size: 12.5px; } .ptable.mapt tr > :nth-child(5) { grid-area: 1 / 4 / 3 / 5; }
+    .ptable.mapt :is(th:nth-child(4), td:nth-child(4):empty) { display: none; }
+    .ptable.mapt .tcell .t, .ptable.mapt .tcell .d { display: block; min-width: 0; margin: 0; text-align: right; } .ptable.mapt .tcell .d { font-size: 12.5px; } .ptable.mapt .tcell .d:empty { display: none; }
+    .ptable.mapt tr.medrow { background: rgba(var(--mc), .1); border-block: 2px solid rgba(var(--mc), .6); } }
   /* Maps tab: Latest top 10s and the map list share one column grid */
   #mapTable, .latest.mapgrid { table-layout: fixed; }
   .mapgrid td, .mapgrid th { padding-left: 14px; padding-right: 14px; }
@@ -838,7 +852,9 @@
   /* the number columns sit further right; Styles keeps what is left (one chip and a "+N") */
   .mg-pl { width: 17%; } .mg-sty { width: 190px; } .mg-wr { width: 175px; } .mg-dr { width: 195px; } .mg-at { width: 155px; } .mg-more { width: 44px; }
   /* narrower windows: tighter number columns, so the map and player columns keep room */
-  @media (max-width: 1100px) { .mg-sty { width: 130px; } .mg-wr { width: 100px; } .mg-dr { width: 120px; } .mg-at { width: 80px; } }
+  @media (max-width: 1100px) { .mg-sty { width: 168px; } .mg-wr { width: 100px; } .mg-dr { width: 128px; } .mg-at { width: 80px; } }
+  @media (max-width: 900px) { :is(.mapgrid, #mapTable) :is(td, th) { padding-left: 8px; padding-right: 8px; } #mapTable .styles-th, #mapTable .styles-td { padding-left: 8px; } .mg-pl { width: 130px; } .mg-sty { width: 146px; } .mg-wr { width: 74px; } .mg-dr { width: 113px; } .mg-at { width: 73px; } .mg-more { width: 30px; }
+    :is(.mapgrid, #mapTable, .cptable) .mthumb { width: 48px; height: 28px; margin-right: 8px; } :is(.mapgrid, #mapTable, .cptable) :is(td, th) { font-size: 13.5px; } }
   #mapTable .styles-td { white-space: nowrap; }
   .chip.more-chip { cursor: default; color: var(--muted); padding-left: 0; padding-right: 0; min-width: 32px; justify-content: center; font-variant-numeric: tabular-nums; }
   /* styles column: chips pinned to the right edge (a long name grows to the left, never past the edge) */
@@ -1121,7 +1137,7 @@
     .lk-row { grid-template-columns: 44px minmax(0, 1fr) 62px 52px; grid-template-areas: "th map tm dl" "th pl dr dl"; row-gap: 2px; }
     .lk-dr { grid-area: dr; font-size: 12px; text-align: right; }
     .lk-row .mthumb { grid-area: th; display: none; }   /* phones: no thumbnails, the names need the room */
-    .lk-card .lk-row { grid-template-columns: minmax(0, 1fr) 62px 52px !important; grid-template-areas: "map tm dl" "pl dr dl" !important; }
+    .lk-card .lk-row { grid-template-columns: minmax(0, 1fr) 78px 48px !important; grid-template-areas: "map tm dl" "pl dr dl" !important; }
     .lk-card.nogap .lk-row { grid-template-columns: minmax(0, 1fr) 92px !important; grid-template-areas: "map tm" "pl dr" !important; } .lk-map { grid-area: map; } .lk-pl { grid-area: pl; font-size: 12.5px; color: var(--muted); }
     .lk-tm { grid-area: tm; } .lk-dl { grid-area: dl; }
     .lk-card.nogap .lk-row { grid-template-columns: 44px minmax(0, 1fr) 92px; grid-template-areas: "th map tm" "th pl dr"; }
@@ -1223,7 +1239,7 @@
   .st-q:hover, .st-q:focus-visible { color: var(--text); }
   .card li > div > span:has(.li-x) { flex: none; white-space: nowrap; } .li-x { font-weight: 400; opacity: .7; text-shadow: none; } .li-x i { display: inline-block; width: 18px; text-align: center; font-style: normal; }
   @media (max-width: 400px) { .sp-sty button { font-size: 10.5px; letter-spacing: -.01em; } .li-x { font-size: 12.5px; } .li-x i { width: 12px; } }
-  .statfull { table-layout: fixed; } .statfull .c-n { width: 60px; } .statfull .c-v { width: 190px; } .statfull .c-x { width: 130px; }
+  .statfull { table-layout: fixed; } .statfull .c-n { width: 60px; } .statfull .c-v { width: 212px; } .statfull .c-x { width: 130px; }
   /* the pages behind the Stats cards: a header card (a graphic, numbers, the top 5 to pick from), two smaller cards, then the list */
   /* one height on every page, the same as the campaign cards': the title and the picked player on one line, under it the graphic and the numbers */
   .mapinfo.spcard { height: 246px; box-sizing: border-box; row-gap: 12px; align-items: stretch; grid-template-rows: 31px minmax(0, 1fr); } .spcard > .mi-name { grid-area: 1 / 1; margin: 0; font-size: 24px; white-space: nowrap; }
@@ -1282,7 +1298,7 @@
     #spTop .sp-row > .lk-pl { grid-area: 2 / 1 / 3 / 4; font-size: 13px; } #spTop .sp-row > .v:has(.ago) { grid-row: 1 / 3; display: grid; row-gap: 3px; } #spTop .sp-row:has(.ago) > .lk-pl { grid-column: 1 / 3; }
     .sp-row .ago { font-size: 13px; } .sp-row .ago::before { content: none; } #spTop .sp-row:has(.mthumb) > .lk-pl { padding-left: 54px; }
     .sp-t25 button { flex-direction: column; justify-content: center; gap: 1px; height: 46px; padding: 0 2px; } .sp-t25 small { line-height: 1.1; } }
-  @media (max-width: 640px) { .statfull .c-n { width: 44px; } .statfull .c-v { width: 180px; } .statfull .c-x { width: 95px; } .statfull .c-x + .c-v { width: 84px; } .statfull td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } }
+  @media (max-width: 640px) { .statfull .c-n { width: 40px; } .statfull .c-v { width: 194px; } .statfull .c-x { width: 95px; } .statfull .c-x + .c-v { width: 84px; } .statfull td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } }
   .backlink { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; margin: 0 0 14px; border: 0; border-radius: 999px;
     background: var(--panel2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
   .backlink:hover { background: rgba(var(--ink), .08); color: var(--strong); }
@@ -1336,14 +1352,14 @@
   #playerBody .back { display: none; }
   .maptabs button.on { color: #101010; background: var(--accent); font-weight: 600; }
   /* the Campaign button in the campaign's own colour (Fall orange, Winter blue …): filled on the campaign view, tinted on a map */
-  #campBody > .maptabs { flex-wrap: nowrap; gap: 10px; }
+  #campBody > .maptabs { flex-wrap: nowrap; gap: 10px; } #campBody > .maptabs:first-child { margin-top: 0; } #spTop > .spcard { margin-top: 0; }
   #campBody > .maptabs button.on:not(.dc) { background: rgb(var(--c)); color: #101010; }   /* maps without a difficulty (Training, Discovery): the campaign's colour */
   .mt-g { display: flex; flex: 1; gap: 3px; min-width: 0; }
   .mt-g button { flex: 1; min-width: 0; height: 34px; padding: 0; border-radius: 0; font-size: 13px; }
   .mt-g button:first-child { border-radius: 8px 0 0 8px; } .mt-g button:last-child { border-radius: 0 8px 8px 0; } .mt-g button:only-child { border-radius: 8px; }
   #campBody > .maptabs .camp-chip { flex: none; height: 34px; padding: 0 14px; border-radius: 8px; }
   @media (max-width: 900px) { #campBody > .maptabs { flex-wrap: wrap; gap: 8px; } .mt-g { flex: 1 1 26%; } }
-  @media (max-width: 600px) { #campBody > .maptabs .camp-chip { flex: 1 1 100%; } .mt-g { flex: 1 1 40%; } }
+  @media (max-width: 600px) { #campBody > .maptabs .camp-chip { flex: 1 1 100%; } .mt-g { flex: 1 1 40%; } .mt-g:has(button:nth-child(11)) { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); flex-basis: 100%; gap: 4px; } .mt-g:has(button:nth-child(11)) button { border-radius: 6px; } }
   .maptabs button.camp-chip { background: rgba(var(--c), .18); color: rgb(var(--c)); font-weight: 600; }
   .maptabs button.camp-chip:hover { background: rgba(var(--c), .3); color: rgb(var(--c)); }
   .maptabs button.camp-chip.on { background: rgb(var(--c)); color: #101010; }
@@ -1440,7 +1456,6 @@
   .ms-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 8px; }
   .ms-opt.pin-end { position: relative; margin-bottom: 9px; }
   .ms-opt.pin-end::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 1px; background: var(--line); }
-  .ctag { font-size: .86em; font-weight: 500; color: var(--muted); margin-right: 5px; white-space: nowrap; }
   /* hover tooltip that follows the mouse, right of and below the cursor (fixed, so the sticky header never covers it) */
   #tip { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; white-space: nowrap;
          background: var(--panel2); color: var(--text); font-size: 12.5px; font-weight: 500; line-height: 1.45; padding: 7px 11px; border-radius: 9px;
@@ -1721,7 +1736,7 @@
   // the grey reel placeholders are for the front page only: decided before the page is drawn, so they never flash
   // in Discovery / Training or when a link or a tab switch opens another page first
   (() => { let tab = null; try { tab = sessionStorage.getItem("openTab"); } catch (e) {}
-    const q = new URLSearchParams(location.search).get("set") || /\/(discovery|training)\/?$/.test(location.pathname);
+    const q = new URLSearchParams(location.search).get("set") || /\/(discovery|training|learn)\/?$/.test(location.pathname);
     if (q || (location.hash && location.hash !== "#") || (tab && tab !== "home")) document.documentElement.classList.add("no-sk"); })();
 </script>
 <style>.no-sk .home-sk { display: none; }</style>
@@ -1851,7 +1866,7 @@
 <script>
 // Row format: [worldRank, name, countryCode, total, wr, top10, top100, authorMedals, maps, [bestCampaignRank, timesReached, avgCampaignRank],
 //              campaignPoints[], [[tagGroup, points, WRs], …], countryRank?]   (tag groups = meta.groups)
-const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, tag: 13, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18, id: 19, dmc: 20, ech: 21, idr: 22};
+const R = {rank: 0, name: 1, code: 2, total: 3, wr: 4, t10: 5, t100: 6, ats: 7, maps: 8, best: 9, camp: 10, grp: 11, crank: 12, top: 14, cranks: 15, mm: 16, t3: 17, dm: 18, id: 19, dmc: 20, ech: 21, idr: 22};
 const fmt = n => Math.round(n).toLocaleString("en-GB");
 const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 60000), s = ((ms % 60000) / 1000).toFixed(3);
   return m ? m + ":" + s.padStart(6, "0") : s; };
@@ -2006,32 +2021,8 @@ function setSearchHint() {
 // rotating facts banner: switched off for now (set to true to bring it back)
 const SHOW_BANNER = false;
 const dashTxt = "-", dash = `<span class="muted">-</span>`;   // shown instead of an empty cell when a count is 0
-// club tag with Trackmania $-formatting: $RGB colour, $i italic, $o bold, $z/$g reset, $$ = "$"; other codes are dropped.
-// Very dark colours are lightened so the tag stays readable on the dark background.
-const tagColor = h => { let [r, g, b] = [...h].map(c => parseInt(c, 16) * 17);
-  const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  if (l < 0.45) { const k = (0.45 - l) / (1 - l); [r, g, b] = [r, g, b].map(v => Math.round(v + (255 - v) * k)); }
-  return `rgb(${r},${g},${b})`; };
-const tmFormat = raw => {
-  let out = "", color = null, it = false, bold = false, buf = "";
-  const flush = () => { if (!buf) return; const st = [color && `color:${color}`, it && "font-style:italic", bold && "font-weight:700"].filter(Boolean).join(";");
-    out += st ? `<span style="${st}">${esc(buf)}</span>` : esc(buf); buf = ""; };
-  for (let i = 0; i < raw.length; i++) {
-    const ch = raw[i];
-    if (ch !== "$") { buf += ch; continue; }
-    const nx = raw[i + 1] ?? "";
-    if (nx === "$") { buf += "$"; i++; continue; }
-    if (/^[0-9a-f]{3}$/i.test(raw.substr(i + 1, 3))) { flush(); color = tagColor(raw.substr(i + 1, 3)); i += 3; continue; }
-    flush(); i++;
-    const c = nx.toLowerCase();
-    if (c === "i") it = !it; else if (c === "o") bold = !bold;
-    else if (c === "z" || c === "g") { color = null; it = bold = false; }
-    else if ((c === "l" || c === "h") && raw[i + 1] === "[") { const e = raw.indexOf("]", i); if (e > 0) i = e; }
-  }
-  flush(); return out; };
-const tagText = raw => raw ? raw.replace(/\$([0-9a-f]{3}|[lh]\[[^\]]*\]|.)/gi, m => m === "$$" ? "$" : "") : "";
-// flag + club tag + name
-const who = r => `${flag(r[R.code])}${r[R.tag] && tagText(r[R.tag]).trim() ? `<span class="ctag">[${tmFormat(r[R.tag])}]</span>` : ""}${esc(r[R.name])}`;
+// flag + name
+const who = r => `${flag(r[R.code])}${esc(r[R.name])}`;
 const pctOf = (n, tot = M.maps.length) => Math.round(n / Math.max(tot, 1) * 100);
 // per-player map bits (R.mm, base64): bit i = in the top on map i. Decoded once per row.
 const bitCache = new WeakMap();
@@ -2332,6 +2323,8 @@ function init() {
   loadCountry();
   renderMaps(); renderCountries(); renderHome();
   let openTab = null; try { openTab = sessionStorage.getItem("openTab"); sessionStorage.removeItem("openTab"); } catch (e) {}
+  if (firstTab === "ranking") { rankJump = true;      // and stays there when the web font changes the heights above it
+    document.fonts?.ready.then(() => { if (lastTab === "ranking" && !$("ranking").classList.contains("hidden") && Math.abs($("ranking").getBoundingClientRect().top) < 400) { alignRank(); $("ranking").scrollIntoView({block: "start"}); } }); }
   // Learn and Training (one campaign each) open on their campaign page, like a seasonal campaign; ← goes to the full ranking
   if (!routeHash()) { if (SOLO) { showTab("ranking"); openCampaign(0, -1, null, false); } else if (SET) showTab("ranking"); else if (firstTab) showTab(firstTab); else if (TABS.includes(openTab)) showTab(openTab); else showTab("home"); }
   // an address like #maps also names the section's element, so the browser scrolls down to it on load: start such tabs at the top
@@ -2890,7 +2883,7 @@ async function renderStatus() {
     return `<div class="card stat-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rg-bg" cx="50" cy="50" r="${r}" fill="none" stroke-width="9"/>
       <circle cx="50" cy="50" r="${r}" fill="none" stroke="${ringCol(p)}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/>
       <text class="rg-pct" x="50" y="56" text-anchor="middle">${Math.round(pct * 100)}%</text></svg>
-      <h3>${esc(p.name.replace(/^All maps, /, "")).replace(/[\d,]+–[\d,]+/, m => `<span class="nw">${m}</span>`)}</h3><p>${esc(p.every)}${p.oldestDays == null && p.key === "F" ? "" : `<br>oldest ${age(p.oldestDays)} ago`}</p></div>`; }).join("");
+      <h3>${esc(p.name.replace(/^All maps, r/, "R")).replace(/[\d,]+–[\d,]+/, m => `<span class="nw">${m}</span>`)}</h3><p>${esc(p.every)}${p.oldestDays == null && p.key === "F" ? "" : `<br>oldest ${age(p.oldestDays)} ago`}</p></div>`; }).join("");
   const runs = d.runs.slice(0, 8).map(r => { const [name, col] = MODE[r.mode] || [esc(r.mode), "var(--muted)"];
     const what = Object.entries(r.segments || {}).map(([k, n]) => `<b>${fmt(n)}</b> × ${SEG[k] || k}`).join(" &nbsp; ") || "nothing due";
     return `<div class="st-run"><span class="st-kind" style="--kc:${col}">${name}</span><span class="st-ago" title="${when(r.t)}">${ago(r.t)}</span>
@@ -3111,7 +3104,7 @@ const listHash = () => { const st = MS.country.state, codes = [...st.set], parts
 
 async function loadCountry() {
   const st = MS.country.state, codes = [...st.set];
-  if (!campHash() && !location.hash.startsWith("#player=") && !location.hash.startsWith("#stat=")) try { history.replaceState(null, "", listHash()); } catch (e) {}
+  if (!campHash() && !location.hash.startsWith("#player=") && !location.hash.startsWith("#stat=") && location.hash !== "#upcoming") try { history.replaceState(null, "", listHash()); } catch (e) {}
   if (!codes.length) rows = TOP;
   else if (st.mode === "exclude") rows = TOP.filter(r => !st.set.has(r[R.code]));
   else {
@@ -3723,7 +3716,7 @@ function renderRanking() {
     else if (sortKey === "completion") list.sort((a, b) => b.c - a.c);
     else { const k = R[sortKey === "completion" ? "maps" : sortKey]; list.sort((a, b) => b.r[k] - a.r[k]); }
   }
-  if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q) || tagText(x.r[R.tag]).toLowerCase().includes(q));
+  if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q));
   view = list;
   // with a filter on, clicking a player opens their results on just the matching maps
   // what the filter picked, for the player page header: the campaigns and the styles by name
@@ -4442,7 +4435,7 @@ function campChartHtml(r) {
 }
 function drawCampChart(r) {
   const box = $("playerBody").querySelector(".cchart"); if (!box) return;
-  const W = box.clientWidth, h = 250, pl = 52, pr = 18, pt = 40, pb = 34, iw = W - pl - pr, ih = h - pt - pb, base = pt + ih;
+  const W = box.clientWidth, h = 250, pl = Math.max(...(r[R.cranks] || [])) >= 740 ? 64 : 52, pr = 18, pt = 40, pb = 34, iw = W - pl - pr, ih = h - pt - pb, base = pt + ih;
   const pts = r[R.camp], rks = r[R.cranks] || [], N = M.campaigns.length, step = iw / N;
   const have = M.campaigns.map((_, i) => i).filter(i => rks[i]);
   // rank axis (log): from #1 down to a little past the player's worst campaign, so the bars use the height
@@ -4760,9 +4753,9 @@ function playerCompletion(inTop) {
       <button type="button" data-in="0" class="${inTop ? "" : "on"}">❌ Missing <span>${no.length}</span></button></div>
       <select id="compCamp"><option value="all">All campaigns</option>${M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("")}</select>
       <select id="compStyle"><option value="">All styles</option>${M.styles.map((st, i) => `<option value="${i}">${esc(st.name)} (${st.maps} maps)</option>`).join("")}</select></div>
-    ${list.length ? `<div class="wrap"><table class="ptable"><thead><tr>${th("map", "Map")}${th("camp", "Campaign")}${th("sty", "Styles")}${inTop && own !== null ? th("drv", "Driven", "num") : ""}${inTop ? th("rank", "Rank", "num") + th("time", "Time", "num") + th("marg", `Ahead of #${depth}`, "num") : th("rank", "Rank", "num") + th("time", "Time", "num") + th("cut", `#${depth} time`, "num") + th("behind", `Behind #${depth}`, "num")}</tr></thead>
+    ${list.length ? `<div class="wrap"><table class="ptable cptable${!inTop ? " out" : own !== null ? " in" : ""}"><thead><tr>${th("map", "Map")}${th("camp", "Campaign")}${th("sty", "Styles")}${inTop && own !== null ? th("drv", "Driven", "num") : ""}${inTop ? th("rank", "Rank", "num") + th("time", "Time", "num") + th("marg", `Ahead of #${depth}`, "num") : th("rank", "Rank", "num") + th("time", "Time", "num") + th("cut", `#${depth} time`, "num") + th("behind", `Behind #${depth}`, "num")}</tr></thead>
     <tbody>${list.map(mi => { const m = M.maps[mi], x = rank.get(mi);
-      return `<tr class="click" data-mi="${mi}"><td>${mapLink(m)}</td><td class="muted">${esc(M.campaigns[m.c].name)}</td>
+      return `<tr class="click" data-mi="${mi}"><td>${mapLink(m)}${m.name.startsWith(M.campaigns[m.c].name) ? "" : ` <span class="muted cp-camp">${esc(M.campaigns[m.c].name)}</span>`}</td><td class="muted">${esc(M.campaigns[m.c].name)}</td>
         <td><span class="allsty">${(m.tags || []).map(t => chip(t)).join("") || dash}</span></td>
         ${inTop && own !== null ? `<td class="num muted">${own ? dayOf(x?.[2]) : ""}</td>` : ""}
         ${inTop ? `<td class="num ${x ? rkc(x[0]) : "muted"}">${x ? "#" + fmt(x[0]) : `101–${depth}`}</td>
@@ -4934,7 +4927,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   const P = d.players || {};
   const person = wr => { const p = P[wr]; if (!p) return `<span class="muted">world #${fmt(wr)}</span>`;
     const row = TOP.find(r => r[R.rank] === wr && r[R.name] === p[0]);
-    const fake = []; fake[R.code] = p[1]; fake[R.tag] = p[2]; fake[R.name] = p[0];
+    const fake = []; fake[R.code] = p[1]; fake[R.name] = p[0];
     return row ? `<a href="#" class="plink" data-wr="${wr}">${who(row)}</a>` : who(fake); };
   const tabs = `<div class="maptabs" style="--c:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><button type="button" data-k="-1" class="camp-chip${k < 0 ? " on" : ""}">${esc(c.name)}</button>${
     // maps of one difficulty side by side in one bar; the bars stretch to the row's end
