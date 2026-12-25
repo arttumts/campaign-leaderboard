@@ -8,14 +8,24 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 ## How it works
 - **One repo:** `arttumts/campaign-leaderboard` (public; was `-src` until 17.12.2026, the separate site repo was deleted then).
   Branch `main` is live. The workflows build `_site/` and deploy it with GitHub Pages (Actions source) to
-  arttumts.github.io/campaign-leaderboard. `.github/publish-site.sh` is now a no-op (no `SITE_DEPLOY_KEY`).
-- **Frontend:** `index.html` is the whole frontend: one file with CSS and JS, around 4,100 lines. It reads the JSON files in `data/`.
+  arttumts.github.io/campaign-leaderboard. `.github/build-site.sh` puts `_site/` together (both workflows) and takes comments and extra
+  spaces out of `index.html` (`tools/minify.mjs`, esbuild); if that fails, the page goes out as it is.
+- **Frontend:** `index.html` is the whole frontend: one file with CSS and JS, around 5,900 lines. It reads the JSON files in `data/`.
   `?set=discovery|training|learn` (or `/training/` and the other set folders, which use a `<base href="../">` copy) switch the set.
+- **What loads when** (25.12.2026; phone on slow 4G: front page ready in about 5 s instead of 16):
+  - `meta.json` (maps, campaigns, countries, the front page's standings `stand`) is enough for the whole front page; it and `top.json` are asked for
+    by the first script in `<head>` (`EARLY`), before the rest of the page has arrived.
+  - `top.json` has the part of each of the 10,000 rows that the ranking and the search need. The rest (`ROW_LATER`: campaign points and ranks, top 100 times,
+    map bits) follows in `top-more.json`; in `index.html` `FULL` tells it's in, `whenFull(f)` / `later(f)` wait for it, and a row without it has `0` there.
+    A profile opened from a link gets its own row's part first (`rw/`, `RW_ROWS` players a file). The other sets' `top.json` have whole rows.
+  - Tabs are drawn when they're opened and again only after a change: call `redraw("maps")` etc., not `renderMaps()`, when their data changes.
+  - Points per style are added up in the browser from the ranks (`styleTotals`: `top-pos.json`, `c/<code>p.json`, a profile's own `tt/`), so they're exact.
+  - Inter comes from `img/fonts/` (the same files as Google Fonts), not from Google.
 - **Fetching:** `fetch.py` fetches the leaderboards from Nadeo's live services with a dedicated server account, then builds `data/`.
   - Points count the top 1000 of each map.
   - Ranks 1001–10,000 are fetched only to show a player's position on maps where they are outside the top 1000.
-  - Segments: A (ranks 1–100) every run; B (101–1000) for the current campaign every run and older maps on a 7-day rotation;
-    C (1001–10k) on a 90-day rotation, `C_PER_RUN` maps per run. A campaign ending within 21 days (`C_WAIT_DAYS`) is skipped in C
+  - Segments: A (ranks 1–100): the current campaign and Learn every hour, every map nightly; B (101–1000): every map in the weekly run only, so a new
+    campaign gets its first ranks 101–1000 on the first Sunday night (Learn's about every 6 hours); C (1001–10k) on a 90-day rotation, `C_PER_RUN` maps per run. A campaign ending within 21 days (`C_WAIT_DAYS`) is skipped in C
     until a day after its end, and is then fetched first (the owner's wish for Fall 2026, which ends 1.1.2027).
   - Trophy echelons (0–9) for the players on the site: daily and weekly runs, 100 players a request, `ECH_PER_RUN` requests a run,
     each player refreshed monthly (`state/echelons.json.gz`, row field 21). Shown before the flag on the profile; icons in `img/echelon/`.
@@ -25,6 +35,10 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     speedrun.com records, and the campaign WR comparison videos.
 - **Saved state:** fetched data lives in `state/` and is not in git. It is stored as **encrypted** assets of the GitHub
   release `state` (`.github/state.sh get|put`, AES-256 with the `STATE_KEY` secret). `data/` is also saved there as `site-data.tar.gz`.
+  A run stops before saving if the saved state exists but can't be read, and an asset less than half the size of the saved one isn't
+  uploaded. State files are written whole or not at all, and a damaged one that can't be fetched again (`KEEP`) stops the run.
+- **When something fails:** a map that can't be fetched keeps its times and is due again next run (three in a row stop the run), an empty answer never
+  replaces saved times, and the extra steps (dates, videos, speedruns, names) are skipped until the next run. A failed run leaves the site as it was.
 - **`rebuild.py`:** rebuilds `data/` from the saved state without any requests. `deploy.yml` runs it on every push,
   so a change to the frontend or the data format goes live without a new fetch.
 - **`thumbs.py`:** makes small map thumbnails into `state/thumbs` (216×128) and `state/thumbs-m` (560×330). The build copies them to `data/th` and `data/tm`.
@@ -211,6 +225,15 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Open questions:**
+  - From the full review of 25.12.2026 (don't do these before the owner answers):
+    - Ranks 101–1,000 of a new campaign: fetch them right at its start and nightly for its first weeks? Now they first come on the first Sunday night
+      (Winter 2027: 3.1.2027), and until then only the top 100 of each map give points. About 225 requests a time.
+    - A second copy of the saved state in the release (`state`), so a file that breaks while being uploaded isn't the only one.
+    - The favicon: A mint square with bars, B dark square with coloured bars, C a white P with a mint dot.
+    - "Ranking" in the Leaderboards menu (today only the front page's button leads there).
+    - The Maps page on phones in two lines a map (no sideways scrolling; styles and AT hidden there).
+    - The one-off probe workflows and tools (`probe-season`, `probe-trophy`, `grab-images`, `find-campaign`): remove them?
+    - Is "points needed for the top 100" on campaign pages still wanted (see Planned feature)?
   - Should the player's campaign view (`.pcampinfo`) also get the season icon?
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the
   campaign page's Latest cards.
