@@ -821,7 +821,6 @@
   .back svg { transform: rotate(180deg); }
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
-  .sub-h-cd { display: flex; align-items: baseline; gap: 12px; }
   .next-upd { margin-left: auto; padding-right: 10px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #mapTable .styles-th, #mapTable .styles-td { text-align: right; padding-left: 28px; }
   #mapTable .styles-td { white-space: normal; line-height: 2; }
@@ -829,7 +828,7 @@
   .ptable.mapt .c-time { width: 19%; } .ptable.mapt .c-date { width: 22%; } .ptable.mapt .c-pts { width: 14%; }
   @media (max-width: 600px) {
     .ptable.mapt, .ptable.mapt :is(thead, tbody) { display: block; } .ptable.mapt colgroup { display: none; }
-    .ptable.mapt tr { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 54px; column-gap: 10px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+    .ptable.mapt tr { display: grid; grid-template-columns: 33px minmax(0, 1fr) auto 54px; column-gap: 10px; align-items: center; padding: 7px 4px 7px 0; border-bottom: 1px solid var(--line); }
     .ptable.mapt :is(td, th) { padding: 0 !important; border: 0 !important; background: none !important; }
     .ptable.mapt tr > :nth-child(1) { grid-area: 1 / 1 / 3 / 2; } .ptable.mapt tr > :nth-child(2) { grid-area: 1 / 2; } .ptable.mapt tr > :nth-child(3) { grid-area: 1 / 3 / 3 / 4; }
     .ptable.mapt tr > :nth-child(4) { grid-area: 2 / 2; text-align: left; font-size: 12.5px; } .ptable.mapt tr > :nth-child(5) { grid-area: 1 / 4 / 3 / 5; }
@@ -906,7 +905,7 @@
   .video-dlg a { color: var(--accent); }
   .yt { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; }
   .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .mapt .c-rank { width: 44px; } .mapt .c-time { width: 190px; }
+  .mapt .c-rank { width: 58px; } .mapt .c-time { width: 190px; }
   .mapt .tcell { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .mapt .tcell .t { display: inline-block; min-width: 76px; text-align: right; }
   .mapt .tcell .d { display: inline-block; margin-left: 8px; font-size: 13px; }
@@ -1005,7 +1004,7 @@
   .ptable tr.medrow td { background: rgba(var(--mc), .1); border-top: 2px solid rgba(var(--mc), .6); border-bottom: 2px solid rgba(var(--mc), .6); padding-top: 5px; padding-bottom: 5px; color: rgb(var(--mt)); font-weight: 600; }
   .ptable tr.medrow .t { color: rgb(var(--mt)); }
   .medimg { width: 26px; height: 26px; vertical-align: -8px; margin: 0 7px 0 -3px; }
-  .ctop { table-layout: fixed; } .ctop .c-n { width: 52px; } .ctop .c-p { width: 110px; } .ctop .c-w { width: 80px; }
+  .ctop { table-layout: fixed; } .ctop .c-n { width: 58px; } .ctop .c-p { width: 110px; } .ctop .c-w { width: 80px; }
   /* map page: the map's picture beside its basic facts, medals and links */
   .mapinfo { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 26px; align-items: start; margin: 20px 0 26px;
              padding: 16px; background: var(--panel); border-radius: 14px; }
@@ -1132,6 +1131,14 @@
   .lk-row:hover .lk-nm { color: var(--accent); }
   .lk-row .mthumb { width: 44px; height: 26px; margin: 0; border-radius: 5px; }
   .lk-map { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  /* the top 100 of a campaign, a map and a Stats page: a card like the ones above it, in the page's colour (--cc). Its edge and glow are measured
+     in pixels: in percents they'd stretch over a card this tall */
+  .lk-card.tb-card { --bc: var(--cc, 179, 191, 204); --ba: .7; --ga: .08; padding-bottom: 8px;
+    background: radial-gradient(120% 350px at 0% 0%, rgba(var(--bc), var(--ga)), transparent 55%) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box,
+      linear-gradient(135deg, rgba(var(--bc), var(--ba)), rgba(var(--bc), .12) 480px, rgba(var(--ink), .04) 1070px) border-box; }
+  .tb-card th { background: none; } .tb-card tbody tr:last-child td, .tb-card .mapt tbody tr:last-child { border-bottom: 0 !important; } .tb-card tbody tr.click:hover { background: rgba(var(--ink), .035); }
+  .tb-card :is(.morebtn, .morelink) { margin: 10px auto 8px; }
+  @media (max-width: 760px) { .lk-card.tb-card { padding-inline: 9px; } .tb-card h3 { padding-left: 5px; } }
   /* Maps tab: Latest top 10s as one wide card, five rows in sight and the rest by scrolling */
   .ml-card { margin-top: 14px; } .hs-box.ml-box { --rh: 45px; height: calc(var(--rh) * min(5.6, var(--n))); margin-top: 0; } .ml-box .lk-row { box-sizing: border-box; height: var(--rh); } .ml-box .lk-row:first-child { border-top: 0; }
   @media (min-width: 761px) { .lk-card.ml-card:not(.lk-wr) .lk-row { grid-template-columns: 54px minmax(0, 219px) minmax(0, 1fr) 80px 66px minmax(124px, 1fr); gap: 12px; } .ml-card .lk-row .mthumb { width: 54px; height: 30px; } }
@@ -1314,7 +1321,8 @@
     #spTop .sp-row > .lk-pl { grid-area: 2 / 1 / 3 / 4; font-size: 13px; } #spTop .sp-row > .v:has(.ago) { grid-row: 1 / 3; display: grid; row-gap: 3px; } #spTop .sp-row:has(.ago) > .lk-pl { grid-column: 1 / 3; }
     .sp-row .ago { font-size: 13px; } .sp-row .ago::before { content: none; } #spTop .sp-row:has(.mthumb) > .lk-pl { padding-left: 54px; }
     .sp-t25 button { flex-direction: column; justify-content: center; gap: 1px; height: 46px; padding: 0 2px; } .sp-t25 small { line-height: 1.1; } }
-  @media (max-width: 640px) { .statfull .c-n { width: 40px; } .statfull .c-v { width: 194px; } .statfull .c-x { width: 95px; } .statfull .c-x + .c-v { width: 84px; } .statfull td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } }
+  @media (max-width: 640px) { .tb-card .ptable:not(.mapt) :is(td, th) { padding-inline: 6px; } .statfull .c-n { width: 40px; } .ctop .c-n { width: 47px; } .ctop .c-p { width: 88px; } .ctop .c-w { width: 60px; }
+    .statfull .c-v { width: 132px; } .statfull:has(.li-x) .c-v { width: 169px; } .statfull .c-x { width: 84px; } .statfull .c-x + .c-v { width: 76px; } :is(.statfull, .ctop) td:nth-child(2) { overflow: hidden; text-overflow: ellipsis; } }
   .backlink { display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 16px; margin: 0 0 14px; border: 0; border-radius: 999px;
     background: var(--panel2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
   .backlink:hover { background: rgba(var(--ink), .08); color: var(--strong); }
@@ -2187,7 +2195,7 @@ const skBar = (w, cls = "") => `<i class="skb ${cls}" style="width:${w}"></i>`;
 const skRows = (n, cells) => Array.from({length: n}, (_, i) => `<tr class="sk-row">${cells(i).map(c => `<td${c[1] ? ` class="${c[1]}"` : ""}>${c[0]}</td>`).join("")}</tr>`).join("");
 const skW = i => ["38%", "52%", "30%", "46%", "34%", "58%", "42%"][i % 7];
 const SK_TABLE = `<div class="wrap"><table class="ptable"><tbody>${skRows(8, i => [[`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("60px"), "num"], [skBar("70px"), "num"], [skBar("50px"), "num"]])}</tbody></table></div>`;
-const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><div class="mi-body">${skBar("34%")}${skBar("52%", "big")}${skBar("70%")}${skBar("46%")}</div></div>${SK_TABLE}`;
+const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><div class="mi-body">${skBar("34%")}${skBar("52%", "big")}${skBar("70%")}${skBar("46%")}</div></div><div class="lk-card tb-card">${SK_TABLE}</div>`;
 (() => {
   $("rankTable").innerHTML = `<tbody>${skRows(14, i => [[skBar("18px"), "num"], [`<span class="sk-flag"></span>${skBar(skW(i))}`], [skBar("70px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("26px"), "num"], [skBar("90px"), "num"]])}</tbody>`;
   $("campGrid").innerHTML = Array.from({length: 8}, () => `<div class="card sk-card">${skBar("46%", "big")}${skBar("80%")}${skBar("64%")}${skBar("72%")}</div>`).join("");
@@ -4030,6 +4038,8 @@ function campInfoCard(ci, d, person) {
     ${top5.length ? `<ol class="ci-top">${top5.map(([wr, pts, cr]) => `<li data-wr="${wr}"><span class="ci-r ${rkc(cr)}">${cr}</span><span class="ci-p">${person(wr)}</span><span class="ci-pts">${fmt(pts)}</span></li>`).join("")}</ol>` : ""}
   </div>`;
 }
+// a map's cards: edge and corner glow in its difficulty colour (black: a grey that shows on the dark card; none: the campaign's colour)
+const mapRgb = (m, dc = mapDiff(m)) => dc === "black" ? "150, 150, 160" : dc === "none" ? SEASON_RGB[seasonOf(m.c)] || "143, 220, 198" : dcRgb(m, dc);
 function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
   const camp = M.campaigns[m.c]?.name || "", dc = mapDiff(m);
   // released = the campaign's start in Nadeo's data (a map's upload date is often days earlier); Summer 2020's start
@@ -4041,9 +4051,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
   const medal = (label, t, img) => t ? `<span class="mi-medal"><img src="img/medals/${img}.png" alt="${label}">${fmtTime(t)}</span>` : "";
   const med = m.med || [];
   const vid = m.yt || m.ytOld?.[0];
-  // edge and corner glow in the map's difficulty colour (black: a grey that shows on the dark card; none: the campaign's colour)
-  const mcol = dc === "black" ? "150, 150, 160" : dc === "none" ? SEASON_RGB[seasonOf(m.c)] || "143, 220, 198" : dcRgb(m, dc);
-  return `<div class="mapinfo mapcol mc-${dc}" style="--bc: ${mcol}">
+  return `<div class="mapinfo mapcol mc-${dc}" style="--bc: ${mapRgb(m, dc)}">
     <div class="mi-img">${m.mid ? `<img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onerror="thumbFail(this)">` : ""}</div>
     <div class="mi-body">
       <div class="mi-kicker d-${dc}" style="--dc:${dcRgb(m, dc)}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
@@ -4966,7 +4974,7 @@ function wireMore(B, ci, P) {
     if (h.need) { const [d] = await Promise.all([loadMore(ci), h.dates && loadFarDates(ci)]); Object.assign(P, d.players); }
     shownN[h.key] += MORE_STEP;
     tb.innerHTML = h.rows();
-    const hd = btn.parentElement.querySelector("h3.sub-h");
+    const hd = btn.parentElement.querySelector("h3 span");
     if (hd) hd.innerHTML = hd.innerHTML.replace(/top [\d,]+/i, x => `${x.slice(0, 4)}${fmt(tb.querySelectorAll("tr:not(.medrow)").length)}`);
     tb.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
       const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr); if (row) openPlayer(row); });
@@ -5054,7 +5062,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const hasMore = () => byCountry ? (shownN[nKey] < ctopAll.length) : shownN[nKey] < Math.min(M.depth, d.np || 0) && (d.topMore ? shownN[nKey] < campAll().length : true);
     moreHook = {key: nKey, has: hasMore, need: !byCountry,
       rows: () => byCountry ? ctopAll.slice(0, shownN[nKey]).map(ctryRow).join("") : campAll().slice(0, shownN[nKey]).map(campRow).join("")};
-    body = `${campInfoCard(ci, d, person)}${latestCol}<div><h3 class="sub-h sub-h-cd"><span>${topTitle}</span>${nextUpdHtml(ci, d.upd)}</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col>${byCountry ? `<col class="c-w">` : ""}<col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th>${byCountry ? `<th class="num">World</th>` : ""}<th class="num">Points</th></tr></thead><tbody>${
+    body = `${campInfoCard(ci, d, person)}${latestCol}<div class="lk-card tb-card" style="--cc: ${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><h3>${seasonIcon(ci)}<span>${topTitle}</span>${nextUpdHtml(ci, d.upd)}</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col>${byCountry ? `<col class="c-w">` : ""}<col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th>${byCountry ? `<th class="num">World</th>` : ""}<th class="num">Points</th></tr></thead><tbody>${
       topRows || `<tr><td colspan="4" class="muted">No players from the selected countries in this campaign.</td></tr>`}</tbody></table></div>${moreBtn()}</div>`;
   } else {
     const m = M.maps[d.maps[k]], all = d.e[k] || [], list = all.filter(x => x[0] <= 100);
@@ -5104,10 +5112,10 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
         <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`;
     const mapRows = n => all.slice(0, n).map(mapRow).join("");
     moreHook = {key: nKey, has: () => shownN[nKey] < all.length, need: true, dates: true, rows: () => mapRows(shownN[nKey]),
-      end: m.n >= M.depth && mapUrl(m) ? `<a class="mi-btn brand tmio morelink" href="${mapUrl(m)}" target="_blank" rel="noopener"><i class="bico"></i>Full leaderboard on trackmania.io ${ARROW_OUT}</a>` : ""};
+      end: m.cut && mapUrl(m) ? `<a class="mi-btn brand tmio morelink" href="${mapUrl(m)}" target="_blank" rel="noopener"><i class="bico"></i>Full leaderboard on trackmania.io ${ARROW_OUT}</a>` : ""};
     body = `${mapInfoCard(m, list, hist, oldVid, P, d.mt?.[k] || d.upd)}
       ${mapLists}
-      <div><h3 class="sub-h">Top 100</h3>
+      <div class="lk-card tb-card" style="--cc: ${mapRgb(m)}"><h3>${ICON.podium}<span>Top 100</span></h3>
       <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Driven</th><th class="num">Points</th></tr></thead><tbody>${mapRows(shownN[nKey])}</tbody></table></div>${moreBtn()}</div>`;
   }
   const B = $("campBody"), top0 = B.getBoundingClientRect().top + scrollY;
@@ -6090,6 +6098,7 @@ let spSel = 0;      // the picked player of the header card's top 5 (on the page
 function spRender(st) {
   const o = spData(st, spSel), box = $("spTop"), top5 = st.items.slice(0, 5), flat = ["wr", "t10", "oldmaps"].includes(st.id), me = flat ? -1 : spSel, dots = st.id === "consistent" || st.id === "careers";
   const tiles = h => { const n = h.split("<small>").length - 1; return n ? `<div class="mi-stats n${n === 2 || n === 4 ? n : 3}">${h}</div>` : ""; };
+  $("spAll").style.setProperty("--cc", o.cc);
   if (!top5.length) { box.innerHTML = `<h2>${st.title}</h2>`; return; }
   box.innerHTML = `<div class="mapinfo campinfo spcard${o.wide ? " sp-wide" : ""}${o.g ? "" : " sp-no"}" style="--cc:${o.cc}"><h3 class="mi-name">${o.icon}<span>${st.title}</span></h3>${o.g ? `<div class="sp-g">${o.g}</div>` : ""}
     ${o.one ? `<div class="sp-who">${who(top5[me].r)}${top5[me].x ? ` <span class="muted">· ${top5[me].x}</span>` : ""}</div>` : ""}<div class="mi-body">${tiles(o.all)}${tiles(o.one)}</div>
@@ -6118,11 +6127,11 @@ function openStat(id, push = true) {
   setTitle(st.title);
   const B = $("campBody"), note = $("statsNote").textContent.replace(/^Stats for /, "").replace(/\.$/, "");
   B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div id="spTop"></div>
-    <h3 class="sub-h">Top 100${note ? ` <span class="muted" style="font-weight:400;font-size:13px">· ${esc(note)}</span>` : ""}</h3>
+    <div class="lk-card tb-card" id="spAll"><h3>${ICON.podium}<span>Top 100${note ? ` <span class="muted" style="font-weight:400;font-size:13px">· ${esc(note)}</span>` : ""}</span></h3>
     <div class="wrap"><table class="ptable statfull"><colgroup><col class="c-n"><col>${st.ccol ? `<col class="c-x">` : ""}<col class="c-v"></colgroup>
     <thead><tr><th class="num">#</th><th>Player</th>${st.ccol ? `<th class="num">${st.ccol}</th>` : ""}<th class="num">${st.col}${st.colQ ? helpQ(st.info) : ""}</th></tr></thead><tbody>${st.items.map((it, i) =>
       `<tr class="click" data-i="${i}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td>${who(it.r)}</td>${st.ccol ? `<td class="num"${tipAt(it.tipC)}>${it.c}</td>` : ""}
-       <td class="num ${i < 3 ? "r" + (i + 1) : ""}"${tipAt(it.tip)}>${it.x ? `<span class="li-x">${it.x}<i>·</i></span>` : ""}${it.v}</td></tr>`).join("")}</tbody></table></div>`;
+       <td class="num ${i < 3 ? "r" + (i + 1) : ""}"${tipAt(it.tip)}>${it.x ? `<span class="li-x">${it.x}<i>·</i></span>` : ""}${it.v}</td></tr>`).join("")}</tbody></table></div></div>`;
   spSel = 0; spRender(st);
   B.querySelector(".backlink").onclick = goBackToTab;
   B.querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = () => { fromStat = id; openPlayer(st.items[+tr.dataset.i].r); });
