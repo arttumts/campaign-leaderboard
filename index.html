@@ -1632,6 +1632,13 @@
   #toTop:hover { background: var(--hover); border-color: rgba(var(--ink), .3); }
   #toTop:active { transform: scale(.94); }
   @media (max-width: 640px) { #toTop { right: 14px; bottom: 14px; } }
+  /* light snow in the winter months, and the button in the corner that turns it off (or back on) */
+  #snow { position: fixed; left: 0; top: 0; z-index: 55; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity .6s; } #snow.on { opacity: 1; }
+  #snowBtn { position: fixed; left: 24px; bottom: 24px; z-index: 56; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid var(--field-line); border-radius: 50%; background: var(--panel2); color: var(--strong);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .5); cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .15s; }
+  #snowBtn[hidden] { display: none; } #snowBtn:hover { background: var(--hover); border-color: rgba(var(--ink), .3); } #snowBtn:active { transform: scale(.94); } #snowBtn[aria-pressed="false"] { color: var(--muted); }
+  @media (max-width: 1400px) { body:has(#snowBtn:not([hidden])) .sitefoot { padding-bottom: 82px; } }      /* the page can be scrolled clear of the button */
+  @media (max-width: 640px) { #snowBtn { left: 14px; bottom: 14px; width: 36px; height: 36px; } }
   @media (max-width: 1100px) { .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 760px) {
     .hero { min-height: 0; border-radius: 14px; }
@@ -1792,6 +1799,8 @@
   <section id="status" class="hidden"><div class="pagetop"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button></div><div id="statusBody"></div></section>
 </main>
 <footer id="siteFoot" class="sitefoot"></footer>
+<canvas id="snow" aria-hidden="true" hidden></canvas>
+<button type="button" id="snowBtn" aria-label="Snow" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 10.4l3.6-1.1-.6-3.8M20.4 13.6l-3.6 1.1.6 3.8M3.6 13.6l3.6 1.1-.6 3.8M20.4 10.4l-3.6-1.1.6-3.8"/></svg></button>
 <button type="button" id="toTop" aria-label="Back to top" data-tip="Back to top"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 8 8 3.5 12.5 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
 <dialog id="shareDlg" class="share-dlg" aria-label="Share as an image">
@@ -4100,6 +4109,29 @@ const loadFarDates = ci => farDates[ci] ??= Promise.all([loadCamp(ci), fetch(`${
 const shownN = {};
 const MORE_STEP = 100;
 // back to top: shown after about one and a half screens of scrolling
+// light snow over the page from December to February (the owner's wish, 26.12.2026). One press of the snowflake in the corner turns it off, another
+// brings it back; remembered in this browser. Starts once the page itself is ready, and off for those who have asked for less motion
+(() => { if (![11, 0, 1].includes(new Date().getMonth())) return;
+  const cv = document.getElementById("snow"), btn = document.getElementById("snowBtn"), cx = cv.getContext("2d"), dot = document.createElement("canvas"), rnd = (a, b) => a + Math.random() * (b - a);
+  let saved = null; try { saved = localStorage.getItem("snow"); } catch (e) {}
+  let on = saved ? saved === "on" : !matchMedia("(prefers-reduced-motion: reduce)").matches, flakes = [], W = 0, H = 0, D = 1, last = 0, raf = 0, stop = 0;
+  dot.width = dot.height = 32; { const c = dot.getContext("2d"), g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "#fff"); g.addColorStop(.35, "rgba(255, 255, 255, .8)"); g.addColorStop(1, "rgba(255, 255, 255, 0)"); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }
+  // the nearer a flake (z), the bigger, faster and brighter it is
+  const flake = y => { const z = Math.random() ** 1.6; return {x: rnd(0, W), y, r: 1.9 + z * 2.6, v: 18 + z * 30, a: .26 + z * .4, sway: rnd(5, 16), p: rnd(0, 6.3), w: rnd(.25, .7)}; };
+  const size = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; D = Math.min(devicePixelRatio || 1, 1.5); cv.width = W * D; cv.height = H * D; cx.setTransform(D, 0, 0, D, 0, 0);
+    flakes = Array.from({length: Math.max(14, Math.min(70, Math.round(W * H / 30000)))}, () => flake(rnd(0, H))); };
+  const at = f => f.x + Math.sin(f.p) * f.sway;
+  const draw = t => { raf = requestAnimationFrame(draw); if (t - last < 30) return; const dt = Math.min(.05, (t - last) / 1000); last = t;      // 30 frames a second is enough for something this slow
+    for (const f of flakes) cx.clearRect(at(f) - f.r - 1, f.y - f.r - 1, f.r * 2 + 2, f.r * 2 + 2);
+    for (const f of flakes) { f.y += f.v * dt; f.p += f.w * dt; if (f.y > H + 6) Object.assign(f, flake(-6)); cx.globalAlpha = f.a; cx.drawImage(dot, at(f) - f.r, f.y - f.r, f.r * 2, f.r * 2); } };
+  const show = () => { clearTimeout(stop); btn.setAttribute("aria-pressed", on); btn.dataset.tip = on ? "Turn off the snow" : "Turn on the snow";
+    if (on) { cv.hidden = false; size(); cancelAnimationFrame(raf); raf = requestAnimationFrame(t => { last = t - 30; cv.classList.add("on"); draw(t); }); }
+    else { cv.classList.remove("on"); stop = setTimeout(() => { cancelAnimationFrame(raf); cv.hidden = true; W = H = 0; }, cv.hidden ? 0 : 600); } };
+  btn.onclick = () => { on = !on; try { localStorage.setItem("snow", on ? "on" : "off"); } catch (e) {} show(); };
+  addEventListener("resize", () => { if (on) size(); });
+  const start = () => { btn.hidden = false; show(); };
+  const ready = () => window.requestIdleCallback ? requestIdleCallback(start, {timeout: 2000}) : setTimeout(start, 500);
+  document.readyState === "complete" ? ready() : addEventListener("load", ready); })();
 (() => { const b = document.getElementById("toTop"); let raf = 0;
   const upd = () => { raf = 0; b.classList.toggle("on", scrollY > innerHeight * 1.5); };
   addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(upd); }, {passive: true});
