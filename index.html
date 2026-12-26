@@ -812,6 +812,14 @@
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
   .sub-h-cd { display: flex; align-items: baseline; gap: 12px; }
+  /* map page: WR history and Latest top 10s show their newest three rows; the arrow beside the title opens the rest */
+  .foldbtn { position: relative; display: inline-grid; place-items: center; width: 26px; height: 26px; margin: -6px 0 -6px 6px; padding: 0; border: 1px solid var(--line);
+    border-radius: 50%; background: var(--panel2); color: var(--muted); cursor: pointer; vertical-align: middle; }
+  .foldbtn::after { content: ""; position: absolute; inset: -9px; }
+  .foldbtn:hover { border-color: rgba(var(--ink), .3); color: var(--strong); }
+  .foldbtn svg { transition: transform .18s; }
+  .foldbtn[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .folded tbody tr:nth-child(n+4), .folded + .foldnote { display: none; }
   .next-upd { margin-left: auto; padding-right: 10px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #mapTable .styles-th, #mapTable .styles-td { text-align: right; padding-left: 28px; }
   #mapTable .styles-td { white-space: normal; line-height: 2; }
@@ -4871,6 +4879,10 @@ function renderCampaigns() {
 // Campaign page (in place of the tab content): campaign top 100 by campaign points, or one map's WR history and top 100.
 // push = add a browser history entry, so the back button returns to where the visitor came from.
 let campSeq = 0, moreHook = null;
+// the lists above a map's top 100: three rows, or all of them once opened with the arrow (stays so from map to map)
+const FOLD_ROWS = 3, foldOpen = {};
+const foldBtn = (key, n) => n > FOLD_ROWS ? `<button type="button" class="foldbtn" data-fold="${key}" aria-expanded="${!!foldOpen[key]}" aria-label="Show all rows">${CHEVRON}</button>` : "";
+const foldCls = (key, n) => n > FOLD_ROWS && !foldOpen[key] ? " folded" : "";
 const moreBtn = () => moreHook?.has() ? `<button type="button" class="morebtn">Show ${MORE_STEP} more</button>` : "";
 // "Show more": load ranks 101-1000 once, then add 100 rows at a time (to the top 1,000)
 function wireMore(B, ci, P) {
@@ -4983,18 +4995,18 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     // time with the difference beside it: red "+gap" behind the WR (top 100), green "−gain" on the previous WR (history)
     const timeCell = (t, diff, cls = "") => `<td class="tcell"><span class="t ${cls}">${fmtTime(t)}</span><span class="d">${diff}</span></td>`;
     const wrT = list[0]?.[1];
-    const histHtml = hist.length ? `<h3 class="sub-h">WR history <span class="muted" style="font-weight:400;font-size:13px">· ${hist.length} record${hist.length === 1 ? "" : "s"}</span></h3>
-      <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num"></th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Driven</th><th class="num"></th></tr></thead><tbody>${
+    const histHtml = hist.length ? `<h3 class="sub-h">WR history <span class="muted" style="font-weight:400;font-size:13px">· ${hist.length} record${hist.length === 1 ? "" : "s"}</span>${foldBtn("wr", hist.length)}</h3>
+      <div class="wrap${foldCls("wr", hist.length)}"><table class="ptable mapt">${COLG}<thead><tr><th class="num"></th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Driven</th><th class="num"></th></tr></thead><tbody>${
         hist.map((h, j) => `<tr><td></td><td>${flag(h.code)}${nameLink(h.name)}</td>
           ${timeCell(h.score, h.gain != null ? `<span class="gain">(−${(h.gain / 1000).toFixed(3)})</span>` : "", j === 0 ? "r1" : "")}
           <td class="num muted">${dateCell(h)}</td><td class="num ytcell">${j === 0 && m.wrTime === h.score && m.yt ? ytBtn(m)
             : (h.vid || (m.ytOld && m.ytOld[1] === h.score && m.ytOld[0])) ? ytBtn(m, h.vid || m.ytOld[0], j === 0 ? "Watch the WR" : "Watch this former WR") : ""}</td></tr>`).join("")}</tbody></table></div>
-      <p class="muted" style="font-size:12px;margin:6px 0 0">The history starts from the WR that stood when the site began tracking; older WRs aren't shown yet.</p>` : "";
+      <p class="muted foldnote" style="font-size:12px;margin:6px 0 0">The history starts from the WR that stood when the site began tracking; older WRs aren't shown yet.</p>` : "";
     // two columns on wide screens: top 100 on the left, WR history on the right
     const oldVid = m.ytOld && !m.ytStar && !hist.some(h => h.score === m.ytOld[1])
       ? `<span class="muted oldvid">· ${ytBtn(m, m.ytOld[0], "Watch an older WR")}older WR video (${fmtTime(m.ytOld[1])})</span>` : "";
     // stacked like the campaign view: WR history and this map's newest top 10 times above the top 100
-    const l10m = (d.e[k] || []).filter(x => x[0] <= 10 && x[3]).sort((a, b) => b[3] - a[3]).slice(0, 5)
+    const l10m = (d.e[k] || []).filter(x => x[0] <= 10 && x[3]).sort((a, b) => b[3] - a[3])
       .map(x => ({mi: d.maps[k], j: k, p: x[0], t: x[1], ts: x[3], name: P[x[2]]?.[0] ?? `world #${fmt(x[2])}`, code: P[x[2]]?.[1] ?? ""}));
     // the champion medal line sits above the first time slower than the medal
     const chT = m.ch && m.ch[1] > 0 ? m.ch[0] : null;
@@ -5011,8 +5023,8 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const mapRows = n => all.slice(0, n).map(mapRow).join("");
     moreHook = {key: nKey, has: () => shownN[nKey] < all.length, need: true, dates: true, rows: () => mapRows(shownN[nKey])};
     body = `${mapInfoCard(m, list, hist, oldVid, P, d.mt?.[k] || d.upd)}
-      <div class="mapstack">${histHtml}${l10m.length ? `<h3 class="sub-h">Latest top 10s</h3>
-      <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Driven</th><th class="num">Points</th></tr></thead><tbody>${
+      <div class="mapstack">${histHtml}${l10m.length ? `<h3 class="sub-h">Latest top 10s${foldBtn("t10", l10m.length)}</h3>
+      <div class="wrap${foldCls("t10", l10m.length)}"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Driven</th><th class="num">Points</th></tr></thead><tbody>${
       l10m.map(x => `<tr><td class="num ${rkc(x.p)}">${x.p}</td><td>${flag(x.code)}${nameLink(x.name)}</td>
         ${timeCell(x.t, wrT == null || x.t <= wrT ? "" : `<span class="behind">(+${((x.t - wrT) / 1000).toFixed(3)})</span>`)}
         <td class="num muted">${wrWhen(x.ts, 0)}</td><td class="num">${fmt(mapPts(x.p))}</td></tr>`).join("")}</tbody></table></div>` : ""}</div>
@@ -5031,6 +5043,8 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   B.querySelectorAll(".camp-nav [data-ci]").forEach(b => b.onclick = () => { const t = +b.dataset.ci;
     openCampaign(t, k >= 0 && k < M.maps.filter(m => m.c === t).length ? k : -1); });
   wireMore(B, ci, P);
+  B.querySelectorAll(".foldbtn").forEach(b => b.onclick = () => { const on = foldOpen[b.dataset.fold] = !foldOpen[b.dataset.fold];
+    b.setAttribute("aria-expanded", on); b.parentElement.nextElementSibling.classList.toggle("folded", !on); });
   B.querySelectorAll(".latest tr.click, .lk-row.click").forEach(tr => tr.onclick = e => { if (!e.target.closest("a")) openCampaign(ci, +tr.dataset.k); });
   const rowOf = wr => TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr);
   B.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation();

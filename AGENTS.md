@@ -84,6 +84,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Page titles** (`setTitle`; 25.12.2026): every page has its own name in the browser's tab and history ("Maps · NADEO CAMPAIGN POINTS"). A new page calls it after
   its `pushState`. The icon: `img/icon.svg` (the owner's pick), with `icon-48.png` and `icon-180.png` (phones) for the browsers that need a picture.
 - **Maps on phones** (760 px and below): two lines a map, no thumbnails, AT or styles, no sideways scrolling; Rank and To WR in a column of their own, so they line up (the owner's wish).
+- **Lists above a map's top 100** (`FOLD_ROWS`, `foldBtn`; 26.12.2026): WR history and Latest top 10s show their newest three rows, so the TOP 100 stays in sight; the arrow beside the
+  title opens the rest (all the WRs, the whole top 10) and stays open from map to map. Latest top 10s = the times that are in the top 10 now, newest first.
 - **Text and filters:**
   - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
