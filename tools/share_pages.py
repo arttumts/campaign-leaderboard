@@ -317,7 +317,7 @@ def main():
     for r in top:
         where = f"World #{fmt(r[RANK])}" + (f" · {countries[r[CODE]]} #{fmt(r[CRANK])}" if r[CODE] in countries and r[CRANK] else "")
         card, col = r[ID] in made, (colors.get(r[CODE]) or [MINT])[0]
-        text = where if card else f"{where}\n{fmt(r[TOTAL])} points · {round(r[MAPS] / len(maps) * 100)} % completion" + (f"\n{fmt(r[WR])} WRs" if r[WR] > 1 else "") + (f" · {fmt(r[T10])} TOP 10s" if r[T10] else "")
+        text = where if card else f"{where}\n{fmt(r[TOTAL])} points · {round(r[MAPS] / len(maps) * 100)} % completion" + (f"\n{fmt(r[WR])} WRs" if r[WR] > 1 else "") + (f" · {fmt(r[T10])} TOP 10{'s' if r[T10] > 1 else ''}" if r[T10] else "")
         page(f"player/{r[ID]}/", f"#player={r[ID]}", r[PNAME], text, f"img/share/p/{r[ID]}.jpg" if card else f"img/echelon/{r[ECH] if r[ECH] is not None else 0}.png", col, card)
     # the front page's and the sets' tags go into the pages themselves. <base>: files are read from the site's root whatever the address shows
     art_card(pics / "home.jpg", "home.webp", "All-time leaderboard", MINT, "Every seasonal campaign")
