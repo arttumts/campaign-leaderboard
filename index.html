@@ -5177,7 +5177,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     // a card where none of the times has a gap (WRs with no earlier WR known) leaves that column out; the last column is
     // when it was driven ("4 days ago"), the full date on hovering it. The WR card has no tags: its gold edge says it
     const lkRow = (j, m, p, name, code, time, gap, gapCls, t, kind, withGap) => `<div class="lk-row click" data-k="${j}">${mapThumb(m)}
-        <span class="lk-map">${p > 1 ? tagOf(p) : ""}<span class="lk-nm">${esc(m.name)}</span></span><span class="lk-pl">${flag(code)}${nameLink(name)}</span>
+        <span class="lk-map">${p ? tagOf(p) : ""}<span class="lk-nm">${esc(m.name)}</span></span><span class="lk-pl">${flag(code)}${nameLink(name)}</span>
         <span class="lk-tm">${fmtTime(time)}</span>${withGap ? `<span class="lk-dl ${gapCls}">${gap ?? ""}</span>` : ""}<span class="lk-dr">${wrWhen(t, kind)}</span></div>`;
     const wrGap = w => w.gain != null ? `−${(w.gain / 1000).toFixed(3)}` : null;
     const t10Gap = x => { const g = M.maps[x.mi].wrTime != null ? x.t - M.maps[x.mi].wrTime : null; return g > 0 ? `+${(g / 1000).toFixed(3)}` : null; };
@@ -5185,7 +5185,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     // five rows and the top of the sixth in sight, the rest (every map's WR, 25 top 10 times) by scrolling inside the card
     const clBox = l => `<div class="hs-box ml-box cl-box" style="--n:${l.length}"><div class="hs-scroll">${l.join("")}</div></div>`;
     const latestCol = latest.length || l10.length ? `<div class="lk-grid">${latest.length ? `<div class="lk-card lk-wr${wrHas ? "" : " nogap"}"><h3>${ICON.crown}Latest WRs</h3>${clBox(latest.map(w =>
-        lkRow(w.j, M.maps[w.mi], 1, w.name, w.code, w.score, wrGap(w), "gain", w.t, w.kind, wrHas)))}</div>` : ""}${
+        lkRow(w.j, M.maps[w.mi], 0, w.name, w.code, w.score, wrGap(w), "gain", w.t, w.kind, wrHas)))}</div>` : ""}${
       l10.length ? `<div class="lk-card${t10Has ? "" : " nogap"}"><h3>${ICON.podium}Latest top 10s</h3>${clBox(l10.map(x =>
         lkRow(x.j, M.maps[x.mi], x.p, x.name, x.code, x.t, t10Gap(x), "behind", x.ts, 0, t10Has)))}</div>` : ""}</div>` : "";
     const nKey = `${ci}`, nShow = shownN[nKey] = at?.n || 100;
