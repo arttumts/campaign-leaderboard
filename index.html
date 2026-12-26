@@ -1141,6 +1141,7 @@
   @media (max-width: 760px) { .lk-card.tb-card { padding-inline: 9px; } .tb-card h3 { padding-left: 5px; } }
   /* Maps tab: Latest top 10s as one wide card, five rows in sight and the rest by scrolling */
   .ml-card { margin-top: 14px; } .hs-box.ml-box { --rh: 45px; height: calc(var(--rh) * min(5.6, var(--n))); margin-top: 0; } .ml-box .lk-row { box-sizing: border-box; height: var(--rh); } .ml-box .lk-row:first-child { border-top: 0; }
+  .hs-box.ml-box.cl-box { --rh: 41px; }   /* a campaign's Latest WRs and Latest top 10s */
   @media (min-width: 761px) { .lk-card.ml-card:not(.lk-wr) .lk-row { grid-template-columns: 54px minmax(0, 219px) minmax(0, 1fr) 80px 66px minmax(124px, 1fr); gap: 12px; } .ml-card .lk-row .mthumb { width: 54px; height: 30px; } }
   /* a map without a picture: its name takes the picture's place */
   @media (min-width: 761px) { .lk-card.ml-card:not(.lk-wr) .lk-row:not(:has(> .mthumb)) { grid-template-columns: minmax(0, 285px) minmax(0, 1fr) 80px 66px minmax(124px, 1fr) !important; } .lk-row:not(:has(> .mthumb)) { grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px !important; } .lk-card.nogap .lk-row:not(:has(> .mthumb)) { grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px !important; }
@@ -1167,7 +1168,7 @@
     .lk-card .lk-row { grid-template-columns: minmax(0, 1fr) 78px 48px !important; grid-template-areas: "map tm dl" "pl dr dl" !important; }
     .lk-card.nogap .lk-row { grid-template-columns: minmax(0, 1fr) 92px !important; grid-template-areas: "map tm" "pl dr" !important; } .lk-map { grid-area: map; } .lk-pl { grid-area: pl; font-size: 12.5px; color: var(--muted); }
     .lk-tm { grid-area: tm; } .lk-dl { grid-area: dl; }
-    .hs-box.mh-box { --rh: 50px; } .hs-box.ml-box { --rh: 54px; } .mh-row { grid-template: "map pl tm" "map dr dl" / 38px minmax(0, 1fr) auto; row-gap: 1px; align-content: center; } .mh-wr .mh-row { grid-template: "pl tm" "dr dl" / minmax(0, 1fr) auto; }
+    .hs-box.mh-box { --rh: 50px; } .hs-box.ml-box:is(.ml-box, .cl-box) { --rh: 54px; } .mh-row { grid-template: "map pl tm" "map dr dl" / 38px minmax(0, 1fr) auto; row-gap: 1px; align-content: center; } .mh-wr .mh-row { grid-template: "pl tm" "dr dl" / minmax(0, 1fr) auto; }
     .mh-wr .has-yt .mh-row { grid-template: "pl tm yt" "dr dl yt" / minmax(0, 1fr) auto 24px; } .mh-yt { grid-area: yt; } .mh-row .lk-pl { font-size: 13.5px; color: var(--text); } .mh-row .lk-dr { text-align: left; } .mh-row .lk-dl { font-size: 12px; }
     .lk-card.nogap .lk-row { grid-template-columns: 44px minmax(0, 1fr) 92px; grid-template-areas: "th map tm" "th pl dr"; }
   }
@@ -5047,10 +5048,10 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     // newest WRs in this campaign: each map's current WR, latest first
     const latest = d.maps.map((mi, j) => { const h = d.wrh?.[j]; const w = h?.[h.length - 1], prev = h?.[h.length - 2];
         return w && {mi, j, t: w[0], name: w[1], code: w[2], score: w[3], kind: w[4], gain: prev && prev[3] > w[3] ? prev[3] - w[3] : null}; })
-      .filter(Boolean).filter(w => inCtry(w.code)).sort((a, b) => b.t - a.t).slice(0, 5);
+      .filter(Boolean).filter(w => inCtry(w.code)).sort((a, b) => b.t - a.t);
     const l10 = d.maps.flatMap((mi, j) => (d.e[j] || []).filter(x => x[0] <= 10 && x[3])
         .map(x => ({mi, j, p: x[0], t: x[1], ts: x[3], name: P[x[2]]?.[0] ?? `world #${fmt(x[2])}`, code: P[x[2]]?.[1] ?? ""})))
-      .filter(x => inCtry(x.code)).sort((a, b) => b.ts - a.ts).slice(0, 5);
+      .filter(x => inCtry(x.code)).sort((a, b) => b.ts - a.ts).slice(0, 25);
     // Latest WRs and Latest top 10s as two cards side by side, one line per time: map, player, time and the gap;
     // when it was driven shows on hovering the gap
     const tagOf = p => p === 1 ? `<span class="lk-tag t1">WR</span>` : `<span class="lk-tag${p <= 3 ? " t" + p : ""}">#${p}</span>`;
@@ -5062,10 +5063,12 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const wrGap = w => w.gain != null ? `−${(w.gain / 1000).toFixed(3)}` : null;
     const t10Gap = x => { const g = M.maps[x.mi].wrTime != null ? x.t - M.maps[x.mi].wrTime : null; return g > 0 ? `+${(g / 1000).toFixed(3)}` : null; };
     const wrHas = latest.some(w => wrGap(w)), t10Has = l10.some(x => t10Gap(x));
-    const latestCol = latest.length || l10.length ? `<div class="lk-grid">${latest.length ? `<div class="lk-card lk-wr${wrHas ? "" : " nogap"}"><h3>${ICON.crown}Latest WRs</h3>${latest.map(w =>
-        lkRow(w.j, M.maps[w.mi], 1, w.name, w.code, w.score, wrGap(w), "gain", w.t, w.kind, wrHas)).join("")}</div>` : ""}${
-      l10.length ? `<div class="lk-card${t10Has ? "" : " nogap"}"><h3>${ICON.podium}Latest top 10s</h3>${l10.map(x =>
-        lkRow(x.j, M.maps[x.mi], x.p, x.name, x.code, x.t, t10Gap(x), "behind", x.ts, 0, t10Has)).join("")}</div>` : ""}</div>` : "";
+    // five rows and the top of the sixth in sight, the rest (every map's WR, 25 top 10 times) by scrolling inside the card
+    const clBox = l => `<div class="hs-box ml-box cl-box" style="--n:${l.length}"><div class="hs-scroll">${l.join("")}</div></div>`;
+    const latestCol = latest.length || l10.length ? `<div class="lk-grid">${latest.length ? `<div class="lk-card lk-wr${wrHas ? "" : " nogap"}"><h3>${ICON.crown}Latest WRs</h3>${clBox(latest.map(w =>
+        lkRow(w.j, M.maps[w.mi], 1, w.name, w.code, w.score, wrGap(w), "gain", w.t, w.kind, wrHas)))}</div>` : ""}${
+      l10.length ? `<div class="lk-card${t10Has ? "" : " nogap"}"><h3>${ICON.podium}Latest top 10s</h3>${clBox(l10.map(x =>
+        lkRow(x.j, M.maps[x.mi], x.p, x.name, x.code, x.t, t10Gap(x), "behind", x.ts, 0, t10Has)))}</div>` : ""}</div>` : "";
     const nKey = `${ci}`, nShow = shownN[nKey] = at?.n || 100;
     const ctopAll = byCountry ? rows.filter(r => r[R.camp][ci] > 0).sort((a, b) => b[R.camp][ci] - a[R.camp][ci]).slice(0, M.depth) : null;
     const ctop = ctopAll?.slice(0, nShow);

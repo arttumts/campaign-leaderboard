@@ -93,7 +93,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   (`goBackToTab`, `backToCamp`) and the browser's own land in the same place with the same rows. Opened any other way, a page starts from the top. A profile opened from a campaign or map page goes back there (`fromCamp`,
   also in its history entry), not to the tab. A new back button sets `returning = true` before it opens the page.
 - **Lists inside a card** (`.hs-box` / `.hs-scroll`, `fadeLists`; the owner's wish, 26.12.2026): no "Show more" in cards; five rows and a bit of the sixth in sight, the rest by scrolling. Also the profile's
-  Latest top 10s / 1000s and Most points to gain (`pkBox`, `pkFill`, `PK_ROWS` = 20 rows; a wide card in two columns) and the Maps tab's Latest top 10s (`.ml-card`). A WR's gain in
+  Latest top 10s / 1000s and Most points to gain (`pkBox`, `pkFill`, `PK_ROWS` = 20 rows; a wide card in two columns) the Maps tab's Latest top 10s (`.ml-card`) and a campaign's
+  Latest WRs (every map's) and Latest top 10s (25; `.cl-box`). A WR's gain in
   the profile's lists loads its campaign's file (some 400 kB) only once the row is in sight (`wrGains`).
 - **Top 100 in a card** (`.lk-card.tb-card`; the owner's wish, 26.12.2026): the campaign pages, the map pages and the Stats card pages, all in a neutral grey with the
   winners' podium icon (`ICON.ranks`; the owner's choice over the season's colour and icon, bronze, mint and violet), with "Show 100 more" inside the card. Its edge and glow are measured in pixels, as percents would stretch over a card this tall. The owner wants the front page's ranking, the Maps tab and the Discovery page's list left as tables without a card.
