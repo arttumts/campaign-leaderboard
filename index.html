@@ -1632,8 +1632,8 @@
   #toTop:hover { background: var(--hover); border-color: rgba(var(--ink), .3); }
   #toTop:active { transform: scale(.94); }
   @media (max-width: 640px) { #toTop { right: 14px; bottom: 14px; } }
-  /* light snow in the winter months, and the button in the corner that turns it off (or back on) */
-  #snow { position: fixed; left: 0; top: 0; z-index: 55; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity .6s; } #snow.on { opacity: 1; }
+  /* light snow in the winter months, behind everything on the page but the front page's picture (the owner's wish), and the button in the corner that turns it off (or back on) */
+  #snow { position: fixed; left: 0; top: 0; z-index: -1; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity .6s; } #snow.on { opacity: 1; }
   #snowBtn { position: fixed; left: 24px; bottom: 24px; z-index: 56; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid var(--field-line); border-radius: 50%; background: var(--panel2); color: var(--strong);
     box-shadow: 0 10px 28px rgba(0, 0, 0, .5); cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .15s; }
   #snowBtn[hidden] { display: none; } #snowBtn:hover { background: var(--hover); border-color: rgba(var(--ink), .3); } #snowBtn:active { transform: scale(.94); } #snowBtn[aria-pressed="false"] { color: var(--muted); }
@@ -4109,7 +4109,7 @@ const loadFarDates = ci => farDates[ci] ??= Promise.all([loadCamp(ci), fetch(`${
 const shownN = {};
 const MORE_STEP = 100;
 // back to top: shown after about one and a half screens of scrolling
-// light snow over the page from December to February (the owner's wish, 26.12.2026). One press of the snowflake in the corner turns it off, another
+// light snow behind the page's elements from December to February (the owner's wish, 26.12.2026). One press of the snowflake in the corner turns it off, another
 // brings it back; remembered in this browser. Starts once the page itself is ready, and off for those who have asked for less motion
 (() => { if (![11, 0, 1].includes(new Date().getMonth())) return;
   const cv = document.getElementById("snow"), btn = document.getElementById("snowBtn"), cx = cv.getContext("2d"), dot = document.createElement("canvas"), rnd = (a, b) => a + Math.random() * (b - a);
@@ -4121,9 +4121,13 @@ const MORE_STEP = 100;
   const size = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; D = Math.min(devicePixelRatio || 1, 1.5); cv.width = W * D; cv.height = H * D; cx.setTransform(D, 0, 0, D, 0, 0);
     flakes = Array.from({length: Math.max(14, Math.min(70, Math.round(W * H / 30000)))}, () => flake(rnd(0, H))); };
   const at = f => f.x + Math.sin(f.p) * f.sway;
+  // cards cover the snow by themselves; these let the page show through, so the snow is left out where they are
+  const COVER = "main table, .maptabs, .reel .rc, .topbar"; let cover = [], seen = -1e9;
   const draw = t => { raf = requestAnimationFrame(draw); if (t - last < 30) return; const dt = Math.min(.05, (t - last) / 1000); last = t;      // 30 frames a second is enough for something this slow
     for (const f of flakes) cx.clearRect(at(f) - f.r - 1, f.y - f.r - 1, f.r * 2 + 2, f.r * 2 + 2);
-    for (const f of flakes) { f.y += f.v * dt; f.p += f.w * dt; if (f.y > H + 6) Object.assign(f, flake(-6)); cx.globalAlpha = f.a; cx.drawImage(dot, at(f) - f.r, f.y - f.r, f.r * 2, f.r * 2); } };
+    for (const f of flakes) { f.y += f.v * dt; f.p += f.w * dt; if (f.y > H + 6) Object.assign(f, flake(-6)); cx.globalAlpha = f.a; cx.drawImage(dot, at(f) - f.r, f.y - f.r, f.r * 2, f.r * 2); }
+    if (t - seen > 400) { seen = t; cover = [...document.querySelectorAll(COVER)].filter(e => e.offsetParent); }
+    for (const e of cover) { const b = e.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < H) cx.clearRect(b.left, b.top, b.width, b.height); } };
   const show = () => { clearTimeout(stop); btn.setAttribute("aria-pressed", on); btn.dataset.tip = on ? "Turn off the snow" : "Turn on the snow";
     if (on) { cv.hidden = false; size(); cancelAnimationFrame(raf); raf = requestAnimationFrame(t => { last = t - 30; cv.classList.add("on"); draw(t); }); }
     else { cv.classList.remove("on"); stop = setTimeout(() => { cancelAnimationFrame(raf); cv.hidden = true; W = H = 0; }, cv.hidden ? 0 : 600); } };

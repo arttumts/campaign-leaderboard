@@ -91,8 +91,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
 - **Front page background** (`#homeBg`; 26.12.2026): the owner's own picture behind the title, dimmed and fading into the page (`img/home.webp`, phones `img/home-s.webp`: crops of a
   1920×1080 original). `--fx` / `--fy` = the spot in the picture (between the two nearest cars) that stays under the button at `--py`; set them again for a new picture. The sides fade out too (`--side`, wider than 760 px): the owner didn't want it edge to edge, nor an edge to show. Not on other tabs or sets.
-- **Snow** (`#snow`, `#snowBtn`; the owner's wish, 26.12.2026): light snow over every page from December to February, and a snowflake button in the bottom left corner that turns it off
-  with one press (and back on; `localStorage` "snow"). Off at first for those who have asked for less motion. The rest of the year neither is there.
+- **Snow** (`#snow`, `#snowBtn`; the owner's wish, 26.12.2026): light snow behind the elements of every page (not over cards or tables: the owner's wish; `COVER` = the see-through ones it
+  is left out from) from December to February, and a snowflake button in the bottom left corner that turns it off with one press (and back on; `localStorage` "snow"). Off at first for those who have asked for less motion. The rest of the year neither is there.
 - **Newest release in the top bar** (`navNew`, `#navCamp`, `.navnew`; the owner's wish, 25.12.2026): Learn with its NEW tag has the first place until the next seasonal
   campaign is in the data (Winter 2027, 1.1.2027), then always the newest campaign ("Winter 2027 NEW", `#campaign=new`), and Learn moves into the Leaderboards menu. By the data,
   not the calendar: releases can be weeks late. `.github/build-site.sh` writes the name into `data-new` of `#tabs`, so it's there before any data has loaded, in the other sets too.
