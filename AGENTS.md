@@ -87,7 +87,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Cards above a map's top 100** (`mapLists`, `.mh-grid`, `mhTab`; 26.12.2026, the owner's choice): WR history (gold) and Latest top 10s (silver: the times in the top 10 now, newest first)
   side by side, five rows in sight and the rest by scrolling, with the Stats cards' fade and blur (`fadeLists`). Below 1000 px one card with tabs to switch; it opens on WR history only when
   there's more than one WR (most maps have one, and it's on the map's card already), and a pick stays from map to map. A short list goes on as empty rows whose lines fade out
-  (the owner's choice over a skeleton and a faint crown). A WR followed by a slower one was taken off the
+  (the owner's choice over a skeleton and a faint crown); in campaigns from before `WR_SINCE` (1.12.2026, about when the site began to follow WRs) a line at the bottom says why there are no older ones (the owner's wish). A WR followed by a slower one was taken off the
   leaderboard and is left out (here and in `recap`). Tried first: the lists as tables with an arrow to open them.
 - **Text and filters:**
   - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.
