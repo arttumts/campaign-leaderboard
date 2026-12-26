@@ -66,7 +66,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `SEASON_ART` and `SEASON_RGB`: fall 232,92,23 · winter 78,128,206 · spring 196,92,116 · summer 191,208,60.
   - `seasonOf(ci)`.
 - **Icons:**
-  - `ICON` holds crown, podium (3 lines), fall (the owner's own maple SVG, viewBox 0 0 238 218), winter (snowflake),
+  - `ICON` holds crown, podium (3 lines), ranks (a winners' podium, the top 100 cards), fall (the owner's own maple SVG, viewBox 0 0 238 218), winter (snowflake),
     spring (cherry blossom) and summer (sun).
   - `seasonIcon(ci)`.
   - Icons are shown in the card titles, the campaign page title and the Campaigns grid. **Not in the home carousel**: the owner rejected that.
@@ -95,8 +95,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Lists inside a card** (`.hs-box` / `.hs-scroll`, `fadeLists`; the owner's wish, 26.12.2026): no "Show more" in cards; five rows and a bit of the sixth in sight, the rest by scrolling. Also the profile's
   Latest top 10s / 1000s and Most points to gain (`pkBox`, `pkFill`, `PK_ROWS` = 20 rows; a wide card in two columns) and the Maps tab's Latest top 10s (`.ml-card`). A WR's gain in
   the profile's lists loads its campaign's file (some 400 kB) only once the row is in sight (`wrGains`).
-- **Top 100 in a card** (`.lk-card.tb-card`; the owner's wish, 26.12.2026): the campaign pages (the season's icon and colour), the map pages (the map's colour, `mapRgb`) and the Stats card pages (the page's colour,
-  `spRender` sets `--cc`), with "Show 100 more" inside the card. Its edge and glow are measured in pixels, as percents would stretch over a card this tall. The owner wants the front page's ranking, the Maps tab and the Discovery page's list left as tables without a card.
+- **Top 100 in a card** (`.lk-card.tb-card`; the owner's wish, 26.12.2026): the campaign pages, the map pages and the Stats card pages, all in a neutral grey with the
+  winners' podium icon (`ICON.ranks`; the owner's choice over the season's colour and icon, bronze, mint and violet), with "Show 100 more" inside the card. Its edge and glow are measured in pixels, as percents would stretch over a card this tall. The owner wants the front page's ranking, the Maps tab and the Discovery page's list left as tables without a card.
 - **Discovery's card** (`renderSetCard`, `DISC_AT`; 26.12.2026): with two cars on, both show whole. `img/disc-<car>-tall.jpg` are the card's pictures with the sky continued upwards (+150 px)
   and a little more on the left (+72 px, mirrored); the places in `DISC_AT` were calculated from the cars' outlines.
 - **Speedruns** (`#speedruns`, `renderSpeedruns`, in the Leaderboards menu; the owner's wish, 26.12.2026): speedrun.com's leaderboards of whole campaigns as cards like the Campaigns tab's, the five best runs of

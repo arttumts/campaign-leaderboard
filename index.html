@@ -1131,9 +1131,9 @@
   .lk-row:hover .lk-nm { color: var(--accent); }
   .lk-row .mthumb { width: 44px; height: 26px; margin: 0; border-radius: 5px; }
   .lk-map { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  /* the top 100 of a campaign, a map and a Stats page: a card like the ones above it, in the page's colour (--cc). Its edge and glow are measured
+  /* the top 100 of a campaign, a map and a Stats page: a card like the ones above it, in a neutral grey on every page. Its edge and glow are measured
      in pixels: in percents they'd stretch over a card this tall */
-  .lk-card.tb-card { --bc: var(--cc, 179, 191, 204); --ba: .7; --ga: .08; padding-bottom: 8px;
+  .lk-card.tb-card { --bc: 200, 200, 210; --ba: .7; --ga: .08; padding-bottom: 8px;
     background: radial-gradient(120% 350px at 0% 0%, rgba(var(--bc), var(--ga)), transparent 55%) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box,
       linear-gradient(135deg, rgba(var(--bc), var(--ba)), rgba(var(--bc), .12) 480px, rgba(var(--ink), .04) 1070px) border-box; }
   .tb-card th { background: none; } .tb-card tbody tr:last-child td, .tb-card .mapt tbody tr:last-child { border-bottom: 0 !important; } .tb-card tbody tr.click:hover { background: rgba(var(--ink), .035); }
@@ -3580,6 +3580,7 @@ const seasonOf = ci => (M.campaigns[ci]?.name.split(" ")[0] || "").toLowerCase()
 const ICON = {
   crown: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5L3 7z"/></svg>',
   podium: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  ranks: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.6" y="4" width="6.8" height="16.5" rx="1.6"/><rect x="1.3" y="9.5" width="6.1" height="11" rx="1.6"/><rect x="16.6" y="13" width="6.1" height="7.5" rx="1.6"/></svg>',
   check: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.6 12.4l3 3 5.9-6.3"/></svg>',
   line: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3.5v14a3 3 0 0 0 3 3h15"/><path d="M7.5 14.5c2.2-6 4-6 6-3.2s3.8 1.6 6.5-4.3"/></svg>',
   hourglass: '<svg class="ci-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3h13M5.5 21h13M7.5 3v3.6c0 2.7 4.5 3.4 4.5 5.4s-4.5 2.7-4.5 5.4V21M16.5 3v3.6c0 2.7-4.5 3.4-4.5 5.4s4.5 2.7 4.5 5.4V21"/></svg>',
@@ -4056,8 +4057,6 @@ function campInfoCard(ci, d, person) {
     ${top5.length ? `<ol class="ci-top">${top5.map(([wr, pts, cr]) => `<li data-wr="${wr}"><span class="ci-r ${rkc(cr)}">${cr}</span><span class="ci-p">${person(wr)}</span><span class="ci-pts">${fmt(pts)}</span></li>`).join("")}</ol>` : ""}
   </div>`;
 }
-// a map's cards: edge and corner glow in its difficulty colour (black: a grey that shows on the dark card; none: the campaign's colour)
-const mapRgb = (m, dc = mapDiff(m)) => dc === "black" ? "150, 150, 160" : dc === "none" ? SEASON_RGB[seasonOf(m.c)] || "143, 220, 198" : dcRgb(m, dc);
 function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
   const camp = M.campaigns[m.c]?.name || "", dc = mapDiff(m);
   // released = the campaign's start in Nadeo's data (a map's upload date is often days earlier); Summer 2020's start
@@ -4069,7 +4068,9 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
   const medal = (label, t, img) => t ? `<span class="mi-medal"><img src="img/medals/${img}.png" alt="${label}">${fmtTime(t)}</span>` : "";
   const med = m.med || [];
   const vid = m.yt || m.ytOld?.[0];
-  return `<div class="mapinfo mapcol mc-${dc}" style="--bc: ${mapRgb(m, dc)}">
+  // edge and corner glow in the map's difficulty colour (black: a grey that shows on the dark card; none: the campaign's colour)
+  const mcol = dc === "black" ? "150, 150, 160" : dc === "none" ? SEASON_RGB[seasonOf(m.c)] || "143, 220, 198" : dcRgb(m, dc);
+  return `<div class="mapinfo mapcol mc-${dc}" style="--bc: ${mcol}">
     <div class="mi-img">${m.mid ? `<img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onerror="thumbFail(this)">` : ""}</div>
     <div class="mi-body">
       <div class="mi-kicker d-${dc}" style="--dc:${dcRgb(m, dc)}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
@@ -5081,7 +5082,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const hasMore = () => byCountry ? (shownN[nKey] < ctopAll.length) : shownN[nKey] < Math.min(M.depth, d.np || 0) && (d.topMore ? shownN[nKey] < campAll().length : true);
     moreHook = {key: nKey, has: hasMore, need: !byCountry,
       rows: () => byCountry ? ctopAll.slice(0, shownN[nKey]).map(ctryRow).join("") : campAll().slice(0, shownN[nKey]).map(campRow).join("")};
-    body = `${campInfoCard(ci, d, person)}${latestCol}<div class="lk-card tb-card" style="--cc: ${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><h3>${seasonIcon(ci)}<span>${topTitle}</span>${nextUpdHtml(ci, d.upd)}</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col>${byCountry ? `<col class="c-w">` : ""}<col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th>${byCountry ? `<th class="num">World</th>` : ""}<th class="num">Points</th></tr></thead><tbody>${
+    body = `${campInfoCard(ci, d, person)}${latestCol}<div class="lk-card tb-card"><h3>${ICON.ranks}<span>${topTitle}</span>${nextUpdHtml(ci, d.upd)}</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col>${byCountry ? `<col class="c-w">` : ""}<col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th>${byCountry ? `<th class="num">World</th>` : ""}<th class="num">Points</th></tr></thead><tbody>${
       topRows || `<tr><td colspan="4" class="muted">No players from the selected countries in this campaign.</td></tr>`}</tbody></table></div>${moreBtn()}</div>`;
   } else {
     const m = M.maps[d.maps[k]], all = d.e[k] || [], list = all.filter(x => x[0] <= 100);
@@ -5134,7 +5135,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
       end: m.cut && mapUrl(m) ? `<a class="mi-btn brand tmio morelink" href="${mapUrl(m)}" target="_blank" rel="noopener"><i class="bico"></i>Full leaderboard on trackmania.io ${ARROW_OUT}</a>` : ""};
     body = `${mapInfoCard(m, list, hist, oldVid, P, d.mt?.[k] || d.upd)}
       ${mapLists}
-      <div class="lk-card tb-card" style="--cc: ${mapRgb(m)}"><h3>${ICON.podium}<span>Top 100</span></h3>
+      <div class="lk-card tb-card"><h3>${ICON.ranks}<span>Top 100</span></h3>
       <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Driven</th><th class="num">Points</th></tr></thead><tbody>${mapRows(shownN[nKey])}</tbody></table></div>${moreBtn()}</div>`;
   }
   const B = $("campBody"), top0 = B.getBoundingClientRect().top + scrollY;
@@ -6117,7 +6118,6 @@ let spSel = 0;      // the picked player of the header card's top 5 (on the page
 function spRender(st) {
   const o = spData(st, spSel), box = $("spTop"), top5 = st.items.slice(0, 5), flat = ["wr", "t10", "oldmaps"].includes(st.id), me = flat ? -1 : spSel, dots = st.id === "consistent" || st.id === "careers";
   const tiles = h => { const n = h.split("<small>").length - 1; return n ? `<div class="mi-stats n${n === 2 || n === 4 ? n : 3}">${h}</div>` : ""; };
-  $("spAll").style.setProperty("--cc", o.cc);
   if (!top5.length) { box.innerHTML = `<h2>${st.title}</h2>`; return; }
   box.innerHTML = `<div class="mapinfo campinfo spcard${o.wide ? " sp-wide" : ""}${o.g ? "" : " sp-no"}" style="--cc:${o.cc}"><h3 class="mi-name">${o.icon}<span>${st.title}</span></h3>${o.g ? `<div class="sp-g">${o.g}</div>` : ""}
     ${o.one ? `<div class="sp-who">${who(top5[me].r)}${top5[me].x ? ` <span class="muted">· ${top5[me].x}</span>` : ""}</div>` : ""}<div class="mi-body">${tiles(o.all)}${tiles(o.one)}</div>
@@ -6147,7 +6147,7 @@ function openStat(id, push = true) {
   setTitle(st.title);
   const B = $("campBody"), note = $("statsNote").textContent.replace(/^Stats for /, "").replace(/\.$/, "");
   B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div id="spTop"></div>
-    <div class="lk-card tb-card" id="spAll"><h3>${ICON.podium}<span>Top 100${note ? ` <span class="muted" style="font-weight:400;font-size:13px">· ${esc(note)}</span>` : ""}</span></h3>
+    <div class="lk-card tb-card"><h3>${ICON.ranks}<span>Top 100${note ? ` <span class="muted" style="font-weight:400;font-size:13px">· ${esc(note)}</span>` : ""}</span></h3>
     <div class="wrap"><table class="ptable statfull"><colgroup><col class="c-n"><col>${st.ccol ? `<col class="c-x">` : ""}<col class="c-v"></colgroup>
     <thead><tr><th class="num">#</th><th>Player</th>${st.ccol ? `<th class="num">${st.ccol}</th>` : ""}<th class="num">${st.col}${st.colQ ? helpQ(st.info) : ""}</th></tr></thead><tbody>${st.items.map((it, i) =>
       `<tr class="click" data-i="${i}"><td class="num ${i < 3 ? "r" + (i + 1) : ""}">${i + 1}</td><td>${who(it.r)}</td>${st.ccol ? `<td class="num"${tipAt(it.tipC)}>${it.c}</td>` : ""}
