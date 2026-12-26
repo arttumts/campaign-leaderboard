@@ -360,7 +360,7 @@
   .cc:focus-within { background: linear-gradient(var(--panel2), var(--panel2)) padding-box, linear-gradient(135deg, rgba(var(--dc), .9), rgba(var(--dc), .4)) border-box; }
   .cc-p { flex: 1; text-align: right; font-size: 17px; font-weight: 700; color: var(--idle); font-variant-numeric: tabular-nums; } .cc.has .cc-p { color: var(--strong); }
   .cc input { width: 64px; height: 36px; padding: 0 3px; box-sizing: border-box; text-align: center; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; border-radius: 9px; }
-  @media (max-width: 760px) { #calculator .tools > .dd, :is(#calculator, #favourites) .cp { grid-column: 1 / -1; width: 100%; } #calculator .resetbtn { justify-self: end; width: auto; } }
+  @media (max-width: 760px) { #calculator .tools > .dd, :is(#calculator, #favorites) .cp { grid-column: 1 / -1; width: 100%; } #calculator .resetbtn { justify-self: end; width: auto; } }
   .calcsum :is(small, .mi-name) { white-space: nowrap; } @media (max-width: 900px) { .cs-all { gap: 26px; } .pl .cs-avg { display: none; } .pl :is(.cs-maps, .cs-tot) { width: 110px; } .pl .cs-pts { width: 150px; } .pl .cs-pts b { font-size: 26px; } .cl-m, .cl-k { width: 110px; } .cl-t { width: 150px; } .cl-top { grid-template-columns: minmax(0, 1fr) 110px 110px 150px; } }
   @media (max-width: 480px) { .pl .calcsum.mapinfo { padding-right: 34px; } .pl .cs-v:not(.cs-avg, .cs-maps) { width: auto; } .pl .cs-v small { min-height: 34px; flex-direction: column; justify-content: flex-start; align-items: flex-end; } .pl .cs-tot :is(small, b) { align-items: flex-start; justify-content: flex-start; } .calcsum.campinfo .mi-name { display: none; } .cs-all { flex: 1; justify-content: space-between; gap: 12px; } .cs-v { text-align: left; } .cs-pts { text-align: right; } .cs-maps, .pl :is(.cs-avg, .cs-maps) { display: none; } .pl .calcsum.campinfo .mi-name { display: none; } .cl-m { display: none; } .cl-h { padding: 0 12px; gap: 9px; } .cl-top { grid-template-columns: minmax(0, 1fr) 62px 92px; padding: 4px 35px 6px 12px; } .cl-k { width: 62px; } .cl-t { width: 92px; } .cl-h { height: 56px; font-size: 14.5px; } .cl-s { align-items: center; } .cl-s i { display: block; margin: 0; font-size: 11.5px; } .cl-p .calcgrid { padding: 12px 8px; } .cs-v small i { display: block; margin: 0; } .cs-v small { font-size: 11.5px; } }
   @media (min-width: 761px) and (max-width: 1200px) { .cc { gap: 6px; padding: 8px; } .cc-no { width: auto; min-width: 19px; height: auto; background: none; font-size: 14px; } .cc input { width: 50px; padding: 0 2px; } .cc-p { font-size: 13.5px; } }
@@ -783,7 +783,7 @@
   .pcard .ph-left > .muted { padding-top: 4px; }
   .pcard .ph-left .ph-side { margin: 0 0 0 auto; }
   .mi-btn:is(.ph-tmio, .ph-btn) { padding: 0; width: 32px; height: 32px; justify-content: center; margin-top: 2px; } .ph-btns { display: inline-flex; gap: 8px; }
-  /* favourites: the star (gold once pressed; on the ranking's rows it comes with the pointer), and the page's cards */
+  /* favorites: the star (gold once pressed; on the ranking's rows it comes with the pointer), and the page's cards */
   .fav { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; transition: color .15s, opacity .15s; }
   .fav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; } .fav.on svg { fill: currentColor; } .fav:hover { color: var(--strong); } .fav.fav.on { color: #f0c75e; }
   .fav.mi-btn { border: 1px solid var(--line); background: var(--panel2); } .fv-row { width: 26px; height: 22px; margin: -4px 0 -4px 4px; vertical-align: middle; } .fv-row svg { width: 15px; height: 15px; } .fv-row:not(.on) { opacity: 0; } tr:hover .fv-row { opacity: 1; }
@@ -1786,7 +1786,7 @@
       <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">More<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabmenu-pop" role="menu">
         <span class="tabmenu-label" aria-hidden="true">More</span>
-        <button data-tab="favourites">Favourites</button>
+        <button data-tab="favorites">Favorites</button>
         <button data-tab="compare">Compare</button>
         <button data-tab="calculator">Calculator</button>
         <button data-tab="timeline">Timeline</button>
@@ -1853,7 +1853,7 @@
       <div class="tl-zoom"><button type="button" id="tlZoomOut" aria-label="Zoom out">−</button><button type="button" id="tlZoomIn" aria-label="Zoom in">+</button></div></div>
     <div id="tlDetail"></div>
   </section>
-  <section id="favourites" class="hidden">
+  <section id="favorites" class="hidden">
     <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div class="cp" id="favAdd"></div></div>
     <div id="favBody"></div>
   </section>
@@ -2158,7 +2158,7 @@ function pageUrl(hash) {
   else if (SET) p = "";
   else if (k === "player" && TOP?.some(r => r[R.id] === q.get("player"))) p = `player/${q.get("player")}/`;
   else if (k === "stat" && STAT_IDS.includes(q.get("stat"))) p = `stats/${q.get("stat")}/`;
-  else if (k === "upcoming" || TABS.includes(k) && !["home", "ranking", "favourites"].includes(k)) p = k + "/";
+  else if (k === "upcoming" || TABS.includes(k) && !["home", "ranking", "favorites"].includes(k)) p = k + "/";
   return p ? HOME.split("?")[0].replace(/[^/]*$/, "") + p : HOME;
 }
 // links and history entries that are only a #hash stay on this page (with <base> they would point at the front page)
@@ -2232,17 +2232,17 @@ let pageName = "";
 function setTitle(t) { pageName = t && t !== SET_NAME ? t.replace(TOP_RX, "TOP") + " · " : ""; queueMicrotask(() => { document.title = pageName + SITE_NAME;
   const u = pageUrl(location.hash); if (location.pathname + location.search !== u) try { setUrl(history.state, "", u + location.hash); } catch (e) {} }); }      // a page opened by its #hash gets its folder too
 document.title = SITE_NAME;
-// Favourites: the players starred in this browser (localStorage "fav": [id, name, country] each). The star is on the profile and, on hover, on the
+// Favorites: the players starred in this browser (localStorage "fav": [id, name, country] each). The star is on the profile and, on hover, on the
 // ranking's rows; the page (More menu) has the players as cards and their newest top 1,000 times in one list
 const FAV = (() => { try { const a = JSON.parse(localStorage.getItem("fav")); return Array.isArray(a) ? a.filter(x => /^[0-9a-f]{10}$/.test(x?.[0])) : []; } catch (e) { return []; } })();
 const favOn = id => FAV.some(f => f[0] === id), FAV_NONE = `<div class="rank-none">Add players to see their newest times</div>`;
-const favAttr = on => `class="fav$1${on ? " on" : ""}" aria-pressed="${on}" data-tip="${on ? "Remove from favourites" : "Add to favourites"}"`;
-const favBtn = (r, cls = "", more = "") => !r[R.id] || !r[R.rank] ? "" : `<button type="button" ${favAttr(favOn(r[R.id])).replace("$1", cls && " " + cls)} data-fav="${r[R.id]}" data-name="${esc(r[R.name])}" data-code="${r[R.code] || ""}" aria-label="Favourite"${more}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.3l2.7 5.5 6 .9-4.35 4.25 1 6L12 17.1l-5.35 2.85 1-6L3.3 9.7l6-.9z"/></svg></button>`;
+const favAttr = on => `class="fav$1${on ? " on" : ""}" aria-pressed="${on}" data-tip="${on ? "Remove from favorites" : "Add to favorites"}"`;
+const favBtn = (r, cls = "", more = "") => !r[R.id] || !r[R.rank] ? "" : `<button type="button" ${favAttr(favOn(r[R.id])).replace("$1", cls && " " + cls)} data-fav="${r[R.id]}" data-name="${esc(r[R.name])}" data-code="${r[R.code] || ""}" aria-label="Favorite"${more}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.3l2.7 5.5 6 .9-4.35 4.25 1 6L12 17.1l-5.35 2.85 1-6L3.3 9.7l6-.9z"/></svg></button>`;
 function favSet(id, name, code, on) {
   const i = FAV.findIndex(f => f[0] === id); if (on === i >= 0) return;
   on ? FAV.push([id, name, code]) : FAV.splice(i, 1); try { localStorage.setItem("fav", JSON.stringify(FAV)); } catch (e) {}
-  document.querySelectorAll(`[data-fav="${id}"]`).forEach(b => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.dataset.tip = on ? "Remove from favourites" : "Add to favourites"; });
-  if (!$("favourites").classList.contains("hidden")) renderFav();
+  document.querySelectorAll(`[data-fav="${id}"]`).forEach(b => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.dataset.tip = on ? "Remove from favorites" : "Add to favorites"; });
+  if (!$("favorites").classList.contains("hidden")) renderFav();
 }
 // caught before the row under the star, which opens the profile
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-fav]"); if (!b) return;
@@ -2352,10 +2352,10 @@ const skFav = n => !n ? FAV_NONE : `<div class="fav-grid" ${SK}>${skMany(Math.mi
   <div class="lk-card ml-card tb-card" ${SK}><h3>${SK_IC}${skT(5.4)}</h3><div class="ml-box">${skMany(12, i => skLkRow(i, 1))}</div></div>`;
 const skFail = (root, text) => root.querySelectorAll("[data-sk]").forEach((el, i) => i ? el.remove() : el.outerHTML = el.matches("thead, tbody") ? `<tbody><tr><td class="muted">${text}</td></tr></tbody>` : `<div class="muted">${text}</div>`);
 const skShare = on => { const b = $("shareBtn"); b.classList.toggle("skf", on); b.hidden = !on; };      // the profile's Share button
-const TABS = ["home", "ranking", "campaigns", "maps", "countries", "speedruns", "stats", "timeline", "favourites", "compare", "calculator", "status"];
+const TABS = ["home", "ranking", "campaigns", "maps", "countries", "speedruns", "stats", "timeline", "favorites", "compare", "calculator", "status"];
 // each tab's skeleton and the element it goes in; only the open tab's is made, and never over something already there
 const SK_TABS = {home: [], ranking: ["rankTable", skRanking], campaigns: ["campGrid", skCampaigns], maps: ["mapBanner", skMaps], countries: ["countryTable", skCountries], speedruns: ["srGrid", skSpeedruns], stats: ["statGrid", skStatGrid], timeline: ["tlLegend", skTimeline],
-  favourites: ["favBody", () => skFav(FAV.length)], compare: ["cmpBody", () => skCompare((new URLSearchParams(location.hash.slice(1)).get("compare") || "").split(",").filter(Boolean).length === 2)], calculator: ["calcGrid", () => { let p = null; try { p = JSON.parse(localStorage.getItem("calc"))?.p; } catch (e) {} skCalc(p); }], status: ["statusBody", skStatus]};
+  favorites: ["favBody", () => skFav(FAV.length)], compare: ["cmpBody", () => skCompare((new URLSearchParams(location.hash.slice(1)).get("compare") || "").split(",").filter(Boolean).length === 2)], calculator: ["calcGrid", () => { let p = null; try { p = JSON.parse(localStorage.getItem("calc"))?.p; } catch (e) {} skCalc(p); }], status: ["statusBody", skStatus]};
 const skTab = t => { const [id, f] = SK_TABS[t]; if (id && !$(id).innerHTML.trim()) { const h = f(); if (h) $(id).innerHTML = h; } };
 (() => {
   document.body.classList.add("sk-on");
@@ -2920,7 +2920,7 @@ function renderCalc() {
   order.forEach(calcLine); calcPlSum(); calcOrder();
   [...calcOpen].forEach(i => calcToggle(grid.querySelector(`.cl[data-ci="${i}"]`), true, true));
 }
-// Favourites: a card per player (best world rank first; a press opens the profile), then their newest top 1,000 times, those with a known date (data/tt/)
+// Favorites: a card per player (best world rank first; a press opens the profile), then their newest top 1,000 times, those with a known date (data/tt/)
 let favTok = 0, favN = 50; const FAV_STEP = 50;
 async function renderFav() {
   const tok = ++favTok, box = $("favBody"), add = $("favAdd");
@@ -3207,7 +3207,7 @@ function showTab(tab) {
   TABS.forEach(id => $(id).classList.toggle("hidden", !(id === tab || front && (id === "home" || id === "ranking"))));
   $("campview").classList.add("hidden"); navN++;
   setTitle(SET || tab === "home" ? "" : tab === "status" ? "Status" : $("tabs").querySelector(`[data-tab="${tab}"]`).textContent);
-  if (!FULL && ["campaigns", "stats", "calculator", "favourites"].includes(tab)) skTab(tab);      // these wait for top-more.json
+  if (!FULL && ["campaigns", "stats", "calculator", "favorites"].includes(tab)) skTab(tab);      // these wait for top-more.json
   (front ? ["home", "ranking"] : [tab]).forEach(drawTab);
   if (front && tab === "ranking") { const jump = rankJump; rankJump = false;
     requestAnimationFrame(() => { alignRank(); at ? landAt(at.y) : $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
@@ -3216,7 +3216,7 @@ function showTab(tab) {
   if (tab === "speedruns") whenReady(renderSpeedruns);
   if (tab === "timeline") whenReady(renderTimeline);
   if (tab === "calculator") whenReady(() => whenFull(renderCalc));
-  if (tab === "favourites") whenReady(() => whenFull(renderFav));
+  if (tab === "favorites") whenReady(() => whenFull(renderFav));
   if (tab === "compare") whenReady(renderCompare);
   if (tab === "status") renderStatus();
 }
