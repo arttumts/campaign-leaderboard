@@ -113,6 +113,11 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
 - **Hover tips** (`data-tip`, `tipLines`): short, no sentences. With several lines (`\n`) the first is a bold heading; a `label|value` line becomes two
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
+- **Skeletons** (26.12.2026; the owner's wish: the loading view looks like the open page, every element of it): made of each page's own classes, so places and sizes match at every
+  width, with grey bars for the texts (`skT(em)`), pictures and icons (`skB`), buttons and tags (`skP`). `SK_TABS` / `skTab(tab)` = the tabs', `skCamp`, `skStat`, `skPlayer`, `skPlCamp` and the others the pages'.
+  **Change a page's layout: change its skeleton too.** Real from the start: the top bar, the front page's title and button, back buttons and what is already known. `[data-sk]` marks the parts until the page
+  is drawn over them; `skFail` puts a message there when the data can't be loaded. The filters are drawn grey by CSS (`body.loading`, taken off at the end of `init`). Only the open page's
+  skeleton is made, and it pulses by opacity alone: a moving gradient in every bar took all of a phone's time. Nothing moves on any page when the data comes (layout shift 0, checked at 1440 and 390 px).
 - **Front page background** (`#homeBg`; 26.12.2026): the owner's own picture behind the title, dimmed and fading into the page (`img/home.webp`, phones `img/home-s.webp`: crops of a
   1920×1080 original). `--fx` / `--fy` = the spot in the picture (between the two nearest cars) that stays under the button at `--py`; set them again for a new picture. The sides fade out too (`--side`, wider than 760 px): the owner didn't want it edge to edge, nor an edge to show. Not on other tabs or sets.
 - **Snow** (`#snow`, `#snowBtn`; the owner's wish, 26.12.2026): light snow behind the elements of every page (not over cards or tables: the owner's wish; `COVER` = the see-through ones it
