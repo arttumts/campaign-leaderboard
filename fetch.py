@@ -565,6 +565,7 @@ def recap(days, now, wrhist, map_uids, maps_delta, gained, world_rank, who):
     start, wrs, by_wr, beaten = now - days * 86400, [], {}, []
     for mi, uid in enumerate(map_uids):
         evs = wrhist.get(uid) or []
+        evs = [e for k, e in enumerate(evs) if not any(x[2] >= e[2] for x in evs[k + 1:])]      # a WR followed by a slower one was taken off the leaderboard
         for k, ev in enumerate(evs):
             kind = ev[3] if len(ev) > 3 else 0
             if ev[0] < start or kind not in (0, 3, 4):
