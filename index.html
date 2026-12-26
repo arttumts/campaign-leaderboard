@@ -721,8 +721,11 @@
   .campgrid .year { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .08em; margin: 10px 0 -4px; }
   .campgrid .year:first-child { margin-top: 0; }
   /* Speedruns: a row is its run's link */
-  .sr-sk { min-height: 190px; } .sr-card ol { padding-left: 20px; } .sr-card li > div { padding-left: 4px; } .sr-card li { position: relative; padding: 5px 0; font-size: 13.5px; } .sr-card li::marker { color: var(--muted); }
+  .sr-sk { min-height: 250px; } .sr-card { display: flex; flex-direction: column; } .sr-card ol { padding-left: 20px; } .sr-card li > div { padding-left: 4px; } .sr-card li { position: relative; box-sizing: border-box; height: 30px; padding: 5px 0; font-size: 13.5px; line-height: 20px; } .sr-card li::marker { color: var(--muted); }
   .sr-card li a { color: inherit; text-decoration: none; } .sr-card li a::after { content: ""; position: absolute; inset: 0 -6px 0 -24px; border-radius: 7px; } .sr-card li:hover a::after { background: rgba(var(--ink), .05); }
+  .sr-free i { display: inline-block; width: calc(100% - 4px); height: 1px; margin-left: 4px; vertical-align: middle; background: rgba(var(--ink), .16); }
+  .sr-sum { display: flex; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; } .sr-sum b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sr-card ol { margin-bottom: 9px; } @media (max-width: 600px) { .sr-free { display: none !important; } }      /* one card a row: nothing to fill */
   .campgrid .card { padding: 14px 14px; }
   @media (max-width: 1100px) { .campgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .campgrid { grid-template-columns: 1fr; } }
@@ -4916,21 +4919,27 @@ function renderCampaigns() {
 }
 
 // Speedruns: speedrun.com's leaderboards of whole campaigns (data/speedruns.json, see speedrun_records in fetch.py): the five best runs of each. A card
-// opens its leaderboard there, a row its run
-let srData = null;
+// opens its leaderboard there, a row its run. Places nobody has taken yet go on as empty rows, and all the campaign's WRs added up are at the bottom
+let srData = null, srSum = {};
 function renderSpeedruns() {
   const box = $("srGrid"), safe = u => /^https:\/\/www\.speedrun\.com\//.test(u || "") ? esc(u) : "";
   if (!srData) { box.innerHTML = `<div class="year">${skBar("40px")}</div>` + `<div class="card sr-sk"></div>`.repeat(8);
-    getJson(`${DATA}speedruns.json`).then(d => { srData = d; renderSpeedruns(); }).catch(() => { box.innerHTML = `<p class="muted">The speedruns couldn't be loaded.</p>`; }); return; }
+    // the other sets' WRs are in their own meta.json
+    Promise.all([getJson(`${DATA}speedruns.json`), ...["learn", "discovery", "training"].map(k => getJson(`data/x/${k}/meta.json`).catch(() => null))]).then(([d, ...sets]) => {
+      [M, ...sets].forEach(m => m?.campaigns.forEach((c, i) => { const l = m.maps.filter(x => x.c === i); if (l.length && l.every(x => x.wrTime)) srSum[c.name] = l.reduce((t, x) => t + x.wrTime, 0); }));
+      srData = d; renderSpeedruns(); }).catch(() => { box.innerHTML = `<p class="muted">The speedruns couldn't be loaded.</p>`; }); return; }
   // a runner's flag: this site's player of the same name, then speedrun.com's country, then a player whose name differs only by signs or a TM at the end
   const same = new Map(), near = new Map(), key = n => n.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/tm$/, "");
   TOP.forEach(r => { const n = r[R.name].toLowerCase(), k = key(n); if (!same.has(n)) same.set(n, r[R.code]); if (k.length > 3 && !near.has(k)) near.set(k, r[R.code]); });
   const land = (who, code) => same.get(who.toLowerCase()) || code || near.get(key(who)) || "";
   const day = d => /^\d{4}-\d\d-\d\d$/.test(d || "") ? SHORT_DATE.format(new Date(d + "T12:00Z")) : "";
   const card = name => { const x = srData[name], se = name.split(" ")[0].toLowerCase(); if (!x || !safe(x.u)) return "";
+    const runs = x.top || [[x.t, x.p, "", null, x.u]];
     return `<div class="card click sr-card season-${se}" style="--sc: ${SEASON_RGB[se] || "143, 220, 198"}" data-u="${safe(x.u)}" tabindex="0" role="link" aria-label="${esc(name)} on speedrun.com"><h3><span class="cg-name">${ICON[se] || ""}${esc(name.replace(/ Discovery$/, ""))}</span><span class="go">speedrun.com ${ARROW_OUT}</span></h3>
-      <ol>${(x.top || [[x.t, x.p, "", null, x.u]]).map(([t, who, code, d, u]) => `<li><div><span>${flag(land(who, code))}${esc(who)}</span><span>${
-        safe(u) ? `<a href="${safe(u)}" target="_blank" rel="noopener"${day(d) ? ` data-tip="Driven|${day(d)}"` : ""}>${fmtTime(t)}</a>` : fmtTime(t)}</span></div></li>`).join("")}</ol></div>`; };
+      <ol>${runs.map(([t, who, code, d, u]) => `<li><div><span>${flag(land(who, code))}${esc(who)}</span><span>${
+        safe(u) ? `<a href="${safe(u)}" target="_blank" rel="noopener"${day(d) ? ` data-tip="Driven|${day(d)}"` : ""}>${fmtTime(t)}</a>` : fmtTime(t)}</span></div></li>`).join("")}${
+        Array.from({length: Math.max(0, 5 - runs.length)}, (_, i) => `<li class="sr-free" aria-hidden="true" style="opacity:${(.75 - i * .17).toFixed(2)}"><i></i></li>`).join("")}</ol>
+      ${srSum[name] ? `<div class="sr-sum"><span>All WRs combined</span><b>${fmtTime(srSum[name])}</b></div>` : ""}</div>`; };
   const years = {}, part = (label, names) => { const h = names.map(card).join(""); return h && `<div class="year">${label}</div>${h}`; };
   Object.keys(srData).forEach(n => { const m = n.match(/^(\w+) (\d{4})$/); if (m) (years[m[2]] ??= []).push(n); });
   const late = n => ["Fall", "Summer", "Spring", "Winter"].indexOf(n.split(" ")[0]);
