@@ -1186,7 +1186,7 @@
   .pcampinfo .ci-top li:not(.me):hover { border-color: rgba(var(--ink), .18); }
   .ci-top li.me { background: rgba(143, 220, 198, .12); border-color: rgba(143, 220, 198, .55); }
   .ci-top li.me .ci-pts { color: var(--accent); }
-  @media (max-width: 1100px) { .mapinfo.pcampinfo { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); } .pcampinfo .ci-top { grid-column: 1 / -1; } }
+  @media (max-width: 1100px) { .mapinfo.pcampinfo { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); } .pcampinfo .ci-top { grid-column: 1 / -1; } } @media (max-width: 760px) { .mapinfo.pcampinfo { grid-template-columns: minmax(0, 1fr); } }
   .pc-stats .pts { color: var(--accent); }
   .pc-click { cursor: pointer; border-radius: 6px; transition: color .15s; }
   .pc-click:hover b, .pc-click:focus-visible b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -1345,7 +1345,8 @@
   .camp-top { min-height: 40px; margin-bottom: 14px; }
   .pf-card { --bc: 143, 220, 198; --ba: .55; --ga: .06; background: var(--panel); border-radius: 16px; padding: 20px 22px; margin-bottom: 18px; }
   .pf-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-  .pf-top .fullprof { margin: 0; height: 36px; flex: none; }
+  :is(.pf-top, .ph) .fullprof { margin: 0; height: 36px; flex: none; } .ph .fullprof { margin-left: -8px; }
+  .tofull { cursor: pointer; transition: color .15s; } .tofull:hover { color: var(--accent); }
   .pf-title { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 10px; }
   .pf-t { font-size: 24px; font-weight: 700; color: var(--strong); letter-spacing: -.01em; }
   .pf-t em { display: block; font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
@@ -2309,7 +2310,7 @@ const skPlayer = r => { const t10 = !r || r[R.t10] > 0, card = (cls, w, rows) =>
     <div class="lk-card pk-card sc-card" ${SK}><h3>${SK_IC}${skT(8.6)}</h3><div class="wrap"><table class="ptable pcamps">${skHead([[4.6], ...Array(7).fill([2.6, "num"])], ["30%", ...Array(7).fill("10%")])}${skBody(8, () => [[skB("mthumb cthumb") + skT(5.4)], ...Array(7).fill([skT(1.8), "num"])])}</table></div></div>`; };
 // a player's results in one campaign, and on the maps of a filtered ranking
 const SK_MAPROWS = `<div class="wrap" ${SK}><table class="ptable">${skHead([[2.1], [2.2, "num"], [2.2, "num"], [2.2, "num"], [2.8, "num"], [2.8, "num"]], ["40%", "11%", "14%", "14%", "12%", "9%"])}${skBody(15, i => [[SK_TH + skT([6.4, 7, 5.6][i % 3])], ...Array(5).fill([skT(3), "num"])])}</table></div>`;
-const skPlCamp = () => `<div class="ph" ${SK}><h2>${skB("flag")}${skT(3.6)}</h2></div><div class="muted" ${SK}>${skT(11)}</div><div class="mapinfo pcampinfo" ${SK}><div class="mi-img skf"></div><div class="mi-body"><h3 class="mi-name">${skT(5.2)}</h3><div class="mi-stats pc-stats">${skStats([[3, 4.4], [2.4, 2], [3.6, 3], [2.4, 1], [3.4, 1.6], [3.6, 3]])}</div><div class="mi-links">${skP("mi-btn", 145)}${skP("mi-btn", 153)}</div></div>${skTop5()}</div>${SK_MAPROWS}`;
+const skPlCamp = () => `<div class="ph" ${SK}><h2>${skB("flag")}${skT(3.6)}</h2>${pcCtx ? skP("backlink fullprof", 112) : ""}</div><div class="muted" ${SK}>${skT(11)}</div><div class="mapinfo pcampinfo" ${SK}><div class="mi-img skf"></div><div class="mi-body"><h3 class="mi-name">${skT(5.2)}</h3><div class="mi-stats pc-stats">${skStats([[3, 4.4], [2.4, 2], [3.6, 3], [2.4, 1], [3.4, 1.6], [3.6, 3]])}</div><div class="mi-links">${skP("mi-btn", 145)}${skP("mi-btn", 153)}</div></div>${skTop5()}</div>${SK_MAPROWS}`;
 // Campaigns and Speedruns: the seasons by year, newest first. The next campaign's card is there from the day the newest one is out
 const skLi = (n, cls = "") => skMany(n, i => `<li${cls && ` class="${cls}"`}><div><span>${skName(i)}</span><span>${skT(3.4)}</span></div></li>`);
 const skYears = (card, up = "") => { const q = Math.floor(new Date().getUTCMonth() / 3), year = `<div class="year" ${SK}>${skT(2.4)}</div>`;
@@ -4452,7 +4453,7 @@ async function playerPage(r, f, push = true) {
   const headWith = stats => `<div class="camp-h camp-top">${back}<div class="pf-nav">${pnavBar(f.nav, r)}</div></div>
     <div class="pf-card"><div class="pf-top"><div>
       <div class="pf-title">${f.picks.map(p => `<span class="pf-t"${p.title ? ` title="${esc(p.title)}"` : ""}><em>${p.k}</em>${esc(p.txt)}</span>`).join("")}<span class="pf-n">${fmt(f.sel.length)} map${f.sel.length === 1 ? "" : "s"}</span></div>
-      <div class="pf-who"><h2 class="tofull" title="Full profile">${flag(r[R.code])}${esc(r[R.name])}</h2><span class="muted">${playerSub(r)}</span></div></div>
+      <div class="pf-who"><h2 class="tofull">${flag(r[R.code])}${esc(r[R.name])}</h2><span class="muted">${playerSub(r)}</span></div></div>
       <button type="button" class="backlink fullprof">Full profile<span class="cn-arr">›</span></button></div>${stats}</div>`;
   const wire = () => {
     B.querySelector(".fullprof").onclick = () => openPlayer(r);
@@ -4922,8 +4923,10 @@ const wireBack = () => { const b = $("playerBackLink"); skShare(false); scrollTo
   const ctx = pcCtx; b.innerHTML = backHtml(ctx.backLabel); b.onclick = ctx.back;
   $("playerNav").innerHTML = pnavBar(ctx.nav, playerRow);
   $("playerNav").querySelectorAll("[data-pj]").forEach(x => x.onclick = () => openPlayerCampaign(ctx.nav.rows[+x.dataset.pj], ctx));
-  // the name opens the full profile
-  const nm = $("playerBody").querySelector(".ph h2"); if (nm) { nm.classList.add("tofull"); nm.title = "Full profile"; nm.onclick = () => openPlayer(playerRow); } };
+  // the name and the button beside it open the full profile
+  const nm = $("playerBody").querySelector(".ph:not([data-sk]) h2"); if (!nm) return;
+  nm.classList.add("tofull"); nm.insertAdjacentHTML("afterend", `<button type="button" class="backlink fullprof">Full profile<span class="cn-arr">›</span></button>`);
+  nm.onclick = nm.nextElementSibling.onclick = () => openPlayer(playerRow); };
 function openPlayerCampaign(r, ctx) { openPlayer(r, true);
   if (!Array.isArray(r[R.camp])) return whenFull(() => { if (playerRow === r && !$("campview").classList.contains("hidden")) openPlayerCampaign(r, ctx); });
   pcCtx = ctx; playerCampaign(ctx.ci); }
