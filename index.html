@@ -5848,14 +5848,14 @@ const byRank = es => [...es].sort((a, b) => a[1] - b[1]);
 const endsTip = es => es.map(e => `${monYear(e[3])}|${M.maps[e[0]].name} · #${e[1]}`).join("\n");      // the two times at the ends of a career or a break
 const longMaps = () => M.maps.map((m, mi) => mi).filter(mi => M.maps[mi].wrTime > LONG_MAP);
 const openStyle = id => { MS.camp.clear(); MS.style.set([id]); shown = 100; renderRanking(); showTab("ranking"); scrollTo({top: 0}); };
+// Most consistent: the campaigns a player has played, and how many it takes to be on its lists
+const nCamp = r => r[R.camp].filter(x => x > 0).length, consNeed = () => Math.ceil(M.campaigns.length * .75);
 function renderStats() {
   const ctry = MS.country.state, codes = [...ctry.set];
   $("statsNote").textContent = !codes.length ? ""
     : ctry.mode === "include" ? `Stats for ${codes.map(countryName).join(", ")}.` : `Stats for the world top ${fmt(TOP.length)}, excluding ${codes.map(countryName).join(", ")}.`;
   const N = 100;
   const top = (k, f = r => r[R[k]]) => rows.filter(r => f(r) > 0).sort((a, b) => f(b) - f(a)).slice(0, N);
-  const nCamp = r => r[R.camp].filter(x => x > 0).length;
-  const consNeed = Math.ceil(M.campaigns.length * .75);   // Most consistent: campaigns a player must have played
   const posOk = posReady(rows), tot = posOk ? rows.map(r => styleTotals(r)) : [];
   // the players with the most of something: get(r) -> their data, key(data) -> what to sort by (the first one is the shown number)
   const ranked = (get, key) => rows.map(r => { const d = r[R.t10] ? get(r) : null; return {r, k: d ? key(d) : [0]}; }).filter(x => x.k[0] > 0).sort((a, b) => b.k[0] - a.k[0] || (b.k[1] || 0) - (a.k[1] || 0)).slice(0, N);
@@ -5866,8 +5866,8 @@ function renderStats() {
     {id: "completion", title: "Highest completion", info: `Maps with a top ${fmt(M.depth)} time\nOut of|${fmt(M.maps.length)}`, col: "Completion", items: top("maps").map(r => ({r, v: `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`}))},
     // players with points in at least 75% of the campaigns, ranked by their average campaign rank over those they played
     {id: "consistent", title: "Most consistent",
-     info: `Average campaign rank\nMinimum|${consNeed} of ${M.campaigns.length} campaigns`, col: "Avg rank", ccol: "Campaigns",
-     items: rows.filter(r => nCamp(r) >= consNeed && r[R.cranks]).map(r => ({r, w: r[R.cranks].reduce((t, v) => t + (v || 0), 0) / r[R.cranks].filter(Boolean).length, k: nCamp(r)}))
+     info: `Average campaign rank\nMinimum|${consNeed()} of ${M.campaigns.length} campaigns`, col: "Avg rank", ccol: "Campaigns",
+     items: rows.filter(r => nCamp(r) >= consNeed() && r[R.cranks]).map(r => ({r, w: r[R.cranks].reduce((t, v) => t + (v || 0), 0) / r[R.cranks].filter(Boolean).length, k: nCamp(r)}))
        .sort((a, b) => a.w - b.w || b.k - a.k).slice(0, N)
        .map(x => ({r: x.r, v: x.w < 100 ? x.w.toFixed(1) : fmt(Math.round(x.w)), c: `${x.k}/${M.campaigns.length}`}))},
     {id: "single", title: "Best single campaigns", col: "Points",
@@ -6061,13 +6061,14 @@ function spData(st, sel) {
   } else if (st.id === "consistent") {
     o.icon = ICON.line;
     const av = x => avg(x.r[R.cranks].filter(Boolean)), cr = r[R.cranks].filter(Boolean), wins = x => x[R.cranks]?.filter(v => v === 1).length || 0;
-    const run = x => { let c = 0, m = 0, e = 0; (x[R.cranks] || []).forEach((v, i) => { c = v && v <= 10 ? c + 1 : 0; if (c > m) { m = c; e = i; } }); return [m, e]; };
+    // the rank in the middle of a player's campaign ranks: one bad campaign doesn't move it like it moves the average
+    const med = x => { const a = x[R.cranks].filter(Boolean).sort((p, q) => p - q); return (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2; };
     o.wide = M.campaigns.length > 2; o.g = o.wide ? spLines(top5, sel) : "";
     const next = top5.filter(x => x !== it).map(av).sort((a, c) => a - c)[0], mineA = av(it);
     o.one = num("Avg rank", avgS(mineA)) + num("Best", `#${fmt(Math.min(...cr))}`) + num("Worst", `#${fmt(Math.max(...cr))}`) + num("Wins", fmt(wins(r)), "Campaign wins") + num("Top 10", `${cr.filter(v => v <= 10).length} / ${M.campaigns.length}`, "Campaigns in the top 10")
       + (next > mineA ? num("Ahead of #2", `${(next / mineA).toFixed(next / mineA < 10 ? 1 : 0)}×`, `Average rank\n#1|${avgS(mineA)}\n#2|${avgS(next)}`) : "");
     if (o.wide) o.cards = card("Most campaign wins", ICON.crown, best(wins).map(([x, v]) => pRow(x, fmt(v))).join(""), true)
-      + card("Longest top 10 streaks", ICON.podium, best(x => run(x)[0], 5, 2).map(([x, v]) => { const e = run(x)[1]; return `<div class="sp-row" data-sprank="${rows.indexOf(x)}"><span class="lk-nm">${who(x)}</span><span class="lk-pl muted">${esc(M.campaigns[e - v + 1].name)} – ${esc(M.campaigns[e].name)}</span><span class="v">${v}</span></div>`; }).join(""));
+      + card("Best median ranks", ICON.podium, rows.filter(x => x[R.cranks] && nCamp(x) >= consNeed()).map(x => [x, med(x)]).sort((a, c) => a[1] - c[1]).slice(0, 5).map(([x, v]) => pRow(x, `#${fmt(Math.round(v))}`)).join(""));
   } else if (st.id === "single") {
     const ci = it.i, maps = M.maps.map((m, mi) => mi).filter(mi => M.maps[mi].c === ci), pos = new Map([...mine].map(([mi, e]) => [mi, e[1]]));
     const b = mapBits(r), ps = posCache.get(r); let k = 0;
