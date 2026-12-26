@@ -89,6 +89,11 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   there's more than one WR (most maps have one, and it's on the map's card already), and a pick stays from map to map. A short list goes on as empty rows whose lines fade out
   (the owner's choice over a skeleton and a faint crown); in campaigns from before `WR_SINCE` (1.12.2026, about when the site began to follow WRs) the title has a * and the fifth row (or the end of a longer list) says why there are no older ones (the owner's wish). A WR followed by a slower one was taken off the
   leaderboard and is left out (here and in `recap`). Tried first: the lists as tables with an arrow to open them.
+- **Lists inside a card** (`.hs-box` / `.hs-scroll`, `fadeLists`; the owner's wish, 26.12.2026): no "Show more" in cards; five rows and a bit of the sixth in sight, the rest by scrolling. Also the profile's
+  Latest top 10s / 1000s and Most points to gain (`pkBox`, `pkFill`, `PK_ROWS` = 20 rows; a wide card in two columns) and the Maps tab's Latest top 10s (`.ml-card`). A WR's gain in
+  the profile's lists loads its campaign's file (some 400 kB) only once the row is in sight (`wrGains`).
+- **Discovery's card** (`renderSetCard`, `DISC_AT`; 26.12.2026): with two cars on, both show whole. `img/disc-<car>-tall.jpg` are the card's pictures with the sky continued upwards (+150 px)
+  and a little more on the left (+72 px, mirrored); the places in `DISC_AT` were calculated from the cars' outlines.
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
 - **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card and in the completion page's Missing list. Of equal times the
