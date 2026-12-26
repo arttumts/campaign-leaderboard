@@ -63,7 +63,7 @@
   h1 a.home:hover { opacity: .85; }
   h1 span { color: var(--accent); }
   /* new look (after passes.com): the title and tabs in one floating bar, a big headline on the front page */
-  .topbar { display: flex; align-items: center; gap: 12px 24px; padding: 7px 8px 7px 18px; border-radius: 999px;
+  .topbar { display: flex; align-items: center; gap: 12px 24px; padding: 7px 8px 7px 14px; border-radius: 999px;
     position: relative; isolation: isolate; border: 1px solid rgba(var(--ink), .1); box-shadow: 0 12px 32px -14px rgba(0, 0, 0, .7); }
   /* the bar's glass sits in a layer of its own, so the menus that open from the bar can be the same glass (blur doesn't nest) */
   .topbar::before, .tabmenu-pop { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
@@ -74,9 +74,9 @@
   /* front page: once the ranking reaches the bar, the header turns solid, so the table scrolls away under it instead of showing through */
   body.rank-on[data-tab="home"] header { --hbg: var(--bg); }
   body[data-tab="home"] header { position: sticky; top: 0; z-index: 30; background: transparent; --hbg: transparent; }
-  .topbar h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
-  .topbar h1 a.home { white-space: pre; }
-  .topbar h1 .beta { vertical-align: 1px; margin-left: 6px; padding: 2px 6px; font-size: 9.5px; }
+  /* the owner's logo, drawn from his picture (27.12.2026) */
+  .topbar h1 { display: flex; align-items: center; margin: 0; font-size: 15px; } .topbar h1 svg { display: block; height: 28px; width: auto; }
+  .topbar h1 .beta { margin-left: 12px; padding: 2px 6px; font-size: 9.5px; line-height: 1.45; }
   header nav#tabs { margin: 0 0 0 auto; border: 0; gap: 2px; flex-wrap: nowrap; }
   #tabs button, #tabs .settab { padding: 8px 14px; text-decoration: none; line-height: 1.46; border: 0; margin: 0; border-radius: 999px; font-size: 14px; color: var(--muted); transition: color .15s, background .15s; white-space: nowrap; }
   #tabs button:hover, #tabs .settab:hover { color: var(--strong); }
@@ -390,8 +390,8 @@
   @media (min-width: 901px) { #tabs { transition: opacity .3s .1s, visibility 0s; } .topbar.gs-on #tabs { opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; } }
   @media (max-width: 900px) { .topbar { --gs: 40px; --gr: 52px; gap: 6px !important; } .gsslot { order: 0; margin-left: auto; width: var(--gs); } .gsslot ~ .burger { margin-left: 0 !important; } .gsf { color: var(--strong); }
     .gsf { width: calc(100% - 12px); } .gsf input { font-size: 16px !important; } }
-  @media (max-width: 430px) { .topbar { --gs: 36px; --gr: 46px; gap: 4px !important; padding-left: 14px !important; } .burger { flex: none; width: 36px !important; height: 36px !important; } }
-  @media (max-width: 385px) { .topbar h1 .beta { display: none; } }
+  @media (max-width: 430px) { .topbar { --gs: 36px; --gr: 46px; gap: 4px !important; padding-left: 12px !important; } .topbar h1 svg { height: 26px; } .topbar h1 .beta { margin-left: 9px; } .burger { flex: none; width: 36px !important; height: 36px !important; } }
+  @media (max-width: 355px) { .topbar h1 .beta { display: none; } }
   .gs-list { position: absolute; z-index: 60; top: calc(100% + 8px); right: 6px; width: min(420px, calc(100% - 12px)); max-height: min(560px, calc(100dvh - 130px)); overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 10px;
     border: 1px solid rgba(var(--ink), .1); border-radius: 20px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); scrollbar-width: thin; scrollbar-color: var(--field-line) transparent; }
   .gs-list { opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .16s, transform .16s, visibility 0s .16s; }
@@ -409,7 +409,7 @@
   @media (max-width: 900px) {
     header { position: relative; z-index: 40; }
     body[data-tab="home"] header { z-index: 40; }
-    .topbar { position: relative; padding: 6px 6px 6px 18px; }
+    .topbar { position: relative; padding: 6px 6px 6px 14px; }
     .burger { display: grid; place-items: center; margin-left: auto; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
       background: rgba(var(--ink), .06); color: var(--strong); }
     .burger i { position: relative; display: block; width: 16px; height: 1.6px; border-radius: 2px; background: currentColor; transition: background .2s; }
@@ -1766,7 +1766,7 @@
 <body data-tab="home" class="loading">
 <header>
   <div class="topbar">
-    <h1><a class="home" href="./" title="Front page">NADEO <span>CAMPAIGN POINTS</span></a> <em class="beta" data-tip="Numbers may still change">BETA</em></h1>
+    <h1><a class="home" href="./" title="Front page"><svg viewBox="0 0 849 134" role="img" aria-label="TM POINTS"><rect width="134" height="134" rx="30" fill="#8fdcc6"/><g fill="#0b1512"><rect x="20" y="67" width="28" height="40" rx="7.5"/><rect x="53" y="27" width="28" height="80" rx="7.5"/><rect x="86" y="49" width="28" height="58" rx="7.5"/></g><path fill="#8fdcc6" d="M175 32H261V54H231V102H205V54H175ZM264 32H296L317.5 72 339 32H371V102H345V68.7L326 102H309L290 68.7V102H264Z"/><path fill="currentColor" d="M401 102L375 102L375 32L427 32C433.4 32 440 32.6 445.5 36.2C460.8 46.1 460.8 71.9 445.5 81.8C440 85.4 433.4 86 427 86L401 86L401 102ZM427 54L401 54L401 64L427 64C427.7 63.8 429 63.8 429.5 63C431.7 60 431.4 58.8 430 55.5C429.8 54.9 428.9 54.7 428.5 54.3C428.2 54 427.4 54.1 427 54ZM499.5 31C510.2 30.8 523.1 31.5 532.5 37.1C536.7 39.6 540.5 43.2 542.8 47.5C548.5 57.9 548.5 76.1 542.8 86.5C539.8 92 534.3 96.5 528.5 98.9C518.8 102.9 507.8 103.3 497.5 102.8C473.7 101.6 458.9 92 459 66.5C459.1 47.5 468.4 35.3 487.5 32.2C489.5 31.9 491.5 31.8 493.5 31.6C495.5 31.4 497.5 31 499.5 31ZM505.5 53C500.6 52.7 493.6 53 489.5 56.1C483.1 60.9 483.1 74.6 490.5 78.6C494.4 80.7 499.1 81.1 503.5 81C512.9 80.9 520.7 78.3 521 67.5C521.3 57 515.1 53.5 505.5 53ZM550 32H576V102H550ZM580 32H613.8L644 73.3V32H670V102H636L606 60.8V102H580ZM673 32H759V54H729V102H703V54H673ZM760 77.3L785.3 77.3C786.3 79.7 786.9 80.6 789.5 81.6C793.6 83.1 817.3 83.9 820.5 82C822.1 81.1 823.3 80.8 822.9 78.5C822.4 75.4 810.9 75.9 808.5 75.8C807.9 75.8 807.2 75.5 806.5 75.4C801.8 75.1 797.2 75.3 792.5 74.9C777.2 73.5 758.6 70.5 760.8 50.5C761.5 44.1 765.8 39 771.5 36.2C785.3 29.3 818.3 29.4 832.5 35.3C835.3 36.5 838.1 38.4 840.3 40.5C843.9 43.9 845.5 48.8 846 53.5C846.2 55.8 845.8 53.2 845.8 55.5L820.3 55.5C819.4 54.1 819.1 53.3 817.5 52.4C814.3 50.8 789.3 50 787.5 52.4C786.6 53.6 786.4 55 787.5 56C789.2 57.5 798 57.1 800.5 57.2C801.1 57.2 801.8 57.5 802.5 57.6C807.1 57.9 811.8 57.8 816.5 58.1C831.4 59.1 850 61.1 849 80.5C848.7 86.3 846.3 92.2 841.5 95.8C838 98.3 833.7 99.9 829.5 100.9C817.1 103.9 791.8 104 779.5 100.8C775.4 99.8 771.1 98.2 767.8 95.5C761.7 90.7 760.4 84.6 760 77.3Z"/></svg></a><em class="beta" data-tip="Numbers may still change">BETA</em></h1>
   <span class="gsslot" aria-hidden="true"></span>
   <div class="gsf" id="gs" role="search"><button type="button" class="gsbtn" id="gsBtn" aria-label="Search players, campaigns and maps" aria-expanded="false" aria-controls="gsList"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
     <input type="search" id="gsQ" placeholder="Search players, campaigns or maps" aria-label="Search players, campaigns or maps" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="gsList">
