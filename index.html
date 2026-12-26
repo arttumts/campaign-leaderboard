@@ -3896,7 +3896,7 @@ const campTitle = c => esc(c.name) + (SET === "training" ? ' <span class="dimyr"
 const tmioPath = c => SET === "training" ? "25/103110" : !c?.id ? "" : SET === "discovery" ? `150/${encodeURIComponent(c.id)}`
   : SET === "learn" ? `learn/${encodeURIComponent(c.id)}` : `seasonal/${encodeURIComponent(c.id)}`;
 // a YouTube playlist of every map's WR for the sets that have one (Training)
-const SET_PLAYLIST = {training: "https://www.youtube.com/playlist?list=PLmaxLy04iiBk6h7xxJ1rDSG1YN3abtK2N"};
+const SET_PLAYLIST = {training: "https://www.youtube.com/playlist?list=PLmaxLy04iiBk6h7xxJ1rDSG1YN3abtK2N", learn: "https://www.youtube.com/playlist?list=PLBmhUr8CFHb0"};
 // Discovery WR video playlists per car
 const DISC_PLAYLIST = {snow: "https://www.youtube.com/playlist?list=PLmaxLy04iiBmA2KORqxj6uOSejUNmQwYj",
   rally: "https://www.youtube.com/playlist?list=PLmaxLy04iiBlmYznMzmRn1tbzCDqr29J-",

@@ -73,7 +73,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Training and other sets:**
   - `campTitle(c)` adds a dimmed `(2020)` for Training.
   - `tmioPath(c)` builds the trackmania.io links.
-  - `SET_PLAYLIST` holds the WR video playlists.
+  - `SET_PLAYLIST` holds the WR video playlists (Training, Learn). A map's own video is found by the title of the WR channel's uploads (`_title_names` in fetch.py: Learn's
+    "01 - The Basics" is "Learn - 01 The Basics" there), so new ones come by themselves.
 - **Card edges:** shared system using `--bc` / `--ba` / `--ga`: a gradient edge from the top-left corner plus a corner glow.
   Gold for Latest WRs, silver for TOP 10s, the season colour (`--cc`) for campaigns. Used by `.lk-card`, `.campinfo` and `.hcard.hc`.
 - **Theme:** dark only. The owner switched the light mode off on 22.12.2026 (it may come back if someone asks). Its CSS is

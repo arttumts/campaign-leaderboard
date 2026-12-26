@@ -1836,6 +1836,9 @@ def _title_names(map_name):
     mm = re.match(r"^(\D+?) (\d{4})$", name)          # "japan 2026" is "summer 2026 - japan" in the video titles
     if mm:
         names.add(f"{mm.group(2)} - {mm.group(1)}")
+    mm = re.match(r"^(\d\d) - (.+)$", name)          # Learn's "01 - The Basics" is "Learn - 01 The Basics" in the video titles
+    if mm:
+        names.add(f"learn - {mm.group(1)} {mm.group(2)}")
     return names
 
 
