@@ -96,7 +96,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   and a little more on the left (+72 px, mirrored); the places in `DISC_AT` were calculated from the cars' outlines.
 - **Speedruns** (`#speedruns`, `renderSpeedruns`, in the Leaderboards menu; the owner's wish, 26.12.2026): speedrun.com's leaderboards of whole campaigns as cards like the Campaigns tab's, the five best runs of
   each (`data/speedruns.json`). `speedrun_records` in fetch.py asks speedrun.com's API once a week (`SPEEDRUN_DAYS`; it was a month), about 35 requests; `speedrun_target` tells which campaign a leaderboard is of
-  (seasonal, Discovery's cars, Training, Learn once it has one there). The WR is also on each campaign's card (`srTile`), and on Discovery's for every car that's on.
+  (seasonal, Discovery's cars, Training, Learn). A runner's flag is this site's player of the same name first (BrenTM: Australia), then speedrun.com's country. The WR is also on each campaign's card (`srTile`), and on Discovery's for every car that's on.
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
 - **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card and in the completion page's Missing list. Of equal times the

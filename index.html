@@ -1744,9 +1744,10 @@
         <button data-tab="ranking">Ranking</button>
         <button data-tab="maps">Maps</button>
         <button data-tab="countries">Countries</button>
-        <button data-tab="speedruns">Speedruns</button>
         <span class="tabmenu-sep" aria-hidden="true"></span>
         <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training <span class="dimyr">(2020)</span></a>
+        <span class="tabmenu-sep" aria-hidden="true"></span>
+        <button data-tab="speedruns">Speedruns</button>
       </div>
     </div>
     <span class="tabmenu-sep mob-only" aria-hidden="true"></span>
@@ -4921,10 +4922,14 @@ function renderSpeedruns() {
   const box = $("srGrid"), safe = u => /^https:\/\/www\.speedrun\.com\//.test(u || "") ? esc(u) : "";
   if (!srData) { box.innerHTML = `<div class="year">${skBar("40px")}</div>` + `<div class="card sr-sk"></div>`.repeat(8);
     getJson(`${DATA}speedruns.json`).then(d => { srData = d; renderSpeedruns(); }).catch(() => { box.innerHTML = `<p class="muted">The speedruns couldn't be loaded.</p>`; }); return; }
+  // a runner's flag: this site's player of the same name, then speedrun.com's country, then a player whose name differs only by signs or a TM at the end
+  const same = new Map(), near = new Map(), key = n => n.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/tm$/, "");
+  TOP.forEach(r => { const n = r[R.name].toLowerCase(), k = key(n); if (!same.has(n)) same.set(n, r[R.code]); if (k.length > 3 && !near.has(k)) near.set(k, r[R.code]); });
+  const land = (who, code) => same.get(who.toLowerCase()) || code || near.get(key(who)) || "";
   const day = d => /^\d{4}-\d\d-\d\d$/.test(d || "") ? SHORT_DATE.format(new Date(d + "T12:00Z")) : "";
-  const card = name => { const x = srData[name], key = name.split(" ")[0].toLowerCase(); if (!x || !safe(x.u)) return "";
-    return `<div class="card click sr-card season-${key}" style="--sc: ${SEASON_RGB[key] || "143, 220, 198"}" data-u="${safe(x.u)}" tabindex="0" role="link" aria-label="${esc(name)} on speedrun.com"><h3><span class="cg-name">${ICON[key] || ""}${esc(name.replace(/ Discovery$/, ""))}</span><span class="go">speedrun.com ${ARROW_OUT}</span></h3>
-      <ol>${(x.top || [[x.t, x.p, "", null, x.u]]).map(([t, who, code, d, u]) => `<li><div><span>${flag(code)}${esc(who)}</span><span>${
+  const card = name => { const x = srData[name], se = name.split(" ")[0].toLowerCase(); if (!x || !safe(x.u)) return "";
+    return `<div class="card click sr-card season-${se}" style="--sc: ${SEASON_RGB[se] || "143, 220, 198"}" data-u="${safe(x.u)}" tabindex="0" role="link" aria-label="${esc(name)} on speedrun.com"><h3><span class="cg-name">${ICON[se] || ""}${esc(name.replace(/ Discovery$/, ""))}</span><span class="go">speedrun.com ${ARROW_OUT}</span></h3>
+      <ol>${(x.top || [[x.t, x.p, "", null, x.u]]).map(([t, who, code, d, u]) => `<li><div><span>${flag(land(who, code))}${esc(who)}</span><span>${
         safe(u) ? `<a href="${safe(u)}" target="_blank" rel="noopener"${day(d) ? ` data-tip="Driven|${day(d)}"` : ""}>${fmtTime(t)}</a>` : fmtTime(t)}</span></div></li>`).join("")}</ol></div>`; };
   const years = {}, part = (label, names) => { const h = names.map(card).join(""); return h && `<div class="year">${label}</div>${h}`; };
   Object.keys(srData).forEach(n => { const m = n.match(/^(\w+) (\d{4})$/); if (m) (years[m[2]] ??= []).push(n); });
