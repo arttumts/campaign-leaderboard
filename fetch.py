@@ -1666,7 +1666,7 @@ def comparison_videos():
     return data
 
 
-SPEEDRUN_DAYS = 7           # speedrun.com records are checked once a week
+SPEEDRUN_DAYS = 14          # speedrun.com records are checked every two weeks (new runs are rare)
 SPEEDRUN_TOP = 5            # runs kept of each leaderboard
 SPEEDRUN_V = 2              # raise when more is wanted from speedrun.com: the next run fetches everything again
 

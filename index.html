@@ -4920,6 +4920,8 @@ function renderCampaigns() {
 
 // Speedruns: speedrun.com's leaderboards of whole campaigns (data/speedruns.json, see speedrun_records in fetch.py): the five best runs of each. A card
 // opens its leaderboard there, a row its run. Places nobody has taken yet go on as empty rows, and all the campaign's WRs added up are at the bottom
+// SR_SAME: runners whose name on this site is another one (checked by the owner)
+const SR_SAME = { pickledave: "pickledave33", birdie: "birdietm" };
 let srData = null, srSum = {};
 function renderSpeedruns() {
   const box = $("srGrid"), safe = u => /^https:\/\/www\.speedrun\.com\//.test(u || "") ? esc(u) : "";
@@ -4931,7 +4933,7 @@ function renderSpeedruns() {
   // a runner's flag: this site's player of the same name, then speedrun.com's country, then a player whose name differs only by signs or a TM at the end
   const same = new Map(), near = new Map(), key = n => n.toLowerCase().replace(/[^a-z0-9]/g, "").replace(/tm$/, "");
   TOP.forEach(r => { const n = r[R.name].toLowerCase(), k = key(n); if (!same.has(n)) same.set(n, r[R.code]); if (k.length > 3 && !near.has(k)) near.set(k, r[R.code]); });
-  const land = (who, code) => same.get(who.toLowerCase()) || code || near.get(key(who)) || "";
+  const land = (who, code) => same.get(SR_SAME[who.toLowerCase()] || who.toLowerCase()) || code || near.get(key(who)) || "";
   const day = d => /^\d{4}-\d\d-\d\d$/.test(d || "") ? SHORT_DATE.format(new Date(d + "T12:00Z")) : "";
   const card = name => { const x = srData[name], se = name.split(" ")[0].toLowerCase(); if (!x || !safe(x.u)) return "";
     const runs = x.top || [[x.t, x.p, "", null, x.u]];
