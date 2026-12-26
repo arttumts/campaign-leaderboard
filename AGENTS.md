@@ -89,6 +89,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   there's more than one WR (most maps have one, and it's on the map's card already), and a pick stays from map to map. A short list goes on as empty rows whose lines fade out
   (the owner's choice over a skeleton and a faint crown); in campaigns from before `WR_SINCE` (1.12.2026, about when the site began to follow WRs) the title has a * and the fifth row (or the end of a longer list) says why there are no older ones (the owner's wish). A WR followed by a slower one was taken off the
   leaderboard and is left out (here and in `recap`). Tried first: the lists as tables with an arrow to open them.
+- **Going back** (`spots`, `keepSpot`, `returning`, `landAt`; the owner's wish, 26.12.2026): each page's scroll and number of rows ("Show 100 more") are kept as it's left, by `showPage` and `showTab`; the back buttons
+  (`goBackToTab`, `backToCamp`) and the browser's own land in the same place with the same rows. Opened any other way, a page starts from the top. A profile opened from a campaign or map page goes back there (`fromCamp`,
+  also in its history entry), not to the tab. A new back button sets `returning = true` before it opens the page.
 - **Lists inside a card** (`.hs-box` / `.hs-scroll`, `fadeLists`; the owner's wish, 26.12.2026): no "Show more" in cards; five rows and a bit of the sixth in sight, the rest by scrolling. Also the profile's
   Latest top 10s / 1000s and Most points to gain (`pkBox`, `pkFill`, `PK_ROWS` = 20 rows; a wide card in two columns) and the Maps tab's Latest top 10s (`.ml-card`). A WR's gain in
   the profile's lists loads its campaign's file (some 400 kB) only once the row is in sight (`wrGains`).

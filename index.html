@@ -2337,8 +2337,10 @@ function init() {
     if (to !== (location.hash || location.pathname + location.search)) try { history.pushState(null, "", to); } catch (e) {}
   });
   // the browser's back/forward buttons move between a campaign page and the tabs
-  addEventListener("popstate", () => { if (routeHash()) return;
-    if (SOLO && !hashTab()) { showTab("ranking"); openCampaign(0, -1, null, false); } else showTab(hashTab() || "home"); });
+  addEventListener("popstate", () => { returning = popping = true;
+    try { if (routeHash()) return;
+      if (SOLO && !hashTab()) { showTab("ranking"); returning = true; openCampaign(0, -1, null, false); } else showTab(hashTab() || "home"); }
+    finally { returning = popping = false; } });
   $("q").oninput = () => { shown = 100; renderRanking(); };
   $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
@@ -2984,9 +2986,23 @@ function addReset(after, active, reset) {
   after.after(b); RESETS.push([b, active]);
 }
 function syncResets() { for (const [b, active] of RESETS) b.classList.toggle("hidden", !active()); }
+// Going back lands where the page was left: how far it was scrolled and how many rows its list had, kept for every page as it's left.
+// returning = the next page is opened by a back button, popping = by the browser's own (its history entry tells which list a profile was opened from)
+const spots = new Map();
+let returning = false, popping = false, openCamp = null, openStatId = "";      // openCamp: the campaign or map page that's open {key, ci, mi}
+const pageKind = () => $("campview").classList.contains("hidden") ? "" : $("campview").dataset.kind;
+function keepSpot() {
+  const kind = pageKind(), key = kind === "" ? `tab ${lastTab}` : kind === "camp" ? openCamp?.key : kind === "stat" ? `stat ${openStatId}` : null;
+  if (key) spots.set(key, {y: scrollY, n: kind === "camp" ? shownN[moreHook?.key] : 0}); }
+// (once more after the browser has put its own remembered place back)
+const landAt = y => { scrollTo({top: y}); const n = navN; requestAnimationFrame(() => requestAnimationFrame(() => { if (n === navN) scrollTo({top: y}); })); };
+let fromCamp = null;      // the campaign or map page a profile was opened from: its back button returns there
+const backToCamp = () => { returning = true; openCampaign(fromCamp.ci, -1, fromCamp.mi); };
+const playerState = () => fromCamp && {from: fromCamp};
 let rankJump = false;   // set before opening the ranking from another page: land on it straight away, without the scroll down the front page
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
+  keepSpot(); const at = returning ? spots.get(`tab ${tab}`) : null; returning = false;
   if (tab === "campaigns" && lastTab !== "campaigns" && lastTab !== undefined) nextDiscCar();
   lastTab = tab; fromStat = null; navNewOn(false);
   // the ranking is part of the front page, below the recent records: "Ranking" shows the front page and scrolls down to it
@@ -3002,7 +3018,8 @@ function showTab(tab) {
   setTitle(SET || tab === "home" ? "" : tab === "status" ? "Status" : $("tabs").querySelector(`[data-tab="${tab}"]`).textContent);
   (front ? ["home", "ranking"] : [tab]).forEach(drawTab);
   if (front && tab === "ranking") { const jump = rankJump; rankJump = false;
-    requestAnimationFrame(() => { alignRank(); $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
+    requestAnimationFrame(() => { alignRank(); at ? landAt(at.y) : $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
+  else if (at) landAt(at.y);
   if (tab === "stats") whenFull(() => { const c = MS.country.state; if (!posReady(rows)) ensurePos(c.mode === "include" ? [...c.set] : []).then(() => { if (posReady(rows)) redraw("stats"); }); });   // style masters need the ranks
   if (tab === "speedruns") whenReady(renderSpeedruns);
   if (tab === "timeline") whenReady(renderTimeline);
@@ -3017,7 +3034,9 @@ const backLabel = () => fromStat ? `← ${STATS.find(x => x.id === fromStat).tit
 // a back button's inside: the ‹ arrow of the previous / next bars, then the label (without the old ← )
 const backHtml = (label = backLabel()) => `<span class="cn-arr">‹</span>${esc(label.replace(/^← /, ""))}`;
 function showPage(kind) {
-  navN++;
+  const was = pageKind(); keepSpot(); navN++;
+  if (kind === "player" && (popping || was !== "player")) fromCamp = popping ? history.state?.from || null : was === "camp" ? openCamp : null;
+  openCamp = null;
   document.querySelectorAll("dialog[open]").forEach(dl => dl.close());
   TABS.forEach(id => $(id).classList.add("hidden"));
   $("campview").classList.remove("hidden"); $("campview").dataset.kind = kind;
@@ -3026,7 +3045,7 @@ function showPage(kind) {
   document.querySelectorAll("#tabs button[data-tab]").forEach(x => x.classList.toggle("on", !SET && x.dataset.tab === lastTab && lastTab !== "compare")); lbMenuOn();
   moveTabInd();
 }
-const goBackToTab = () => { if (fromStat) return openStat(fromStat); try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); };
+const goBackToTab = () => { returning = true; if (fromStat) return openStat(fromStat); try { history.pushState(null, "", listHash()); } catch (e) {} showTab(lastTab); };
 const rowByRank = n => TOP.find(r => r[R.rank] === n) || rows.find(r => r[R.rank] === n);
 // a player's link uses a short form of their account id, which stays the same when ranks move or the name changes;
 // short plain numbers (older links, or data without ids) are still read as a rank; an id is always 10 characters, some all digits
@@ -3098,7 +3117,7 @@ const deepRow = (id, [name, code, rest]) => { const r = []; r[R.rank] = 0; r[R.n
 function openDeep(id, deep, push) {
   const [, code, , ts] = deep, r = deepRow(id, deep);
   playerRow = r;
-  const hash = playerHash(r); if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
+  const hash = playerHash(r); if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](playerState(), "", hash); } catch (e) {}
   setTitle(r[R.name]);
   const times = []; for (let i = 0; i < ts.length; i += 3) if (M.maps[ts[i]]) times.push([ts[i], ts[i + 1], ts[i + 2]]);
   times.sort((a, b) => a[1] - b[1]);
@@ -3791,8 +3810,7 @@ function renderRanking() {
   // only one campaign picked (no style or track filter): the player's own campaign view; other filters: the filtered view
   const oneCamp = campOn && !styleOn && !trackOn && cs.mode === "include" && cs.set.size === 1 ? [...cs.set][0] : -1;
   $("rankTable").querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => { const x = view[tr.dataset.i];
-    if (oneCamp >= 0) { const y0 = scrollY;
-      return openPlayerCampaign(x.r, {ci: oneCamp, nav, backLabel: backLabel(), back: () => { goBackToTab(); requestAnimationFrame(() => scrollTo({top: y0})); }}); }
+    if (oneCamp >= 0) return openPlayerCampaign(x.r, {ci: oneCamp, nav, backLabel: backLabel(), back: goBackToTab});
     rankFilter ? playerPage(x.r, {...rankFilter, pts: x.s, nav}) : openPlayer(x.r, true, nav); });
 }
 
@@ -4209,7 +4227,7 @@ const pnavBar = (nav, r) => { const k = nav ? nav.rows.indexOf(r) : -1; if (k < 
 function openPlayer(r, push = true, nav = null) {
   if (!Array.isArray(r[R.camp])) {      // the rest of the world list is still on its way
     playerRow = r; pcCtx = null; showPage("player"); resetBackLink(); $("playerNav").innerHTML = ""; const h = playerHash(r);
-    if (location.hash !== h) try { history[push ? "pushState" : "replaceState"](null, "", h); } catch (e) {}
+    if (location.hash !== h) try { history[push ? "pushState" : "replaceState"](playerState(), "", h); } catch (e) {}
     setTitle(r[R.name]);
     $("playerBody").innerHTML = `<div class="ph"><h2>${who(r)}</h2></div><div class="waitrest">${SK_TABLE}</div>`; scrollTo({top: 0});
     const i = TOP.indexOf(r), n = navN, go = () => { if (n === navN) openPlayer(r, false, nav); };
@@ -4219,18 +4237,16 @@ function openPlayer(r, push = true, nav = null) {
   pnav = nav && nav.rows.includes(r) ? nav : null; pcCtx = null;
   playerRow = r; pcSort = {k: "camp", dir: -1}; compSort = {k: "", dir: 1}; compFilter = {camp: "all", style: ""}; showPage("player");
   const hash = playerHash(r);
-  if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
+  if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](playerState(), "", hash); } catch (e) {}
   setTitle(r[R.name]);
   playerMain(); scrollTo({top: 0});
 }
-const resetBackLink = () => { const b = $("playerBackLink"); b.innerHTML = backHtml(); b.onclick = goBackToTab; $("shareBtn").hidden = true; };
+const resetBackLink = () => { const b = $("playerBackLink"), f = fromCamp; b.innerHTML = backHtml(f ? f.mi != null ? M.maps[f.mi].name : M.campaigns[f.ci].name : undefined); b.onclick = f ? backToCamp : goBackToTab; $("shareBtn").hidden = true; };
 
 // the player's results on only the maps matching the ranking filters (style or campaign), as a page in place of the
 // tab content (like the campaign page), with a button for the full profile
 let lastPF = null;
-let pfScroll = 0;   // where the leaderboard was scrolled when a player was opened from it: Back returns there
 async function playerPage(r, f, push = true) {
-  if ($("campview").classList.contains("hidden")) pfScroll = scrollY;
   lastPF = {r, f};
   showPage("pf");
   const hash = playerHash(r, true);
@@ -4249,7 +4265,7 @@ async function playerPage(r, f, push = true) {
   const wire = () => {
     B.querySelector(".fullprof").onclick = () => openPlayer(r);
     const nm = B.querySelector(".pf-who h2"); if (nm) nm.onclick = () => openPlayer(r);
-    B.querySelector(".backlink").onclick = () => { if (f.back) return f.back(); goBackToTab(); requestAnimationFrame(() => scrollTo({top: pfScroll})); };
+    B.querySelector(".backlink").onclick = () => { f.back ? f.back() : goBackToTab(); };
     B.querySelectorAll(".pf-nav [data-pj]").forEach(b => b.onclick = () => { const j = +b.dataset.pj;
       playerPage(f.nav.rows[j], {...f, pts: f.nav.pts[j]}); }); };
   B.innerHTML = head + `<div class="muted">Loading …</div>`; wire();
@@ -4966,6 +4982,7 @@ const WR_SINCE = Date.UTC(2026, 11, 1) / 1000;      // every WR since then is in
 let mhTab = null;      // map page on phones: the list picked with the tabs (WR history / Latest top 10s), kept from map to map
 const moreBtn = () => moreHook?.has() ? `<button type="button" class="morebtn">Show ${MORE_STEP} more</button>` : moreHook?.end || "";
 // "Show more": load ranks 101-1000 once, then add 100 rows at a time (to the top 1,000); after the last ones a map's list goes on on trackmania.io (end)
+const headCount = tb => { const h = tb.closest(".tb-card").querySelector("h3 span"); h.innerHTML = h.innerHTML.replace(/top [\d,]+/i, x => `${x.slice(0, 4)}${fmt(tb.querySelectorAll("tr:not(.medrow)").length)}`); };
 function wireMore(B, ci, P) {
   const btn = B.querySelector(".morebtn"); if (!btn) return;
   const h = moreHook, tb = btn.previousElementSibling.querySelector("tbody");
@@ -4974,8 +4991,7 @@ function wireMore(B, ci, P) {
     if (h.need) { const [d] = await Promise.all([loadMore(ci), h.dates && loadFarDates(ci)]); Object.assign(P, d.players); }
     shownN[h.key] += MORE_STEP;
     tb.innerHTML = h.rows();
-    const hd = btn.parentElement.querySelector("h3 span");
-    if (hd) hd.innerHTML = hd.innerHTML.replace(/top [\d,]+/i, x => `${x.slice(0, 4)}${fmt(tb.querySelectorAll("tr:not(.medrow)").length)}`);
+    headCount(tb);
     tb.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
       const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr); if (row) openPlayer(row); });
     if (h.has()) { btn.disabled = false; btn.textContent = `Show ${MORE_STEP} more`; } else h.end ? btn.outerHTML = h.end : btn.remove();
@@ -4993,16 +5009,19 @@ function campNav(ci, fromUpcoming = false) {
   return M.campaigns.length > 1 ? `<div class="camp-nav">${fromUpcoming ? btn(ci, -1) : btn(ci - 1, -1) + btn(ci + 1, 1)}</div>` : "";
 }
 async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
-  const c = M.campaigns[ci], seq = ++campSeq, body0 = $("campBody");
+  const c = M.campaigns[ci], seq = ++campSeq, body0 = $("campBody"), ret = returning; returning = false;
   const wasOpen = !$("campview").classList.contains("hidden") && $("campview").dataset.kind === "camp";
   showPage("camp"); navNewOn(c.name === NAV_NEW);
   const back = SOLO ? "" : `<button type="button" class="backlink">${backHtml()}</button>`;     // Learn / Training: the campaign page is the page
   if (!wasOpen) body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="waitrest">${SK_PAGE}</div>`;
-  if (!FULL && MS.country.state.set.size) return later(() => openCampaign(ci, k, mapIdx, push));      // the country's list needs whole rows
+  if (!FULL && MS.country.state.set.size) return later(() => { returning = ret; openCampaign(ci, k, mapIdx, push); });      // the country's list needs whole rows
   let d;
   try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="muted">Could not load this campaign.</div>`; const bl = body0.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; return; }
   if (seq !== campSeq) return;
   if (mapIdx != null) k = d.maps.indexOf(mapIdx);
+  const key = `camp ${ci}:${k}`, at = ret ? spots.get(key) : null;
+  if (at?.n > 100 && (k >= 0 || !MS.country.state.set.size)) { await Promise.all([loadMore(ci), k >= 0 && loadFarDates(ci)]); if (seq !== campSeq) return; }
+  openCamp = {key, ci, mi: k >= 0 ? d.maps[k] : null};
   // Learn / Training: their campaign page sits at the plain address (…/learn/), a map adds #campaign=0&map=…
   const hash = SOLO && k < 0 ? "" : `#campaign=${ci}${k >= 0 ? `&map=${d.maps[k]}` : ""}`;
   if (location.hash !== hash) try { history[push && !wasOpen ? "pushState" : "replaceState"](null, "", hash || location.pathname + location.search); } catch (e) {}
@@ -5046,7 +5065,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
         lkRow(w.j, M.maps[w.mi], 1, w.name, w.code, w.score, wrGap(w), "gain", w.t, w.kind, wrHas)).join("")}</div>` : ""}${
       l10.length ? `<div class="lk-card${t10Has ? "" : " nogap"}"><h3>${ICON.podium}Latest top 10s</h3>${l10.map(x =>
         lkRow(x.j, M.maps[x.mi], x.p, x.name, x.code, x.t, t10Gap(x), "behind", x.ts, 0, t10Has)).join("")}</div>` : ""}</div>` : "";
-    const nKey = `${ci}`, nShow = shownN[nKey] = 100;
+    const nKey = `${ci}`, nShow = shownN[nKey] = at?.n || 100;
     const ctopAll = byCountry ? rows.filter(r => r[R.camp][ci] > 0).sort((a, b) => b[R.camp][ci] - a[R.camp][ci]).slice(0, M.depth) : null;
     const ctop = ctopAll?.slice(0, nShow);
     const cname = cst.set.size === 1 && cst.mode === "include" ? M.countries.find(c => cst.set.has(c.code))?.name : null;
@@ -5066,7 +5085,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
       topRows || `<tr><td colspan="4" class="muted">No players from the selected countries in this campaign.</td></tr>`}</tbody></table></div>${moreBtn()}</div>`;
   } else {
     const m = M.maps[d.maps[k]], all = d.e[k] || [], list = all.filter(x => x[0] <= 100);
-    const nKey = `${ci}:${k}`; shownN[nKey] = 100;
+    const nKey = `${ci}:${k}`; shownN[nKey] = at?.n || 100;
     // WR history, newest first: when the change was seen, holder, time and the improvement on the previous WR
     // kind: 0 exact (seen by this site), 1 WR when tracking started (date unknown), 2 imported, 3 date = when seen, 4 starting WR (exact)
     // a WR followed by a slower one was taken off the leaderboard: left out
@@ -5122,7 +5141,8 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   // the campaign's name is on its chip at the start of the map row; the back link and the previous / next bar share a row
   const top = back + campNav(ci);
   B.innerHTML = `${top ? `<div class="camp-h camp-top">${top}</div>` : ""}${tabs}${body}`;
-  if (!wasOpen || scrollY > top0) scrollTo({top: wasOpen ? Math.max(0, top0 - 120) : 0});
+  if (at?.n > 100) headCount(B.querySelector(".tb-card tbody"));
+  if (at) landAt(at.y); else if (!wasOpen || scrollY > top0) scrollTo({top: wasOpen ? Math.max(0, top0 - 120) : 0});
   { const bl = B.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; }
   B.querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
   // previous / next campaign: the same map number there when a map is open
@@ -5143,8 +5163,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const trs = [...ctb.querySelectorAll("tr[data-wr]")].map(t => ({r: rowOf(+t.dataset.wr), pos: +t.dataset.pos, s: +t.dataset.pts})).filter(x => x.r);
     const me = rowOf(+tr.dataset.wr); if (!me) return;
     const nav = {rows: trs.map(x => x.r), pos: trs.map(x => x.pos), pts: trs.map(x => x.s)};
-    const y0 = scrollY, back = () => { openCampaign(ci); requestAnimationFrame(() => scrollTo({top: y0})); };
-    openPlayerCampaign(me, {ci, nav, back, backLabel: M.campaigns[ci].name}); };
+    openPlayerCampaign(me, {ci, nav, back: backToCamp, backLabel: M.campaigns[ci].name}); };
   // the card's top 5: a row opens that player's results in this campaign (the name itself opens their profile)
   B.querySelectorAll(".campinfo .ci-top li[data-wr]").forEach(li => { const row = rowOf(+li.dataset.wr); if (!row) return;
     li.classList.add("click"); li.onclick = () => { openPlayer(row); playerCampaign(ci); }; });
@@ -6117,12 +6136,13 @@ function spRender(st) {
   if (o.wait) ensurePos([...MS.country.state.set]).then(() => { if ($("spTop") === box && box.isConnected) { const x = spData(st, spSel); if (!x.wait) spRender(st); } });
 }
 function openStat(id, push = true) {
-  if (!FULL) { fromStat = null; showPage("camp"); $("campview").dataset.kind = "stat"; $("campBody").innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div class="waitrest">${SK_PAGE}</div>`;
-    $("campBody").querySelector(".backlink").onclick = goBackToTab; return later(() => openStat(id, push)); }
+  const ret = returning; returning = false;
+  if (!FULL) { fromStat = null; showPage("camp"); $("campview").dataset.kind = "stat"; openStatId = ""; $("campBody").innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div class="waitrest">${SK_PAGE}</div>`;
+    $("campBody").querySelector(".backlink").onclick = goBackToTab; return later(() => { returning = ret; openStat(id, push); }); }
   if (STALE.delete("stats")) renderStats();
   const st = STATS.find(x => x.id === id); if (!st) return showTab("stats");
-  fromStat = null; showPage("camp"); $("campview").dataset.kind = "stat";
-  const hash = `#stat=${id}`;
+  fromStat = null; showPage("camp"); $("campview").dataset.kind = "stat"; openStatId = id;
+  const at = ret ? spots.get(`stat ${id}`) : null, hash = `#stat=${id}`;
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
   setTitle(st.title);
   const B = $("campBody"), note = $("statsNote").textContent.replace(/^Stats for /, "").replace(/\.$/, "");
@@ -6135,7 +6155,7 @@ function openStat(id, push = true) {
   spSel = 0; spRender(st);
   B.querySelector(".backlink").onclick = goBackToTab;
   B.querySelectorAll("tr[data-i]").forEach(tr => tr.onclick = () => { fromStat = id; openPlayer(st.items[+tr.dataset.i].r); });
-  scrollTo({top: 0});
+  landAt(at?.y || 0);
 }
 </script>
 </body>
