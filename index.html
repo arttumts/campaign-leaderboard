@@ -1104,8 +1104,7 @@
   .mh-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) 66px 58px 104px; gap: 8px; align-items: center; box-sizing: border-box; height: var(--rh); border-top: 1px solid var(--line); font-size: 13.5px; }
   .mh-row:first-child { border-top: 0; } .mh-row .lk-tm.r1 { color: var(--gold); } .mh-row .ytb { margin: 0; } .mh-n { color: var(--muted); font-weight: 400; font-size: 13px; }
   .mh-wr .mh-row { grid-template-columns: minmax(0, 1fr) 66px 58px 104px; } .mh-wr .has-yt .mh-row { grid-template-columns: minmax(0, 1fr) 66px 58px 104px 24px; }
-  .mh-note { display: flex; align-items: center; box-sizing: border-box; min-height: var(--rh); color: var(--muted); font-size: 12.5px; line-height: 1.35; } .mh-row + .mh-note:not(.low) { border-top: 1px solid var(--line); }
-  .mh-note.low { height: calc(var(--rh) * 1.6); align-items: flex-end; padding-bottom: 9px; }
+  .mh-note { display: flex; align-items: center; box-sizing: border-box; min-height: var(--rh); border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; line-height: 1.35; }
   .mh-tabs { display: none; gap: 6px; margin: -2px 0 6px -4px; }
   .mh-tabs button { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 13px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--muted);
     font: inherit; font-size: 14.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
@@ -5017,13 +5016,12 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const both = histRows.length && l10Rows.length, nMax = Math.max(histRows.length, l10Rows.length);
     // phones open the picked list, before any pick the one with something to show: a single WR is on the map's card already
     const mhTabs = on => !both ? "" : `<div class="mh-tabs">${[["wr", ICON.crown, "WR history"], ["t10", ICON.podium, "Latest top 10s"]].map(([id, ic, l]) => `<button type="button" data-mh="${id}" aria-pressed="${id === on}"${id === on ? ` class="on"` : ""}>${ic}${l}</button>`).join("")}</div>`;
-    // a campaign from before the site followed WRs: why there are no older ones, at the bottom of the history
-    const since = histRows.length && M.campaigns[ci].start < WR_SINCE, short = since && histRows.length < 5;
+    // a campaign from before the site followed WRs: a row under its oldest known WR says why there are no older ones
+    if (histRows.length && M.campaigns[ci].start < WR_SINCE) histRows.push(`<div class="mh-note">Earlier WRs unknown: tracked since December 2026</div>`);
     // a list shorter than its card goes on as empty rows, their lines fading out downwards
-    const nBox = since ? Math.max(nMax, histRows.length + 1.6) : nMax;
-    const mhBox = (list, cls = "", note = "") => `<div class="hs-box mh-box${cls}" style="--n:${nBox}"><div class="hs-scroll">${list.join("")}${
-      Array.from({length: Math.max(0, Math.min(5, Math.floor(nBox)) - list.length - !!note)}, (_, i) => `<div class="mh-row" aria-hidden="true" style="opacity:${(.92 - i * .21).toFixed(2)}"></div>`).join("")}${note}</div></div>`;
-    const mapLists = nMax ? `<div class="lk-grid mh-grid"${both ? ` data-tab="${mhTab || (histRows.length > 1 ? "wr" : "t10")}"` : ""}>${histRows.length ? `<div class="lk-card lk-wr mh-wr"><h3>${ICON.crown}WR history <span class="mh-n">· ${hist.length} record${hist.length === 1 ? "" : "s"}</span></h3>${mhTabs("wr")}${mhBox(histRows, hasYt ? " has-yt" : "", since ? `<div class="mh-note${short ? " low" : ""}">Earlier WRs unknown: tracked since December 2026</div>` : "")}</div>` : ""}${
+    const mhBox = (list, cls = "") => `<div class="hs-box mh-box${cls}" style="--n:${nMax}"><div class="hs-scroll">${list.join("")}${
+      Array.from({length: Math.max(0, Math.min(5, nMax) - list.length)}, (_, i) => `<div class="mh-row" aria-hidden="true" style="opacity:${(.92 - i * .21).toFixed(2)}"></div>`).join("")}</div></div>`;
+    const mapLists = nMax ? `<div class="lk-grid mh-grid"${both ? ` data-tab="${mhTab || (hist.length > 1 ? "wr" : "t10")}"` : ""}>${histRows.length ? `<div class="lk-card lk-wr mh-wr"><h3>${ICON.crown}WR history <span class="mh-n">· ${hist.length} record${hist.length === 1 ? "" : "s"}</span></h3>${mhTabs("wr")}${mhBox(histRows, hasYt ? " has-yt" : "")}</div>` : ""}${
       l10Rows.length ? `<div class="lk-card mh-t10"><h3>${ICON.podium}Latest top 10s</h3>${mhTabs("t10")}${mhBox(l10Rows)}</div>` : ""}</div>` : "";
     // the champion medal line sits above the first time slower than the medal
     const chT = m.ch && m.ch[1] > 0 ? m.ch[0] : null;
