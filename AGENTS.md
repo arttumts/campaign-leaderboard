@@ -110,6 +110,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   earlier one is ahead (18,707 of 18,709 ties checked), so matching #1000 gives 1,001 or worse on every map; on 549 of 765 maps the #1000 time is shared inside the top 1000 too.
 - **Text and filters:**
   - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.
+  - The track number filter (`trackPick`) is the same one in Ranking and on the Maps page: several tracks, only them or all but them, a button per difficulty (the owner's wish, 26.12.2026).
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
 - **Hover tips** (`data-tip`, `tipLines`): short, no sentences. With several lines (`\n`) the first is a bold heading; a `label|value` line becomes two
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
