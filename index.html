@@ -720,6 +720,9 @@
   .campgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .campgrid .year { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .08em; margin: 10px 0 -4px; }
   .campgrid .year:first-child { margin-top: 0; }
+  /* Speedruns: a row is its run's link */
+  .sr-sk { min-height: 190px; } .sr-card ol { padding-left: 20px; } .sr-card li > div { padding-left: 4px; } .sr-card li { position: relative; padding: 5px 0; font-size: 13.5px; } .sr-card li::marker { color: var(--muted); }
+  .sr-card li a { color: inherit; text-decoration: none; } .sr-card li a::after { content: ""; position: absolute; inset: 0 -6px 0 -24px; border-radius: 7px; } .sr-card li:hover a::after { background: rgba(var(--ink), .05); }
   .campgrid .card { padding: 14px 14px; }
   @media (max-width: 1100px) { .campgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 600px) { .campgrid { grid-template-columns: 1fr; } }
@@ -962,7 +965,8 @@
   .maptabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 14px 0 4px; }
   #setCard .set-card { margin: 14px 0 18px; }
   /* the card keeps one height whichever cars are on: the three numbers share a row, so the body never outgrows the picture */
-  #setCard .set-card .mi-stats { grid-template-columns: repeat(3, minmax(0, max-content)); column-gap: 44px; }
+  #setCard .set-card .mi-stats { grid-template-columns: repeat(3, minmax(0, max-content)); column-gap: clamp(16px, 2.6vw, 44px); }
+  @media (max-width: 760px) { #setCard .set-card .sc-st { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 44px; } }
   #setCard .sc-tabs { display: grid; grid-template-columns: 112px repeat(var(--n), minmax(0, 1fr)); gap: 3px; margin: 0 0 6px; }
   #setCard .sc-tabs button { height: 34px; border: 0; padding: 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
   #setCard .sc-camp { margin-right: 7px; border-radius: 8px; background: rgb(var(--c)); color: #101010; }
@@ -1015,6 +1019,8 @@
   .campinfo .mi-stats { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 44px; }
   /* a campaign's numbers: three beside each other, the speedrun WR (time and player) takes the room of two; phones: two, and a row for the speedrun */
   .campinfo .ci-st { grid-template-columns: repeat(3, minmax(0, max-content)); column-gap: clamp(14px, 2.2vw, 32px); } .ci-st .mi-sr { grid-column: span 2; min-width: 0; }
+  .ci-st.sc-st .mi-sr { grid-column: auto; } .sc-st .mi-sr .muted { display: block; font-size: 13px; }      /* Discovery with several cars: a speedrun each, the player under the time (all three on a wide screen: in the hover, so the card stays as high as the others) */
+  @media (min-width: 1101px) { .set-card:has(.sc-3) .mi-body { gap: 8px; } .sc-3 .mi-sr .muted { display: none !important; } }
   @media (min-width: 1101px) and (max-width: 1279px) { .ci-st div .muted { display: none; } }      /* no room for "points" */
   @media (min-width: 1101px) and (max-width: 1179px) { .mapinfo.campinfo:has(.ci-st) { grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 290px); } }
   @media (max-width: 760px) { .campinfo .ci-st { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 44px; } }
@@ -1738,6 +1744,7 @@
         <button data-tab="ranking">Ranking</button>
         <button data-tab="maps">Maps</button>
         <button data-tab="countries">Countries</button>
+        <button data-tab="speedruns">Speedruns</button>
         <span class="tabmenu-sep" aria-hidden="true"></span>
         <a class="settab" href="./" data-set="">Seasonal</a><a class="settab" href="?set=discovery" data-set="discovery">Discovery</a><a class="settab" href="?set=training" data-set="training">Training <span class="dimyr">(2020)</span></a>
       </div>
@@ -1798,6 +1805,8 @@
   <section id="countries" class="hidden">
     <div class="tools"><div id="ctryCampMS"></div><div id="ctryStyleMS"></div><select id="ctryTop" aria-label="Players counted"><option value="0">All players</option><option value="5">Top 5 players</option><option value="10">Top 10 players</option><option value="25">Top 25 players</option><option value="50">Top 50 players</option><option value="100">Top 100 players</option></select><span class="push-right"></span><select id="ctryRegion" aria-label="Region"><option value="">All regions</option></select></div>
     <div class="wrap"><table id="countryTable"></table></div></section>
+
+  <section id="speedruns" class="hidden"><div class="campgrid" id="srGrid"></div></section>
 
   <section id="stats" class="hidden">
     <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div id="statsCountrySlot"></div></div>
@@ -2183,11 +2192,11 @@ const SK_PAGE = `<div class="mapinfo sk-info"><div class="mi-img sk-img"></div><
   $("mapBanner").innerHTML = `<div class="mapbanner mb-sk"></div>`; $("mapLatest").innerHTML = `<div class="lk-card ml-card"><h3>${skBar("120px")}</h3><div class="hs-box ml-box" style="--n:6"><div class="hs-scroll">${SK_TABLE}</div></div></div><h3 class="sub-h">${skBar("50px")}</h3>`;      // as high as what comes in their place
   $("statGrid").innerHTML = Array.from({length: 9}, () => `<div class="card sk-card">${skBar("50%", "big")}${skBar("90%")}${skBar("84%")}${skBar("88%")}${skBar("76%")}</div>`).join("");
   let tab = SET ? "ranking" : null; try { if (!SET) tab = sessionStorage.getItem("openTab"); } catch (e) {}
-  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "stats", "timeline", "compare", "calculator", "status"].includes(hk);
+  const hk = [...new URLSearchParams(location.hash.slice(1)).keys()][0], byHash = !SET && ["ranking", "campaigns", "maps", "countries", "speedruns", "stats", "timeline", "compare", "calculator", "status"].includes(hk);
   if (byHash) tab = hk;
   if (tab && tab !== "home") document.body.dataset.tab = tab;
   if (tab && tab !== "home" && document.getElementById(tab) && (byHash || !(location.hash && location.hash !== "#"))) {
-    ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "compare", "calculator", "status"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
+    ["home", "ranking", "campaigns", "maps", "countries", "speedruns", "stats", "timeline", "compare", "calculator", "status"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== tab));
     if (!SET) document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab)); lbMenuOn();
     moveTabInd(true);
   }
@@ -2351,7 +2360,7 @@ function init() {
 }
 
 // tabs, and the campaign page that takes the place of the tab content
-const TABS = ["home", "ranking", "campaigns", "maps", "countries", "stats", "timeline", "compare", "calculator", "status"];
+const TABS = ["home", "ranking", "campaigns", "maps", "countries", "speedruns", "stats", "timeline", "compare", "calculator", "status"];
 let lastTab = "home";
 // the menus in the top bar (Leaderboards: Maps, Countries, Discovery, Training; More: Points calculator, Timeline). They open on hover or click (on phones its items sit in the row)
 const DISC_POS = { "desert.jpg": "--cx:.30;--cy:.53", "rally.jpg": "--cx:.38;--cy:.53", "snow.jpg": "--cx:.31;--cy:.49" };   // where the car sits in each picture
@@ -2983,6 +2992,7 @@ function showTab(tab) {
   if (front && tab === "ranking") { const jump = rankJump; rankJump = false;
     requestAnimationFrame(() => { alignRank(); $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
   if (tab === "stats") whenFull(() => { const c = MS.country.state; if (!posReady(rows)) ensurePos(c.mode === "include" ? [...c.set] : []).then(() => { if (posReady(rows)) redraw("stats"); }); });   // style masters need the ranks
+  if (tab === "speedruns") whenReady(renderSpeedruns);
   if (tab === "timeline") whenReady(renderTimeline);
   if (tab === "calculator") whenReady(() => whenFull(renderCalc));
   if (tab === "compare") whenReady(renderCompare);
@@ -3964,10 +3974,11 @@ function renderSetCard(top5) {
     <div class="mi-img sc-img">${slices}</div>
     <div class="mi-body">
       <h3 class="mi-name"><span>Discovery${n < all.length ? ` <span class="dimyr">(${names.map(esc).join(" + ")})</span>` : ""}</span></h3>
-      <div class="mi-stats">
+      <div class="mi-stats ci-st${n > 1 ? " sc-st" : ""}${n > 2 ? " sc-3" : ""}">
         <div><small>Maps</small><b>${mis.length}</b></div>
         <div><small>Last update</small><b id="${updId}">${dash}</b></div>
         <div><small>All WRs combined</small><b>${wrSum != null ? fmtTime(wrSum) : dash}</b></div>
+        ${selC.map(ci => srTile(M.campaigns[ci], n > 1 ? carName(ci) : "")).join("")}
       </div>
       ${links ? `<div class="mi-links">${links}</div>` : ""}
     </div>
@@ -3982,6 +3993,8 @@ function wireSetCard(box) {
   box.querySelectorAll("[data-tog]").forEach(b => b.onclick = () => setToggle?.(+b.dataset.tog));
   box.querySelectorAll(".sc-tabs button[data-mi]").forEach(b => b.onclick = () => openCampaign(+b.dataset.ci, -1, +b.dataset.mi));
 }
+// a campaign's speedrun WR (speedrun.com) as one of the card's numbers; with several Discovery cars on, each has its own
+const srTile = (c, car = "") => c.sr && /^https:\/\//.test(c.sr.u || "") ? `<a class="mi-sr" href="${esc(c.sr.u)}" target="_blank" rel="noopener" data-tip="${car ? esc(c.sr.p) : "speedrun.com"}"><small>${car ? `${car} speedrun` : "Speedrun WR"}</small><b>${fmtTime(c.sr.t)} <span class="muted">${car ? "" : "· "}${esc(c.sr.p)}</span></b></a>` : "";
 // the campaign page's header card: season art, release, the campaign's top 5 and links
 function campInfoCard(ci, d, person) {
   const c = M.campaigns[ci], up = campStart(ci), n = d.maps.length;
@@ -4002,7 +4015,7 @@ function campInfoCard(ci, d, person) {
         <div><small>Last update</small><b>${d.upd ? `<span data-tip="${esc(new Date(d.upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(d.upd)}</span>` : dash}</b></div>
         ${t100 ? `<div><small>TOP 100 cutoff</small><b>${fmt(t100)} <span class="muted">points</span></b></div>` : ""}
         <div><small>All WRs combined</small><b>${wrSum ? `<span data-tip="Sum of all ${n} WRs">${fmtTime(wrSum)}</span>` : dash}</b></div>
-        ${c.sr && /^https:\/\//.test(c.sr.u || "") ? `<a class="mi-sr" href="${esc(c.sr.u)}" target="_blank" rel="noopener" data-tip="speedrun.com"><small>Speedrun WR</small><b>${fmtTime(c.sr.t)} <span class="muted">· ${esc(c.sr.p)}</span></b></a>` : ""}
+        ${srTile(c)}
       </div>
       <div class="mi-links">
         ${yt ? `<a class="mi-btn brand ytlink" href="${yt}" target="_blank" rel="noopener">${PLAY_ICON}WR comparison ${ARROW_OUT}</a>` : ""}
@@ -4899,6 +4912,27 @@ function renderCampaigns() {
     const go = () => el.dataset.up ? openUpcoming() : openCampaign(+el.dataset.ci);
     el.onclick = go;
     el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+}
+
+// Speedruns: speedrun.com's leaderboards of whole campaigns (data/speedruns.json, see speedrun_records in fetch.py): the five best runs of each. A card
+// opens its leaderboard there, a row its run
+let srData = null;
+function renderSpeedruns() {
+  const box = $("srGrid"), safe = u => /^https:\/\/www\.speedrun\.com\//.test(u || "") ? esc(u) : "";
+  if (!srData) { box.innerHTML = `<div class="year">${skBar("40px")}</div>` + `<div class="card sr-sk"></div>`.repeat(8);
+    getJson(`${DATA}speedruns.json`).then(d => { srData = d; renderSpeedruns(); }).catch(() => { box.innerHTML = `<p class="muted">The speedruns couldn't be loaded.</p>`; }); return; }
+  const day = d => /^\d{4}-\d\d-\d\d$/.test(d || "") ? SHORT_DATE.format(new Date(d + "T12:00Z")) : "";
+  const card = name => { const x = srData[name], key = name.split(" ")[0].toLowerCase(); if (!x || !safe(x.u)) return "";
+    return `<div class="card click sr-card season-${key}" style="--sc: ${SEASON_RGB[key] || "143, 220, 198"}" data-u="${safe(x.u)}" tabindex="0" role="link" aria-label="${esc(name)} on speedrun.com"><h3><span class="cg-name">${ICON[key] || ""}${esc(name.replace(/ Discovery$/, ""))}</span><span class="go">speedrun.com ${ARROW_OUT}</span></h3>
+      <ol>${(x.top || [[x.t, x.p, "", null, x.u]]).map(([t, who, code, d, u]) => `<li><div><span>${flag(code)}${esc(who)}</span><span>${
+        safe(u) ? `<a href="${safe(u)}" target="_blank" rel="noopener"${day(d) ? ` data-tip="Driven|${day(d)}"` : ""}>${fmtTime(t)}</a>` : fmtTime(t)}</span></div></li>`).join("")}</ol></div>`; };
+  const years = {}, part = (label, names) => { const h = names.map(card).join(""); return h && `<div class="year">${label}</div>${h}`; };
+  Object.keys(srData).forEach(n => { const m = n.match(/^(\w+) (\d{4})$/); if (m) (years[m[2]] ??= []).push(n); });
+  const late = n => ["Fall", "Summer", "Spring", "Winter"].indexOf(n.split(" ")[0]);
+  box.innerHTML = Object.keys(years).sort((a, b) => b - a).map(y => part(y, years[y].sort((a, b) => late(a) - late(b)))).join("")
+    + part("Other campaigns", ["Snow Discovery", "Rally Discovery", "Desert Discovery", "Training", "Learn"]);
+  box.querySelectorAll(".sr-card").forEach(el => { const go = () => window.open(el.dataset.u, "_blank", "noopener");
+    el.onclick = e => { if (!e.target.closest("a")) go(); }; el.onkeydown = e => { if (e.key === "Enter" && e.target === el) go(); }; });
 }
 
 // Campaign page (in place of the tab content): campaign top 100 by campaign points, or one map's WR history and top 100.
