@@ -757,6 +757,10 @@
     .cptable :is(td, th) { width: auto !important; padding: 0 !important; border: 0 !important; } .cptable th { font-size: 12px; white-space: nowrap; } .cptable .mthumb { display: none; } .cp-camp { margin: 1px 0 0; } .allsty { min-width: 0; } .cptable tr > :nth-child(1) { grid-area: 1 / 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cptable tr > :nth-child(3) { grid-area: 2 / 1; }
     .cptable.in tr > :nth-child(5) { grid-area: 1 / 2; } .cptable.in tr > :nth-child(6) { grid-area: 1 / 3; } .cptable.in tr > :nth-child(4) { grid-area: 2 / 2; white-space: nowrap; } .cptable.in tr > :nth-child(7) { grid-area: 2 / 3; }
     .cptable:not(.in) tr > :nth-child(4) { grid-area: 1 / 2; } .cptable:not(.in) tr > :nth-child(5) { grid-area: 1 / 3; } .cptable:not(.in) tr > :nth-child(6) { grid-area: 2 / 3; } .cptable.out tr > :nth-child(6) { grid-area: 2 / 2; } .cptable.out tr > :nth-child(7) { grid-area: 2 / 3; } }
+  /* phones: the sort arrow after the title (as on the Maps tab), with room for it after "To TOP 1,000" */
+  @media (max-width: 760px) { .cptable th.num.sortable::after { position: static; margin-left: 4px; line-height: 0; transform: none; } .cptable th.num:not(.sorted)::after { content: none; } }
+  @media (min-width: 385px) and (max-width: 760px) { .cptable tr { grid-template-columns: minmax(0, 1fr) 80px 118px; } .cptable.out tr { grid-template-columns: minmax(0, 1fr) 92px 106px; } }
+  @media (max-width: 384px) { #playerBody .cptable th { font-size: 11.5px; } .cptable tr { grid-template-columns: minmax(0, 1fr) 78px 108px; } .cptable.out tr { grid-template-columns: minmax(0, 1fr) 86px 92px; } }
   .ph-comp .bar { width: 90px; min-width: 90px; height: 8px; }
   dialog::backdrop { background: rgba(0,0,0,.6); }
   dialog h2 { margin: 0 0 2px; }
@@ -1219,6 +1223,7 @@
   .bico { width: 15px; height: 15px; flex: none; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
   .mi-btn.tmio .bico { --ico: url(img/icons/tmio.png); width: 16px; height: 16px; }
   .mi-btn.tmx .bico { --ico: url(img/icons/tmx.png); width: 13px; height: 13px; }
+  .morelink { display: flex; width: fit-content; margin: 14px auto 0; padding: 9px 18px; }
   .mi-btn.tmio { --bc: 47, 140, 255; --bt: 110, 175, 255; }
   .mi-btn.tmx { --bc: 110, 255, 160; --bt: 110, 255, 160; }
   .mi-old { display: inline-flex; align-items: center; font-size: 13px; }
@@ -3812,7 +3817,10 @@ function placeMenu(el, alignLeft) {
 // the ⋯ button that opens a map's menu (WR video, trackmania.io, TMX, copy IDs)
 const moreTd = m => `<td class="more-td"><button type="button" class="mapmore" data-mi="${M.maps.indexOf(m)}" aria-label="More for ${esc(m.name)}" aria-haspopup="menu"><svg width="16" height="4" viewBox="0 0 16 4" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="8" cy="2" r="1.6"/><circle cx="14" cy="2" r="1.6"/></svg></button></td>`;
 // the map page's header card: picture, campaign and difficulty, WR, players, medals, upload date and links
-// medal for the top 1000 cut-off time (the #1000 time on the map)
+// the time a new run needs for the top 1000: of equal times the earlier one is ahead (true of every tie in the data), so
+// the #1000 time itself (m.cut) isn't enough, whether others share it or not
+const needTime = m => m.cut ? m.cut - 1 : null;
+// medal for the time needed for the top 1000
 const TOP1000_MEDAL = `<img src="img/medals/top1k.png" alt="Top 1000">`;
 const PERSON_ICON = `<svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2.5 14.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" fill="currentColor"/></svg>`;
 const DIFF = {none: "161, 161, 170", white: "236, 236, 236", green: "72, 199, 96", blue: "64, 132, 240", red: "232, 64, 64", black: "14, 14, 14"};
@@ -4028,7 +4036,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
           return relBtn(up); })() : dash}</b></div>
         <div><small>Last update</small><b>${upd ? `<span data-tip="${esc(new Date(upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(upd)}</span>` : dash}</b></div>
       </div>
-      <div class="mi-medals">${m.ch ? `<a class="mi-medal ch" href="https://champion-medals.com/campaign/${encodeURIComponent(camp.toLowerCase().replace(/\s+/g, ""))}" target="_blank" rel="noopener"><img src="img/medals/champion.png" alt="Champion">${fmtTime(m.ch[0])}<i class="mi-div" aria-hidden="true"></i><span class="mi-cnt" aria-label="${fmt(m.ch[1])} players">${PERSON_ICON}${fmt(m.ch[1])}</span></a>` : ""}${m.cut ? `<span class="mi-medal">${TOP1000_MEDAL}${fmtTime(m.cut)}<span class="mi-q" tabindex="0" data-tip="Time needed for the top ${fmt(M.depth)}" aria-label="Time needed for the top ${fmt(M.depth)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M6.1 6.3a1.95 1.95 0 1 1 2.7 1.8c-.5.22-.8.6-.8 1.1v.45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".95" fill="currentColor"/></svg></span></span>` : ""}${medal("AT", m.at, "author")}${med[0] ? `<span class="mi-medal mstack" tabindex="0" aria-label="Gold ${fmtTime(med[0])}, silver ${fmtTime(med[1])}, bronze ${fmtTime(med[2])}">${
+      <div class="mi-medals">${m.ch ? `<a class="mi-medal ch" href="https://champion-medals.com/campaign/${encodeURIComponent(camp.toLowerCase().replace(/\s+/g, ""))}" target="_blank" rel="noopener"><img src="img/medals/champion.png" alt="Champion">${fmtTime(m.ch[0])}<i class="mi-div" aria-hidden="true"></i><span class="mi-cnt" aria-label="${fmt(m.ch[1])} players">${PERSON_ICON}${fmt(m.ch[1])}</span></a>` : ""}${m.cut ? `<span class="mi-medal">${TOP1000_MEDAL}${fmtTime(needTime(m))}<span class="mi-q" tabindex="0" data-tip="Time needed for the top ${fmt(M.depth)}" aria-label="Time needed for the top ${fmt(M.depth)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M6.1 6.3a1.95 1.95 0 1 1 2.7 1.8c-.5.22-.8.6-.8 1.1v.45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".95" fill="currentColor"/></svg></span></span>` : ""}${medal("AT", m.at, "author")}${med[0] ? `<span class="mi-medal mstack" tabindex="0" aria-label="Gold ${fmtTime(med[0])}, silver ${fmtTime(med[1])}, bronze ${fmtTime(med[2])}">${
           [["gold", med[0]], ["silver", med[1]], ["bronze", med[2]]].filter(x => x[1]).map(([k, t]) => `<span class="ms-i"><img src="img/medals/${k}.png" alt=""><span class="ms-t">${fmtTime(t)}</span></span>`).join("")}</span>` : ""}</div>
       <div class="mi-links">
         ${vid ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(vid)}" target="_blank" rel="noopener">${PLAY_ICON}${m.yt ? "WR video" : `Older WR video (${fmtTime(m.ytOld[1])})`} ${ARROW_OUT}</a>` : ""}
@@ -4759,7 +4767,7 @@ function playerCompletion(inTop) {
       <button type="button" data-in="0" class="${inTop ? "" : "on"}">❌ Missing <span>${no.length}</span></button></div>
       <select id="compCamp"><option value="all">All campaigns</option>${M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("")}</select>
       <select id="compStyle"><option value="">All styles</option>${M.styles.map((st, i) => `<option value="${i}">${esc(st.name)} (${st.maps} maps)</option>`).join("")}</select></div>
-    ${list.length ? `<div class="wrap"><table class="ptable cptable${!inTop ? " out" : own !== null ? " in" : ""}"><thead><tr>${th("map", "Map")}${th("camp", "Campaign")}${th("sty", "Styles")}${inTop && own !== null ? th("drv", "Driven", "num") : ""}${inTop ? th("rank", "Rank", "num") + th("time", "Time", "num") + th("marg", `Ahead of #${depth}`, "num") : th("rank", "Rank", "num") + th("time", "Time", "num") + th("cut", `#${depth} time`, "num") + th("behind", `Behind #${depth}`, "num")}</tr></thead>
+    ${list.length ? `<div class="wrap"><table class="ptable cptable${!inTop ? " out" : own !== null ? " in" : ""}"><thead><tr>${th("map", "Map")}${th("camp", "Campaign")}${th("sty", "Styles")}${inTop && own !== null ? th("drv", "Driven", "num") : ""}${inTop ? th("rank", "Rank", "num") + th("time", "Time", "num") + th("marg", `Ahead of #${depth}`, "num") : th("rank", "Rank", "num") + th("time", "Time", "num") + th("cut", "Time needed", "num") + th("behind", `To top ${depth}`, "num")}</tr></thead>
     <tbody>${list.map(mi => { const m = M.maps[mi], x = rank.get(mi);
       return `<tr class="click" data-mi="${mi}"><td>${mapLink(m)}${m.name.startsWith(M.campaigns[m.c].name) ? "" : ` <span class="muted cp-camp">${esc(M.campaigns[m.c].name)}</span>`}</td><td class="muted">${esc(M.campaigns[m.c].name)}</td>
         <td><span class="allsty">${(m.tags || []).map(t => chip(t)).join("") || dash}</span></td>
@@ -4767,8 +4775,8 @@ function playerCompletion(inTop) {
         ${inTop ? `<td class="num ${x ? rkc(x[0]) : "muted"}">${x ? "#" + fmt(x[0]) : `101–${depth}`}</td>
         <td class="num">${x ? fmtTime(x[1]) : dash}</td><td class="num">${x && m.cut ? `<span class="gain">−${((m.cut - x[1]) / 1000).toFixed(3)}</span>` : dash}</td>`
         : `<td class="num muted">${x ? "#" + fmt(x[0]) : dash}</td><td class="num">${x ? fmtTime(x[1]) : dash}</td>
-        <td class="num">${m.cut ? fmtTime(m.cut) : m.cut === null || m.n < M.depth ? `<span class="muted" data-tip="Fewer than ${depth} players">any finish</span>` : dash}</td>
-        <td class="num">${x && m.cut ? `<span class="behind">+${((x[1] - m.cut) / 1000).toFixed(3)}</span>` : dash}</td>`}</tr>`; }).join("")}</tbody></table></div>`
+        <td class="num">${m.cut ? fmtTime(needTime(m)) : m.cut === null || m.n < M.depth ? `<span class="muted" data-tip="Fewer than ${depth} players">any finish</span>` : dash}</td>
+        <td class="num">${x && m.cut ? `<span class="behind">+${((x[1] - needTime(m)) / 1000).toFixed(3)}</span>` : dash}</td>`}</tr>`; }).join("")}</tbody></table></div>`
       : `<p class="muted">${inTop ? "No maps in the top " + depth + " here yet." : "Every map here is in the top " + depth + "."}</p>`}`;
   const cs = $("compCamp"), ss = $("compStyle");
   cs.value = compFilter.camp; ss.value = compFilter.style;
@@ -4892,8 +4900,8 @@ function renderCampaigns() {
 let campSeq = 0, moreHook = null;
 const WR_SINCE = Date.UTC(2026, 11, 1) / 1000;      // every WR since then is in the history; before it only the one that stood
 let mhTab = null;      // map page on phones: the list picked with the tabs (WR history / Latest top 10s), kept from map to map
-const moreBtn = () => moreHook?.has() ? `<button type="button" class="morebtn">Show ${MORE_STEP} more</button>` : "";
-// "Show more": load ranks 101-1000 once, then add 100 rows at a time (to the top 1,000)
+const moreBtn = () => moreHook?.has() ? `<button type="button" class="morebtn">Show ${MORE_STEP} more</button>` : moreHook?.end || "";
+// "Show more": load ranks 101-1000 once, then add 100 rows at a time (to the top 1,000); after the last ones a map's list goes on on trackmania.io (end)
 function wireMore(B, ci, P) {
   const btn = B.querySelector(".morebtn"); if (!btn) return;
   const h = moreHook, tb = btn.previousElementSibling.querySelector("tbody");
@@ -4906,7 +4914,7 @@ function wireMore(B, ci, P) {
     if (hd) hd.innerHTML = hd.innerHTML.replace(/top [\d,]+/i, x => `${x.slice(0, 4)}${fmt(tb.querySelectorAll("tr:not(.medrow)").length)}`);
     tb.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
       const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr); if (row) openPlayer(row); });
-    if (h.has()) { btn.disabled = false; btn.textContent = `Show ${MORE_STEP} more`; } else btn.remove();
+    if (h.has()) { btn.disabled = false; btn.textContent = `Show ${MORE_STEP} more`; } else h.end ? btn.outerHTML = h.end : btn.remove();
   };
 }
 // previous and next campaign (by release) beside the campaign page's title, each in its season's colour
@@ -5039,7 +5047,8 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
           + (m.ytOld && m.ytOld[1] === t ? ytBtn(m, m.ytOld[0], "Watch this former WR") : ""))}
         <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`;
     const mapRows = n => all.slice(0, n).map(mapRow).join("");
-    moreHook = {key: nKey, has: () => shownN[nKey] < all.length, need: true, dates: true, rows: () => mapRows(shownN[nKey])};
+    moreHook = {key: nKey, has: () => shownN[nKey] < all.length, need: true, dates: true, rows: () => mapRows(shownN[nKey]),
+      end: m.n >= M.depth && mapUrl(m) ? `<a class="mi-btn brand tmio morelink" href="${mapUrl(m)}" target="_blank" rel="noopener"><i class="bico"></i>Full leaderboard on trackmania.io ${ARROW_OUT}</a>` : ""};
     body = `${mapInfoCard(m, list, hist, oldVid, P, d.mt?.[k] || d.upd)}
       ${mapLists}
       <div><h3 class="sub-h">Top 100</h3>
