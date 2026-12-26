@@ -36,9 +36,12 @@ jobs:
           if bash .github/state.sh get site-data.tar.gz; then rm -rf data; tar xzf site-data.tar.gz; rm site-data.tar.gz; else echo "No saved site data"; fi
           if bash .github/state.sh get state.tar.gz; then tar xzf state.tar.gz; rm state.tar.gz; python rebuild.py; else echo "No saved state"; fi
           [ -d data ] || { echo "No site data to deploy"; exit 1; }
-      - name: Build site
-        run: bash .github/build-site.sh
       - uses: actions/configure-pages@v5
+        id: pages
+      - name: Build site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: bash .github/build-site.sh
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

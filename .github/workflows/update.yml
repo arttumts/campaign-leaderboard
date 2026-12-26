@@ -109,9 +109,12 @@ jobs:
             bash .github/state.sh put site-data.tar.gz
           fi
 
-      - name: Build site
-        run: bash .github/build-site.sh
       - uses: actions/configure-pages@v5
+        id: pages
+      - name: Build site
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: bash .github/build-site.sh
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site

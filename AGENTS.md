@@ -125,8 +125,18 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Newest release in the top bar** (`navNew`, `#navCamp`, `.navnew`; the owner's wish, 25.12.2026): Learn with its NEW tag has the first place until the next seasonal
   campaign is in the data (Winter 2027, 1.1.2027), then always the newest campaign ("Winter 2027 NEW", `#campaign=new`), and Learn moves into the Leaderboards menu. By the data,
   not the calendar: releases can be weeks late. `.github/build-site.sh` writes the name into `data-new` of `#tabs`, so it's there before any data has loaded, in the other sets too.
+- **Link previews and addresses** (26.12.2026; `tools/share_pages.py`, `pageUrl` in index.html): a chat (Discord) doesn't see what is after the # of an address, so on the published site every page's address
+  has a folder of its own before the hash: `/fall-2026/#campaign=25`, `/fall-2026/16/`, `/player/<id>/`, `/stats/wr/`, `/learn/05/`, `/discovery/snow/05/`. The folder holds a small page with the title, text and
+  picture for the chat; a person is led on to the site with the same hash, which alone tells what is open (the routing is as before). `build-site.sh` runs it last. Pictures: a card per campaign, tab and Stats page
+  (season art + name), the map's own picture, a card for the first 1,000 players (like the Share picture) and the echelon for the rest of the 10,000. `slug` / `pageUrl` and the script must give the same
+  addresses; a new tab needs a line in `TABS` there. `404.html` leads an address without a folder to the site. `tools/flags.png` = `flags/` as one picture, 64×48 each in the order of the codes, 16 a row: make it again when a flag is added.
+- **A domain of its own is coming** (the owner, 26.12.2026). Nothing in the code needs changing: the workflows give the address from the repo's Pages settings (`SITE_URL`), and `data-site` on `<html>`, written by `build-site.sh`, tells
+  the page it's the published one (`LIVE`). Tested with a made-up domain at the root. GitHub leads the old addresses to the new one. What visitors have saved in their browser (favourites, the calculator, snow off) doesn't move with
+  the address. Change `LIVE` in `tools/local_preview.py` and `pull_live.py` then.
+- **Favourites** (`#favourites`, `FAV`, `favBtn`, `favSet`, `renderFav`, `skFav`; More menu; the owner's wish, 26.12.2026): players starred in this browser (`localStorage` "fav"). The star is on the profile, on the ranking's
+  rows (with the pointer; not on phones until pressed) and on the page's cards; players are also added there with the search field. Under the cards their newest top 1,000 times (dated ones, `topTimes`), 50 at a time.
 - **Rows by keyboard** (`ROWS`, `rowStops`): every row that opens something gets a Tab stop as it appears, and Enter does what a click does. Add new kinds of rows to `ROWS`.
-- **Top bar menus:** Leaderboards (`#lbMenu`; Ranking there leads to the front page's ranking, which has no page of its own) and More (`#moreMenu`: Calculator, Timeline); both `.tabmenu`, one script for all.
+- **Top bar menus:** Leaderboards (`#lbMenu`; Ranking there leads to the front page's ranking, which has no page of its own) and More (`#moreMenu`: Favourites, Compare, Calculator, Timeline); both `.tabmenu`, one script for all.
 - **Calculator** (`#calculator`, `renderCalc`, `calcSum`): without a player, 25 generic maps (01–25, a column per difficulty): a rank gives
   its points (`mapPts`, any rank), the total and, once a campaign is chosen (none at first; the field lights up when all 25 are filled), the rank it would give there (`calcCamp`, `calcPlace`); under the maps
   (number, rank field, points at the right edge; no map pictures: the owner found them unclear) `calcBoard` shows that place on the campaign's leaderboard and the points its top places take. With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
@@ -178,8 +188,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   No account on the site found (or not sure which): Ant1socialik0_o (Kacky Remixed 4 winner), JabTM, B.l.u.r.s, pdrook.-. and shen.TM (Kacky top 10), Lain (Trackmania Games Trial gold), Snow and Tricky (ZrT 2021, 2022),
   Hugo220 (XPEvo 2023 4th, ZrT 2022), cll0ver (Deep Dip 12th), EnerValencia (Tech Team silver).
   BrenTM keeps the Australian flag: he is French but lives in Australia (the owner, 25.12.2026).
-- **Preview mode** (for the Claude preview only): detected when the hostname is not localhost or 127.* and not
-  github.io; a fetch shim answers requests for bundled data files. Leave it in place.
+- **Preview mode** (for the Claude preview only): detected when the page isn't a published one (`LIVE`) and the hostname is not localhost or 127.*; a fetch shim answers requests for bundled data files. Leave it in place.
 
 ## Working setup
 - **Local preview:** double-click `preview.bat` (Windows) or run `python tools/local_preview.py`, then open the address it prints (default http://localhost:8000/, or the next free port; `?set=training|discovery|learn` for
@@ -229,8 +238,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - Check these when touching the header or tables.
 
 ## Unfinished / open
-- **Ideas the owner picked for later (25.12.2026):** link previews for Discord (og tags, a picture per page), favourites (a star beside players, their newest
-  times, kept in the browser), maybe a daily "guess the map" game.
+- **Idea the owner picked for later (25.12.2026):** maybe a daily "guess the map" game.
 - **Later (owner, 25.12.2026):** add the Kacky players whose account wasn't found on the site (Ant1socialik0_o, JabTM, B.l.u.r.s, pdrook.-., shen.TM) to `EVENTS`.
 - **"This week" on the front page:** once `state/history.npz` has a week of days (from about 8.1.2027), the week's biggest climb in the ranking could join it.
 - **Season-end (frozen) leaderboards:** started 20.12.2026 with the owner's OK. The nightly run fetches each ended

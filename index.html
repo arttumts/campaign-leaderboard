@@ -360,7 +360,7 @@
   .cc:focus-within { background: linear-gradient(var(--panel2), var(--panel2)) padding-box, linear-gradient(135deg, rgba(var(--dc), .9), rgba(var(--dc), .4)) border-box; }
   .cc-p { flex: 1; text-align: right; font-size: 17px; font-weight: 700; color: var(--idle); font-variant-numeric: tabular-nums; } .cc.has .cc-p { color: var(--strong); }
   .cc input { width: 64px; height: 36px; padding: 0 3px; box-sizing: border-box; text-align: center; font: inherit; font-size: 14.5px; font-variant-numeric: tabular-nums; border-radius: 9px; }
-  @media (max-width: 760px) { #calculator .tools > .dd, #calculator .cp { grid-column: 1 / -1; width: 100%; } #calculator .resetbtn { justify-self: end; width: auto; } }
+  @media (max-width: 760px) { #calculator .tools > .dd, :is(#calculator, #favourites) .cp { grid-column: 1 / -1; width: 100%; } #calculator .resetbtn { justify-self: end; width: auto; } }
   .calcsum :is(small, .mi-name) { white-space: nowrap; } @media (max-width: 900px) { .cs-all { gap: 26px; } .pl .cs-avg { display: none; } .pl :is(.cs-maps, .cs-tot) { width: 110px; } .pl .cs-pts { width: 150px; } .pl .cs-pts b { font-size: 26px; } .cl-m, .cl-k { width: 110px; } .cl-t { width: 150px; } .cl-top { grid-template-columns: minmax(0, 1fr) 110px 110px 150px; } }
   @media (max-width: 480px) { .pl .calcsum.mapinfo { padding-right: 34px; } .pl .cs-v:not(.cs-avg, .cs-maps) { width: auto; } .pl .cs-v small { min-height: 34px; flex-direction: column; justify-content: flex-start; align-items: flex-end; } .pl .cs-tot :is(small, b) { align-items: flex-start; justify-content: flex-start; } .calcsum.campinfo .mi-name { display: none; } .cs-all { flex: 1; justify-content: space-between; gap: 12px; } .cs-v { text-align: left; } .cs-pts { text-align: right; } .cs-maps, .pl :is(.cs-avg, .cs-maps) { display: none; } .pl .calcsum.campinfo .mi-name { display: none; } .cl-m { display: none; } .cl-h { padding: 0 12px; gap: 9px; } .cl-top { grid-template-columns: minmax(0, 1fr) 62px 92px; padding: 4px 35px 6px 12px; } .cl-k { width: 62px; } .cl-t { width: 92px; } .cl-h { height: 56px; font-size: 14.5px; } .cl-s { align-items: center; } .cl-s i { display: block; margin: 0; font-size: 11.5px; } .cl-p .calcgrid { padding: 12px 8px; } .cs-v small i { display: block; margin: 0; } .cs-v small { font-size: 11.5px; } }
   @media (min-width: 761px) and (max-width: 1200px) { .cc { gap: 6px; padding: 8px; } .cc-no { width: auto; min-width: 19px; height: auto; background: none; font-size: 14px; } .cc input { width: 50px; padding: 0 2px; } .cc-p { font-size: 13.5px; } }
@@ -783,6 +783,14 @@
   .pcard .ph-left > .muted { padding-top: 4px; }
   .pcard .ph-left .ph-side { margin: 0 0 0 auto; }
   .mi-btn:is(.ph-tmio, .ph-btn) { padding: 0; width: 32px; height: 32px; justify-content: center; margin-top: 2px; } .ph-btns { display: inline-flex; gap: 8px; }
+  /* favourites: the star (gold once pressed; on the ranking's rows it comes with the pointer), and the page's cards */
+  .fav { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; transition: color .15s, opacity .15s; }
+  .fav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; } .fav.on svg { fill: currentColor; } .fav:hover { color: var(--strong); } .fav.fav.on { color: #f0c75e; }
+  .fav.mi-btn { border: 1px solid var(--line); background: var(--panel2); } .fv-row { width: 26px; height: 22px; margin: -4px 0 -4px 4px; vertical-align: middle; } .fv-row svg { width: 15px; height: 15px; } .fv-row:not(.on) { opacity: 0; } tr:hover .fv-row { opacity: 1; }
+  @media (hover: none) { .fv-row:not(.on) { display: none; } }
+  .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; } .pcard.fav-card { margin: 0; padding: 14px 16px; } .fav-card.click { cursor: pointer; } .fav-card.click:hover .fc-h b { color: var(--accent); }
+  .fc-h { display: flex; align-items: center; min-width: 0; margin-bottom: 12px; } .fc-h b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
+  .fc-ech { width: 30px; height: 30px; margin: -3px 8px -3px -5px; } .fc-h .flag { flex: none; } .fc-h .fav { width: 32px; height: 32px; margin: -6px -8px -6px 6px; } .fav-card .mi-stats { grid-template-columns: 1fr 1.3fr .7fr; gap: 0 14px; } .fav-grid + .ml-card { margin-top: 18px; }
   .ph-btn { color: var(--muted); } .ph-btn svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 900px) { .pcard .ph-left .ph-side { margin: 4px 0 0; flex-basis: 100%; } }
   @media (max-width: 900px) { .phead { flex-direction: column; } }
@@ -1623,9 +1631,9 @@
   .sk-tl { position: relative; height: 372px; } .sk-tl > i { position: absolute; left: 0; right: 0; top: 184px; height: 4px; } .sk-tl > b { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; }
   /* the filters, search fields and buttons in a page's top row, until init has made them (body.loading) */
   body.loading .tools :is(#campMS, #styleMS, #trackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, .tools > select:not(.native-hidden) { width: 200px; height: 40px; border: 0; border-radius: 8px; appearance: none; }
-  body.loading .tools :is(#campMS, #styleMS, #trackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, #calcPl:empty, .tools > select:not(.native-hidden), body.loading .tools input, body.loading :is(#cmpRnd, .tl-zoom button), #calculator:has(#calcGrid > [data-sk]) #calcQm {
+  body.loading .tools :is(#campMS, #styleMS, #trackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, #calcPl:empty, #favAdd:empty, .tools > select:not(.native-hidden), body.loading .tools input, body.loading :is(#cmpRnd, .tl-zoom button), #calculator:has(#calcGrid > [data-sk]) #calcQm {
     background: var(--skb) !important; animation: skpulse .9s ease-in-out infinite alternate; color: transparent; border-color: transparent; pointer-events: none; }
-  body.loading .tools input::placeholder { color: transparent; } body.loading .qph { visibility: hidden; } #calcPl:empty { height: 40px; border-radius: 8px; }
+  body.loading .tools input::placeholder { color: transparent; } body.loading .qph { visibility: hidden; } :is(#calcPl, #favAdd):empty { height: 40px; border-radius: 8px; }
   @media (min-width: 701px) { body.loading #ctryTop { display: none; } } #cmpTop:not(.native-hidden) { width: 140px; } body.loading #more { display: none; } body.loading:not(.sk-on) #siteFoot { visibility: hidden; }      /* the footer waits for the skeleton above it */
   @media (max-width: 760px) { body.loading .tools :is(#campMS, #styleMS, #trackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, .tools > select:not(.native-hidden) { width: 100%; } }
   body.loading main > section { scroll-margin-top: 100vh; }      /* #maps names the section too: no scrolling to it */
@@ -1778,6 +1786,7 @@
       <button type="button" class="tabmenu-btn" aria-haspopup="true" aria-expanded="false">More<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="tabmenu-pop" role="menu">
         <span class="tabmenu-label" aria-hidden="true">More</span>
+        <button data-tab="favourites">Favourites</button>
         <button data-tab="compare">Compare</button>
         <button data-tab="calculator">Calculator</button>
         <button data-tab="timeline">Timeline</button>
@@ -1844,6 +1853,10 @@
       <div class="tl-zoom"><button type="button" id="tlZoomOut" aria-label="Zoom out">−</button><button type="button" id="tlZoomIn" aria-label="Zoom in">+</button></div></div>
     <div id="tlDetail"></div>
   </section>
+  <section id="favourites" class="hidden">
+    <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><div class="cp" id="favAdd"></div></div>
+    <div id="favBody"></div>
+  </section>
   <section id="compare" class="hidden">
     <div class="tools"><button type="button" class="backlink pillback homebtn"><span class="cn-arr">‹</span>Home</button><span class="push-right"></span><select id="cmpTop" aria-label="Random players from"><option value="100">Top 100</option><option value="1000">Top 1,000</option><option value="10000">Top 10,000</option></select><button type="button" class="backlink pillback" id="cmpRnd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5H21V8M21 3.5 4 20.5M16.5 20.5H21V16M21 20.5l-6-6M4 3.5l5.5 5.5"/></svg>Random</button></div>
     <div id="cmpBody"></div>
@@ -1880,7 +1893,8 @@ const fmtTime = ms => { if (ms == null) return "–"; const m = Math.floor(ms / 
   return m ? m + ":" + s.padStart(6, "0") : s; };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
-const PREVIEW = !/github\.io$|^localhost$|^127\./.test(location.hostname);
+// the site itself, whatever its address: .github/build-site.sh marks the published pages (data-site)
+const LIVE = document.documentElement.hasAttribute("data-site"), PREVIEW = !LIVE && !/github\.io$|^localhost$|^127\./.test(location.hostname);
 // in the preview copy inside Claude the flags come from one bundled file (flags.json, code -> SVG) set as data: URIs
 let FLAGS = null;
 if (PREVIEW) { fetch("flags.json").then(r => r.json()).then(j => { FLAGS = j; fillFlags(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && fillFlags(n))))
@@ -2127,16 +2141,32 @@ const SETS = {"": "Every official seasonal campaign, combined", discovery: "Snow
 // ?set=… still works (local copies, the preview) and on the site moves to the folder
 const SET_PATH = (location.pathname.match(/\/(discovery|training|learn)\/?$/) || [])[1] || "";
 const SET = SET_PATH || (k => k in SETS ? k : "")(new URLSearchParams(location.search).get("set") || "");
-const SET_DIRS = /github\.io$/.test(location.hostname);
+const SET_DIRS = LIVE;
 if (SET && !SET_PATH && SET_DIRS) location.replace(location.pathname.replace(/[^/]*$/, "") + SET + "/" + location.hash);
 // Learn and Training: one campaign each, shown as its campaign page (set when the data is in)
 let SOLO = false;
 const setHref = k => !k ? "./" : SET_DIRS ? k + "/" : "?set=" + k;
-// links and history entries that are only a #hash stay on this page (with <base href="../"> they would point at the seasonal page)
+// On the site itself every page's address gets a folder of its own before the #hash (…/fall-2026/#campaign=25), so a link shared in a chat has a
+// preview of that page: a chat doesn't see the hash. tools/share_pages.py makes the folders; for a person they lead back here. The hash alone
+// tells which page is open. The <base> of the published page keeps files coming from the site's root (a set's from the folder above).
+const HOME = location.pathname + location.search, slug = n => n.replace(/ Discovery$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function pageUrl(hash) {
+  if (!LIVE || !M) return HOME;
+  const q = new URLSearchParams(hash.replace(/^#/, "")), k = [...q.keys()][0], c = M.campaigns[q.get("campaign") === "new" ? M.campaigns.length - 1 : +q.get("campaign")];
+  let p = "";
+  if (k === "campaign" && c) { const mi = +(q.get("map") ?? NaN); p = SOLO ? "" : slug(c.name) + "/"; if (M.campaigns[M.maps[mi]?.c] === c) p += String(trackNo(mi)).padStart(2, "0") + "/"; }
+  else if (SET) p = "";
+  else if (k === "player" && TOP?.some(r => r[R.id] === q.get("player"))) p = `player/${q.get("player")}/`;
+  else if (k === "stat" && STAT_IDS.includes(q.get("stat"))) p = `stats/${q.get("stat")}/`;
+  else if (k === "upcoming" || TABS.includes(k) && !["home", "ranking", "favourites"].includes(k)) p = k + "/";
+  return p ? HOME.split("?")[0].replace(/[^/]*$/, "") + p : HOME;
+}
+// links and history entries that are only a #hash stay on this page (with <base> they would point at the front page)
+const setUrl = history.replaceState.bind(history);
 for (const k of ["pushState", "replaceState"]) { const f = history[k].bind(history);
-  history[k] = (st, t, u) => f(st, t, typeof u === "string" && u.startsWith("#") ? location.pathname + location.search + u : u); }
+  history[k] = (st, t, u) => f(st, t, typeof u === "string" && u.startsWith("#") ? pageUrl(u) + u : u); }
 document.addEventListener("click", e => { const a = e.target.closest?.("a[href^='#']");
-  if (a && !e.defaultPrevented && !e.ctrlKey && !e.metaKey) { e.preventDefault(); location.hash = a.getAttribute("href"); } });
+  if (a && !e.defaultPrevented && !e.ctrlKey && !e.metaKey) { e.preventDefault(); history.pushState(null, "", a.getAttribute("href")); dispatchEvent(new PopStateEvent("popstate")); } });
 const DATA = SET ? `data/x/${SET}/` : "data/";
 // the private preview copy inside Claude carries the data but not the ~40 MB of map pictures: there they are left out
 if (PREVIEW) document.documentElement.classList.add("preview");
@@ -2199,8 +2229,24 @@ document.querySelector("h1 a.home").addEventListener("click", e => {
 // microtask lets a pushState in the same click go first, so the page left behind keeps its own name in the history
 const SET_NAME = SET ? SET[0].toUpperCase() + SET.slice(1) : "", SITE_NAME = `${SET ? SET_NAME + " · " : ""}${document.title}`;
 let pageName = "";
-function setTitle(t) { pageName = t && t !== SET_NAME ? t.replace(TOP_RX, "TOP") + " · " : ""; queueMicrotask(() => { document.title = pageName + SITE_NAME; }); }
+function setTitle(t) { pageName = t && t !== SET_NAME ? t.replace(TOP_RX, "TOP") + " · " : ""; queueMicrotask(() => { document.title = pageName + SITE_NAME;
+  const u = pageUrl(location.hash); if (location.pathname + location.search !== u) try { setUrl(history.state, "", u + location.hash); } catch (e) {} }); }      // a page opened by its #hash gets its folder too
 document.title = SITE_NAME;
+// Favourites: the players starred in this browser (localStorage "fav": [id, name, country] each). The star is on the profile and, on hover, on the
+// ranking's rows; the page (More menu) has the players as cards and their newest top 1,000 times in one list
+const FAV = (() => { try { const a = JSON.parse(localStorage.getItem("fav")); return Array.isArray(a) ? a.filter(x => /^[0-9a-f]{10}$/.test(x?.[0])) : []; } catch (e) { return []; } })();
+const favOn = id => FAV.some(f => f[0] === id), FAV_NONE = `<div class="rank-none">Add players to see their newest times</div>`;
+const favAttr = on => `class="fav$1${on ? " on" : ""}" aria-pressed="${on}" data-tip="${on ? "Remove from favourites" : "Add to favourites"}"`;
+const favBtn = (r, cls = "", more = "") => !r[R.id] || !r[R.rank] ? "" : `<button type="button" ${favAttr(favOn(r[R.id])).replace("$1", cls && " " + cls)} data-fav="${r[R.id]}" data-name="${esc(r[R.name])}" data-code="${r[R.code] || ""}" aria-label="Favourite"${more}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.3l2.7 5.5 6 .9-4.35 4.25 1 6L12 17.1l-5.35 2.85 1-6L3.3 9.7l6-.9z"/></svg></button>`;
+function favSet(id, name, code, on) {
+  const i = FAV.findIndex(f => f[0] === id); if (on === i >= 0) return;
+  on ? FAV.push([id, name, code]) : FAV.splice(i, 1); try { localStorage.setItem("fav", JSON.stringify(FAV)); } catch (e) {}
+  document.querySelectorAll(`[data-fav="${id}"]`).forEach(b => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.dataset.tip = on ? "Remove from favourites" : "Add to favourites"; });
+  if (!$("favourites").classList.contains("hidden")) renderFav();
+}
+// caught before the row under the star, which opens the profile
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-fav]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); favSet(b.dataset.fav, b.dataset.name, b.dataset.code, !b.classList.contains("on")); }, true);
 // Skeletons while the data loads: every page's own elements (the same classes, so the same places and sizes at every width) with grey bars for
 // what isn't known yet. Change a page's layout: change its skeleton here too. [data-sk] marks them until the page draws itself over them;
 // the page that the address opens shows its own right away.
@@ -2255,7 +2301,7 @@ const skStyRows = () => `<div class="pk-strows" ${SK}>${skMany(5, i => `<div cla
 const skPkRow = i => `<div class="pk-row">${SK_TH}<span class="lk-map">${skP("lk-tag")}<span class="lk-nm">${skT([6.4, 7, 5.6, 6.8, 6.1][i % 5])}</span></span><span class="pk-tg"><span class="lk-tm">${skT(3)}</span><span class="lk-dl">${skT(2.9)}</span></span><span class="lk-dr">${skT(5)}</span></div>`;
 const skGnRow = i => `<div class="pk-row">${SK_TH}<span class="lk-nm">${skT([6.4, 7, 5.6, 6.8, 6.1][i % 5])}</span><span class="gn-rk">${skT(5)}</span><span class="gn-t">${skT(2.9)}</span><span class="gn-p">${skT(3.2)}</span></div>`;
 const skPlayer = r => { const t10 = !r || r[R.t10] > 0, card = (cls, w, rows) => `<div class="lk-card pk-card ${cls}"><h3>${SK_IC}${skT(w)}</h3>${rows}</div>`;
-  return `<div class="pcard" ${SK}><div class="phead"><div class="ph-left"><h2>${skB("ph-ech")}${skB("flag")}${skT(3.6)}</h2><div class="muted">${skT(11)}</div>${SET ? "" : `<span class="ph-btns">${skP("mi-btn ph-btn")}${skP("mi-btn ph-btn")}</span>`}
+  return `<div class="pcard" ${SK}><div class="phead"><div class="ph-left"><h2>${skB("ph-ech")}${skB("flag")}${skT(3.6)}</h2><div class="muted">${skT(11)}</div><span class="ph-btns">${skP("mi-btn ph-btn").repeat(SET ? 2 : 3)}</span>
       <div class="ph-side"><span class="ph-pts"><b>${skT(4.6)}</b> <small>${skT(2.8)}</small></span><span class="ph-comp"><b>${skT(1.9)}</b><span class="bar skf"></span><small>${skT(5)}</small></span></div></div></div><div class="tros">${skMany(5, () => skP("tro"))}</div></div>
     <div class="lk-card pk-card cc-card" ${SK}><h3 class="cc-h">${SK_IC}${skT(7.4)}</h3><div class="cchart"><div class="sk-chart">${skMany(26, i => skB("", `height:${[62, 74, 58, 81, 66, 77, 70][i % 7]}%`))}</div></div></div>
     <div class="lk-grid pk-grid" ${SK}>${card("pk-st", 7, skStyRows())}
@@ -2302,12 +2348,14 @@ const skCmpRest = () => `<div class="lk-grid cmp-grid" ${SK}>${skMany(2, k => `<
 const skCompare = two => `<div class="cmp-card" ${SK}><div class="cmp-top">${["a", "b"].map(k => `<div class="cmp-p ${k}">${two ? `<div class="cmp-n"><span class="cmp-nm">${skB("cmp-ech")}${skB("flag")}<span>${skT(4)}</span></span></div><div class="muted">${skT(10)}</div>` : `<div class="cp skf"></div>`}</div>`).join(`<span class="cmp-vs">${skT(1)}</span>`)}</div>${two ? skDuel : ""}</div>${two ? skCmpRest() : ""}`;
 const skStatus = () => `<div class="st-h" ${SK}><h2>${skT(3)}</h2></div><div class="stat-grid" style="--n: 5" ${SK}>${[[[1.9, 3, 2.7, 3.2], [2.6, 2.4]], [[3.1, 3], [2.6, 2.4]], [[3.1, 4.9], [2.6, 2.4, 4.2, 3.2]], [[3.1, 6.2], [1.2, 2.6, .6, 2.8, 2.4, 2.2, 2.6, 1.2, 2.3]], [[5.6, 6.7, 2.7, 4.6], [2.6, 1.8, 2.2, 1.2, 2.6, .6, 2.6]]].map(([h, w], i) => `<div class="card stat-ring">${skB("sk-ring")}<h3>${skW(...h)}</h3><p>${skW(...w)}${i < 4 ? "<br>" + skW(3, 1, 1.6, 1.8) : ""}</p></div>`).join("")}</div><h3 class="sub-h st-runs-h" ${SK}>${skT(6.2)}</h3>
   <div class="card st-list" ${SK}>${skMany(8, () => `<div class="st-run">${skP("st-kind", 74)}<span class="st-ago">${skT(3.6)}</span><span class="st-what">${skT(9)}</span><span class="st-cost">${skT(9.6)}</span></div>`)}</div>`;
+const skFav = n => !n ? FAV_NONE : `<div class="fav-grid" ${SK}>${skMany(Math.min(n, 8), i => `<div class="pcard fav-card"><div class="fc-h">${skB("fc-ech")}${skB("flag")}<b>${skT([4.4, 6.6, 3.6, 5.8][i % 4])}</b></div><div class="mi-stats">${skStats([[2.6, 2], [2.8, 4], [2.2, 1.4]])}</div></div>`)}</div>
+  <div class="lk-card ml-card tb-card" ${SK}><h3>${SK_IC}${skT(5.4)}</h3><div class="ml-box">${skMany(12, i => skLkRow(i, 1))}</div></div>`;
 const skFail = (root, text) => root.querySelectorAll("[data-sk]").forEach((el, i) => i ? el.remove() : el.outerHTML = el.matches("thead, tbody") ? `<tbody><tr><td class="muted">${text}</td></tr></tbody>` : `<div class="muted">${text}</div>`);
 const skShare = on => { const b = $("shareBtn"); b.classList.toggle("skf", on); b.hidden = !on; };      // the profile's Share button
-const TABS = ["home", "ranking", "campaigns", "maps", "countries", "speedruns", "stats", "timeline", "compare", "calculator", "status"];
+const TABS = ["home", "ranking", "campaigns", "maps", "countries", "speedruns", "stats", "timeline", "favourites", "compare", "calculator", "status"];
 // each tab's skeleton and the element it goes in; only the open tab's is made, and never over something already there
 const SK_TABS = {home: [], ranking: ["rankTable", skRanking], campaigns: ["campGrid", skCampaigns], maps: ["mapBanner", skMaps], countries: ["countryTable", skCountries], speedruns: ["srGrid", skSpeedruns], stats: ["statGrid", skStatGrid], timeline: ["tlLegend", skTimeline],
-  compare: ["cmpBody", () => skCompare((new URLSearchParams(location.hash.slice(1)).get("compare") || "").split(",").filter(Boolean).length === 2)], calculator: ["calcGrid", () => { let p = null; try { p = JSON.parse(localStorage.getItem("calc"))?.p; } catch (e) {} skCalc(p); }], status: ["statusBody", skStatus]};
+  favourites: ["favBody", () => skFav(FAV.length)], compare: ["cmpBody", () => skCompare((new URLSearchParams(location.hash.slice(1)).get("compare") || "").split(",").filter(Boolean).length === 2)], calculator: ["calcGrid", () => { let p = null; try { p = JSON.parse(localStorage.getItem("calc"))?.p; } catch (e) {} skCalc(p); }], status: ["statusBody", skStatus]};
 const skTab = t => { const [id, f] = SK_TABS[t]; if (id && !$(id).innerHTML.trim()) { const h = f(); if (h) $(id).innerHTML = h; } };
 (() => {
   document.body.classList.add("sk-on");
@@ -2442,7 +2490,7 @@ function init() {
   // "‹ Home" on the Campaigns, Stats, Timeline, Points calculator and Status pages
   document.querySelectorAll(".homebtn").forEach(b => b.onclick = () => {
     showTab("home"); scrollTo({top: 0}); const to = listHash();
-    if (to !== (location.hash || location.pathname + location.search)) try { history.pushState(null, "", to); } catch (e) {} });
+    if (to !== (location.hash || HOME)) try { history.pushState(null, "", to); } catch (e) {} });
   document.querySelectorAll("#tabs button[data-tab]").forEach(b => b.onclick = () => {
     document.querySelectorAll("#tabs .tabmenu.open").forEach(m => m._close());
     if (SET) {                                   // Discovery / Training: back to the seasonal site, on this tab
@@ -2453,7 +2501,7 @@ function init() {
     showTab(b.dataset.tab);
     if (b.dataset.tab !== "ranking") scrollTo({top: 0});
     const to = listHash();
-    if (to !== (location.hash || location.pathname + location.search)) try { history.pushState(null, "", to); } catch (e) {}
+    if (to !== (location.hash || HOME)) try { history.pushState(null, "", to); } catch (e) {}
   });
   // the browser's back/forward buttons move between a campaign page and the tabs
   addEventListener("popstate", () => { returning = popping = true;
@@ -2872,6 +2920,30 @@ function renderCalc() {
   order.forEach(calcLine); calcPlSum(); calcOrder();
   [...calcOpen].forEach(i => calcToggle(grid.querySelector(`.cl[data-ci="${i}"]`), true, true));
 }
+// Favourites: a card per player (best world rank first; a press opens the profile), then their newest top 1,000 times, those with a known date (data/tt/)
+let favTok = 0, favN = 50; const FAV_STEP = 50;
+async function renderFav() {
+  const tok = ++favTok, box = $("favBody"), add = $("favAdd");
+  if (!add.firstChild) playerField(add, null, p => { if (!p) return; const q = add.querySelector("input"); q.value = ""; add._find(); favSet(...p, true); }, "Add player");
+  if (!FAV.length) { box.innerHTML = FAV_NONE; return; }
+  if (!box.querySelector(".fav-card")) box.innerHTML = skFav(FAV.length);
+  const players = (await Promise.all(FAV.map(async f => ({f, r: await findRow(f[0]).catch(() => null)})))).sort((a, b) => (a.r?.[R.rank] || 1e9) - (b.r?.[R.rank] || 1e9));
+  await Promise.all(players.map(({r}) => r && new Promise(res => { if (topTimes(r, res) !== undefined) res(); })));
+  if (tok !== favTok) return;
+  const times = players.flatMap(({r}) => r && ttOf.get(r) ? [...ttOf.get(r)].filter(x => x[1][2]).map(([mi, [p, t, min]]) => ({r, mi, p, t, min})) : []).sort((a, b) => b.min - a.min || a.p - b.p);
+  const row = ({r, mi, p, t, min}) => { const m = M.maps[mi], gap = m.wrTime != null ? t - m.wrTime : 0;
+    return `<div class="lk-row click" data-mi="${mi}">${mapThumb(m)}<span class="lk-map"><span class="lk-tag${p <= 3 ? " t" + p : ""}">${p === 1 ? "WR" : "#" + fmt(p)}</span><span class="lk-nm">${esc(m.name)}</span></span><span class="lk-pl">${flag(r[R.code])}<a href="#" class="plink" data-fid="${r[R.id]}">${esc(r[R.name])}</a></span>
+      <span class="lk-tm">${fmtTime(t)}</span>${gap > 0 ? `<span class="lk-dl behind">+${(gap / 1000).toFixed(3)}</span>` : p === 1 ? `<span class="lk-dl gain" data-wrg="${mi}:${t}"></span>` : `<span class="lk-dl"></span>`}<span class="lk-dr">${wrWhen(min * 60, 0)}</span></div>`; };
+  box.innerHTML = `<div class="fav-grid">${players.map(({f, r}) => `<div class="pcard fav-card${r ? " click" : ""}" data-fid="${f[0]}"${r ? ` role="link" tabindex="0"` : ""}${flagEdge(f[2])}><div class="fc-h">${r?.[R.ech] != null ? `<img class="fc-ech" src="img/echelon/${r[R.ech]}.png" alt="Echelon ${r[R.ech]}">` : ""}${flag(r ? r[R.code] : f[2])}<b>${esc(r ? r[R.name] : f[1])}</b>${
+      favBtn(r || Object.assign([], {[R.id]: f[0], [R.rank]: 1, [R.name]: f[1], [R.code]: f[2]}))}</div>
+      <div class="mi-stats">${[["World", r ? "#" + fmt(r[R.rank]) : dash], ["Points", r ? fmt(r[R.total]) : dash], ["WRs", r?.[R.wr] ? fmt(r[R.wr]) : dash]].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join("")}</div></div>`).join("")}</div>
+    ${times.length ? `<div class="lk-card ml-card tb-card"><h3>${ICON.podium}Latest times</h3><div class="ml-box">${times.slice(0, favN).map(row).join("")}</div>${times.length > favN ? `<button type="button" class="morebtn">Show ${FAV_STEP} more</button>` : ""}</div>` : ""}`;
+  const wire = root => { root.querySelectorAll(".lk-row").forEach(el => el.onclick = e => { const a = e.target.closest("[data-fid]"); if (a) { e.preventDefault(); return openPl(a.dataset.fid); } const mi = +el.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); }); wrGains(root); };
+  const openPl = id => { const r = players.find(x => x.f[0] === id).r; TOP.includes(r) ? openPlayer(r) : openFar(id, r[R.name], -1, true); };
+  box.querySelectorAll(".fav-card.click").forEach(el => { el.onclick = () => openPl(el.dataset.fid); el.onkeydown = e => { if (e.key === "Enter" && e.target === el) openPl(el.dataset.fid); }; });
+  wire(box);
+  const more = box.querySelector(".morebtn"); if (more) more.onclick = () => { const l = document.createElement("div"); l.innerHTML = times.slice(favN, favN += FAV_STEP).map(row).join(""); wire(l); more.previousElementSibling.append(...l.children); if (times.length <= favN) more.remove(); };
+}
 // Compare: two players side by side (#compare=<id>,<id>): their numbers, styles and campaigns, each campaign opening to its maps.
 // On a map the better rank is ahead, also when only one of them has a time. A = the left player (mint), B = the right (violet)
 const CMP = {ids: ["", ""], open: new Set()}, cmpPl = {};
@@ -3006,7 +3078,7 @@ async function profileCanvas(r) {
     g.addColorStop(0, `rgba(${col}, .95)`); g.addColorStop(1, `rgba(${col}, .3)`); x.fillStyle = g; x.beginPath(); x.roundRect(bx, base - h, bw, h, 4); x.fill();
     if (rk[i] <= 99) text("#" + rk[i], 12, 700, h > 24 ? "rgba(0, 0, 0, .72)" : ink(.75), bx + bw / 2, h > 24 ? base - h + 16 : base - h - 6, "center"); });
   const w1 = text("NADEO ", 19, 700, "#fff", L, 602); text("CAMPAIGN POINTS", 19, 700, "#8fdcc6", L + w1, 602);
-  text("arttumts.github.io/campaign-leaderboard", 17, 400, ink(.55), right, 602, "right");
+  text(LIVE ? document.baseURI.replace(/^https?:\/\/|\/$/g, "") : "arttumts.github.io/campaign-leaderboard", 17, 400, ink(.55), right, 602, "right");
   return c;
 }
 async function shareProfile(r) {
@@ -3135,7 +3207,7 @@ function showTab(tab) {
   TABS.forEach(id => $(id).classList.toggle("hidden", !(id === tab || front && (id === "home" || id === "ranking"))));
   $("campview").classList.add("hidden"); navN++;
   setTitle(SET || tab === "home" ? "" : tab === "status" ? "Status" : $("tabs").querySelector(`[data-tab="${tab}"]`).textContent);
-  if (!FULL && ["campaigns", "stats", "calculator"].includes(tab)) skTab(tab);      // these wait for top-more.json
+  if (!FULL && ["campaigns", "stats", "calculator", "favourites"].includes(tab)) skTab(tab);      // these wait for top-more.json
   (front ? ["home", "ranking"] : [tab]).forEach(drawTab);
   if (front && tab === "ranking") { const jump = rankJump; rankJump = false;
     requestAnimationFrame(() => { alignRank(); at ? landAt(at.y) : $("ranking").scrollIntoView({behavior: jump ? "auto" : "smooth", block: "start"}); }); }
@@ -3144,6 +3216,7 @@ function showTab(tab) {
   if (tab === "speedruns") whenReady(renderSpeedruns);
   if (tab === "timeline") whenReady(renderTimeline);
   if (tab === "calculator") whenReady(() => whenFull(renderCalc));
+  if (tab === "favourites") whenReady(() => whenFull(renderFav));
   if (tab === "compare") whenReady(renderCompare);
   if (tab === "status") renderStatus();
 }
@@ -3292,7 +3365,7 @@ const hashTab = () => { const p = new URLSearchParams(location.hash.slice(1)), k
 const listHash = () => { const st = MS.country.state, codes = [...st.set], parts = [];
   if (!SET && lastTab !== "home") parts.push(lastTab === "compare" ? cmpHash().slice(1) : lastTab);
   if (codes.length && st.mode === "include" && lastTab !== "home") parts.push(`country=${codes.join(",")}`);
-  return parts.length ? "#" + parts.join("&") : location.pathname + location.search; };
+  return parts.length ? "#" + parts.join("&") : HOME; };
 
 let ctryTok = 0;
 async function loadCountry() {
@@ -3911,7 +3984,7 @@ function renderRanking() {
         : r[R.crank] && r[R.code] ? ` data-tip="${esc(countryName(r[R.code]))}|#${fmt(r[R.crank])}"` : "";
       return `<tr class="click" data-i="${i}">
         <td class="num ${rkc(x.pos)}"><span class="rk"${tip}>${x.pos}</span></td>
-        <td class="pn-rk ${rkc(x.pos)}">${who(r)}</td>
+        <td class="pn-rk ${rkc(x.pos)}">${who(r)}${favBtn(r, "fv-row", ` tabindex="-1"`)}</td>
         <td class="num pts-plain ${rkc(x.pos)}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
         ${single ? `<td class="num">${x.t25 || dash}</td>` : `<td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, avgNeed, avgUnit)}</td>`}
@@ -4431,9 +4504,9 @@ let idsP = null;
 const topIx = r => { const i = TOP.indexOf(r); return i < 0 ? TOP.findIndex(x => x[R.id] === r[R.id]) : i; };
 const tmioPlayer = r => r[R.id] && (r[R.idr] || topIx(r) >= 0) ? `<a class="mi-btn brand tmio ph-tmio" target="_blank" rel="noopener" data-tip="trackmania.io" aria-label="${esc(r[R.name])} on trackmania.io"><i class="bico"></i></a>` : "";
 // the profile's own button after trackmania.io: compare with another player (seasonal, players with points). Share is in the row above the card
-const profBtns = r => SET || !r[R.rank] ? "" : `<button type="button" class="mi-btn ph-btn" data-act="cmp" data-tip="Compare" aria-label="Compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h16M16 12l4 4-4 4M20 16H4"/></svg></button>`;
+const profBtns = r => favBtn(r, "mi-btn ph-btn") + (SET || !r[R.rank] ? "" : `<button type="button" class="mi-btn ph-btn" data-act="cmp" data-tip="Compare" aria-label="Compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h16M16 12l4 4-4 4M20 16H4"/></svg></button>`);
 function linkTmio(r) {
-  $("playerBody").querySelectorAll(".ph-btn").forEach(b => b.onclick = () => openCompare(r[R.id]));
+  $("playerBody").querySelectorAll('[data-act="cmp"]').forEach(b => b.onclick = () => openCompare(r[R.id]));
   const a = $("playerBody").querySelector(".ph-tmio"); if (!a) return;
   (r[R.idr] ? Promise.resolve([]) : idsP ??= getJson(DATA + "ids.json").catch(() => { idsP = null; return []; })).then(ids => { const rest = r[R.idr] || ids[topIx(r)];
     if (!rest) return a.remove();
@@ -5145,7 +5218,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   openCamp = {key, ci, mi: k >= 0 ? d.maps[k] : null};
   // Learn / Training: their campaign page sits at the plain address (…/learn/), a map adds #campaign=0&map=…
   const hash = SOLO && k < 0 ? "" : `#campaign=${ci}${k >= 0 ? `&map=${d.maps[k]}` : ""}`;
-  if (location.hash !== hash) try { history[push && !wasOpen ? "pushState" : "replaceState"](null, "", hash || location.pathname + location.search); } catch (e) {}
+  if (location.hash !== hash) try { history[push && !wasOpen ? "pushState" : "replaceState"](null, "", hash || HOME); } catch (e) {}
   setTitle(k < 0 ? c.name : M.maps[d.maps[k]].name);
   const P = d.players || {};
   const person = wr => { const p = P[wr]; if (!p) return `<span class="muted">world #${fmt(wr)}</span>`;
