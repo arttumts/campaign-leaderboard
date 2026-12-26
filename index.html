@@ -786,7 +786,7 @@
   /* favorites: the star (gold once pressed; on the ranking's rows it comes with the pointer), and the page's cards */
   .fav { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; transition: color .15s, opacity .15s; }
   .fav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; } .fav.on svg { fill: currentColor; } .fav:hover { color: var(--strong); } .fav.fav.on { color: #f0c75e; }
-  .fav.mi-btn { border: 1px solid var(--line); background: var(--panel2); } .fv-row { width: 26px; height: 22px; margin: -4px 0 -4px 4px; vertical-align: middle; } .fv-row svg { width: 15px; height: 15px; } .fv-row:not(.on) { opacity: 0; } tr:hover .fv-row { opacity: 1; }
+  .fv-row { width: 26px; height: 22px; margin: -4px 0 -4px 4px; vertical-align: middle; } .fv-row svg { width: 15px; height: 15px; } .fv-row:not(.on) { opacity: 0; } tr:hover .fv-row { opacity: 1; }
   @media (hover: none) { .fv-row:not(.on) { display: none; } }
   /* the dot of the first star, until the page is opened */
   .fav-new :is(#burger, #moreMenu .tabmenu-btn) { position: relative; } .fav-new :is(#burger, #moreMenu .tabmenu-btn, #tabs [data-tab="favorites"])::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f0c75e; box-shadow: 0 0 8px rgba(240, 199, 94, .7); animation: favdot .45s cubic-bezier(.3, 1.6, .5, 1); }
@@ -794,7 +794,10 @@
   .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; } .pcard.fav-card { margin: 0; padding: 14px 16px; } .fav-card.click { cursor: pointer; } .fav-card.click:hover .fc-h b { color: var(--accent); }
   .fc-h { display: flex; align-items: center; min-width: 0; margin-bottom: 12px; } .fc-h b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
   .fc-ech { width: 30px; height: 30px; margin: -3px 8px -3px -5px; } .fc-h .flag { flex: none; } .fc-h .fav { width: 32px; height: 32px; margin: -6px -8px -6px 6px; } .fav-card .mi-stats { grid-template-columns: 1fr 1.3fr .7fr; gap: 0 14px; } .fav-grid + .ml-card { margin-top: 18px; }
-  .ph-btn { color: var(--muted); } .ph-btn svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  /* the profile's buttons: the star in the favorites' gold (filled and stronger once it's on), Compare in the violet of its right-hand player */
+  .ph-btn.fav { --bc: 240, 199, 94; } .ph-btn[data-act="cmp"] { --bc: 184, 166, 255; }
+  .ph-btn.fav.on, .ph-btn.fav.on:is(:hover, :focus-visible) { background: rgba(var(--bc), .26); border-color: rgba(var(--bc), .7); color: rgb(var(--bc)); }
+  .ph-btn svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 900px) { .pcard .ph-left .ph-side { margin: 4px 0 0; flex-basis: 100%; } }
   @media (max-width: 900px) { .phead { flex-direction: column; } }
   /* the profile card: name, ranks and points, then the achievements strip along its bottom */
@@ -4503,7 +4506,7 @@ let idsP = null;
 const topIx = r => { const i = TOP.indexOf(r); return i < 0 ? TOP.findIndex(x => x[R.id] === r[R.id]) : i; };
 const tmioPlayer = r => r[R.id] && (r[R.idr] || topIx(r) >= 0) ? `<a class="mi-btn brand tmio ph-tmio" target="_blank" rel="noopener" data-tip="trackmania.io" aria-label="${esc(r[R.name])} on trackmania.io"><i class="bico"></i></a>` : "";
 // the profile's own button after trackmania.io: compare with another player (seasonal, players with points). Share is in the row above the card
-const profBtns = r => favBtn(r, "mi-btn ph-btn") + (SET || !r[R.rank] ? "" : `<button type="button" class="mi-btn ph-btn" data-act="cmp" data-tip="Compare" aria-label="Compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h16M16 12l4 4-4 4M20 16H4"/></svg></button>`);
+const profBtns = r => favBtn(r, "mi-btn brand ph-btn") + (SET || !r[R.rank] ? "" : `<button type="button" class="mi-btn brand ph-btn" data-act="cmp" data-tip="Compare" aria-label="Compare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 8l4 4M4 8h16M16 12l4 4-4 4M20 16H4"/></svg></button>`);
 function linkTmio(r) {
   $("playerBody").querySelectorAll('[data-act="cmp"]').forEach(b => b.onclick = () => openCompare(r[R.id]));
   const a = $("playerBody").querySelector(".ph-tmio"); if (!a) return;
