@@ -788,6 +788,9 @@
   .fav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; } .fav.on svg { fill: currentColor; } .fav:hover { color: var(--strong); } .fav.fav.on { color: #f0c75e; }
   .fav.mi-btn { border: 1px solid var(--line); background: var(--panel2); } .fv-row { width: 26px; height: 22px; margin: -4px 0 -4px 4px; vertical-align: middle; } .fv-row svg { width: 15px; height: 15px; } .fv-row:not(.on) { opacity: 0; } tr:hover .fv-row { opacity: 1; }
   @media (hover: none) { .fv-row:not(.on) { display: none; } }
+  /* the dot of the first star, until the page is opened */
+  .fav-new :is(#burger, #moreMenu .tabmenu-btn) { position: relative; } .fav-new :is(#burger, #moreMenu .tabmenu-btn, #tabs [data-tab="favorites"])::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #f0c75e; box-shadow: 0 0 8px rgba(240, 199, 94, .7); animation: favdot .45s cubic-bezier(.3, 1.6, .5, 1); }
+  .fav-new :is(#burger, #moreMenu .tabmenu-btn)::after { position: absolute; top: 6px; right: 6px; } .fav-new #tabs [data-tab="favorites"]::after { display: inline-block; margin-left: 9px; vertical-align: 1px; } @keyframes favdot { from { transform: scale(0); } }
   .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; } .pcard.fav-card { margin: 0; padding: 14px 16px; } .fav-card.click { cursor: pointer; } .fav-card.click:hover .fc-h b { color: var(--accent); }
   .fc-h { display: flex; align-items: center; min-width: 0; margin-bottom: 12px; } .fc-h b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
   .fc-ech { width: 30px; height: 30px; margin: -3px 8px -3px -5px; } .fc-h .flag { flex: none; } .fc-h .fav { width: 32px; height: 32px; margin: -6px -8px -6px 6px; } .fav-card .mi-stats { grid-template-columns: 1fr 1.3fr .7fr; gap: 0 14px; } .fav-grid + .ml-card { margin-top: 18px; }
@@ -2243,8 +2246,11 @@ function favSet(id, name, code, on) {
   const i = FAV.findIndex(f => f[0] === id); if (on === i >= 0) return;
   on ? FAV.push([id, name, code]) : FAV.splice(i, 1); try { localStorage.setItem("fav", JSON.stringify(FAV)); } catch (e) {}
   document.querySelectorAll(`[data-fav="${id}"]`).forEach(b => { b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); b.dataset.tip = on ? "Remove from favorites" : "Add to favorites"; });
-  if (!$("favorites").classList.contains("hidden")) renderFav();
+  const open = !$("favorites").classList.contains("hidden"); favDot(open); if (open) renderFav();
 }
+// a dot on the menu (the menu button on phones, More, Favorites in it) from the first star until the page is opened
+const favDot = seen => { try { if (seen && FAV.length) localStorage.setItem("favSeen", "1"); document.querySelector(".topbar").classList.toggle("fav-new", FAV.length > 0 && !localStorage.getItem("favSeen")); } catch (e) {} };
+favDot();
 // caught before the row under the star, which opens the profile
 document.addEventListener("click", e => { const b = e.target.closest?.("[data-fav]"); if (!b) return;
   e.preventDefault(); e.stopPropagation(); favSet(b.dataset.fav, b.dataset.name, b.dataset.code, !b.classList.contains("on")); }, true);
@@ -3217,7 +3223,7 @@ function showTab(tab) {
   if (tab === "speedruns") whenReady(renderSpeedruns);
   if (tab === "timeline") whenReady(renderTimeline);
   if (tab === "calculator") whenReady(() => whenFull(renderCalc));
-  if (tab === "favorites") whenReady(() => whenFull(renderFav));
+  if (tab === "favorites") { favDot(true); whenReady(() => whenFull(renderFav)); }
   if (tab === "compare") whenReady(renderCompare);
   if (tab === "status") renderStatus();
 }
