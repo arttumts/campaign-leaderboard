@@ -1137,7 +1137,10 @@
     background: radial-gradient(120% 350px at 0% 0%, rgba(var(--bc), var(--ga)), transparent 55%) padding-box, linear-gradient(var(--panel), var(--panel)) padding-box,
       linear-gradient(135deg, rgba(var(--bc), var(--ba)), rgba(var(--bc), .12) 480px, rgba(var(--ink), .04) 1070px) border-box; }
   .tb-card th { background: none; } .tb-card tbody tr:last-child td, .tb-card .mapt tbody tr:last-child { border-bottom: 0 !important; } .tb-card tbody tr.click:hover { background: rgba(var(--ink), .035); }
-  .tb-card :is(.morebtn, .morelink) { margin: 10px auto 8px; }
+  /* "Show 100 more" and the trackmania.io link sit on the card's bottom edge, half over it; no see-through colours, or the edge would show */
+  .lk-card.tb-card:has(> .morebtn, > .morelink) { padding-bottom: 0; margin-bottom: 19px; } .tb-card > :is(.morebtn, .morelink) { box-sizing: border-box; height: 38px; margin: 7px auto -19px; padding-block: 0; }
+  .tb-card > .morebtn:disabled { opacity: 1; color: var(--muted); }
+  .lk-card.tb-card > .morelink.mi-btn { background: linear-gradient(rgba(var(--bc), var(--mt, .12)) 0 0), var(--panel); } .tb-card > .morelink.mi-btn:is(:hover, :focus-visible) { --mt: .24; }
   @media (max-width: 760px) { .lk-card.tb-card { padding-inline: 9px; } .tb-card h3 { padding-left: 5px; } }
   /* Maps tab: Latest top 10s as one wide card, five rows in sight and the rest by scrolling */
   .ml-card { margin-top: 14px; } .hs-box.ml-box { --rh: 45px; height: calc(var(--rh) * min(5.6, var(--n))); margin-top: 0; } .ml-box .lk-row { box-sizing: border-box; height: var(--rh); } .ml-box .lk-row:first-child { border-top: 0; }
@@ -1627,12 +1630,11 @@
   .hs-scroll .hlist li { margin: 0; }
   .hlist li { display: flex; align-items: center; gap: 12px; padding: 9px 8px; margin: 0 -8px; border-radius: 8px; cursor: pointer; transition: background .15s; }
   .hstand li:hover { background: rgba(var(--ink), .04); }
-  /* a row lights up in its campaign's season colour, like the campaign cards */
   .hlist li { --sc: 143, 220, 198; box-shadow: inset 0 0 0 1px rgba(var(--sc), 0); transition: background .3s, box-shadow .3s; }
   .hlist li.season-fall { --sc: 232, 92, 23; } .hlist li.season-winter { --sc: 78, 128, 206; }
   .hlist li.season-spring { --sc: 196, 92, 116; } .hlist li.season-summer { --sc: 191, 208, 60; }
   .hlist li:hover { background: linear-gradient(90deg, rgba(var(--sc), .16), rgba(var(--sc), .04)); box-shadow: inset 0 0 0 1px rgba(var(--sc), .4); }
-  .hc-wr .hlist li { --sc: var(--bc) !important; }   /* the WR card's gold, not the season's colour */
+  :is(.hc-wr, .hc-t10) .hlist li { --sc: var(--bc) !important; }   /* the card's own gold or silver, not the season's colour */
   .hlist .mthumb { margin: 0; flex: none; }
   .hl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .hl-map { color: var(--strong); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
