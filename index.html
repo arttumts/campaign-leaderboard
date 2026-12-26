@@ -4934,8 +4934,8 @@ function renderSpeedruns() {
   const years = {}, part = (label, names) => { const h = names.map(card).join(""); return h && `<div class="year">${label}</div>${h}`; };
   Object.keys(srData).forEach(n => { const m = n.match(/^(\w+) (\d{4})$/); if (m) (years[m[2]] ??= []).push(n); });
   const late = n => ["Fall", "Summer", "Spring", "Winter"].indexOf(n.split(" ")[0]);
-  box.innerHTML = Object.keys(years).sort((a, b) => b - a).map(y => part(y, years[y].sort((a, b) => late(a) - late(b)))).join("")
-    + part("Other campaigns", ["Snow Discovery", "Rally Discovery", "Desert Discovery", "Training", "Learn"]);
+  box.innerHTML = Object.keys(years).sort((a, b) => b - a).map(y => part(y, [...years[y].sort((a, b) => late(a) - late(b)), ...(y === "2020" ? ["Training"] : [])])).join("")
+    + part("Other campaigns", ["Learn", "Snow Discovery", "Rally Discovery", "Desert Discovery"]);      // the cars as they came out
   box.querySelectorAll(".sr-card").forEach(el => { const go = () => window.open(el.dataset.u, "_blank", "noopener");
     el.onclick = e => { if (!e.target.closest("a")) go(); }; el.onkeydown = e => { if (e.key === "Enter" && e.target === el) go(); }; });
 }
