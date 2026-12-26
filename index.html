@@ -1222,6 +1222,9 @@
   .mi-medal .mi-cnt { font-size: 13.5px; line-height: 1; }
   .mi-cnt svg { width: 15px; height: 15px; display: block; transform: translateY(-1px); }
   .mi-medal.ch { padding-right: 18px; }
+  /* the top 1000's time: a press goes to rank 1,000 at the end of the list (the whole pill; the ? keeps its own tip) */
+  .mi-medal.k1 { position: relative; transition: border-color .15s, background .15s; } .mi-medal.k1:has(.mi-go:hover, .mi-go:focus-visible) { border-color: rgba(var(--ink), .32); background: var(--hover); } .k1 .mi-q { z-index: 1; position: relative; }
+  .mi-go { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-variant-numeric: inherit; cursor: pointer; outline: none; } .mi-go::after { content: ""; position: absolute; inset: -1px; border-radius: 999px; }
   .mi-div { width: 2px; border-radius: 1px; height: 18px; margin: 0 6px; background: rgba(255, 92, 138, .35); flex: none; }
   .mi-cnt svg { opacity: .85; }
   .mi-medal.ch { border-color: rgba(255, 92, 138, .35); background: rgba(255, 92, 138, .08); text-decoration: none; transition: border-color .15s, background .15s; }
@@ -4084,7 +4087,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
           return relBtn(up); })() : dash}</b></div>
         <div><small>Last update</small><b>${upd ? `<span data-tip="${esc(new Date(upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(upd)}</span>` : dash}</b></div>
       </div>
-      <div class="mi-medals">${m.ch ? `<a class="mi-medal ch" href="https://champion-medals.com/campaign/${encodeURIComponent(camp.toLowerCase().replace(/\s+/g, ""))}" target="_blank" rel="noopener"><img src="img/medals/champion.png" alt="Champion">${fmtTime(m.ch[0])}<i class="mi-div" aria-hidden="true"></i><span class="mi-cnt" aria-label="${fmt(m.ch[1])} players">${PERSON_ICON}${fmt(m.ch[1])}</span></a>` : ""}${m.cut ? `<span class="mi-medal">${TOP1000_MEDAL}${fmtTime(needTime(m))}<span class="mi-q" tabindex="0" data-tip="Time needed for the top ${fmt(M.depth)}" aria-label="Time needed for the top ${fmt(M.depth)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M6.1 6.3a1.95 1.95 0 1 1 2.7 1.8c-.5.22-.8.6-.8 1.1v.45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".95" fill="currentColor"/></svg></span></span>` : ""}${medal("AT", m.at, "author")}${med[0] ? `<span class="mi-medal mstack" tabindex="0" aria-label="Gold ${fmtTime(med[0])}, silver ${fmtTime(med[1])}, bronze ${fmtTime(med[2])}">${
+      <div class="mi-medals">${m.ch ? `<a class="mi-medal ch" href="https://champion-medals.com/campaign/${encodeURIComponent(camp.toLowerCase().replace(/\s+/g, ""))}" target="_blank" rel="noopener"><img src="img/medals/champion.png" alt="Champion">${fmtTime(m.ch[0])}<i class="mi-div" aria-hidden="true"></i><span class="mi-cnt" aria-label="${fmt(m.ch[1])} players">${PERSON_ICON}${fmt(m.ch[1])}</span></a>` : ""}${m.cut ? `<span class="mi-medal k1"><button type="button" class="mi-go" aria-label="Go to rank ${fmt(M.depth)}">${TOP1000_MEDAL}${fmtTime(needTime(m))}</button><span class="mi-q" tabindex="0" data-tip="Time needed for the top ${fmt(M.depth)}" aria-label="Time needed for the top ${fmt(M.depth)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M6.1 6.3a1.95 1.95 0 1 1 2.7 1.8c-.5.22-.8.6-.8 1.1v.45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".95" fill="currentColor"/></svg></span></span>` : ""}${medal("AT", m.at, "author")}${med[0] ? `<span class="mi-medal mstack" tabindex="0" aria-label="Gold ${fmtTime(med[0])}, silver ${fmtTime(med[1])}, bronze ${fmtTime(med[2])}">${
           [["gold", med[0]], ["silver", med[1]], ["bronze", med[2]]].filter(x => x[1]).map(([k, t]) => `<span class="ms-i"><img src="img/medals/${k}.png" alt=""><span class="ms-t">${fmtTime(t)}</span></span>`).join("")}</span>` : ""}</div>
       <div class="mi-links">
         ${vid ? `<a class="mi-btn brand ytlink" href="https://www.youtube.com/watch?v=${encodeURIComponent(vid)}" target="_blank" rel="noopener">${PLAY_ICON}${m.yt ? "WR video" : `Older WR video (${fmtTime(m.ytOld[1])})`} ${ARROW_OUT}</a>` : ""}
@@ -4988,16 +4991,17 @@ const headCount = tb => { const h = tb.closest(".tb-card").querySelector("h3 spa
 function wireMore(B, ci, P) {
   const btn = B.querySelector(".morebtn"); if (!btn) return;
   const h = moreHook, tb = btn.previousElementSibling.querySelector("tbody");
-  btn.onclick = async () => {
+  h.show = async n => {      // the list to n rows
     btn.disabled = true; btn.textContent = "Loading …";
     if (h.need) { const [d] = await Promise.all([loadMore(ci), h.dates && loadFarDates(ci)]); Object.assign(P, d.players); }
-    shownN[h.key] += MORE_STEP;
+    shownN[h.key] = n;
     tb.innerHTML = h.rows();
     headCount(tb);
     tb.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
       const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr); if (row) openPlayer(row); });
     if (h.has()) { btn.disabled = false; btn.textContent = `Show ${MORE_STEP} more`; } else h.end ? btn.outerHTML = h.end : btn.remove();
   };
+  btn.onclick = () => h.show(shownN[h.key] + MORE_STEP);
 }
 // previous and next campaign (by release) beside the campaign page's title, each in its season's colour
 function campNav(ci, fromUpcoming = false) {
@@ -5154,6 +5158,9 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   B.querySelectorAll(".camp-nav [data-ci]").forEach(b => b.onclick = () => { const t = +b.dataset.ci;
     openCampaign(t, k >= 0 && k < M.maps.filter(m => m.c === t).length ? k : -1); });
   wireMore(B, ci, P);
+  { const go = B.querySelector(".mi-go"), h = moreHook; if (go) go.onclick = async () => {
+      if (h.has() && h.show) { go.disabled = true; await h.show(M.depth); go.disabled = false; }
+      if (go.isConnected) B.querySelector(".tb-card tbody tr:last-child").scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }; }
   fadeLists(B);
   B.querySelectorAll(".mh-tabs button").forEach(b => b.onclick = () => { mhTab = b.dataset.mh; const g = b.closest(".mh-grid"); g.dataset.tab = mhTab; g.querySelector(`.mh-${mhTab} .mh-tabs .on`).focus({preventScroll: true}); });
   B.querySelectorAll(".lk-row.click").forEach(tr => tr.onclick = e => { if (!e.target.closest("a")) openCampaign(ci, +tr.dataset.k); });
