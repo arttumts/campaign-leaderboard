@@ -4987,7 +4987,9 @@ const WR_SINCE = Date.UTC(2026, 11, 1) / 1000;      // every WR since then is in
 let mhTab = null;      // map page on phones: the list picked with the tabs (WR history / Latest top 10s), kept from map to map
 const moreBtn = () => moreHook?.has() ? `<button type="button" class="morebtn">Show ${MORE_STEP} more</button>` : moreHook?.end || "";
 // "Show more": load ranks 101-1000 once, then add 100 rows at a time (to the top 1,000); after the last ones a map's list goes on on trackmania.io (end)
-const headCount = tb => { const h = tb.closest(".tb-card").querySelector("h3 span"); h.innerHTML = h.innerHTML.replace(/top [\d,]+/i, x => `${x.slice(0, 4)}${fmt(tb.querySelectorAll("tr:not(.medrow)").length)}`); };
+// the card's title tells how far the list goes; at its end that's the last row's rank (between two fetches a map's list can be a rank or two short)
+const headCount = (tb, h = moreHook) => { const t = tb.closest(".tb-card").querySelector("h3 span"), n = h.has() ? shownN[h.key] : +tb.lastElementChild.cells[0].textContent.replace(/\D/g, "");
+  t.innerHTML = t.innerHTML.replace(/top [\d,]+/i, x => `${x.slice(0, 4)}${fmt(n)}`); };
 function wireMore(B, ci, P) {
   const btn = B.querySelector(".morebtn"); if (!btn) return;
   const h = moreHook, tb = btn.previousElementSibling.querySelector("tbody");
@@ -4996,7 +4998,7 @@ function wireMore(B, ci, P) {
     if (h.need) { const [d] = await Promise.all([loadMore(ci), h.dates && loadFarDates(ci)]); Object.assign(P, d.players); }
     shownN[h.key] = n;
     tb.innerHTML = h.rows();
-    headCount(tb);
+    headCount(tb, h);
     tb.querySelectorAll(".plink").forEach(a => a.onclick = e => { e.preventDefault();
       const wr = +a.dataset.wr, row = TOP.find(r => r[R.rank] === wr && (!P[wr] || r[R.name] === P[wr][0])) || rows.find(r => r[R.rank] === wr); if (row) openPlayer(row); });
     if (h.has()) { btn.disabled = false; btn.textContent = `Show ${MORE_STEP} more`; } else h.end ? btn.outerHTML = h.end : btn.remove();
