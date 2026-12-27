@@ -602,6 +602,11 @@
   /* text centred in the box: the letter spacing's trailing gap is taken off the right padding */
   .newtag { display: inline-flex; align-items: center; height: 16px; margin-left: 7px; padding: 0 calc(6px - .06em) 0 6px; border-radius: 6px; font-style: normal; font-size: 9.5px; font-weight: 700;
     letter-spacing: .06em; text-transform: uppercase; line-height: 1; color: var(--accent); background: rgba(143, 220, 198, .12); border: 1px solid rgba(143, 220, 198, .35); vertical-align: 1px; }
+  /* a map with a shortcut */
+  .cuttag { color: #f2a65e; background: rgba(242, 166, 94, .12); border-color: rgba(242, 166, 94, .38); }
+  .mi-name .cuttag { height: 21px; margin-left: 11px; padding: 0 calc(8px - .06em) 0 8px; font-size: 12px; vertical-align: 4px; }
+  @media (min-width: 761px) and (max-width: 1319px) { #mapTable td:first-child { position: relative; } #mapTable .cuttag { position: absolute; left: 3px; top: 7px; margin: 0; background: #33261a; border-color: #7d5a38; } }   /* no room beside the name: on the picture's corner */
+  @media (max-width: 640px) { :is(.cmp-map, .cptable) .cuttag { display: none; } }   /* no room and no picture there */
   /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled green NEW */
   /* ...and a white highlight that sweeps through the word now and then */
   #tabs .settab.navnew { --lc: var(--muted); background: linear-gradient(100deg, var(--lc) 38%, #fff 50%, var(--lc) 62%) 100% 0 / 260% 100% no-repeat;
@@ -4342,7 +4347,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
     <div class="mi-img">${m.mid ? `<img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onerror="thumbFail(this)">` : ""}</div>
     <div class="mi-body">
       <div class="mi-kicker d-${dc}" style="--dc:${dcRgb(m, dc)}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
-      <h3 class="mi-name">${esc(m.name)}</h3>
+      <h3 class="mi-name">${esc(m.name)}${cutTag(m)}</h3>
       <div class="mi-stats">
         <div><small>WR holder</small><b>${holder}</b></div>
         <div><small>World record</small><b class="r1">${wr ? fmtTime(wr[1]) : m.wrTime ? fmtTime(m.wrTime) : dash}</b></div>
@@ -4421,7 +4426,8 @@ const mapThumb = m => m.mid && !PREVIEW ? `<img class="mthumb" loading="lazy" de
   data-alt="${esc(wsrvUrl(m))} ${thumbUrl(m)}" src="data/th/${m.mid}.jpg" onerror="thumbFail(this)">` : "";
 // class for a rank: gold / silver / bronze for 1-3, a faint glow for 4-5
 const rkc = n => !n ? "" : n <= 3 ? "r" + n : n <= 5 ? "r45" : "";
-const mapLink = m => mapThumb(m) + esc(m.name);
+const cutTag = m => m.hasCut ? `<i class="newtag cuttag">Cut</i>` : "";      // the map has a shortcut (map-tags.json, by hand)
+const mapLink = m => mapThumb(m) + esc(m.name) + cutTag(m);
 // hovering a thumbnail shows it bigger next to the pointer
 const thumbPop = document.createElement("img");
 thumbPop.className = "thumbpop"; thumbPop.alt = ""; thumbPop.hidden = true; document.body.append(thumbPop);

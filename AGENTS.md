@@ -59,6 +59,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `campaign-videos.json`: WR comparison video per campaign. The running campaign's video is added by hand after the season.
   - `videos-manual.json`: WR videos by map uid, used while that time is still the WR.
   - `champion-manual.json`: champion-medal times typed in by the owner.
+  - `map-tags.json`: the maps with a cut, by map uid, with the owner's own mark (`kind`: cut, trick, reactor…), which isn't shown yet.
   - `countries.json`, `flags/`, `img/` (season art, Training art).
 
 ## Key places in index.html
@@ -108,6 +109,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Speedruns** (`#speedruns`, `renderSpeedruns`, in the Leaderboards menu; the owner's wish, 26.12.2026): speedrun.com's leaderboards of whole campaigns as cards like the Campaigns tab's, the five best runs of
   each (`data/speedruns.json`). Training is among 2020's; the last row is Learn, then the Discovery cars as they came out (the owner's order). Free places up to the fifth are numbered lines fading out (not on phones), and every card ends with "All WRs combined" (the owner's choice; not how far behind it the run is). `speedrun_records` in fetch.py asks speedrun.com's API every two weeks (`SPEEDRUN_DAYS`, the owner's choice: new runs are rare), about 35 requests; `speedrun_target` tells which campaign a leaderboard is of
   (seasonal, Discovery's cars, Training, Learn). A runner's flag is this site's player of the same name first (BrenTM: Australia; `SR_SAME` = runners with another name here, from the owner), then speedrun.com's country. The WR is also on each campaign's card (`srTile`), and on Discovery's for every car that's on.
+- **CUT tag** (`cutTag`, `.cuttag`; `meta.maps[].hasCut` from `map-tags.json`; the owner's wish, 28.12.2026): an orange label beside the map's name on its card and in every table that uses `mapLink`
+  (Maps, a player's lists, Compare). Between 761 and 1319 px it sits on the picture's corner in the Maps table, and on phones Compare and the completion list leave it out: no room there. (`m.cut` is another thing: the #1000 time.)
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
 - **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card (a press opens the list to rank 1,000 and goes there: `.mi-go`; the owner's wish) and in the completion page's Missing list. Of equal times the
@@ -271,13 +274,12 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   to turn a time into a rough rank, plus the top 10,000 players' missing times (~43,000 requests). Ranks come out too good, since
   players without any top 10,000 rank are unknown; mark such points as estimates.
 - **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
-- **Planned feature (22.12.2026, no work yet):** hand-kept map tags: "cut" for maps with a shortcut, maybe a separate "trick" for maps
-  with a harder trick that may not count as a cut, and maybe a tag for maps where a top 1000 time is no longer
-  possible after physics updates (confirmed by the owner). Do together with the "current physics WR" idea below.
-  With the cut tag, a card on the Stats page about it too (the owner's wish, 27.12.2026; its contents are open).
-  No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source). The owner's sheet of 100 candidates, where the owner marks
-  Cut / Trick / No: https://claude.ai/artifact/2xi29yfdn7Z9bA2EoLoQEn (in English). They have a clear gap in the times at the top (the owner's idea): big for the map's length and against
-  the times behind it (Claude workspace: `/home/claude/physics/cuts-src`, `cuts.py`). The four maps known to have a cut (Summer 2020 - 15, 17, 18, 25) are among its first 61.
+- **Map tags, the rest** (22.12.2026): the CUT tag is on the site (28.12.2026, 64 maps). Left: telling the kinds apart (the owner: not for now), and maybe a tag for maps where a top 1000 time is no
+  longer possible after physics updates (confirmed by the owner). Do the latter together with the "current physics WR" idea below.
+  - The owner's sheet: https://claude.ai/artifact/2xi29yfdn7Z9bA2EoLoQEn (in English): 100 candidates with a clear gap in the times at the top (the owner's idea; Claude workspace: `/home/claude/physics/cuts-src`,
+    `cuts.py`) and the maps the owner added. Result "No" = no cut, everything else = the tag. A new one goes both there and into `map-tags.json`.
+  - No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source).
+- **A card on the Stats page about the cut maps** (the owner's wish, 27.12.2026; its contents are open, the tags are in now).
 - **Later, once the site is more or less finished (owner, 24.12.2026; no work yet):** a refresh button beside "Last update" on the map pages: any visitor
   fetches that map's top 100 right away. Needs a small server (e.g. Cloudflare Workers, on the owner's account; the owner enters the server account's
   credentials there), since the page can't hold them: 1–3 requests a press, a cooldown per map (~10 min) and a daily cap. The map page shows the new times
