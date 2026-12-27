@@ -285,7 +285,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
 - **Physics check (24.12.2026, finished 27.12.2026):** on which older maps (Summer 2020 – Summer 2022) a top 1000 time is still possible, from the dates of their top 1000 times (all in now). The owner's
   sheet: https://claude.ai/artifact/2UY48XBuW3z4ZE1ZjSC66s (in English, keep it so; Claude workspace: `/home/claude/physics`, `make3.py` writes the whole sheet). Every map has a result now. Input for the map tags.
-  - **No** top 1000 time since 1.10.2022 (8): Summer 2020 - 03, 10; Winter 2021 - 03, 10; Fall 2021 - 01; Winter 2022 - 07; Summer 2022 - 01, 14. **Close** (4): Fall 2020 - 03; Winter 2022 - 08, 12; Summer 2022 - 24.
+  - **No** top 1000 time since 1.10.2022 (8): Summer 2020 - 03, 10; Winter 2021 - 03, 10; Fall 2021 - 01; Winter 2022 - 07; Summer 2022 - 01, 14. **Close** (3): Fall 2020 - 03; Winter 2022 - 12; Summer 2022 - 24.
+    Winter 2022 - 08 turned out to be possible: the owner drove its first one on 27.12.2026 (27.153, #948). So "close" doesn't mean impossible.
   - By update: 18.6.2021 (frozen tyres, bounces) probably broke Summer 2020 - 10 and Winter 2021 - 10, and nearly Spring 2021 - 24 (two top 1000 times since; new times stopped that day) and 15; the rest are from 1.10.2022
     15:00 UTC (ice, bobsleigh, water). 1.7.2021, 1.10.2021 and 9.1.2024 (wood) broke none. None of the 167 older maps without Ice/Water/Bobsleigh/Wood tags is impossible (1–157 new times each, median 17).
   - The WR of five maps is from the day of the changed dirt physics (8.–9.9.2022): Spring 2022 - 02, 06; Summer 2022 - 03, 06, 10.
