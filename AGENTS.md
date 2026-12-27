@@ -145,7 +145,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   The first star puts a gold dot on More (on phones the menu button) and on Favorites in it until the page is opened (`favDot`, `localStorage` "favSeen"; the owner's wish).
   On the profile the star's button is gold and Compare's is Compare's violet, in the style of the trackmania.io button beside them (the owner's wish).
 - **Rows by keyboard** (`ROWS`, `rowStops`): every row that opens something gets a Tab stop as it appears, and Enter does what a click does. Add new kinds of rows to `ROWS`.
-- **Top bar menus:** Leaderboards (`#lbMenu`; Ranking there leads to the front page's ranking, which has no page of its own) and More (`#moreMenu`: Favorites, Compare, Calculator, Timeline); both `.tabmenu`, one script for all.
+- **Top bar menus:** Leaderboards (`#lbMenu`; Ranking there leads to the front page's ranking, which has no page of its own) and More (`#moreMenu`: Timeline first (the owner's wish), Favorites, Compare, Calculator); both `.tabmenu`, one script for all.
 - **Calculator** (`#calculator`, `renderCalc`, `calcSum`): without a player, 25 generic maps (01–25, a column per difficulty): a rank gives
   its points (`mapPts`, any rank), the total and, once a campaign is chosen (none at first; the field lights up when all 25 are filled), the rank it would give there (`calcCamp`, `calcPlace`); under the maps
   (number, rank field, points at the right edge; no map pictures: the owner found them unclear) `calcBoard` shows that place on the campaign's leaderboard and the points its top places take. With a player chosen (`calcPl`) it starts from their ranks (`playerRanks`: `top-pos.json` + `pd/`, `rk/` below the world list, `dp/`)
