@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 # the site's address, from the repo's Pages settings
 URL = re.sub(r"^http:", "https:", os.environ.get("SITE_URL") or "https://arttumts.github.io/campaign-leaderboard").rstrip("/") + "/"
-NAME = "NADEO CAMPAIGN POINTS"
+NAME = "TMPOINTS"
 CARDS = 1000                     # players with a picture of their own (some 35 kB each)
 W, H = 1200, 630
 MINT, GROUND = (143, 220, 198), (18, 18, 20)
@@ -132,9 +132,14 @@ def ramp(w, h, stops, down=False):
     return m.resize((w, h))
 
 
-def sign(d):
-    write(d, (56, 602), "NADEO ", 19, 700, (255, 255, 255))
-    write(d, (56 + width("NADEO ", 19, 700), 602), "CAMPAIGN POINTS", 19, 700, MINT)
+@lru_cache(None)
+def logo(h):
+    im = Image.open(ROOT / "tools/logo.png")        # the top bar's logo (h1 in index.html), 136 px high
+    return im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+
+
+def sign(im):
+    im.paste(logo(34), (56, 579), logo(34))
 
 
 def art_card(out, art, name, color, sub=""):
@@ -153,7 +158,7 @@ def art_card(out, art, name, color, sub=""):
     write(d, (56, 540 if not sub else 500), name, px, 750, (255, 255, 255))
     if sub:
         write(d, (58, 548), sub, 30, 500, (205, 205, 210))
-    sign(d)
+    sign(im)
     out.parent.mkdir(parents=True, exist_ok=True)
     im.save(out, quality=84, optimize=True)
 
@@ -230,7 +235,7 @@ def player_card(job):
         im.paste(RGB.get(season(name), MINT), (a, base - h), ImageChops.multiply(m, ramp(b - a, h, ((0, 242), (1, 77)), True)))
         if c <= 99:
             write(d, ((a + b) / 2, base - h + 17 if h > 24 else base - h - 6), f"#{c}", 12, 700, (0, 0, 0, 184) if h > 24 else (191, 191, 192), middle=True)
-    sign(d)
+    sign(im)
     im.resize((960, 504), Image.LANCZOS).save(out, quality=78, optimize=True)
     return True
 

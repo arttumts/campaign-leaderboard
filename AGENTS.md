@@ -1,4 +1,4 @@
-# AGENTS.md: NADEO CAMPAIGN POINTS
+# AGENTS.md: TMPOINTS
 
 Instructions for any coding agent (Codex, Claude, Gemini…) working on this repo. Claude-only notes are in CLAUDE.md.
 
@@ -82,7 +82,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `html[data-theme="light"]` overrides the CSS variables.
   - `--ink` is "255, 255, 255" in dark and "24, 24, 27" in light, so white tints are written `rgba(var(--ink), x)`.
   - The toggle (footer) and the early head script that applied the saved theme were removed; see the commit "Dark theme only".
-- **Page titles** (`setTitle`; 25.12.2026): every page has its own name in the browser's tab and history ("Maps · NADEO CAMPAIGN POINTS"). A new page calls it after
+- **Page titles** (`setTitle`; 25.12.2026): every page has its own name in the browser's tab and history ("Maps · TMPOINTS"). A new page calls it after
   its `pushState`. The icon: `img/icon.svg` (the owner's pick), with `icon-48.png` and `icon-180.png` (phones) for the browsers that need a picture.
 - **A player's campaign view** (`playerCampaign`, `.pcampinfo`; the owner's wish, 26.12.2026): the player's name is the card's title with Full profile beside it, the campaign's name is on the picture (`.pc-camp`).
   No world and country rank there: they're on the full profile.
@@ -125,8 +125,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   1920×1080 original). `--fx` / `--fy` = the spot in the picture (between the two nearest cars) that stays under the button at `--py`; set them again for a new picture. The sides fade out too (`--side`, wider than 760 px): the owner didn't want it edge to edge, nor an edge to show. Not on other tabs or sets.
 - **Snow** (`#snow`, `#snowBtn`; the owner's wish, 26.12.2026): light snow behind the elements of every page (not over cards or tables: the owner's wish; `COVER` = the see-through ones it
   is left out from) from December to February, and a snowflake button in the bottom left corner that turns it off with one press (and back on; `localStorage` "snow"). Off at first for those who have asked for less motion. The rest of the year neither is there.
-- **Logo in the top bar** (27.12.2026; the owner's picture): "TMPOINTS" with the site's icon, inline SVG in `h1` (redrawn from his PNG), BETA beside it. The name everywhere else (browser tabs, footer, link previews, the Share picture) is still
-  NADEO CAMPAIGN POINTS.
+- **Name and logo** (27.12.2026; the owner's): the site is **TMPOINTS** everywhere (NADEO CAMPAIGN POINTS before that). The logo is an inline SVG in the top bar's `h1` (redrawn from his PNG), BETA beside it;
+  the footer and the Share picture take it from there (`LOGO`), and the link previews' pictures have it from `tools/logo.png` (the same SVG, 136 px high: make it again if the logo changes).
 - **Newest release in the top bar** (`navNew`, `#navCamp`, `.navnew`; the owner's wish, 25.12.2026): Learn with its NEW tag has the first place until the next seasonal
   campaign is in the data (Winter 2027, 1.1.2027), then always the newest campaign ("Winter 2027 NEW", `#campaign=new`), and Learn moves into the Leaderboards menu. By the data,
   not the calendar: releases can be weeks late. `.github/build-site.sh` writes the name into `data-new` of `#tabs`, so it's there before any data has loaded, in the other sets too.
