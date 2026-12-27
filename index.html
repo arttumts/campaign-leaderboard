@@ -1647,12 +1647,12 @@
   .sk-chart { display: flex; align-items: flex-end; gap: 1.2%; box-sizing: border-box; height: 250px; padding: 38px 26px 34px 64px; } .sk-chart i { flex: 1; border-radius: 4px 4px 0 0; }
   .sk-tl { position: relative; height: 372px; } .sk-tl > i { position: absolute; left: 0; right: 0; top: 184px; height: 4px; } .sk-tl > b { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; }
   /* the filters, search fields and buttons in a page's top row, until init has made them (body.loading) */
-  body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, .tools > select:not(.native-hidden) { width: 200px; height: 40px; border: 0; border-radius: var(--br); appearance: none; }
-  body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, #calcPl:empty, #favAdd:empty, .tools > select:not(.native-hidden), body.loading .tools input, body.loading :is(#cmpRnd, .tl-zoom button), #calculator:has(#calcGrid > [data-sk]) #calcQm {
+  body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapCampMS, #mapStyleMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, .tools > select:not(.native-hidden) { width: 200px; height: 40px; border: 0; border-radius: var(--br); appearance: none; }
+  body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapCampMS, #mapStyleMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, #calcPl:empty, #favAdd:empty, .tools > select:not(.native-hidden), body.loading .tools input, body.loading :is(#cmpRnd, .tl-zoom button), #calculator:has(#calcGrid > [data-sk]) #calcQm {
     background: var(--skb) !important; animation: skpulse .9s ease-in-out infinite alternate; color: transparent; border-color: transparent; pointer-events: none; }
   body.loading .tools input::placeholder { color: transparent; } body.loading .qph { visibility: hidden; } :is(#calcPl, #favAdd):empty { height: 40px; border-radius: var(--br); }
   @media (min-width: 701px) { body.loading #ctryTop { display: none; } } #cmpTop:not(.native-hidden) { width: 140px; } body.loading #more { display: none; } body.loading:not(.sk-on) #siteFoot { visibility: hidden; }      /* the footer waits for the skeleton above it */
-  @media (max-width: 760px) { body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, .tools > select:not(.native-hidden) { width: 100%; } }
+  @media (max-width: 760px) { body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapCampMS, #mapStyleMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, .tools > select:not(.native-hidden) { width: 100%; } }
   body.loading main > section { scroll-margin-top: 100vh; }      /* #maps names the section too: no scrolling to it */
   .home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .hcard h3 .muted { font-weight: 400; font-size: 12.5px; }
@@ -1881,7 +1881,7 @@ const METAL = (() => {
 
   <section id="maps" class="hidden">
     <div id="mapBanner"></div>
-    <div class="tools"><select id="mapCamp"><option value="all">All campaigns</option></select><select id="mapStyle"><option value="">All styles</option></select><div id="mapTrackMS"></div><input type="search" id="mapQ" placeholder="Search map or WR holder" aria-label="Search maps by name or world record holder"><span class="push-right"></span><div id="mapCountrySlot"></div></div>
+    <div class="tools"><div id="mapCampMS"></div><div id="mapStyleMS"></div><div id="mapTrackMS"></div><input type="search" id="mapQ" placeholder="Search map or WR holder" aria-label="Search maps by name or world record holder"><span class="push-right"></span><div id="mapCountrySlot"></div></div>
     <div id="mapLatest"></div>
     <div class="wrap"><table id="mapTable"></table></div>
   </section>
@@ -2486,12 +2486,6 @@ function init() {
 
   if (SHOW_BANNER) { $("banner").hidden = false; startBanner(); }
 
-  const campOpts = M.campaigns.map((c, i) => `<option value="${i}">${esc(c.name)}</option>`).reverse().join("");
-  $("mapCamp").innerHTML += campOpts;
-  $("mapCamp").value = "all";                 // Maps tab opens on every campaign and every style
-  const styleOpts = M.styles.map((st, i) => `<option value="${i}">${esc(st.name)}</option>`).join("");
-  $("mapStyle").innerHTML += styleOpts;
-  const styleDeco = v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles[v])}"></span>`;
   // a campaign filter and a style filter work together (points from the maps matching both, added up from positions)
   const rankPick = () => { shown = 100; renderRanking(); };
   MS.camp = campPick($("campMS"), rankPick);
@@ -2514,10 +2508,10 @@ function init() {
   }
   MS.style = stylePick($("styleMS"), rankPick, () => MS.camp.state);
   if (!SET) MS.track = trackPick($("trackMS"), rankPick); else $("trackMS").style.display = "none";
-  MS.mtrack = trackPick($("mapTrackMS"), () => renderMaps());
+  // the Maps page's: the same three
+  if (M.campaigns.length === 1) $("mapCampMS").style.display = "none";
+  MS.mcamp = campPick($("mapCampMS"), () => renderMaps()); MS.mstyle = stylePick($("mapStyleMS"), () => renderMaps(), () => MS.mcamp.state); MS.mtrack = trackPick($("mapTrackMS"), () => renderMaps());
   MS.country = countryPick($("countryMS"), M.countries, () => loadCountry());
-  fancySelect($("mapCamp"));
-  fancySelect($("mapStyle"), {deco: styleDeco, count: v => v === "" ? null : M.styles[v].maps});
   fancySelect($("ctryRegion"));
   // the same campaign / style pickers as Ranking (include or exclude); one clears the other there too
   MS.ccamp = multiSelect($("ctryCampMS"), {allLabel: "All campaigns", noun: "campaigns",
@@ -2550,9 +2544,7 @@ function init() {
       if (SOLO && !hashTab()) { showTab("ranking"); returning = true; openCampaign(0, -1, null, false); } else showTab(hashTab() || "home"); }
     finally { returning = popping = false; } });
   $("q").oninput = () => { shown = 100; renderRanking(); };
-  $("mapStyle").oninput = renderMaps;
   $("more").onclick = () => { shown += 200; renderRanking(); };
-  $("mapCamp").oninput = renderMaps;
   $("mapQ").oninput = renderMaps;
 
   // a Reset button next to the filters, shown while any of them is set: back to everything in one click
@@ -2561,8 +2553,8 @@ function init() {
     () => { MS.camp.clear(); MS.style.clear(); MS.track?.clear(); $("q").value = ""; const c = MS.country.state.set.size; MS.country.clear(); shown = 100; c ? loadCountry() : renderRanking(); });
   addReset($("ctryStyleMS"), () => MS.ccamp.state.set.size || MS.cstyle.state.set.size || $("ctryRegion").value || +$("ctryTop").value,
     () => { MS.ccamp.clear(); MS.cstyle.clear(); setSel("ctryRegion", ""); ctryRegion = ""; setSel("ctryTop", "0"); ctryTop = 0; renderCountries(); });
-  addReset($("mapTrackMS"), () => $("mapCamp").value !== "all" || $("mapStyle").value || MS.mtrack.state.set.size || $("mapQ").value,
-    () => { setSel("mapCamp", "all"); setSel("mapStyle", ""); MS.mtrack.clear(); $("mapQ").value = ""; renderMaps(); });
+  addReset($("mapTrackMS"), () => MS.mcamp.state.set.size || MS.mstyle.state.set.size || MS.mtrack.state.set.size || $("mapQ").value,
+    () => { MS.mcamp.clear(); MS.mstyle.clear(); MS.mtrack.clear(); $("mapQ").value = ""; renderMaps(); });
   syncResets();
 
   const params = new URLSearchParams(location.hash.slice(1)), firstTab = SET ? null : hashTab();
@@ -3480,7 +3472,7 @@ function fancySelect(sel, {search = false, deco = () => "", count = () => null} 
   };
   const close = () => { pop.hidden = true; wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
   const open = () => { document.querySelectorAll(".dd.open").forEach(d => d._close()); pop.hidden = false; wrap.classList.add("open");
-    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; render(); (input || list).focus(); };
+    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; render(); popSide(wrap, pop); (input || list).focus(); };
   const pick = o => { if (!o) return; close(); btn.focus(); if (o.value !== sel.value) { sel.value = o.value; label(); sel.dispatchEvent(new Event("input")); } };
   wrap._close = close; sel._label = label;
   btn.onclick = e => { if (e.target.closest(".dd-x")) { pick(sel.options[0]); return; } pop.hidden ? open() : close(); };
@@ -3498,6 +3490,8 @@ function fancySelect(sel, {search = false, deco = () => "", count = () => null} 
   sel._sync = label; label();
 }
 
+// a filter's list opens to the left of its button where it would go over the screen's right edge (phones)
+const popSide = (wrap, pop, right = false) => pop.classList.toggle("right", right || wrap.getBoundingClientRect().left + pop.offsetWidth > document.documentElement.clientWidth - 8);
 // include = check mark, exclude = "no entry" sign
 const ICON_INCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ICON_EXCLUDE = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.2 11.8 11.8 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
@@ -3567,7 +3561,7 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
     if (e.target.closest(".dd-x")) { state.set.clear(); close(); changed(); return; }
     if (!pop.hidden) return close();
     document.querySelectorAll(".dd.open").forEach(d => d._close()); pop.hidden = false; wrap.classList.add("open");
-    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; active = -1; reorder(); render(); (input || list).focus(); };
+    btn.setAttribute("aria-expanded", "true"); if (input) input.value = ""; active = -1; reorder(); render(); popSide(wrap, pop, right); (input || list).focus(); };
   wrap.querySelectorAll(".ms-mode button[data-mode]").forEach(b => b.onclick = () => { if (state.mode !== b.dataset.mode) { state.mode = b.dataset.mode; changed(); } });
   // a preset (e.g. all white tracks) adds its items; when they're all picked already, it takes them away
   wrap.querySelectorAll(".ms-presets button").forEach(b => b.onclick = () => { const v = presets[+b.dataset.p].values;
@@ -3631,11 +3625,11 @@ const styleLiveCount = camp => (v, st) => {
   const cs = campOn && camp(), want = all ? [...st.set, v] : [v];
   return M.maps.filter(m => (!campOn || cs.set.has(m.c) === (cs.mode === "include")) && want.every(t => (m.tags || []).includes(t))).length; };
 // maps the style picks cover, in the picked campaigns: any / all of the styles, or (exclude) everything but those
-const styleTotalCount = camp => (st, match) => {
-  const cs = camp && camp().set.size ? camp() : null, want = [...st.set];
-  return M.maps.filter(m => { if (cs && cs.set.has(m.c) !== (cs.mode === "include")) return false;
-    const t = m.tags || [], hit = match === "all" ? want.every(x => t.includes(x)) : want.some(x => t.includes(x));
-    return st.mode === "include" ? hit : !hit; }).length; };
+const styleTotalCount = camp => (st, match) => M.maps.filter(m => (!camp || pickHas(camp(), m.c)) && styleHas(st, m, match)).length;
+// does a filter's state let a value (a campaign, a track number) or a map's styles through? With nothing picked, everything
+const pickHas = (st, v) => !st.set.size || st.set.has(v) === (st.mode === "include");
+const styleHas = (st, m, match = st.match) => { if (!st.set.size) return true; const t = m.tags || [], want = [...st.set];
+  return (match === "all" ? want.every(x => t.includes(x)) : want.some(x => t.includes(x))) === (st.mode === "include"); };
 const groupSel = st => {        // which tag groups count under the style filter
   if (!st.set.size) return null;
   // "any": a map with at least one of the picked styles; "all": only maps that have every picked style (Ice + Plastic)
@@ -5523,7 +5517,7 @@ function mapBanner(maps, ci) {
   const leadRow = lead && TOP.find(r => r[R.name] === lead.m.wrName && (r[R.code] || "") === (lead.m.wrCode || "") && Array.isArray(r[R.top]));
   // hover: the map's name, then the record's time, player and date on their own lines
   const rec = m => `<div class="tt-h">${esc(m.name)}</div><div class="tt-g"><span>Time</span><b>${fmtTime(m.wrTime)}</b><span>Player</span><b>${flag(m.wrCode)}${esc(m.wrName)}</b>${m.wrDate ? `<span>Driven</span><b>${timeAgo(m.wrDate[0])}</b>` : ""}</div>`;
-  const keys = ci != null ? [seasonOf(ci)] : SET ? [...new Set(M.campaigns.map((_, i) => seasonOf(i)))] : ["winter", "spring", "summer", "fall"];
+  const on = new Set(M.campaigns.map((_, i) => i).filter(i => pickHas(MS.mcamp.state, i)).map(seasonOf)), keys = SET ? [...on] : ["winter", "spring", "summer", "fall"].filter(k => on.has(k));
   const rgb = ci == null ? null : SEASON_RGB[seasonOf(ci)];
   $("mapBanner").innerHTML = `<div class="mapbanner"${rgb ? ` style="--bc: ${rgb}"` : ""}>
     <div class="mb-art" aria-hidden="true">${keys.map(k => `<i><span style="background-image:url(${(SEASON_ART[k] ?? SEASON_ART.fall).src})${SET ? ";background-position:center" : ""}"></span></i>`).join("")}</div>
@@ -5536,9 +5530,7 @@ function mapBanner(maps, ci) {
   // WR holders: the leaderboard sorted by WRs, with this page's campaign, style and track filters
   const hb = $("mapBanner").querySelector("[data-holders]");
   if (hb) hb.onclick = () => {
-    const sv = $("mapStyle").value, tr = MS.mtrack.state;
-    MS.camp.set(ci == null ? [] : [ci]); MS.style.set(sv === "" ? [] : [M.styles[sv].id]);
-    MS.track?.set([...tr.set], tr.mode);
+    [["mcamp", "camp"], ["mstyle", "style"], ["mtrack", "track"]].forEach(([a, b]) => { const st = MS[a].state; MS[b]?.set([...st.set], st.mode, st.match); });
     $("q").value = ""; sortKey = "wr"; shown = 100; rankJump = true; document.querySelector('[data-tab="ranking"]').click(); renderRanking(); };
   // the player with the most WRs: all their world records, with a button back to this page
   const lb = $("mapBanner").querySelector("[data-lead]");
@@ -5565,15 +5557,13 @@ function stylesCell(tags) {
 }
 function renderMaps() {
   syncResets();
-  const cv = $("mapCamp").value, sv = $("mapStyle").value;
-  const sid = sv === "" ? null : M.styles[sv].id;
+  const cs = MS.mcamp.state, one = cs.set.size === 1 && cs.mode === "include" ? [...cs.set][0] : null;      // one campaign picked: its colours, and its name isn't repeated
   // the search box matches the map name or the world record holder ("spring 2024 5" finds Spring 2024 - 05)
   const q = ($("mapQ").value || "").trim().toLowerCase(), qn = q.replace(/\b0+(\d)/g, "$1").replace(/\s*-\s*/g, " ");
   const hit = m => !q || [m.name, m.wrName || ""].some(s => { const l = s.toLowerCase(); return l.includes(q) || l.replace(/\b0+(\d)/g, "$1").replace(/\s*-\s*/g, " ").includes(qn); });
-  const tr = MS.mtrack.state, inTr = i => !tr.set.size || tr.set.has(trackNo(i)) === (tr.mode === "include");
-  const maps = M.maps.filter((m, i) => (cv === "all" || m.c === +cv) && (sid === null || m.tags?.includes(sid)) && inTr(i) && hit(m));
+  const maps = M.maps.filter((m, i) => pickHas(cs, m.c) && styleHas(MS.mstyle.state, m) && pickHas(MS.mtrack.state, trackNo(i)) && hit(m));
   const shown = new Set(maps.map(m => M.maps.indexOf(m)));
-  mapBanner(maps, cv === "all" ? null : +cv);
+  mapBanner(maps, one);
   // with the country filter on: each map shows the best player from those countries (within the top 100, which
   // is what the player rows carry), and Latest top 10s only lists those countries' players
   const cst = MS.country?.state, byC = !!cst?.set.size;
@@ -5590,7 +5580,7 @@ function renderMaps() {
   fadeLists($("mapLatest"));
   $("mapLatest").querySelectorAll("[data-mi]").forEach(el => el.onclick = () => openCampaign(M.maps[+el.dataset.mi].c, -1, +el.dataset.mi));
   const name = m => mapLink(m)
-    + (cv === "all" && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
+    + (one == null && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
   const MCOLS = [["map", "Map", "", 1], ["player", byC ? "Best player" : "Player", "", 1], ["wr", byC ? "Time" : "WR", "num", 1],
                  ["driven", byC ? "Rank" : "Driven", "num", byC ? 1 : -1], ["at", "AT", "num", 1]];
   const bst = m => best.get(M.maps.indexOf(m));

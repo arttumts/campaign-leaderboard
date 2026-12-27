@@ -114,7 +114,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   earlier one is ahead (18,707 of 18,709 ties checked), so matching #1000 gives 1,001 or worse on every map; on 549 of 765 maps the #1000 time is shared inside the top 1000 too.
 - **Text and filters:**
   - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.
-  - The track number filter (`trackPick`) is the same one in Ranking and on the Maps page: several tracks, only them or all but them, a button per difficulty (the owner's wish, 26.12.2026).
+  - The campaign, style and track filters (`campPick`, `stylePick`, `trackPick`) are the same in Ranking, on Favorites and on the Maps page: several picks, only them or all but them, any or all of the styles, a button per
+    difficulty (the owner's wish, 26.–27.12.2026). `pickHas` / `styleHas` tell what a filter lets through. The Maps card's art shows the picked campaigns' seasons. `popSide` keeps a filter's list on the screen.
   - `RESETS` / `syncResets()` show "↻ Reset" buttons while a filter is set.
 - **Hover tips** (`data-tip`, `tipLines`): short, no sentences. With several lines (`\n`) the first is a bold heading; a `label|value` line becomes two
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
@@ -282,16 +283,14 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. Needs a small
   server (e.g. Cloudflare Workers, on the owner's account) to take the requests; their times would come in the nightly run
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
-- **Physics check (24.12.2026):** which maps with changed surfaces still allow a top 1000 time, from the dates of their top 1000 times. The owner's
-  sheet: https://claude.ai/artifact/2UY48XBuW3z4ZE1ZjSC66s (in English since 24.12., keep it so; Claude workspace: scripts in `/home/claude/physics`). Dates that matter: 18.6.2021 (frozen tyres), 13.10.2021 (ice wall boost), 1.10.2022 15:00 UTC
-  (ice, bobsleigh, water), 1.7.2023 (ice a bit faster again), 9.1.2024 (wood). No top 1000 time since 1.10.2022: Summer 2020 - 03, 10; Winter 2021 - 03, 10;
-  Fall 2021 - 01; Winter 2022 - 07; Summer 2022 - 01, 14 (nor any in ranks 1,001–2,000), and close: Fall 2020 - 03; Winter 2022 - 08, 12; Summer 2022 - 24.
-  Ordinary maps of the same age have 10–157. To do when all dates are in: the same check on the maps without those tags. Input for the map tags.
-  **The owner (24.12.2026): leave the sheet as it is until every map's dates are in down to rank 1000 (follow-up set for 29.12.; if some are missing, wait).** Then:
-  give the empty squares a result (24.12.: 141 of the 167 old untagged maps already had a new top 1000 time, 26 open), renew the comparison figures
-  (10–157 from 18 maps is out of date: 50 maps, lowest 6), and check whether Summer 2022 - 10 belongs to the dirt patch of 8.9.2022 (its WR and five of its top 10 are from then).
-  **Then (the owner's wish, 24.12.2026; remind them):** once the list is ready, add the maps each physics update broke to that update's Timeline entry (`TIMELINE`, `maps`).
-- **Planned (owner, 24.12.2026; once the physics check's list is ready, remind them):** a number like "Impossible maps left" on the Highest completion
+- **Physics check (24.12.2026, finished 27.12.2026):** on which older maps (Summer 2020 – Summer 2022) a top 1000 time is still possible, from the dates of their top 1000 times (all in now). The owner's
+  sheet: https://claude.ai/artifact/2UY48XBuW3z4ZE1ZjSC66s (in English, keep it so; Claude workspace: `/home/claude/physics`, `make3.py` writes the whole sheet). Every map has a result now. Input for the map tags.
+  - **No** top 1000 time since 1.10.2022 (8): Summer 2020 - 03, 10; Winter 2021 - 03, 10; Fall 2021 - 01; Winter 2022 - 07; Summer 2022 - 01, 14. **Close** (4): Fall 2020 - 03; Winter 2022 - 08, 12; Summer 2022 - 24.
+  - By update: 18.6.2021 (frozen tyres, bounces) probably broke Summer 2020 - 10 and Winter 2021 - 10, and nearly Spring 2021 - 24 (two top 1000 times since; new times stopped that day) and 15; the rest are from 1.10.2022
+    15:00 UTC (ice, bobsleigh, water). 1.7.2021, 1.10.2021 and 9.1.2024 (wood) broke none. None of the 167 older maps without Ice/Water/Bobsleigh/Wood tags is impossible (1–157 new times each, median 17).
+  - The WR of five maps is from the day of the changed dirt physics (8.–9.9.2022): Spring 2022 - 02, 06; Summer 2022 - 03, 06, 10.
+  - **Next (the owner's wish, 24.12.2026):** add the maps each physics update broke to that update's Timeline entry (`TIMELINE`, `maps`). Ask the owner first whether the "close" and nearly broken ones belong there.
+- **Planned (owner, 24.12.2026; the physics check's list is ready, so this can be done):** a number like "Impossible maps left" on the Highest completion
   page's card (`#stat=completion`, beside Missing / Top 100 / Full campaigns): the picked player's missing maps where a top 1000 time is no longer possible.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
