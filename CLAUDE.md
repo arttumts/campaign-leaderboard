@@ -15,4 +15,7 @@
     then publish the changed files in batches under ~40 MB per call.
   - `data/dn/`, `data/dp/` (players below the top 1000s) and `data/rw/` are left out: too many files; the page works without them.
   - Capped at 512 files (a bigger manifest gave HTTP 422), which is why small data files are bundled. Map pictures stay out.
+- **The owner's memo list** (27.12.2026, so they needn't ask what is still to be done): a Claude doc in Finnish, "TMPOINTS: muistilista",
+  https://claude.ai/artifact/FZQV53twWoZA9A6JAedzbf. Read it before changing it: the owner may tick items or add their own. Whenever something in AGENTS.md's
+  "Unfinished / open" is added, done or dropped, change the doc too (done or dropped: take the line out), and the other way round.
 - **Never push** from `/home/claude/OLD-campaign-leaderboard-do-not-push`.
