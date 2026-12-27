@@ -133,6 +133,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   Bursts are balls of sparks, no rings (the owner's wish).
 - **Name and logo** (27.12.2026; the owner's): the site is **TMPOINTS** everywhere (NADEO CAMPAIGN POINTS before that). The logo is an inline SVG in the top bar's `h1` (redrawn from his PNG), BETA beside it;
   the footer and the Share picture take it from there (`LOGO`), and the link previews' pictures have it from `tools/logo.png` (the same SVG, 136 px high: make it again if the logo changes).
+  **POINTS is liquid metal** (`METAL`, right after `</header>`; the owner's wish, 27.12.2026): a canvas over the letters of the SVG (`.pts`, white without it), whose reflections follow the letters' shape and flow slowly
+  in the top bar (still with reduced motion). The footer, the Share picture and `tools/logo.png` have one moment of it (`STILL`); the PNG is drawn with `METAL.still` too. Its colours are `R`: mostly light, so the 15 px letters stay readable.
 - **Newest release in the top bar** (`navNew`, `#navCamp`, `.navnew`; the owner's wish, 25.12.2026): Learn with its NEW tag has the first place until the next seasonal
   campaign is in the data (Winter 2027, 1.1.2027), then always the newest campaign ("Winter 2027 NEW", `#campaign=new`), and Learn moves into the Leaderboards menu. By the data,
   not the calendar: releases can be weeks late. `.github/build-site.sh` writes the name into `data-new` of `#tabs`, so it's there before any data has loaded, in the other sets too.
