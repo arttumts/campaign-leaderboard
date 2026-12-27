@@ -75,6 +75,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `tmioPath(c)` builds the trackmania.io links.
   - `SET_PLAYLIST` holds the WR video playlists (Training, Learn). A map's own video is found by the title of the WR channel's uploads (`_title_names` in fetch.py: Learn's
     "01 - The Basics" is "Learn - 01 The Basics" there), so new ones come by themselves.
+- **Button corners** (`--br` 10 px, `--brs` 8 px for the ones under some 32 px high; the owner's choice over all of them fully round, 27.12.2026): every button, tab, filter and field uses these, so a new one
+  does too. The front page's big button has 12 px. Labels that aren't buttons (WR, #5, NEW, BETA, days ago) stay round.
 - **Card edges:** shared system using `--bc` / `--ba` / `--ga`: a gradient edge from the top-left corner plus a corner glow.
   Gold for Latest WRs, silver for TOP 10s, the season colour (`--cc`) for campaigns. Used by `.lk-card`, `.campinfo` and `.hcard.hc`.
 - **Theme:** dark only. The owner switched the light mode off on 22.12.2026 (it may come back if someone asks). Its CSS is
@@ -127,6 +129,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   is left out from) from December to February, and a snowflake button in the bottom left corner that turns it off with one press (and back on; `localStorage` "snow"). Off at first for those who have asked for less motion. The rest of the year neither is there.
   **Fireworks** take the snow's place over New Year, 30.12.–2.1. in the visitor's own time (the owner's wish, 27.12.2026): same canvas, button and rules, one pick for both. `?fireworks` in the address shows them on any day.
   Each opens where the page shows most (`clear`), and the colours are the site's own (`RGB`).
+  Only the `COVER` elements that can be seen count: the front page's row of map cards goes on past its ends with invisible ones, which used to leave gaps in the snow and the fireworks.
 - **Name and logo** (27.12.2026; the owner's): the site is **TMPOINTS** everywhere (NADEO CAMPAIGN POINTS before that). The logo is an inline SVG in the top bar's `h1` (redrawn from his PNG), BETA beside it;
   the footer and the Share picture take it from there (`LOGO`), and the link previews' pictures have it from `tools/logo.png` (the same SVG, 136 px high: make it again if the logo changes).
 - **Newest release in the top bar** (`navNew`, `#navCamp`, `.navnew`; the owner's wish, 25.12.2026): Learn with its NEW tag has the first place until the next seasonal
