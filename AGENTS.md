@@ -274,6 +274,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Planned feature (22.12.2026, no work yet):** hand-kept map tags: "cut" for maps with a shortcut, maybe a separate "trick" for maps
   with a harder trick that may not count as a cut, and maybe a tag for maps where a top 1000 time is no longer
   possible after physics updates (confirmed by the owner). Do together with the "current physics WR" idea below.
+  With the cut tag, a card on the Stats page about it too (the owner's wish, 27.12.2026; its contents are open).
 - **Later, once the site is more or less finished (owner, 24.12.2026; no work yet):** a refresh button beside "Last update" on the map pages: any visitor
   fetches that map's top 100 right away. Needs a small server (e.g. Cloudflare Workers, on the owner's account; the owner enters the server account's
   credentials there), since the page can't hold them: 1–3 requests a press, a cooldown per map (~10 min) and a daily cap. The map page shows the new times
