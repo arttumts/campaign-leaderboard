@@ -275,6 +275,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   with a harder trick that may not count as a cut, and maybe a tag for maps where a top 1000 time is no longer
   possible after physics updates (confirmed by the owner). Do together with the "current physics WR" idea below.
   With the cut tag, a card on the Stats page about it too (the owner's wish, 27.12.2026; its contents are open).
+  No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source). The owner's sheet of 100 candidates, where the owner marks
+  Cut / Trick / No: https://claude.ai/artifact/2xi29yfdn7Z9bA2EoLoQEn (in English). They have a clear gap in the times at the top (the owner's idea): big for the map's length and against
+  the times behind it (Claude workspace: `/home/claude/physics/cuts-src`, `cuts.py`). The four maps known to have a cut (Summer 2020 - 15, 17, 18, 25) are among its first 61.
 - **Later, once the site is more or less finished (owner, 24.12.2026; no work yet):** a refresh button beside "Last update" on the map pages: any visitor
   fetches that map's top 100 right away. Needs a small server (e.g. Cloudflare Workers, on the owner's account; the owner enters the server account's
   credentials there), since the page can't hold them: 1–3 requests a press, a cooldown per map (~10 min) and a daily cap. The map page shows the new times
