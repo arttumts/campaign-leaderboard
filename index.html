@@ -4417,30 +4417,65 @@ const loadFarDates = ci => farDates[ci] ??= Promise.all([loadCamp(ci), fetch(`${
 const shownN = {};
 const MORE_STEP = 100;
 // back to top: shown after about one and a half screens of scrolling
-// light snow behind the page's elements from December to February (the owner's wish, 26.12.2026). One press of the snowflake in the corner turns it off, another
-// brings it back; remembered in this browser. Starts once the page itself is ready, and off for those who have asked for less motion
-(() => { if (![11, 0, 1].includes(new Date().getMonth())) return;
+// light snow behind the page's elements from December to February (the owner's wish, 26.12.2026), and fireworks in its place over New Year, 30.12.-2.1. (his wish,
+// 27.12.; ?fireworks in the address shows them on any day). One press of the button in the corner turns either off, another brings it back; remembered in this
+// browser, one pick for both. Starts once the page itself is ready, and off for those who have asked for less motion
+(() => { const now = new Date(), mo = now.getMonth(), day = now.getDate(), NY = mo === 11 && day >= 30 || mo === 0 && day <= 2 || /[?&]fireworks\b/.test(location.search);
+  if (!NY && ![11, 0, 1].includes(mo)) return;
   const cv = document.getElementById("snow"), btn = document.getElementById("snowBtn"), cx = cv.getContext("2d"), dot = document.createElement("canvas"), rnd = (a, b) => a + Math.random() * (b - a);
   let saved = null; try { saved = localStorage.getItem("snow"); } catch (e) {}
   let on = saved ? saved === "on" : !matchMedia("(prefers-reduced-motion: reduce)").matches, flakes = [], W = 0, H = 0, D = 1, last = 0, raf = 0, stop = 0;
-  dot.width = dot.height = 32; { const c = dot.getContext("2d"), g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "#fff"); g.addColorStop(.35, "rgba(255, 255, 255, .8)"); g.addColorStop(1, "rgba(255, 255, 255, 0)"); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }
+  const glow = (cv, rgb, core) => { cv.width = cv.height = 32; const c = cv.getContext("2d"), g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, "#fff"); if (core) g.addColorStop(core, "#fff"); g.addColorStop(.35, `rgba(${rgb}, .8)`); g.addColorStop(1, `rgba(${rgb}, 0)`);
+    c.fillStyle = g; c.fillRect(0, 0, 32, 32); return cv; };
+  glow(dot, "255, 255, 255");
   // the nearer a flake (z), the bigger, faster and brighter it is
   const flake = y => { const z = Math.random() ** 1.6; return {x: rnd(0, W), y, r: 1.9 + z * 2.6, v: 18 + z * 30, a: .26 + z * .4, sway: rnd(5, 16), p: rnd(0, 6.3), w: rnd(.25, .7)}; };
   const size = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || (w === W && h === H)) return; W = w; H = h; D = Math.min(devicePixelRatio || 1, 1.5); cv.width = W * D; cv.height = H * D; cx.setTransform(D, 0, 0, D, 0, 0);
     flakes = Array.from({length: Math.max(14, Math.min(70, Math.round(W * H / 30000)))}, () => flake(rnd(0, H))); };
   const at = f => f.x + Math.sin(f.p) * f.sway;
+  const snow = dt => { for (const f of flakes) cx.clearRect(at(f) - f.r - 1, f.y - f.r - 1, f.r * 2 + 2, f.r * 2 + 2);
+    for (const f of flakes) { f.y += f.v * dt; f.p += f.w * dt; if (f.y > H + 6) Object.assign(f, flake(-6)); cx.globalAlpha = f.a; cx.drawImage(dot, at(f) - f.r, f.y - f.r, f.r * 2, f.r * 2); } };
+  // fireworks: a rocket climbs to its spot and opens there. Every spark's path is a formula of the time since, so a burst is a few paths of short lines and a glowing
+  // point per spark to draw, and one box to clear. The colours are the site's own: gold, mint, the four seasons and Compare's violet
+  const RGB = ["240, 199, 94", "143, 220, 198", "255, 132, 66", "118, 168, 244", "240, 122, 152", "205, 222, 84", "184, 166, 255"], any = a => a[Math.floor(Math.random() * a.length)], tip = {};
+  let shots = [], next = .3;
+  // a spot in the open: of six, the one with the most page showing (cards and tables would hide it)
+  const clear = (x, y) => { let e = document.elementFromPoint(x, y); if (e?.closest(COVER)) return 0;
+    for (; e && e !== document.body && e !== document.documentElement; e = e.parentElement) { const c = getComputedStyle(e); if (c.backgroundImage !== "none" || !/^rgba\(.*, 0(\.[0-2]\d*)?\)$/.test(c.backgroundColor)) return 0; } return 1; };
+  const shoot = () => { const gold = Math.random() < .25, ring = !gold && Math.random() < .16, R = Math.min(W * .34, rnd(105, 185)) * (gold ? 1.1 : 1); let best = null;
+    for (let i = 0; i < 6; i++) { const x = rnd(W * .06, W * .94), y = rnd(H * .14, H * .62), n = clear(x, y) * 1.5 + clear(x - R * .55, y) + clear(x + R * .55, y) + clear(x, y - R * .55) + clear(x, y + R * .55); if (!best || n > best.n) best = {x, y, n}; }
+    const up = rnd(.75, 1), n = ring ? 46 : Math.round(rnd(84, 112) * (W < 700 ? .75 : 1)), c = gold ? RGB[0] : any(RGB), P = new Float32Array(n * 3);      // a spark's direction, and how fast it is
+    for (let i = 0; i < n; i++) { const a = i * 2.39996 + rnd(-.12, .12), z = 1 - 2 * (i + .5) / n, q = ring ? 1 : Math.sqrt(1 - z * z);      // spread evenly over a ball seen from the side, or a ring
+      P[i * 3] = Math.cos(ring ? i / n * 6.2832 : a) * q; P[i * 3 + 1] = Math.sin(ring ? i / n * 6.2832 : a) * q * (ring ? .42 : 1); P[i * 3 + 2] = ring ? 1 : rnd(.72, 1); }
+    shots.push({x: best.x, y: best.y, from: best.x + rnd(-40, 40), t: -up, up, R, P, n, c, c2: ring || gold || Math.random() < .5 ? c : any(RGB), k: gold ? 1.7 : 2.6, g: gold ? 40 : 26, life: gold ? 2.9 : rnd(1.8, 2.2), gold}); };
+  const spark = (b, i, s) => { const e = b.R * b.P[i * 3 + 2] * (1 - Math.exp(-b.k * s)); return [b.x + b.P[i * 3] * e, b.y + b.P[i * 3 + 1] * e + b.g * s * s / 2]; };
+  const rocket = (b, s) => { const u = Math.max(0, 1 + s / b.up); return [b.from + (b.x - b.from) * u, H + 10 + (b.y - H - 10) * (1 - (1 - u) ** 2)]; };
+  const point = (c, x, y, r, a) => { cx.globalAlpha = a; cx.drawImage(tip[c] ||= glow(document.createElement("canvas"), c, .12), x - r, y - r, r * 2, r * 2); };
+  const fireworks = dt => { for (const b of shots) if (b.box) cx.clearRect(...b.box);
+    shots = shots.filter(b => b.t < b.life);
+    if ((next -= dt) <= 0) { if (shots.length < (W < 700 ? 3 : 5)) shoot(); next = Math.random() < .22 ? .25 : rnd(.7, 1.7); }
+    cx.lineCap = "round";
+    for (const b of shots) { const s = b.t += dt;
+      if (s < 0) { const p = rocket(b, s - .1), q = rocket(b, s); cx.globalAlpha = .4; cx.beginPath(); cx.moveTo(...p); cx.lineTo(...q); cx.lineWidth = 1.4; cx.strokeStyle = "rgb(255, 214, 140)"; cx.stroke(); point(RGB[0], q[0], q[1], 4, .9);
+        b.box = [Math.min(p[0], q[0]) - 6, q[1] - 6, Math.abs(p[0] - q[0]) + 12, p[1] - q[1] + 12]; continue; }
+      const u = s / b.life, a = (u < .35 ? Math.min(1, s / .1) : ((1 - u) / .65) ** 1.3) * .9, m = b.R + 10, half = b.n >> 1, r = 4.6 - 2 * u, tail = b.gold ? .42 : .24;
+      if (s < .35) point("255, 255, 255", b.x, b.y, b.R * .6, (1 - s / .35) * .2);
+      for (const [f, t, c] of [[0, half, b.c], [half, b.n, b.c2]]) { cx.strokeStyle = `rgb(${c})`;
+        for (const [back, w, k] of [[tail, 1, .2], [tail * .45, 1.5, .4]]) { cx.globalAlpha = a * k; cx.lineWidth = w; cx.beginPath(); for (let i = f; i < t; i++) { cx.moveTo(...spark(b, i, Math.max(0, s - back))); cx.lineTo(...spark(b, i, s)); } cx.stroke(); }
+        for (let i = f; i < t; i++) { const q = spark(b, i, s); point(c, q[0], q[1], r, a * (u > .4 ? rnd(b.gold ? .1 : .45, 1) : 1)); } }      // they twinkle as they die out
+      b.box = [b.x - m, b.y - m, m * 2, m * 2 + b.g * b.life ** 2 / 2]; } };
   // cards cover the snow by themselves; these let the page show through, so the snow is left out where they are
   const COVER = "main table, .maptabs, .reel .rc, .topbar"; let cover = [], seen = -1e9;
-  const draw = t => { raf = requestAnimationFrame(draw); if (t - last < 30) return; const dt = Math.min(.05, (t - last) / 1000); last = t;      // 30 frames a second is enough for something this slow
-    for (const f of flakes) cx.clearRect(at(f) - f.r - 1, f.y - f.r - 1, f.r * 2 + 2, f.r * 2 + 2);
-    for (const f of flakes) { f.y += f.v * dt; f.p += f.w * dt; if (f.y > H + 6) Object.assign(f, flake(-6)); cx.globalAlpha = f.a; cx.drawImage(dot, at(f) - f.r, f.y - f.r, f.r * 2, f.r * 2); }
+  const draw = t => { raf = requestAnimationFrame(draw); if (t - last < (NY && W > 700 ? 12 : 30)) return; const dt = Math.min(.05, (t - last) / 1000); last = t;      // 30 frames a second is enough for the snow, and lighter for a phone
+    NY ? fireworks(dt) : snow(dt);
     if (t - seen > 400) { seen = t; cover = [...document.querySelectorAll(COVER)].filter(e => e.offsetParent); }
     for (const e of cover) { const b = e.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < H) cx.clearRect(b.left, b.top, b.width, b.height); } };
-  const show = () => { clearTimeout(stop); btn.setAttribute("aria-pressed", on); btn.dataset.tip = on ? "Turn off the snow" : "Turn on the snow";
+  const show = () => { clearTimeout(stop); btn.setAttribute("aria-pressed", on); btn.dataset.tip = `Turn ${on ? "off" : "on"} the ${NY ? "fireworks" : "snow"}`;
     if (on) { cv.hidden = false; size(); cancelAnimationFrame(raf); raf = requestAnimationFrame(t => { last = t - 30; cv.classList.add("on"); draw(t); }); }
-    else { cv.classList.remove("on"); stop = setTimeout(() => { cancelAnimationFrame(raf); cv.hidden = true; W = H = 0; }, cv.hidden ? 0 : 600); } };
+    else { cv.classList.remove("on"); stop = setTimeout(() => { cancelAnimationFrame(raf); cv.hidden = true; W = H = 0; shots = []; }, cv.hidden ? 0 : 600); } };
   btn.onclick = () => { on = !on; try { localStorage.setItem("snow", on ? "on" : "off"); } catch (e) {} show(); };
   addEventListener("resize", () => { if (on) size(); });
+  if (NY) { btn.setAttribute("aria-label", "Fireworks"); btn.querySelector("path").setAttribute("d", "M12 1.8v3.4M12 13.4v3M5.5 9.3h3.3M15.2 9.3h3.3M7.2 4.5l2.3 2.3M14.5 11.8l2.3 2.3M16.8 4.5l-2.3 2.3M9.5 11.8l-2.3 2.3M12 19.4v2.8M3.2 5.6v.01M20.8 5.6v.01M4 14.6v.01M20 14.6v.01"); }
   const start = () => { btn.hidden = false; show(); };
   const ready = () => window.requestIdleCallback ? requestIdleCallback(start, {timeout: 2000}) : setTimeout(start, 500);
   document.readyState === "complete" ? ready() : addEventListener("load", ready); })();
