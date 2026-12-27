@@ -619,11 +619,6 @@
   .mq.lit { background: var(--m); color: var(--t); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
   .mq.off { background: rgba(var(--ink), .035); color: rgba(var(--ink), .2); box-shadow: none; }
   .mq:is(:hover, :focus-visible) { transform: scale(1.1); } @media (prefers-reduced-motion: reduce) { .mq { transition: none; } .mq:hover { transform: none; } }
-  /* a map with a shortcut */
-  .cuttag { color: #f2a65e; background: rgba(242, 166, 94, .12); border-color: rgba(242, 166, 94, .38); }
-  .mi-name .cuttag { height: 21px; margin-left: 11px; padding: 0 calc(8px - .06em) 0 8px; font-size: 12px; vertical-align: 4px; }
-  @media (min-width: 761px) and (max-width: 1319px) { #mapTable td:first-child { position: relative; } #mapTable .cuttag { position: absolute; left: 3px; top: 7px; margin: 0; background: #33261a; border-color: #7d5a38; } }   /* no room beside the name: on the picture's corner */
-  @media (max-width: 640px) { :is(.cmp-map, .cptable) .cuttag { display: none; } }   /* no room and no picture there */
   /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled green NEW */
   /* ...and a white highlight that sweeps through the word now and then */
   #tabs .settab.navnew { --lc: var(--muted); background: linear-gradient(100deg, var(--lc) 38%, #fff 50%, var(--lc) 62%) 100% 0 / 260% 100% no-repeat;
@@ -1997,7 +1992,10 @@ const avgRank = (r, a = r[R.best][2], n = campsPlayed(r), need = avgMin(), unit 
 ${unit[0].toUpperCase() + unit.slice(1)}s|${n}
 Minimum|${need}">${txt}</span>` : txt; };
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
-const styleById = id => M.styles.find(x => x.id === id);
+// Cut (a map with a shortcut: map-tags.json, kept by hand) is a style of the filters only; the others are TMX's tags
+const CUT = {id: "cut", name: "Cut", color: "f2a65e"};
+const stylesOf = m => m.hasCut ? [...(m.tags || []), CUT.id] : m.tags || [];
+const styleById = id => id === CUT.id ? CUT : M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 // heights of the sticky header and ranking filters, for the sticky table header's offset
 let toolsRo = null;
@@ -3616,8 +3614,9 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
 }
 // the pickers of a ranking (the front page's and Favorites'); camp = the state of the campaign picker beside the styles
 const campPick = (host, onChange) => multiSelect(host, {allLabel: "All campaigns", noun: "campaigns", items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(), onChange});
+const withCut = () => { const n = M.maps.filter(m => m.hasCut).length; return n ? [...M.styles, {...CUT, maps: n}].sort((a, b) => b.maps - a.maps) : M.styles; };
 const stylePick = (host, onChange, camp) => multiSelect(host, {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(camp), totalCount: styleTotalCount(camp),
-  items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})), onChange});
+  items: withCut().map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})), onChange});
 // a track number (01-25), with a preset per difficulty; also on the Maps page
 const trackPick = (host, onChange) => { const tcol = n => TRACK_DIFF(n) === "black" ? "150, 150, 160" : DIFF[TRACK_DIFF(n)], two = n => String(n).padStart(2, "0");
   return multiSelect(host, {allLabel: "All tracks", noun: "tracks",
@@ -3637,23 +3636,18 @@ const styleTotals = (r, own) => {
   if (b && ps) for (let byte = 0; byte < b.length; byte++) for (let v = b[byte]; v; v &= v - 1) { const p = ps[k++]; if (p) add(byte * 8 + 31 - Math.clz32(v & -v), p); }
   return out;
 };
-// tag group of each map (same grouping as M.groups: the map's exact set of styles)
-let mapGroupIdx = null;
-const mapGroup = i => { if (!mapGroupIdx) { const key = t => [...t].sort((a, b) => a - b).join(",");
-    const gi = new Map(M.groups.map((g, k) => [key(g.tags), k])); mapGroupIdx = M.maps.map(m => gi.get(key(m.tags || [])) ?? -1); }
-  return mapGroupIdx[i]; };
 // the number next to each style: maps with it in the campaigns picked in the campaign filter (camp = that filter's state),
 // and in "and" mode only the ones that also have every style already picked (null = the usual count, all maps)
 const styleLiveCount = camp => (v, st) => {
   const campOn = camp && camp().set.size > 0, all = st.match === "all" && st.set.size > 0;
   if (!campOn && !all) return null;
   const cs = campOn && camp(), want = all ? [...st.set, v] : [v];
-  return M.maps.filter(m => (!campOn || cs.set.has(m.c) === (cs.mode === "include")) && want.every(t => (m.tags || []).includes(t))).length; };
+  return M.maps.filter(m => (!campOn || cs.set.has(m.c) === (cs.mode === "include")) && want.every(t => stylesOf(m).includes(t))).length; };
 // maps the style picks cover, in the picked campaigns: any / all of the styles, or (exclude) everything but those
 const styleTotalCount = camp => (st, match) => M.maps.filter(m => (!camp || pickHas(camp(), m.c)) && styleHas(st, m, match)).length;
 // does a filter's state let a value (a campaign, a track number) or a map's styles through? With nothing picked, everything
 const pickHas = (st, v) => !st.set.size || st.set.has(v) === (st.mode === "include");
-const styleHas = (st, m, match = st.match) => { if (!st.set.size) return true; const t = m.tags || [], want = [...st.set];
+const styleHas = (st, m, match = st.match) => { if (!st.set.size) return true; const t = stylesOf(m), want = [...st.set];
   return (match === "all" ? want.every(x => t.includes(x)) : want.some(x => t.includes(x))) === (st.mode === "include"); };
 const groupSel = st => {        // which tag groups count under the style filter
   if (!st.set.size) return null;
@@ -3982,8 +3976,8 @@ function renderRanking(X = RK) {
   if (setNone && SET === "discovery") renderSetCard([]);
   if (setNone) { $("rankTable").innerHTML = `<tbody><tr><td class="rank-none">Select a campaign to see its leaderboard</td></tr></tbody>`; $("more").classList.add("hidden"); return; }
   const q = (X.q?.value || "").trim().toLowerCase();
-  const cs = MS.camp.state, ctry = MS.country.state, gsel = groupSel(MS.style.state);
-  const campOn = cs.set.size > 0, styleOn = !!gsel, inCountries = main && ctry.set.size > 0 && ctry.mode === "include";
+  const cs = MS.camp.state, ctry = MS.country.state;
+  const campOn = cs.set.size > 0, styleOn = MS.style.state.set.size > 0, inCountries = main && ctry.set.size > 0 && ctry.mode === "include";
   const ts = MS.track?.state, trackOn = !!ts?.set.size;
   const campSum = r => { let t = 0; cs.set.forEach(i => t += r[R.camp][i]); return cs.mode === "include" ? t : r[R.total] - t; };
   if ((campOn || styleOn || trackOn) && !FULL) { rankWait(X); whenFull(X.draw); return; }
@@ -4000,7 +3994,7 @@ function renderRanking(X = RK) {
     sel = [];
     M.maps.forEach((m, i) => {
       if (campOn && cs.set.has(m.c) !== (cs.mode === "include")) return;
-      if (styleOn && !gsel[mapGroup(i)]) return;
+      if (styleOn && !styleHas(MS.style.state, m)) return;
       if (trackOn && ts.set.has(trackNo(i)) !== (ts.mode === "include")) return;
       sel.push(i); });
   }
@@ -4367,7 +4361,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
     <div class="mi-img">${m.mid ? `<img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onerror="thumbFail(this)">` : ""}</div>
     <div class="mi-body">
       <div class="mi-kicker d-${dc}" style="--dc:${dcRgb(m, dc)}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
-      <h3 class="mi-name">${esc(m.name)}${cutTag(m)}</h3>
+      <h3 class="mi-name">${esc(m.name)}</h3>
       <div class="mi-stats">
         <div><small>WR holder</small><b>${holder}</b></div>
         <div><small>World record</small><b class="r1">${wr ? fmtTime(wr[1]) : m.wrTime ? fmtTime(m.wrTime) : dash}</b></div>
@@ -4446,8 +4440,7 @@ const mapThumb = m => m.mid && !PREVIEW ? `<img class="mthumb" loading="lazy" de
   data-alt="${esc(wsrvUrl(m))} ${thumbUrl(m)}" src="data/th/${m.mid}.jpg" onerror="thumbFail(this)">` : "";
 // class for a rank: gold / silver / bronze for 1-3, a faint glow for 4-5
 const rkc = n => !n ? "" : n <= 3 ? "r" + n : n <= 5 ? "r45" : "";
-const cutTag = m => m.hasCut ? `<i class="newtag cuttag">Cut</i>` : "";      // the map has a shortcut (map-tags.json, by hand)
-const mapLink = m => mapThumb(m) + esc(m.name) + cutTag(m);
+const mapLink = m => mapThumb(m) + esc(m.name);
 // hovering a thumbnail shows it bigger next to the pointer
 const thumbPop = document.createElement("img");
 thumbPop.className = "thumbpop"; thumbPop.alt = ""; thumbPop.hidden = true; document.body.append(thumbPop);
@@ -5588,10 +5581,10 @@ $("mapView").onclick = e => { const b = e.target.closest("button"); if (b && b.d
 const styleRgb = id => { const c = styleById(id)?.color || "a1a1aa"; return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
 function renderMapCards(maps, best, q) {
   const on = new Set(maps), st = MS.mstyle.state, lit = st.set.size && st.mode === "include" ? [...st.set] : [], cs = MS.mcamp.state;
-  const fill = m => { const c = lit.filter(t => (m.tags || []).includes(t)).map(styleRgb); if (!c.length) return "";
+  const fill = m => { const c = lit.filter(t => stylesOf(m).includes(t)).map(styleRgb); if (!c.length) return "";
     const css = c.map(x => `rgb(${x})`), lum = c.reduce((s, [r, g, b]) => s + .299 * r + .587 * g + .114 * b, 0) / c.length;
     return `--m: ${css.length > 1 ? `linear-gradient(135deg, ${css.map((x, k) => `${x} ${k / css.length * 100}% ${(k + 1) / css.length * 100}%`).join(", ")})` : css[0]}; --t: ${lum > 140 ? "#111" : "#fff"}`; };
-  const square = (m, mi) => { const ok = on.has(m), dc = mapDiff(m), f = ok ? fill(m) : "", b = best.get(mi), tags = (m.tags || []).map(t => styleById(t)?.name).filter(Boolean).join(", ");
+  const square = (m, mi) => { const ok = on.has(m), dc = mapDiff(m), f = ok ? fill(m) : "", b = best.get(mi), tags = stylesOf(m).map(t => styleById(t)?.name).filter(Boolean).join(", ");
     return `<button type="button" class="mq d-${dc}${ok ? f ? " lit" : "" : " off"}" style="--dc: ${dcRgb(m, dc)}${f ? `; ${f}` : ""}" data-mi="${mi}" aria-label="${esc(m.name)}" data-tip="${esc(`${m.name}${b ? `\n#${b.p}|${b.r[R.name]}` : m.wrName ? `\nWR|${fmtTime(m.wrTime)}\nHolder|${m.wrName}` : ""}${tags ? `\nStyles|${tags}` : ""}`)}">${String(trackNo(mi)).padStart(2, "0")}</button>`; };
   const by = M.campaigns.map(() => []); M.maps.forEach((m, mi) => by[m.c].push([m, mi]));
   $("mapCards").innerHTML = by.map((l, ci) => !pickHas(cs, ci) || q && !l.some(([m]) => on.has(m)) ? "" : `<div class="lk-card mq-card" style="--bc: ${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><h3><button type="button" class="mq-h" data-ci="${ci}">${ICON[seasonOf(ci)] || ""}${esc(M.campaigns[ci].name)}</button></h3><div class="mq-sq">${l.map(x => square(...x)).join("")}</div></div>`)

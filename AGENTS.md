@@ -59,7 +59,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `campaign-videos.json`: WR comparison video per campaign. The running campaign's video is added by hand after the season.
   - `videos-manual.json`: WR videos by map uid, used while that time is still the WR.
   - `champion-manual.json`: champion-medal times typed in by the owner.
-  - `map-tags.json`: the maps with a cut, by map uid, with the owner's own mark (`kind`: cut, trick, reactor…), which isn't shown yet.
+  - `map-tags.json`: the maps with a cut, by map uid, with the owner's own mark (`kind`: cut, trick, reactor…), which isn't shown; Cut in the style filters comes from it.
   - `countries.json`, `flags/`, `img/` (season art, Training art).
 
 ## Key places in index.html
@@ -112,8 +112,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Maps as campaign cards** (`mapView`, `renderMapCards`, `.mq-grid`; the owner's wish, 28.12.2026): the switch beside the search changes the list (the default on every visit) to a card per campaign with a square per
   map, in the place of the Latest cards and the table. The squares have the maps' difficulty colours; with styles picked, the maps that have one take its colour from TMX (several: the square is split) and the rest go
   dim. The other filters dim too; the campaign filter and the search leave out whole cards. With a country picked, the maps where one of its players is in the top 100 stay lit.
-- **CUT tag** (`cutTag`, `.cuttag`; `meta.maps[].hasCut` from `map-tags.json`; the owner's wish, 28.12.2026): an orange label beside the map's name on its card and in every table that uses `mapLink`
-  (Maps, a player's lists, Compare). Between 761 and 1319 px it sits on the picture's corner in the Maps table, and on phones Compare and the completion list leave it out: no room there. (`m.cut` is another thing: the #1000 time.)
+- **Cut in the style filter** (`CUT`, `stylesOf`, `withCut`; `meta.maps[].hasCut` from `map-tags.json`; the owner's wish, 28.12.2026): Cut (orange) is one of the styles to pick on the Maps page, in Ranking and on
+  Favorites, and lights its maps in the campaign cards. It isn't one of a map's styles anywhere else (Styles column, points per style, Style masters). A CUT label beside the maps' names was tried first: the owner
+  didn't want it there. (`m.cut` is another thing: the #1000 time.)
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
 - **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card (a press opens the list to rank 1,000 and goes there: `.mi-go`; the owner's wish) and in the completion page's Missing list. Of equal times the
@@ -277,10 +278,10 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   to turn a time into a rough rank, plus the top 10,000 players' missing times (~43,000 requests). Ranks come out too good, since
   players without any top 10,000 rank are unknown; mark such points as estimates.
 - **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
-- **Map tags, the rest** (22.12.2026): the CUT tag is on the site (28.12.2026). Left: telling the kinds apart (the owner: not for now), and maybe a tag for maps where a top 1000 time is no
+- **Map tags, the rest** (22.12.2026): Cut is in the style filters (28.12.2026). Left: telling the kinds apart (the owner: not for now), and maybe a tag for maps where a top 1000 time is no
   longer possible after physics updates (confirmed by the owner). Do the latter together with the "current physics WR" idea below.
   - The owner's sheet: https://claude.ai/artifact/2xi29yfdn7Z9bA2EoLoQEn (in English): 100 candidates with a clear gap in the times at the top (the owner's idea; Claude workspace: `/home/claude/physics/cuts-src`,
-    `cuts.py`) and the maps the owner added. Result "No" = no cut, everything else = the tag. A new one goes both there and into `map-tags.json`.
+    `cuts.py`) and the maps the owner added. Result "No" = no cut, everything else = Cut. A new one goes both there and into `map-tags.json`.
   - No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source).
 - **A card on the Stats page about the cut maps** (the owner's wish, 27.12.2026; its contents are open, the tags are in now).
 - **Later, once the site is more or less finished (owner, 24.12.2026; no work yet):** a refresh button beside "Last update" on the map pages: any visitor
