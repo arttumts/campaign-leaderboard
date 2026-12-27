@@ -499,10 +499,10 @@
   #qphB { opacity: 0; transform: translateY(calc(-50% + 14px)); }
   .qph.gone { display: none; }
   @media (prefers-reduced-motion: reduce) { .qph span { transition: none; } }
-  :is(#q, #mapQ, #favQ)::-webkit-search-cancel-button { -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer; opacity: .7;
+  :is(#q, #mapQ)::-webkit-search-cancel-button { -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer; opacity: .7;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23a0a0a0' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m3.5 3.5 7 7m0-7-7 7'/%3E%3C/svg%3E") center no-repeat; }
-  :is(#q, #mapQ, #favQ)::-webkit-search-cancel-button:hover { opacity: 1; }
-  #q, #mapQ, #favQ { min-width: 0; width: 180px; padding-left: 32px;
+  :is(#q, #mapQ)::-webkit-search-cancel-button:hover { opacity: 1; }
+  #q, #mapQ { min-width: 0; width: 180px; padding-left: 32px;
        background: var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 10px center; }
   #mapQ { width: 280px; }
   .count { color: var(--muted); font-size: 13px; margin-left: auto; }
@@ -794,7 +794,8 @@
   .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; } .pcard.fav-card { margin: 0; padding: 14px 16px; } .fav-card.click { cursor: pointer; } .fav-card.click:hover .fc-h b { color: var(--accent); }
   .fc-h { display: flex; align-items: center; min-width: 0; margin-bottom: 12px; } .fc-h b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
   .fc-ech { width: 30px; height: 30px; margin: -3px 8px -3px -5px; } .fc-h .flag { flex: none; } .fc-h .fav { width: 32px; height: 32px; margin: -6px -8px -6px 6px; } .fav-card .mi-stats { grid-template-columns: 1fr 1.3fr .7fr; gap: 0 14px; } .fav-grid + .lk-grid { margin: 18px 0 14px; } .fav-grid + .lk-grid > :only-child { grid-column: 1 / -1; margin-top: 0; }
-  .fav-rank { margin-top: 26px; } .fr-f { width: 200px; height: 40px; box-sizing: border-box; border-radius: 8px; } .fr-q { width: 180px; }
+  .fav-rank { margin-top: 26px; } @media (min-width: 761px) and (max-width: 990px) { .fav-rank .tools > :is(div, .fr-f) { width: calc(25% - 7.5px); } .fav-rank .tools .dd-btn { width: 100%; min-width: 0; } .fav-rank .resetbtn { order: 1; } }
+  .fr-f { width: 200px; height: 40px; box-sizing: border-box; border-radius: 8px; }
   /* the profile's buttons: the star in the favorites' gold (filled and stronger once it's on), Compare in the violet of its right-hand player */
   .ph-btn.fav { --bc: 240, 199, 94; } .ph-btn[data-act="cmp"] { --bc: 184, 166, 255; }
   .ph-btn.fav.on, .ph-btn.fav.on:is(:hover, :focus-visible) { background: rgba(var(--bc), .26); border-color: rgba(var(--bc), .7); color: rgb(var(--bc)); }
@@ -1434,6 +1435,7 @@
   .dd-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 200px;
             background: var(--panel2); border: 1px solid transparent; color: var(--text); padding: 8px 12px;
             border-radius: 8px; font: inherit; cursor: pointer; text-align: left; }
+  .dd-btn > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dd-btn:hover, .dd.open .dd-btn { background: var(--hover); }
   input:hover { background: var(--hover); }
   input:focus { outline: none; border-color: var(--field-line); }
@@ -1453,7 +1455,7 @@
   .thpick { position: relative; display: inline-block; margin-left: 8px; vertical-align: middle; }
   /* controls inside a table head take no line height, so every head label sits on the same line */
   th .thpick, th .cmode { margin-top: -10px; margin-bottom: -10px; }
-  .tools .dd-btn, .tools input[type=search], .tools :is(#q, #mapQ, #favQ) { height: 40px; box-sizing: border-box; }
+  .tools .dd-btn, .tools input[type=search], .tools :is(#q, #mapQ) { height: 40px; box-sizing: border-box; }
   .resetbtn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; cursor: pointer;
     font: inherit; font-size: 13.5px; color: var(--muted); transition: color .15s, background .15s; }
   .resetbtn:hover { color: var(--strong); background: rgba(var(--ink), .06); }
@@ -1739,10 +1741,10 @@
     .sets a { flex: 1; text-align: center; padding: 8px 6px; }
     /* filters: two side by side, search and country across the full width */
     .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .tools > *, .tools .dd, .tools .dd-btn, .tools .qwrap, .tools input { width: 100%; min-width: 0; }
+    .tools > *, .tools .dd, .tools .dd-btn, .tools .qwrap, .tools input { width: 100%; min-width: 0; } .tools .dd-btn { gap: 6px; }
     .tools > span.push-right:empty { display: none; }
-    .tools > .qwrap { margin-left: 0; } .tools :is(#q, #mapQ, #favQ) { width: 100%; }
-    .tools > :is(.qwrap, #mapQ, #favQ, .fr-c, .fr-q, .fr-q + .fr-f, #note), #rankCountrySlot { grid-column: 1 / -1; }
+    .tools > .qwrap { margin-left: 0; } .tools :is(#q, #mapQ) { width: 100%; }
+    .tools > :is(.qwrap, #mapQ, #note), #rankCountrySlot { grid-column: 1 / -1; } .fav-rank .resetbtn { order: 1; }
     .tools > .setchips { grid-column: 1 / -1; } .setchips .tl-key { flex: 1; padding: 0 10px; justify-content: center; text-align: center; }   /* Discovery: the three cars share a full row */
     #mapCountrySlot, #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
@@ -2368,7 +2370,7 @@ const skCompare = two => `<div class="cmp-card" ${SK}><div class="cmp-top">${["a
 const skStatus = () => `<div class="st-h" ${SK}><h2>${skT(3)}</h2></div><div class="stat-grid" style="--n: 5" ${SK}>${[[[1.9, 3, 2.7, 3.2], [2.6, 2.4]], [[3.1, 3], [2.6, 2.4]], [[3.1, 4.9], [2.6, 2.4, 4.2, 3.2]], [[3.1, 6.2], [1.2, 2.6, .6, 2.8, 2.4, 2.2, 2.6, 1.2, 2.3]], [[5.6, 6.7, 2.7, 4.6], [2.6, 1.8, 2.2, 1.2, 2.6, .6, 2.6]]].map(([h, w], i) => `<div class="card stat-ring">${skB("sk-ring")}<h3>${skW(...h)}</h3><p>${skW(...w)}${i < 4 ? "<br>" + skW(3, 1, 1.6, 1.8) : ""}</p></div>`).join("")}</div><h3 class="sub-h st-runs-h" ${SK}>${skT(6.2)}</h3>
   <div class="card st-list" ${SK}>${skMany(8, () => `<div class="st-run">${skP("st-kind", 74)}<span class="st-ago">${skT(3.6)}</span><span class="st-what">${skT(9)}</span><span class="st-cost">${skT(9.6)}</span></div>`)}</div>`;
 const skFav = n => !n ? FAV_NONE : `<div class="fav-grid" ${SK}>${skMany(Math.min(n, 8), i => `<div class="pcard fav-card"><div class="fc-h">${skB("fc-ech")}${skB("flag")}<b>${skT([4.4, 6.6, 3.6, 5.8][i % 4])}</b></div><div class="mi-stats">${skStats([[2.6, 2], [2.8, 4], [2.2, 1.4]])}</div></div>`)}</div>
-  ${skLatest()}<div class="fav-rank" ${SK}><div class="tools">${skP("fr-f").repeat(3)}${skP("fr-f fr-q push-right")}${skP("fr-f")}</div><div class="wrap"><table id="favTable">${skRanking()}</table></div></div>`;
+  ${skLatest()}<div class="fav-rank" ${SK}><div class="tools">${skP("fr-f").repeat(3)}${skP("fr-f push-right")}</div><div class="wrap"><table id="favTable">${skRanking()}</table></div></div>`;
 const skFail = (root, text) => root.querySelectorAll("[data-sk]").forEach((el, i) => i ? el.remove() : el.outerHTML = el.matches("thead, tbody") ? `<tbody><tr><td class="muted">${text}</td></tr></tbody>` : `<div class="muted">${text}</div>`);
 const skShare = on => { const b = $("shareBtn"); b.classList.toggle("skf", on); b.hidden = !on; };      // the profile's Share button
 const TABS = ["home", "ranking", "campaigns", "maps", "countries", "speedruns", "stats", "timeline", "favorites", "compare", "calculator", "status"];
@@ -2933,11 +2935,11 @@ const FR = {all: [], rows: [], ms: {}, shown: Infinity, sort: "total", draw: () 
   // the players' countries only, best represented or not; the picker is made again when they change
   set(list) {
     if (!FR.el) { const el = FR.el = document.createElement("div"), d = FR.draw; el.className = "fav-rank";
-      el.innerHTML = `<div class="tools"><div></div><div></div><div></div><input type="search" id="favQ" class="push-right" placeholder="Search" aria-label="Search player"><div class="fr-c"></div></div><div class="wrap"><table id="favTable"></table></div>`;
-      const [c, st, t] = el.firstChild.children; FR.table = el.querySelector("table"); FR.q = el.querySelector("input"); FR.q.oninput = d;
+      el.innerHTML = `<div class="tools"><div></div><div></div><div></div><div class="fr-c push-right"></div></div><div class="wrap"><table id="favTable"></table></div>`;
+      const [c, st, t] = el.firstChild.children; FR.table = el.querySelector("table");
       const ms = FR.ms; ms.camp = campPick(c, d); ms.style = stylePick(st, d, () => ms.camp.state); ms.track = trackPick(t, d);
-      addReset(t, () => ms.camp.state.set.size || ms.style.state.set.size || ms.track.state.set.size || ms.country?.state.set.size || FR.q.value,
-        () => { ms.camp.clear(); ms.style.clear(); ms.track.clear(); ms.country.clear(); FR.q.value = ""; FR.pick(); }); toolsRo?.observe(el.firstChild); }
+      addReset(t, () => ms.camp.state.set.size || ms.style.state.set.size || ms.track.state.set.size || ms.country?.state.set.size,
+        () => { ms.camp.clear(); ms.style.clear(); ms.track.clear(); ms.country.clear(); FR.pick(); }); toolsRo?.observe(el.firstChild); }
     FR.all = list; const codes = [...new Set(list.map(r => r[R.code]).filter(Boolean))].sort(), key = codes.join();
     if (key !== FR.key) { FR.key = key; const host = FR.el.querySelector(".fr-c"), old = FR.ms.country?.state; host.innerHTML = "";
       FR.ms.country = countryPick(host, codes.map(code => ({code, name: countryName(code)})), () => FR.pick(), codes.length > 8);
@@ -3920,7 +3922,7 @@ function renderRanking(X = RK) {
   const main = X === RK, MS = X.ms, rows = X.rows;
   if (setNone && SET === "discovery") renderSetCard([]);
   if (setNone) { $("rankTable").innerHTML = `<tbody><tr><td class="rank-none">Select a campaign to see its leaderboard</td></tr></tbody>`; $("more").classList.add("hidden"); return; }
-  const q = X.q.value.trim().toLowerCase();
+  const q = (X.q?.value || "").trim().toLowerCase();
   const cs = MS.camp.state, ctry = MS.country.state, gsel = groupSel(MS.style.state);
   const campOn = cs.set.size > 0, styleOn = !!gsel, inCountries = main && ctry.set.size > 0 && ctry.mode === "include";
   const ts = MS.track?.state, trackOn = !!ts?.set.size;
