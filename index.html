@@ -619,6 +619,11 @@
   .mq.lit { background: var(--m); color: var(--t); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
   .mq.off { background: rgba(var(--ink), .035); color: rgba(var(--ink), .2); box-shadow: none; }
   .mq:is(:hover, :focus-visible) { transform: scale(1.1); } @media (prefers-reduced-motion: reduce) { .mq { transition: none; } .mq:hover { transform: none; } }
+  /* a map with a shortcut: the tag after its name on the map's own page */
+  .mi-name:has(> .cuttag) { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+  .cuttag { display: inline-flex; align-items: center; gap: 5px; height: 26px; box-sizing: border-box; padding: 0 10px 0 7px; border: 1px solid rgba(242, 166, 94, .42); border-radius: var(--brs); background: rgba(242, 166, 94, .13);
+    color: #f2a65e; font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; }
+  .cuttag svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } @media (max-width: 760px) { .cuttag { height: 24px; } }
   /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled green NEW */
   /* ...and a white highlight that sweeps through the word now and then */
   #tabs .settab.navnew { --lc: var(--muted); background: linear-gradient(100deg, var(--lc) 38%, #fff 50%, var(--lc) 62%) 100% 0 / 260% 100% no-repeat;
@@ -1992,8 +1997,9 @@ const avgRank = (r, a = r[R.best][2], n = campsPlayed(r), need = avgMin(), unit 
 ${unit[0].toUpperCase() + unit.slice(1)}s|${n}
 Minimum|${need}">${txt}</span>` : txt; };
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
-// Cut (a map with a shortcut: map-tags.json, kept by hand) is a style of the filters only; the others are TMX's tags
+// Cut (a map with a shortcut: map-tags.json, kept by hand) is a style of the filters, and a tag on the map's own page; the others are TMX's tags
 const CUT = {id: "cut", name: "Cut", color: "f2a65e"};
+const CUT_TAG = `<i class="cuttag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.8" cy="6" r="2.9"/><circle cx="5.8" cy="18" r="2.9"/><path d="M8.1 7.8 20.5 18.6M8.1 16.2 20.5 5.4"/></svg>Cut</i>`;
 const stylesOf = m => m.hasCut ? [...(m.tags || []), CUT.id] : m.tags || [];
 const styleById = id => id === CUT.id ? CUT : M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
@@ -4361,7 +4367,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
     <div class="mi-img">${m.mid ? `<img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onerror="thumbFail(this)">` : ""}</div>
     <div class="mi-body">
       <div class="mi-kicker d-${dc}" style="--dc:${dcRgb(m, dc)}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
-      <h3 class="mi-name">${esc(m.name)}</h3>
+      <h3 class="mi-name">${esc(m.name)}${m.hasCut ? CUT_TAG : ""}</h3>
       <div class="mi-stats">
         <div><small>WR holder</small><b>${holder}</b></div>
         <div><small>World record</small><b class="r1">${wr ? fmtTime(wr[1]) : m.wrTime ? fmtTime(m.wrTime) : dash}</b></div>

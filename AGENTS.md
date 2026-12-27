@@ -113,8 +113,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   map, in the place of the Latest cards and the table. The squares have the maps' difficulty colours; with styles picked, the maps that have one take its colour from TMX (several: the square is split) and the rest go
   dim. The other filters dim too; the campaign filter and the search leave out whole cards. With a country picked, the maps where one of its players is in the top 100 stay lit.
 - **Cut in the style filter** (`CUT`, `stylesOf`, `withCut`; `meta.maps[].hasCut` from `map-tags.json`; the owner's wish, 28.12.2026): Cut (orange) is one of the styles to pick on the Maps page, in Ranking and on
-  Favorites, and lights its maps in the campaign cards. It isn't one of a map's styles anywhere else (Styles column, points per style, Style masters). A CUT label beside the maps' names was tried first: the owner
-  didn't want it there. (`m.cut` is another thing: the #1000 time.)
+  Favorites, and lights its maps in the campaign cards. It isn't one of a map's styles anywhere else (Styles column, points per style, Style masters). In the lists the maps' names
+  have no label (tried first, the owner didn't want it); the map's own page has the tag after its name (`CUT_TAG`, `.cuttag`: scissors and an orange edge, the owner's pick of six). (`m.cut` is another thing: the #1000 time.)
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
 - **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card (a press opens the list to rank 1,000 and goes there: `.mi-go`; the owner's wish) and in the completion page's Missing list. Of equal times the
