@@ -602,6 +602,23 @@
   /* text centred in the box: the letter spacing's trailing gap is taken off the right padding */
   .newtag { display: inline-flex; align-items: center; height: 16px; margin-left: 7px; padding: 0 calc(6px - .06em) 0 6px; border-radius: 6px; font-style: normal; font-size: 9.5px; font-weight: 700;
     letter-spacing: .06em; text-transform: uppercase; line-height: 1; color: var(--accent); background: rgba(143, 220, 198, .12); border: 1px solid rgba(143, 220, 198, .35); vertical-align: 1px; }
+  /* Maps: list or campaign cards (a square per map) */
+  .viewsw { display: inline-flex; gap: 3px; height: 40px; padding: 4px; box-sizing: border-box; border-radius: var(--br); background: var(--panel2); }
+  .viewsw button { display: grid; place-items: center; flex: 1; min-width: 36px; padding: 0; border: 0; border-radius: var(--brs); background: none; color: var(--muted); cursor: pointer; }
+  .viewsw button:hover { color: var(--strong); } .viewsw button[aria-pressed="true"] { background: rgba(var(--ink), .11); color: var(--strong); }
+  @media (min-width: 1360px) { #maps .tools { flex-wrap: nowrap; } #maps .tools > * { flex-shrink: 0; } #maps .tools > #mapQ { flex-shrink: 1; } #maps .push-right { margin-left: -10px; } }      /* the search gives way to Reset, so the row stays one */
+  .viewsw svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mq-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  @media (max-width: 1180px) { .mq-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } } @media (max-width: 960px) { .mq-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .mq-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } } @media (max-width: 540px) { .mq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  .lk-card.mq-card { --ba: .6; --ga: .08; padding: 11px 12px 12px; } .mq-card h3 { margin: 0 0 9px; }
+  .mq-h { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; } .mq-h:is(:hover, :focus-visible) { color: rgb(var(--bc)); }
+  .mq-sq { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .mq { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 6px; font: inherit; font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; background: rgba(var(--dc), .2); color: rgb(var(--dc)); transition: transform .12s ease; }
+  .mq.d-white { color: #eee; } .mq.d-black { background: rgba(0, 0, 0, .34); color: #c2c2c2; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+  .mq.lit { background: var(--m); color: var(--t); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+  .mq.off { background: rgba(var(--ink), .035); color: rgba(var(--ink), .2); box-shadow: none; }
+  .mq:is(:hover, :focus-visible) { transform: scale(1.1); } @media (prefers-reduced-motion: reduce) { .mq { transition: none; } .mq:hover { transform: none; } }
   /* a map with a shortcut */
   .cuttag { color: #f2a65e; background: rgba(242, 166, 94, .12); border-color: rgba(242, 166, 94, .38); }
   .mi-name .cuttag { height: 21px; margin-left: 11px; padding: 0 calc(8px - .06em) 0 8px; font-size: 12px; vertical-align: 4px; }
@@ -1654,9 +1671,9 @@
   .sk-tl { position: relative; height: 372px; } .sk-tl > i { position: absolute; left: 0; right: 0; top: 184px; height: 4px; } .sk-tl > b { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; }
   /* the filters, search fields and buttons in a page's top row, until init has made them (body.loading) */
   body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapCampMS, #mapStyleMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, .tools > select:not(.native-hidden) { width: 200px; height: 40px; border: 0; border-radius: var(--br); appearance: none; }
-  body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapCampMS, #mapStyleMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, #calcPl:empty, #favAdd:empty, .tools > select:not(.native-hidden), body.loading .tools input, body.loading :is(#cmpRnd, .tl-zoom button), #calculator:has(#calcGrid > [data-sk]) #calcQm {
+  body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapCampMS, #mapStyleMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, #calcPl:empty, #favAdd:empty, .tools > select:not(.native-hidden), body.loading .tools input, body.loading :is(#cmpRnd, #mapView, .tl-zoom button), #calculator:has(#calcGrid > [data-sk]) #calcQm {
     background: var(--skb) !important; animation: skpulse .9s ease-in-out infinite alternate; color: transparent; border-color: transparent; pointer-events: none; }
-  body.loading .tools input::placeholder { color: transparent; } body.loading .qph { visibility: hidden; } :is(#calcPl, #favAdd):empty { height: 40px; border-radius: var(--br); }
+  body.loading #mapView svg { visibility: hidden; } body.loading .tools input::placeholder { color: transparent; } body.loading .qph { visibility: hidden; } :is(#calcPl, #favAdd):empty { height: 40px; border-radius: var(--br); }
   @media (min-width: 701px) { body.loading #ctryTop { display: none; } } #cmpTop:not(.native-hidden) { width: 140px; } body.loading #more { display: none; } body.loading:not(.sk-on) #siteFoot { visibility: hidden; }      /* the footer waits for the skeleton above it */
   @media (max-width: 760px) { body.loading .tools :is(#campMS, #styleMS, #trackMS, #mapCampMS, #mapStyleMS, #mapTrackMS, #countryMS, #ctryCampMS, #ctryStyleMS, #campCountrySlot, #mapCountrySlot, #statsCountrySlot):empty, .tools > select:not(.native-hidden) { width: 100%; } }
   body.loading main > section { scroll-margin-top: 100vh; }      /* #maps names the section too: no scrolling to it */
@@ -1753,7 +1770,8 @@
     .tools > *, .tools .dd, .tools .dd-btn, .tools .qwrap, .tools input { width: 100%; min-width: 0; } .tools .dd-btn { gap: 6px; }
     .tools > span.push-right:empty { display: none; }
     .tools > .qwrap { margin-left: 0; } .tools :is(#q, #mapQ) { width: 100%; }
-    .tools > :is(.qwrap, #mapQ, #note), #rankCountrySlot { grid-column: 1 / -1; } .fav-rank .resetbtn { order: 1; }
+    .tools > :is(.qwrap, #mapQ, #note), #rankCountrySlot { grid-column: 1 / -1; } .fav-rank .resetbtn, #maps .resetbtn { order: 1; }
+    #mapCampMS, #mapStyleMS, #mapTrackMS { order: -2; } #mapView { order: -1; }      /* the view switch beside All tracks */
     .tools > .setchips { grid-column: 1 / -1; } .setchips .tl-key { flex: 1; padding: 0 10px; justify-content: center; text-align: center; }   /* Discovery: the three cars share a full row */
     #mapCountrySlot, #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
@@ -1887,8 +1905,9 @@ const METAL = (() => {
 
   <section id="maps" class="hidden">
     <div id="mapBanner"></div>
-    <div class="tools"><div id="mapCampMS"></div><div id="mapStyleMS"></div><div id="mapTrackMS"></div><input type="search" id="mapQ" placeholder="Search map or WR holder" aria-label="Search maps by name or world record holder"><span class="push-right"></span><div id="mapCountrySlot"></div></div>
+    <div class="tools"><div id="mapCampMS"></div><div id="mapStyleMS"></div><div id="mapTrackMS"></div><input type="search" id="mapQ" placeholder="Search map or WR holder" aria-label="Search maps by name or world record holder"><div class="viewsw" id="mapView" role="group" aria-label="View"><button type="button" data-v="list" aria-pressed="true" aria-label="List" data-tip="List"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6H20M8.5 12H20M8.5 18H20M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button type="button" data-v="cards" aria-pressed="false" aria-label="Campaign cards" data-tip="Campaign cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z"/></svg></button></div><span class="push-right"></span><div id="mapCountrySlot"></div></div>
     <div id="mapLatest"></div>
+    <div id="mapCards" class="mq-grid hidden"></div>
     <div class="wrap"><table id="mapTable"></table></div>
   </section>
 
@@ -5562,6 +5581,23 @@ function stylesCell(tags) {
   if (tags.length === 1) return chip(tags[0]);
   return `<span class="sty"><span class="sty-more">${tags.slice(1).map(t => chip(t)).join("")}</span>${chip(tags[0])}<span class="chip more-chip" tabindex="0" aria-label="${tags.length - 1} more styles">+${tags.length - 1}</span></span>`;
 }
+// Maps as campaign cards: a square per map, newest campaign first. The filters light the maps they let through: in the picked styles' colours
+// (several: the square is split), otherwise in the map's own difficulty colour. The campaign filter and the search leave out whole cards
+let mapView = "list";
+$("mapView").onclick = e => { const b = e.target.closest("button"); if (b && b.dataset.v !== mapView) { mapView = b.dataset.v; renderMaps(); } };
+const styleRgb = id => { const c = styleById(id)?.color || "a1a1aa"; return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
+function renderMapCards(maps, best, q) {
+  const on = new Set(maps), st = MS.mstyle.state, lit = st.set.size && st.mode === "include" ? [...st.set] : [], cs = MS.mcamp.state;
+  const fill = m => { const c = lit.filter(t => (m.tags || []).includes(t)).map(styleRgb); if (!c.length) return "";
+    const css = c.map(x => `rgb(${x})`), lum = c.reduce((s, [r, g, b]) => s + .299 * r + .587 * g + .114 * b, 0) / c.length;
+    return `--m: ${css.length > 1 ? `linear-gradient(135deg, ${css.map((x, k) => `${x} ${k / css.length * 100}% ${(k + 1) / css.length * 100}%`).join(", ")})` : css[0]}; --t: ${lum > 140 ? "#111" : "#fff"}`; };
+  const square = (m, mi) => { const ok = on.has(m), dc = mapDiff(m), f = ok ? fill(m) : "", b = best.get(mi), tags = (m.tags || []).map(t => styleById(t)?.name).filter(Boolean).join(", ");
+    return `<button type="button" class="mq d-${dc}${ok ? f ? " lit" : "" : " off"}" style="--dc: ${dcRgb(m, dc)}${f ? `; ${f}` : ""}" data-mi="${mi}" aria-label="${esc(m.name)}" data-tip="${esc(`${m.name}${b ? `\n#${b.p}|${b.r[R.name]}` : m.wrName ? `\nWR|${fmtTime(m.wrTime)}\nHolder|${m.wrName}` : ""}${tags ? `\nStyles|${tags}` : ""}`)}">${String(trackNo(mi)).padStart(2, "0")}</button>`; };
+  const by = M.campaigns.map(() => []); M.maps.forEach((m, mi) => by[m.c].push([m, mi]));
+  $("mapCards").innerHTML = by.map((l, ci) => !pickHas(cs, ci) || q && !l.some(([m]) => on.has(m)) ? "" : `<div class="lk-card mq-card" style="--bc: ${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><h3><button type="button" class="mq-h" data-ci="${ci}">${ICON[seasonOf(ci)] || ""}${esc(M.campaigns[ci].name)}</button></h3><div class="mq-sq">${l.map(x => square(...x)).join("")}</div></div>`)
+    .reverse().join("") || `<p class="muted">No maps match</p>`;
+  $("mapCards").onclick = e => { const b = e.target.closest("[data-mi], [data-ci]"); if (!b) return; b.dataset.mi ? openCampaign(M.maps[+b.dataset.mi].c, -1, +b.dataset.mi) : openCampaign(+b.dataset.ci); };
+}
 function renderMaps() {
   syncResets();
   const cs = MS.mcamp.state, one = cs.set.size === 1 && cs.mode === "include" ? [...cs.set][0] : null;      // one campaign picked: its colours, and its name isn't repeated
@@ -5578,6 +5614,10 @@ function renderMaps() {
   const best = new Map();
   if (byC) rows.forEach(r => (Array.isArray(r[R.top]) ? r[R.top] : []).forEach(([mi, p, t, ts]) => {
     if (shown.has(mi) && inC(r[R.code]) && !(best.get(mi)?.p <= p)) best.set(mi, {r, p, t, ts}); }));
+  const cards = mapView === "cards";
+  ["mapLatest", "mapTable"].forEach(id => (id === "mapTable" ? $(id).parentElement : $(id)).classList.toggle("hidden", cards)); $("mapCards").classList.toggle("hidden", !cards);
+  $("mapView").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", (b.dataset.v === "cards") === cards));
+  if (cards) return renderMapCards(byC ? maps.filter(m => best.has(M.maps.indexOf(m))) : maps, best, q);
   const l10 = (M.latest10 || []).filter(x => shown.has(x[0]) && inC(x[5])).slice(0, PK_ROWS)
     .map(([mi, p, t, ts, name, code]) => ({mi, p, t, ts, name, code}));
   // the newest WRs (of the maps shown) and top 10 times as the campaign pages' two cards; alone, a card takes the whole row
