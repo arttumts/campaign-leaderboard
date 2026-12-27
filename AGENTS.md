@@ -140,7 +140,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   the address. Change `LIVE` in `tools/local_preview.py` and `pull_live.py` then.
 - **Favorites** (`#favorites`, `FAV`, `favBtn`, `favSet`, `renderFav`, `skFav`; More menu; the owner's wish, 26.12.2026): players starred in this browser (`localStorage` "fav"). The star is on the profile, on the ranking's
   rows (with the pointer; not on phones until pressed) and on the page's cards; players are also added there with the search field. Under the cards their Latest WRs and Latest TOP 10s like on a campaign's page (25 each; the owner's wish, 27.12.2026),
-  then all their newest top 1,000 times (dated ones, `topTimes`), 50 at a time.
+  then the front page's ranking with only them in it (the owner's wish, 27.12.2026, in place of a list of their newest times): places 1–n, the same filters, and only their countries in the country filter.
+  `renderRanking(X)` draws both rankings: `RK` = the front page's players, filters, order and table, `FR` = Favorites'. A change to the ranking shows on both.
   The first star puts a gold dot on More (on phones the menu button) and on Favorites in it until the page is opened (`favDot`, `localStorage` "favSeen"; the owner's wish).
   On the profile the star's button is gold and Compare's is Compare's violet, in the style of the trackmania.io button beside them (the owner's wish).
 - **Rows by keyboard** (`ROWS`, `rowStops`): every row that opens something gets a Tab stop as it appears, and Enter does what a click does. Add new kinds of rows to `ROWS`.

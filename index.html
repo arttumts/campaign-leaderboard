@@ -476,9 +476,9 @@
     /* the header's solid colour sits on a pseudo-element, not on the header itself: a background on the header makes
        Chrome skip the blur of the Leaderboards menu that hangs below it (same fix as the top bar's own glass) */
     header { position: sticky; top: 0; z-index: 30; --hbg: var(--bg); padding-bottom: 16px; }
-    #ranking .tools { position: sticky; top: var(--hdrH, 0px); z-index: 20; background: var(--bg); padding: 16px 0 12px; margin: -16px 0 0; }   /* the filters sit as far below the bar as on the other pages */
-    #ranking .wrap { overflow: visible; }
-    #rankTable th { top: calc(var(--hdrH, 0px) + var(--toolsH, 0px)); z-index: 10; }
+    :is(#ranking, .fav-rank) .tools { position: sticky; top: var(--hdrH, 0px); z-index: 20; background: var(--bg); padding: 16px 0 12px; margin: -16px 0 0; }   /* the filters sit as far below the bar as on the other pages */
+    :is(#ranking, .fav-rank) .wrap { overflow: visible; }
+    :is(#rankTable, #favTable) th { top: calc(var(--hdrH, 0px) + var(--toolsH, 0px)); z-index: 10; }
   }
   nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   nav button { background: none; border: 0; color: var(--idle); padding: 10px 14px; font: inherit; cursor: pointer;
@@ -499,10 +499,10 @@
   #qphB { opacity: 0; transform: translateY(calc(-50% + 14px)); }
   .qph.gone { display: none; }
   @media (prefers-reduced-motion: reduce) { .qph span { transition: none; } }
-  #q::-webkit-search-cancel-button, #mapQ::-webkit-search-cancel-button { -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer; opacity: .7;
+  :is(#q, #mapQ, #favQ)::-webkit-search-cancel-button { -webkit-appearance: none; width: 14px; height: 14px; cursor: pointer; opacity: .7;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23a0a0a0' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='m3.5 3.5 7 7m0-7-7 7'/%3E%3C/svg%3E") center no-repeat; }
-  #q::-webkit-search-cancel-button:hover, #mapQ::-webkit-search-cancel-button:hover { opacity: 1; }
-  #q, #mapQ { min-width: 0; width: 180px; padding-left: 32px;
+  :is(#q, #mapQ, #favQ)::-webkit-search-cancel-button:hover { opacity: 1; }
+  #q, #mapQ, #favQ { min-width: 0; width: 180px; padding-left: 32px;
        background: var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%238a8a8a' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3 3'/%3E%3C/svg%3E") no-repeat 10px center; }
   #mapQ { width: 280px; }
   .count { color: var(--muted); font-size: 13px; margin-left: auto; }
@@ -517,13 +517,13 @@
   .tools > .note:empty, #statsNote { display: none; }   /* the Stats note only feeds the "View all" page subtitle now; the filter shows the country */
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  #rankTable td:nth-child(2), #rankTable th:nth-child(2), #countryTable td:nth-child(2), #countryTable th:nth-child(2) { min-width: 230px; padding-left: 20px; }
+  :is(#rankTable, #favTable) :is(td, th):nth-child(2), #countryTable td:nth-child(2), #countryTable th:nth-child(2) { min-width: 230px; padding-left: 20px; }
   .ct-c small { display: none; }
   #countryTable .ct-p { min-width: 150px; text-align: left; } #countryTable :is(.ct-p, .ct-c) a { color: inherit; text-decoration: none; } #countryTable :is(.ct-p, .ct-c) a:hover { color: var(--strong); text-decoration: underline; text-underline-offset: 3px; }
-  #rankTable thead th, #countryTable thead th { height: 48px; box-sizing: border-box; }   /* the same head height (Countries has the Players picker in it), so the rows line up when moving between them */
+  :is(#rankTable, #favTable, #countryTable) thead th { height: 48px; box-sizing: border-box; }   /* the same head height (Countries has the Players picker in it), so the rows line up when moving between them */
   @media (max-width: 640px) { #countryTable .ct-p { display: none; } #countryTable td:nth-child(2), #countryTable th:nth-child(2) { min-width: 152px; } #countryTable td:nth-child(2) { padding-top: 6px; padding-bottom: 6px; }
     .ct-c { display: inline-block; max-width: 125px; vertical-align: middle; line-height: 1.25; white-space: normal; } .ct-c small { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--muted); } }
-  #rankTable td:first-child, #rankTable th:first-child, #countryTable td:first-child, #countryTable th:first-child { width: 72px; min-width: 72px; }   /* # and name columns line up on Ranking and Countries */
+  :is(#rankTable, #favTable) :is(td, th):first-child, #countryTable td:first-child, #countryTable th:first-child { width: 72px; min-width: 72px; }   /* # and name columns line up on Ranking and Countries */
   th { color: var(--muted); font-weight: 500; font-size: 13px; position: sticky; top: 0; background: var(--bg); }
   th.sortable { cursor: pointer; user-select: none; }
   th.num, td.num { text-align: right; }
@@ -536,7 +536,7 @@
   /* sorted by Avg rank: the arrow is a real element, so the "?" can follow it */
   th.own-arr::after { content: none !important; }
   th .sort-arr { display: inline-block; margin-left: 4px; font-size: 16px; line-height: 0; vertical-align: -1px; color: var(--accent); }
-  #rankTable th[data-k="rank"]::after { content: none; }   /* # is the order itself: no arrow */
+  :is(#rankTable, #favTable) th[data-k="rank"]::after { content: none; }   /* # is the order itself: no arrow */
   th.num.sortable::after { position: absolute; right: 0; top: 46%; margin: 0; transform: translateY(-50%); line-height: 1; }
   tbody tr.click { cursor: pointer; }
   :is(tr, li, .lk-row, .pk-row, .sp-row)[tabindex]:focus-visible { outline-offset: -2px; }
@@ -567,7 +567,7 @@
   @keyframes shine { to { background-position: 200% 0; } }
   @media (prefers-reduced-motion: reduce) { .comp .bar i { transition: none; animation: none; } .campgrid .card.click:hover { transform: none; } }
   .comp { display: inline-flex; align-items: center; gap: 8px; }
-  #rankTable .comp { width: 150px; } #rankTable .comp.cnt { width: 170px; }
+  :is(#rankTable, #favTable) .comp { width: 150px; } :is(#rankTable, #favTable) .comp.cnt { width: 170px; }
   .comp .bar { flex: 1; min-width: 0; width: auto; }
   .comp .pct { width: 44px; text-align: right; flex: none; white-space: nowrap; }
   .comp.cnt .pct { width: 64px; font-variant-numeric: tabular-nums; }
@@ -793,7 +793,8 @@
   .fav-new :is(#burger, #moreMenu .tabmenu-btn)::after { position: absolute; top: 6px; right: 6px; } .fav-new #tabs [data-tab="favorites"]::after { display: inline-block; margin-left: 9px; vertical-align: 1px; } @keyframes favdot { from { transform: scale(0); } }
   .fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; } .pcard.fav-card { margin: 0; padding: 14px 16px; } .fav-card.click { cursor: pointer; } .fav-card.click:hover .fc-h b { color: var(--accent); }
   .fc-h { display: flex; align-items: center; min-width: 0; margin-bottom: 12px; } .fc-h b { flex: 1; min-width: 0; font-size: 17px; font-weight: 700; color: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color .15s; }
-  .fc-ech { width: 30px; height: 30px; margin: -3px 8px -3px -5px; } .fc-h .flag { flex: none; } .fc-h .fav { width: 32px; height: 32px; margin: -6px -8px -6px 6px; } .fav-card .mi-stats { grid-template-columns: 1fr 1.3fr .7fr; gap: 0 14px; } .fav-grid + .ml-card { margin-top: 18px; } .fav-grid + .lk-grid { margin: 18px 0 14px; } .fav-grid + .lk-grid > :only-child { grid-column: 1 / -1; margin-top: 0; }
+  .fc-ech { width: 30px; height: 30px; margin: -3px 8px -3px -5px; } .fc-h .flag { flex: none; } .fc-h .fav { width: 32px; height: 32px; margin: -6px -8px -6px 6px; } .fav-card .mi-stats { grid-template-columns: 1fr 1.3fr .7fr; gap: 0 14px; } .fav-grid + .lk-grid { margin: 18px 0 14px; } .fav-grid + .lk-grid > :only-child { grid-column: 1 / -1; margin-top: 0; }
+  .fav-rank { margin-top: 26px; } .fr-f { width: 200px; height: 40px; box-sizing: border-box; border-radius: 8px; } .fr-q { width: 180px; }
   /* the profile's buttons: the star in the favorites' gold (filled and stronger once it's on), Compare in the violet of its right-hand player */
   .ph-btn.fav { --bc: 240, 199, 94; } .ph-btn[data-act="cmp"] { --bc: 184, 166, 255; }
   .ph-btn.fav.on, .ph-btn.fav.on:is(:hover, :focus-visible) { background: rgba(var(--bc), .26); border-color: rgba(var(--bc), .7); color: rgb(var(--bc)); }
@@ -1452,7 +1453,7 @@
   .thpick { position: relative; display: inline-block; margin-left: 8px; vertical-align: middle; }
   /* controls inside a table head take no line height, so every head label sits on the same line */
   th .thpick, th .cmode { margin-top: -10px; margin-bottom: -10px; }
-  .tools .dd-btn, .tools input[type=search], .tools #q, .tools #mapQ { height: 40px; box-sizing: border-box; }
+  .tools .dd-btn, .tools input[type=search], .tools :is(#q, #mapQ, #favQ) { height: 40px; box-sizing: border-box; }
   .resetbtn { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: none; cursor: pointer;
     font: inherit; font-size: 13.5px; color: var(--muted); transition: color .15s, background .15s; }
   .resetbtn:hover { color: var(--strong); background: rgba(var(--ink), .06); }
@@ -1740,19 +1741,19 @@
     .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .tools > *, .tools .dd, .tools .dd-btn, .tools .qwrap, .tools input { width: 100%; min-width: 0; }
     .tools > span.push-right:empty { display: none; }
-    .tools > .qwrap { margin-left: 0; } .tools #q, .tools #mapQ { width: 100%; }
-    .tools > .qwrap, .tools > #mapQ, #rankCountrySlot, .tools > #note { grid-column: 1 / -1; }
+    .tools > .qwrap { margin-left: 0; } .tools :is(#q, #mapQ, #favQ) { width: 100%; }
+    .tools > :is(.qwrap, #mapQ, #favQ, .fr-c, .fr-q, .fr-q + .fr-f, #note), #rankCountrySlot { grid-column: 1 / -1; }
     .tools > .setchips { grid-column: 1 / -1; } .setchips .tl-key { flex: 1; padding: 0 10px; justify-content: center; text-align: center; }   /* Discovery: the three cars share a full row */
     #mapCountrySlot, #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     #statsCountrySlot, #campCountrySlot { grid-column: 1 / -1; }
     /* wide tables keep their columns and scroll sideways; the name column stays put */
     table.pcamps { min-width: 820px; }
     .ph-side { flex-wrap: wrap; row-gap: 6px; }
-    #rankTable { min-width: 860px; }
-    #rankTable th:nth-child(-n+2), #rankTable td:nth-child(-n+2) { position: sticky; z-index: 2; background: var(--bg); }
-    #rankTable th:nth-child(1), #rankTable td:nth-child(1) { left: 0; min-width: 44px; }
-    #rankTable th:nth-child(2), #rankTable td:nth-child(2) { left: 44px; min-width: 170px; padding-left: 10px; box-shadow: 8px 0 12px -10px rgba(0, 0, 0, .9); }
-    #rankTable th:nth-child(-n+2) { z-index: 3; }
+    :is(#rankTable, #favTable) { min-width: 860px; }
+    :is(#rankTable, #favTable) th:nth-child(-n+2), :is(#rankTable, #favTable) td:nth-child(-n+2) { position: sticky; z-index: 2; background: var(--bg); }
+    :is(#rankTable, #favTable) th:nth-child(1), :is(#rankTable, #favTable) td:nth-child(1) { left: 0; min-width: 44px; }
+    :is(#rankTable, #favTable) th:nth-child(2), :is(#rankTable, #favTable) td:nth-child(2) { left: 44px; min-width: 170px; padding-left: 10px; box-shadow: 8px 0 12px -10px rgba(0, 0, 0, .9); }
+    :is(#rankTable, #favTable) th:nth-child(-n+2) { z-index: 3; }
   }
 </style>
 <script>
@@ -1915,7 +1916,7 @@ function fillFlags(root) { (root.matches?.("img.flag[data-cc]") ? [root] : root.
   const svg = FLAGS?.[i.dataset.cc]; if (svg) { i.src = "data:image/svg+xml," + encodeURIComponent(svg); i.removeAttribute("data-cc"); } }); }
 const flag = code => code ? `<img class="flag" ${PREVIEW ? `data-cc="${code}"` : `src="flags/${code}.svg"`} alt="${code.toUpperCase()}" title="${esc(countryName(code))}" loading="lazy">` : `<span class="flag noflag" title="No country set" role="img" aria-label="No country"></span>`;
 
-let M, TOP, rows = [], view = [], shown = 100, sortKey = "total";
+let M, TOP, rows = [], shown = 100, sortKey = "total";
 const countryCache = {};
 const countryName = code => M?.countries.find(c => c.code === code)?.name ?? code.toUpperCase();
 const pct = r => Math.round(r[R.maps] / M.maps.length * 100);
@@ -1934,11 +1935,12 @@ const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const styleById = id => M.styles.find(x => x.id === id);
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 // heights of the sticky header and ranking filters, for the sticky table header's offset
+let toolsRo = null;
 if (window.ResizeObserver) {
-  const ro = new ResizeObserver(() => {
+  const ro = toolsRo = new ResizeObserver(() => {
     const root = document.documentElement.style;
     root.setProperty("--hdrH", document.querySelector("header").getBoundingClientRect().height + "px");   // exact, not rounded: sticky rows line up with the pages that scroll
-    root.setProperty("--toolsH", (document.querySelector("#ranking .tools")?.offsetHeight || 0) + "px");
+    root.setProperty("--toolsH", (document.querySelector("#ranking .tools")?.offsetHeight || document.querySelector(".fav-rank:not([data-sk]) .tools")?.offsetHeight || 0) + "px");
     const f = document.getElementById("siteFoot"); if (f) root.setProperty("--ftH", f.offsetHeight + parseFloat(getComputedStyle(f).marginTop) + "px");
   });
   ro.observe(document.querySelector("header")); ro.observe(document.querySelector("#ranking .tools"));
@@ -2366,7 +2368,7 @@ const skCompare = two => `<div class="cmp-card" ${SK}><div class="cmp-top">${["a
 const skStatus = () => `<div class="st-h" ${SK}><h2>${skT(3)}</h2></div><div class="stat-grid" style="--n: 5" ${SK}>${[[[1.9, 3, 2.7, 3.2], [2.6, 2.4]], [[3.1, 3], [2.6, 2.4]], [[3.1, 4.9], [2.6, 2.4, 4.2, 3.2]], [[3.1, 6.2], [1.2, 2.6, .6, 2.8, 2.4, 2.2, 2.6, 1.2, 2.3]], [[5.6, 6.7, 2.7, 4.6], [2.6, 1.8, 2.2, 1.2, 2.6, .6, 2.6]]].map(([h, w], i) => `<div class="card stat-ring">${skB("sk-ring")}<h3>${skW(...h)}</h3><p>${skW(...w)}${i < 4 ? "<br>" + skW(3, 1, 1.6, 1.8) : ""}</p></div>`).join("")}</div><h3 class="sub-h st-runs-h" ${SK}>${skT(6.2)}</h3>
   <div class="card st-list" ${SK}>${skMany(8, () => `<div class="st-run">${skP("st-kind", 74)}<span class="st-ago">${skT(3.6)}</span><span class="st-what">${skT(9)}</span><span class="st-cost">${skT(9.6)}</span></div>`)}</div>`;
 const skFav = n => !n ? FAV_NONE : `<div class="fav-grid" ${SK}>${skMany(Math.min(n, 8), i => `<div class="pcard fav-card"><div class="fc-h">${skB("fc-ech")}${skB("flag")}<b>${skT([4.4, 6.6, 3.6, 5.8][i % 4])}</b></div><div class="mi-stats">${skStats([[2.6, 2], [2.8, 4], [2.2, 1.4]])}</div></div>`)}</div>
-  ${skLatest()}<div class="lk-card ml-card tb-card" ${SK}><h3>${SK_IC}${skT(5.4)}</h3><div class="ml-box">${skMany(12, i => skLkRow(i, 1))}</div></div>`;
+  ${skLatest()}<div class="fav-rank" ${SK}><div class="tools">${skP("fr-f").repeat(3)}${skP("fr-f fr-q push-right")}${skP("fr-f")}</div><div class="wrap"><table id="favTable">${skRanking()}</table></div></div>`;
 const skFail = (root, text) => root.querySelectorAll("[data-sk]").forEach((el, i) => i ? el.remove() : el.outerHTML = el.matches("thead, tbody") ? `<tbody><tr><td class="muted">${text}</td></tr></tbody>` : `<div class="muted">${text}</div>`);
 const skShare = on => { const b = $("shareBtn"); b.classList.toggle("skf", on); b.hidden = !on; };      // the profile's Share button
 const TABS = ["home", "ranking", "campaigns", "maps", "countries", "speedruns", "stats", "timeline", "favorites", "compare", "calculator", "status"];
@@ -2450,9 +2452,8 @@ function init() {
   $("mapStyle").innerHTML += styleOpts;
   const styleDeco = v => v === "" ? "" : `<span class="dot" style="background:${styleColor(M.styles[v])}"></span>`;
   // a campaign filter and a style filter work together (points from the maps matching both, added up from positions)
-  MS.camp = multiSelect($("campMS"), {allLabel: "All campaigns", noun: "campaigns",
-    items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(),
-    onChange: () => { shown = 100; renderRanking(); }});
+  const rankPick = () => { shown = 100; renderRanking(); };
+  MS.camp = campPick($("campMS"), rankPick);
   // Training / Learn and Discovery: a toggle per campaign next to the style filter instead of the campaign drop-down
   // (all on = the leaderboards together; all off = an empty table asking for one). Discovery: the colour of each car
   if (SET && M.campaigns.length === 1) $("campMS").style.display = "none";      // Training, Learn: one campaign
@@ -2470,21 +2471,10 @@ function init() {
     // Discovery: the cars are switched from the leaderboard card's map rows instead
     if (SET === "discovery") { box.style.display = "none"; setToggle = i => box.querySelector(`[data-ci="${i}"]`)?.click(); setIsOn = i => on.has(i); }
   }
-  MS.style = multiSelect($("styleMS"), {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(() => MS.camp.state), totalCount: styleTotalCount(() => MS.camp.state),
-    items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})),
-    onChange: () => { shown = 100; renderRanking(); }});
-  // a filter by track number (01-25), with a preset per difficulty: the same one in the seasonal ranking and on the Maps page
-  const nMax = Math.max(...M.maps.map((_, i) => trackNo(i))), tcol = n => TRACK_DIFF(n) === "black" ? "150, 150, 160" : DIFF[TRACK_DIFF(n)];
-  const trackPick = (host, onChange) => multiSelect($(host), {allLabel: "All tracks", noun: "tracks",
-    items: Array.from({length: nMax}, (_, k) => ({value: k + 1, label: String(k + 1).padStart(2, "0"), deco: `<span class="dot" style="background:rgb(${tcol(k + 1)})"></span>`})),
-    presets: [["White", 1], ["Green", 6], ["Blue", 11], ["Red", 16], ["Black", 21]].map(([l, a]) => ({label: l, full: `${l} (${String(a).padStart(2, "0")}–${String(a + 4).padStart(2, "0")})`, rgb: tcol(a), values: [a, a + 1, a + 2, a + 3, a + 4]})),
-    onChange});
-  if (!SET) MS.track = trackPick("trackMS", () => { shown = 100; renderRanking(); }); else $("trackMS").style.display = "none";
-  MS.mtrack = trackPick("mapTrackMS", () => renderMaps());
-  MS.country = multiSelect($("countryMS"), {allLabel: "All countries", noun: "countries", search: true, right: true, pinSelected: true,
-    items: [...M.countries].sort((a, b) => a.name.localeCompare(b.name, "en"))
-      .map(c => ({value: c.code, label: c.name, deco: flag(c.code), aliases: [c.code, ...(COUNTRY_ALIASES[c.code] || [])]})),
-    onChange: () => loadCountry()});
+  MS.style = stylePick($("styleMS"), rankPick, () => MS.camp.state);
+  if (!SET) MS.track = trackPick($("trackMS"), rankPick); else $("trackMS").style.display = "none";
+  MS.mtrack = trackPick($("mapTrackMS"), () => renderMaps());
+  MS.country = countryPick($("countryMS"), M.countries, () => loadCountry());
   fancySelect($("mapCamp"));
   fancySelect($("mapStyle"), {deco: styleDeco, count: v => v === "" ? null : M.styles[v].maps});
   fancySelect($("ctryRegion"));
@@ -2929,8 +2919,30 @@ function renderCalc() {
   order.forEach(calcLine); calcPlSum(); calcOrder();
   [...calcOpen].forEach(i => calcToggle(grid.querySelector(`.cl[data-ci="${i}"]`), true, true));
 }
-// Favorites: a card per player (best world rank first; a press opens the profile), then their newest top 1,000 times, those with a known date (data/tt/)
-let favTok = 0, favN = 50; const FAV_STEP = 50;
+// Favorites: a card per player (best world rank first; a press opens the profile), their newest WRs and top 10 times (those with a known date, data/tt/)
+// and the front page's ranking with only them in it, with filters of its own (FR; made once, so the picks stay while players come and go)
+let favTok = 0;
+const FR = {all: [], rows: [], ms: {}, shown: Infinity, sort: "total", draw: () => renderRanking(FR),
+  // the ranks are in their own times already (topTimes); without them, from the world list's file
+  pos: async () => { FR.rows.forEach(r => { const own = ttOf.get(r); if (own && !posCache.has(r)) posCache.set(r, Uint16Array.from(own.values(), x => x[0])); });
+    if (!posReady(FR.rows)) await ensurePos(FR.codes()); },
+  // players below the world list without a country have no file for the top 10,000: their top 1,000 count (a file that didn't load is asked for again)
+  m10: async () => { await ensureM10(FR.codes()); FR.rows.forEach(r => { if (!m10Cache.has(r) && !TOP.includes(r) && !(r[R.code] && countryCache[r[R.code]]?.includes(r))) m10Cache.set(r, null); }); },
+  codes: () => [...new Set(FR.all.filter(r => !TOP.includes(r)).map(r => r[R.code]).filter(Boolean))],
+  pick() { const c = FR.ms.country.state; FR.rows = c.set.size ? FR.all.filter(r => c.set.has(r[R.code]) === (c.mode === "include")) : FR.all; FR.draw(); },
+  // the players' countries only, best represented or not; the picker is made again when they change
+  set(list) {
+    if (!FR.el) { const el = FR.el = document.createElement("div"), d = FR.draw; el.className = "fav-rank";
+      el.innerHTML = `<div class="tools"><div></div><div></div><div></div><input type="search" id="favQ" class="push-right" placeholder="Search" aria-label="Search player"><div class="fr-c"></div></div><div class="wrap"><table id="favTable"></table></div>`;
+      const [c, st, t] = el.firstChild.children; FR.table = el.querySelector("table"); FR.q = el.querySelector("input"); FR.q.oninput = d;
+      const ms = FR.ms; ms.camp = campPick(c, d); ms.style = stylePick(st, d, () => ms.camp.state); ms.track = trackPick(t, d);
+      addReset(t, () => ms.camp.state.set.size || ms.style.state.set.size || ms.track.state.set.size || ms.country?.state.set.size || FR.q.value,
+        () => { ms.camp.clear(); ms.style.clear(); ms.track.clear(); ms.country.clear(); FR.q.value = ""; FR.pick(); }); toolsRo?.observe(el.firstChild); }
+    FR.all = list; const codes = [...new Set(list.map(r => r[R.code]).filter(Boolean))].sort(), key = codes.join();
+    if (key !== FR.key) { FR.key = key; const host = FR.el.querySelector(".fr-c"), old = FR.ms.country?.state; host.innerHTML = "";
+      FR.ms.country = countryPick(host, codes.map(code => ({code, name: countryName(code)})), () => FR.pick(), codes.length > 8);
+      if (old) FR.ms.country.set([...old.set].filter(x => codes.includes(x)), old.mode); }
+    FR.pick(); }};
 async function renderFav() {
   const tok = ++favTok, box = $("favBody"), add = $("favAdd");
   if (!add.firstChild) playerField(add, null, p => { if (!p) return; const q = add.querySelector("input"); q.value = ""; add._find(); favSet(...p, true); }, "Add player");
@@ -2943,18 +2955,18 @@ async function renderFav() {
   const row = ({r, mi, p, t, min}, tag = true) => { const m = M.maps[mi], gap = m.wrTime != null ? t - m.wrTime : 0;
     return `<div class="lk-row click" data-mi="${mi}">${mapThumb(m)}<span class="lk-map">${tag ? `<span class="lk-tag${p <= 3 ? " t" + p : ""}">${p === 1 ? "WR" : "#" + fmt(p)}</span>` : ""}<span class="lk-nm">${esc(m.name)}</span></span><span class="lk-pl">${flag(r[R.code])}<a href="#" class="plink" data-fid="${r[R.id]}">${esc(r[R.name])}</a></span>
       <span class="lk-tm">${fmtTime(t)}</span>${gap > 0 ? `<span class="lk-dl behind">+${(gap / 1000).toFixed(3)}</span>` : p === 1 ? `<span class="lk-dl gain" data-wrg="${mi}:${t}"></span>` : `<span class="lk-dl"></span>`}<span class="lk-dr">${wrWhen(min * 60, 0)}</span></div>`; };
-  // their newest WRs and top 10 times as the campaign pages' two cards, then every top 1,000 time in one list
+  // their newest WRs and top 10 times as the campaign pages' two cards
   const two = [["lk-wr", ICON.crown, "Latest WRs", 1], [times.some(x => x.p === 1) ? "" : "ml-card", ICON.podium, "Latest top 10s", 10]].map(([cls, ic, t, lim]) => { const l = times.filter(x => x.p <= lim).slice(0, 25);
     return l.length ? `<div class="lk-card ${cls}"><h3>${ic}${t}</h3><div class="hs-box ml-box cl-box" style="--n:${l.length}"><div class="hs-scroll">${l.map(x => row(x, lim > 1)).join("")}</div></div></div>` : ""; }).join("");
   box.innerHTML = `<div class="fav-grid">${players.map(({f, r}) => `<div class="pcard fav-card${r ? " click" : ""}" data-fid="${f[0]}"${r ? ` role="link" tabindex="0"` : ""}${flagEdge(f[2])}><div class="fc-h">${r?.[R.ech] != null ? `<img class="fc-ech" src="img/echelon/${r[R.ech]}.png" alt="Echelon ${r[R.ech]}">` : ""}${flag(r ? r[R.code] : f[2])}<b>${esc(r ? r[R.name] : f[1])}</b>${
       favBtn(r || Object.assign([], {[R.id]: f[0], [R.rank]: 1, [R.name]: f[1], [R.code]: f[2]}))}</div>
       <div class="mi-stats">${[["World", r ? "#" + fmt(r[R.rank]) : dash], ["Points", r ? fmt(r[R.total]) : dash], ["WRs", r?.[R.wr] ? fmt(r[R.wr]) : dash]].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join("")}</div></div>`).join("")}</div>
-    ${two && `<div class="lk-grid">${two}</div>`}${times.length ? `<div class="lk-card ml-card tb-card"><h3>${ICON.podium}Latest times</h3><div class="ml-box">${times.slice(0, favN).map(x => row(x)).join("")}</div>${times.length > favN ? `<button type="button" class="morebtn">Show ${FAV_STEP} more</button>` : ""}</div>` : ""}`;
+    ${two && `<div class="lk-grid">${two}</div>`}`;
+  const inRank = players.flatMap(x => x.r ? [x.r] : []); if (inRank.length) { FR.set(inRank); box.append(FR.el); }
   const wire = root => { root.querySelectorAll(".lk-row").forEach(el => el.onclick = e => { const a = e.target.closest("[data-fid]"); if (a) { e.preventDefault(); return openPl(a.dataset.fid); } const mi = +el.dataset.mi; openCampaign(M.maps[mi].c, -1, mi); }); wrGains(root); };
   const openPl = id => { const r = players.find(x => x.f[0] === id).r; TOP.includes(r) ? openPlayer(r) : openFar(id, r[R.name], -1, true); };
   box.querySelectorAll(".fav-card.click").forEach(el => { el.onclick = () => openPl(el.dataset.fid); el.onkeydown = e => { if (e.key === "Enter" && e.target === el) openPl(el.dataset.fid); }; });
   wire(box); fadeLists(box);
-  const more = box.querySelector(".morebtn"); if (more) more.onclick = () => { const l = document.createElement("div"); l.innerHTML = times.slice(favN, favN += FAV_STEP).map(x => row(x)).join(""); wire(l); more.previousElementSibling.append(...l.children); if (times.length <= favN) more.remove(); };
 }
 // Compare: two players side by side (#compare=<id>,<id>): their numbers, styles and campaigns, each campaign opening to its maps.
 // On a map the better rank is ahead, also when only one of them has a time. A = the left player (mint), B = the right (violet)
@@ -3541,6 +3553,17 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
   return {state, names: () => items.filter(it => state.set.has(it.value)).map(it => it.label),
     set(values, mode = "include", match = "any") { state.set = new Set(values); state.mode = mode; state.match = match; label(); }, clear() { state.set.clear(); label(); }};
 }
+// the pickers of a ranking (the front page's and Favorites'); camp = the state of the campaign picker beside the styles
+const campPick = (host, onChange) => multiSelect(host, {allLabel: "All campaigns", noun: "campaigns", items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(), onChange});
+const stylePick = (host, onChange, camp) => multiSelect(host, {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(camp), totalCount: styleTotalCount(camp),
+  items: M.styles.map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})), onChange});
+// a track number (01-25), with a preset per difficulty; also on the Maps page
+const trackPick = (host, onChange) => { const tcol = n => TRACK_DIFF(n) === "black" ? "150, 150, 160" : DIFF[TRACK_DIFF(n)], two = n => String(n).padStart(2, "0");
+  return multiSelect(host, {allLabel: "All tracks", noun: "tracks",
+    items: Array.from({length: Math.max(...M.maps.map((_, i) => trackNo(i)))}, (_, k) => ({value: k + 1, label: two(k + 1), deco: `<span class="dot" style="background:rgb(${tcol(k + 1)})"></span>`})),
+    presets: [["White", 1], ["Green", 6], ["Blue", 11], ["Red", 16], ["Black", 21]].map(([l, a]) => ({label: l, full: `${l} (${two(a)}–${two(a + 4)})`, rgb: tcol(a), values: [a, a + 1, a + 2, a + 3, a + 4]})), onChange}); };
+const countryPick = (host, list, onChange, search = true) => multiSelect(host, {allLabel: "All countries", noun: "countries", search, right: true, pinSelected: true,
+  items: [...list].sort((a, b) => a.name.localeCompare(b.name, "en")).map(c => ({value: c.code, label: c.name, deco: flag(c.code), aliases: [c.code, ...(COUNTRY_ALIASES[c.code] || [])]})), onChange});
 // current filter states (filled in init)
 let MS = {};
 // points and WRs per style, added up from the ranks on each map (posCache, see ensurePos; own = a profile's own ranks, see topTimes):
@@ -3886,26 +3909,30 @@ const cols = [
   ["best", "Best rank", "num"], ["avg", "Avg rank", "num"], ["completion", "Completion", "num comp-th"],
 ];
 
-const rankWait = () => { $("rankTable").innerHTML = skRanking(); };
-const rankFail = () => { $("rankTable").innerHTML = `<tbody><tr><td class="muted">Could not load the players. Try again.</td></tr></tbody>`; $("more").classList.add("hidden"); };
+// The ranking table is on two pages: the front page (RK) and Favorites (FR, see renderFav). Each has its own players, filters, order and table
+const RK = {get rows() { return rows; }, get ms() { return MS; }, get shown() { return shown; }, get sort() { return sortKey; }, set sort(k) { sortKey = k; },
+  get table() { return $("rankTable"); }, get q() { return $("q"); }, get more() { return $("more"); }, draw: () => renderRanking(), pos: ensurePos, m10: ensureM10};
+const rankWait = X => { X.table.innerHTML = skRanking(); };
+const rankFail = (X = RK) => { X.table.innerHTML = `<tbody><tr><td class="muted">Could not load the players. Try again.</td></tr></tbody>`; X.more?.classList.add("hidden"); };
 let setNone = false;          // Discovery / Training: every campaign toggle off
-function renderRanking() {
+function renderRanking(X = RK) {
   syncResets();
+  const main = X === RK, MS = X.ms, rows = X.rows;
   if (setNone && SET === "discovery") renderSetCard([]);
   if (setNone) { $("rankTable").innerHTML = `<tbody><tr><td class="rank-none">Select a campaign to see its leaderboard</td></tr></tbody>`; $("more").classList.add("hidden"); return; }
-  const q = $("q").value.trim().toLowerCase();
+  const q = X.q.value.trim().toLowerCase();
   const cs = MS.camp.state, ctry = MS.country.state, gsel = groupSel(MS.style.state);
-  const campOn = cs.set.size > 0, styleOn = !!gsel, inCountries = ctry.set.size > 0 && ctry.mode === "include";
+  const campOn = cs.set.size > 0, styleOn = !!gsel, inCountries = main && ctry.set.size > 0 && ctry.mode === "include";
   const ts = MS.track?.state, trackOn = !!ts?.set.size;
   const campSum = r => { let t = 0; cs.set.forEach(i => t += r[R.camp][i]); return cs.mode === "include" ? t : r[R.total] - t; };
-  if ((campOn || styleOn || trackOn) && !FULL) { rankWait(); whenFull(renderRanking); return; }
+  if ((campOn || styleOn || trackOn) && !FULL) { rankWait(X); whenFull(X.draw); return; }
   // a style or a track filter: points are added up map by map from the positions
   const both = styleOn || trackOn, posCodes = inCountries ? [...ctry.set] : [];
-  if (both && !posReady(rows)) { rankWait();
-    const rs = rows; ensurePos(posCodes).then(() => { if (rows !== rs) return; rows.every(r => posCache.has(r)) ? renderRanking() : rankFail(); }); return; }
+  if (both && !posReady(rows)) { rankWait(X);
+    X.pos(posCodes).then(() => { if (X.rows !== rows) return; posReady(rows) ? X.draw() : rankFail(X); }); return; }
   const d10 = deep10();
-  if (d10 && rows.some(r => !m10Cache.has(r))) { rankWait();
-    const rs = rows; ensureM10(posCodes).then(() => { if (rows !== rs) return; rows.every(r => m10Cache.has(r)) ? renderRanking() : rankFail(); }); return; }
+  if (d10 && rows.some(r => !m10Cache.has(r))) { rankWait(X);
+    X.m10(posCodes).then(() => { if (X.rows !== rows) return; rows.every(r => m10Cache.has(r)) ? X.draw() : rankFail(X); }); return; }
   // maps that count for completion under the current campaign and style filters
   let sel = null;
   if (campOn || styleOn || trackOn) {
@@ -3945,7 +3972,8 @@ function renderRanking() {
   list.sort((a, b) => b.s - a.s);
   list.forEach((x, i) => x.pos = i + 1);
   if (SET === "discovery") renderSetCard(list.slice(0, 5));
-  if (!single && sortKey === "t25" || single && sortKey === "avg") sortKey = "total";
+  if (!single && X.sort === "t25" || single && X.sort === "avg") X.sort = "total";
+  const sortKey = X.sort;
   if (sortKey !== "total") {
     if (sortKey === "best") list.sort((a, b) => (a.rk.bn[0] || 1e9) - (b.rk.bn[0] || 1e9) || b.rk.bn[1] - a.rk.bn[1]);
     else if (sortKey === "avg") { list.forEach(x => x.ok = x.rk.k >= avgNeed);
@@ -3958,7 +3986,7 @@ function renderRanking() {
     else { const k = R[sortKey === "completion" ? "maps" : sortKey]; list.sort((a, b) => b.r[k] - a.r[k]); }
   }
   if (q) list = list.filter(x => x.r[R.name].toLowerCase().includes(q));
-  view = list;
+  const view = list;
   // with a filter on, clicking a player opens their results on just the matching maps
   // what the filter picked, for the player page header: the campaigns and the styles by name
   const pickTxt = (ms, noun, joiner) => { const n = ms.names(), ex = ms.state.mode === "exclude";
@@ -3972,15 +4000,15 @@ function renderRanking() {
     // one difficulty: its name; a few numbers: the numbers; more: how many
     const txt = pre ? `${pre[0]} (${String(pre[1]).padStart(2, "0")}–${String(pre[1] + 4).padStart(2, "0")})` : nums.length <= 6 ? nums.map(n => String(n).padStart(2, "0")).join(", ") : `${nums.length} tracks`;
     picks.push({k: nums.length > 1 ? "Tracks" : "Track", txt: (ts.mode === "exclude" ? "All except " : "") + txt, title: ""}); }
-  rankFilter = sel ? {sel, picks} : null;
+  const rankFilter = sel ? {sel, picks} : null;
 
   const notes = [];
   if (inCountries && [...ctry.set].some(c => (countryCache[c]?.length ?? 0) >= M.countryRows)) notes.push(`Large countries show their top ${fmt(M.countryRows)} players.`);
   // who gets an avg rank: a "?" beside the Avg rank heading
   const avgTip = `Minimum|${avgNeed} ${avgUnit}s${byMap ? " in the top 1,000" : ""}`;
-  $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
+  if (main) $("note").innerHTML = notes.map(n => `<span class="notebox">${INFO}${esc(n)}</span>`).join("");
 
-  $("rankTable").innerHTML = `<thead><tr>${cols.filter(([k]) => !(single && k === "avg")).map(([k, l, c]) => {
+  X.table.innerHTML = `<thead><tr>${cols.filter(([k]) => !(single && k === "avg")).map(([k, l, c]) => {
       if (single && k === "best") [k, l] = ["t25", "Top 25"];
       const sortable = k !== "name";
       const on = (k === "rank" || k === "total") ? sortKey === "total" && k === "total" : sortKey === k;
@@ -3989,10 +4017,10 @@ function renderRanking() {
         [["pct", "%", "Percentage"], ["count", "#", "Number of maps"]].map(([m, t, a]) => `<button type="button" data-cmode="${m}" class="${compMode === m ? "on" : ""}" title="${a}" aria-label="${a}">${t}</button>`).join("")}</span>${
         M.deep > M.depth ? `<span class="cmode" role="group" aria-label="Count maps in">${[["1k", `Top ${fmt(M.depth)}`], ["10k", `Top ${fmt(M.deep)}`]].map(([m, a]) => `<button type="button" data-cdepth="${m}" class="${compDepth === m ? "on" : ""}" title="${a}" aria-label="${a}">${m}</button>`).join("")}</span>` : ""}` : l;
       return `<th data-k="${k}" class="${c ?? ""} ${sortable ? "sortable" : ""} ${on ? "sorted" : ""}${k === "avg" && on ? " own-arr" : ""}">${lab}</th>`; }).join("")}</tr></thead>
-    <tbody>${list.slice(0, shown).map((x, i) => { const r = x.r;
+    <tbody>${list.slice(0, X.shown).map((x, i) => { const r = x.r;
       // country view: the world rank shows as a tooltip when hovering the rank,
       // and in the world view, the player's rank in their own country
-      const tip = campOn || styleOn || trackOn ? "" : inCountries ? ` data-tip="World|#${fmt(r[R.rank])}"`
+      const tip = campOn || styleOn || trackOn ? "" : inCountries || !main ? ` data-tip="World|#${fmt(r[R.rank])}"`
         : r[R.crank] && r[R.code] ? ` data-tip="${esc(countryName(r[R.code]))}|#${fmt(r[R.crank])}"` : "";
       return `<tr class="click" data-i="${i}">
         <td class="num ${rkc(x.pos)}"><span class="rk"${tip}>${x.pos}</span></td>
@@ -4000,21 +4028,21 @@ function renderRanking() {
         <td class="num pts-plain ${rkc(x.pos)}">${fmt(x.s)}</td>
         <td class="num">${x.w || dash}</td><td class="num">${x.t3 || dash}</td><td class="num">${x.t10 || dash}</td>
         ${single ? `<td class="num">${x.t25 || dash}</td>` : `<td class="num">${bestCamp(r, x.rk.bn)}</td><td class="num">${avgRank(r, x.rk.avg, x.rk.k, avgNeed, avgUnit)}</td>`}
-        <td class="num"><span class="compcell">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(d10 ? M.deep : M.depth)}`, meterAnim === "zero" ? 0 : null, selN, compMode === "count")}${
+        <td class="num"><span class="compcell">${meter(x.c, `${x.c}/${selN} maps in the top ${fmt(d10 ? M.deep : M.depth)}`, main && meterAnim === "zero" ? 0 : null, selN, compMode === "count")}${
           d10 ? "" : !sel ? weekDelta(r) : campOn && !styleOn && !trackOn ? weekDelta(r, camps) : ""}</span></td></tr>`; }).join("") || `<tr><td></td><td class="muted" colspan="9">No players match</td></tr>`}</tbody>`;
-  $("more").classList.toggle("hidden", shown >= list.length);
-  $("rankTable").querySelectorAll("[data-cmode]").forEach(b => b.onclick = e => { e.stopPropagation();
-    compMode = b.dataset.cmode; try { localStorage.setItem("compMode", compMode); } catch (e2) {} renderRanking(); });
-  $("rankTable").querySelectorAll("[data-cdepth]").forEach(b => b.onclick = e => { e.stopPropagation();
-    compDepth = b.dataset.cdepth; try { localStorage.setItem("compDepth", compDepth); } catch (e2) {} renderRanking(); });
-  $("rankTable").querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
-    sortKey = th.dataset.k === "rank" ? "total" : th.dataset.k; renderRanking(); });
-  if (meterAnim) runMeterAnimation();
-  meterAnim = null;
+  X.more?.classList.toggle("hidden", X.shown >= list.length);
+  X.table.querySelectorAll("[data-cmode]").forEach(b => b.onclick = e => { e.stopPropagation();
+    compMode = b.dataset.cmode; try { localStorage.setItem("compMode", compMode); } catch (e2) {} X.draw(); if (!main) redraw("ranking"); });
+  X.table.querySelectorAll("[data-cdepth]").forEach(b => b.onclick = e => { e.stopPropagation();
+    compDepth = b.dataset.cdepth; try { localStorage.setItem("compDepth", compDepth); } catch (e2) {} X.draw(); if (!main) redraw("ranking"); });
+  X.table.querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
+    X.sort = th.dataset.k === "rank" ? "total" : th.dataset.k; X.draw(); });
+  if (main && meterAnim) runMeterAnimation();
+  if (main) meterAnim = null;
   const nav = {rows: view.map(x => x.r), pos: view.map(x => x.pos), pts: view.map(x => x.s)};
   // only one campaign picked (no style or track filter): the player's own campaign view; other filters: the filtered view
   const oneCamp = campOn && !styleOn && !trackOn && cs.mode === "include" && cs.set.size === 1 ? [...cs.set][0] : -1;
-  $("rankTable").querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => { const x = view[tr.dataset.i];
+  X.table.querySelectorAll("tbody tr[data-i]").forEach(tr => tr.onclick = () => { const x = view[tr.dataset.i];
     if (oneCamp >= 0) return openPlayerCampaign(x.r, {ci: oneCamp, nav, backLabel: backLabel(), back: goBackToTab});
     rankFilter ? playerPage(x.r, {...rankFilter, pts: x.s, nav}) : openPlayer(x.r, true, nav); });
 }
@@ -4421,7 +4449,6 @@ const MORE_STEP = 100;
 const ARROW = `<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let playerRow = null, pcSort = {k: "camp", dir: -1}, compSort = {k: "", dir: 1}, compFilter = {camp: "all", style: ""};
 
-let rankFilter = null;
 // the player profile, as a page in place of the tab content
 // the list the profile was opened from (the ranking as it was sorted and filtered): previous / next player buttons
 let pnav = null;
