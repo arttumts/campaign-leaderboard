@@ -99,7 +99,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   (`goBackToTab`, `backToCamp`) and the browser's own land in the same place with the same rows. Opened any other way, a page starts from the top. A profile opened from a campaign or map page goes back there (`fromCamp`,
   also in its history entry), not to the tab. A new back button sets `returning = true` before it opens the page.
 - **Lists inside a card** (`.hs-box` / `.hs-scroll`, `fadeLists`; the owner's wish, 26.12.2026): no "Show more" in cards; five rows and a bit of the sixth in sight, the rest by scrolling. Also the profile's
-  Latest top 10s / 1000s and Most points to gain (`pkBox`, `pkFill`, `PK_ROWS` = 20 rows; a wide card in two columns) the Maps tab's Latest top 10s (`.ml-card`) and a campaign's
+  Latest top 10s / 1000s and Most points to gain (`pkBox`, `pkFill`, `PK_ROWS` = 20 rows; a wide card in two columns) the Maps tab's Latest WRs and Latest top 10s (20 each, following the filters; two cards like a campaign's: the owner's wish, 28.12.2026) and a campaign's
   Latest WRs (every map's) and Latest top 10s (25; `.cl-box`). A WR's gain in
   the profile's lists loads its campaign's file (some 400 kB) only once the row is in sight (`wrGains`).
 - **Top 100 in a card** (`.lk-card.tb-card`; the owner's wish, 26.12.2026): the campaign pages, the map pages and the Stats card pages, all in a neutral grey with the
@@ -274,7 +274,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   to turn a time into a rough rank, plus the top 10,000 players' missing times (~43,000 requests). Ranks come out too good, since
   players without any top 10,000 rank are unknown; mark such points as estimates.
 - **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
-- **Map tags, the rest** (22.12.2026): the CUT tag is on the site (28.12.2026, 64 maps). Left: telling the kinds apart (the owner: not for now), and maybe a tag for maps where a top 1000 time is no
+- **Map tags, the rest** (22.12.2026): the CUT tag is on the site (28.12.2026). Left: telling the kinds apart (the owner: not for now), and maybe a tag for maps where a top 1000 time is no
   longer possible after physics updates (confirmed by the owner). Do the latter together with the "current physics WR" idea below.
   - The owner's sheet: https://claude.ai/artifact/2xi29yfdn7Z9bA2EoLoQEn (in English): 100 candidates with a clear gap in the times at the top (the owner's idea; Claude workspace: `/home/claude/physics/cuts-src`,
     `cuts.py`) and the maps the owner added. Result "No" = no cut, everything else = the tag. A new one goes both there and into `map-tags.json`.

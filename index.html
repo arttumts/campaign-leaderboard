@@ -1168,9 +1168,10 @@
   .tb-card > .morebtn:disabled { opacity: 1; color: var(--muted); }
   .lk-card.tb-card > .morelink.mi-btn { background: linear-gradient(rgba(var(--bc), var(--mt, .12)) 0 0), var(--panel); } .tb-card > .morelink.mi-btn:is(:hover, :focus-visible) { --mt: .24; }
   @media (max-width: 760px) { .lk-card.tb-card { padding-inline: 9px; } .tb-card h3 { padding-left: 5px; } }
-  /* Maps tab: Latest top 10s as one wide card, five rows in sight and the rest by scrolling */
+  /* Latest WRs and Latest top 10s: five rows in sight and the rest by scrolling; .ml-card = one wide card */
   .ml-card { margin-top: 14px; } .hs-box.ml-box { --rh: 45px; height: calc(var(--rh) * min(5.6, var(--n))); margin-top: 0; } .ml-box .lk-row { box-sizing: border-box; height: var(--rh); } .ml-box .lk-row:first-child { border-top: 0; }
-  .hs-box.ml-box.cl-box { --rh: 41px; }   /* a campaign's Latest WRs and Latest top 10s */
+  .hs-box.ml-box.cl-box { --rh: 41px; }   /* side by side: on a campaign's page, Maps and Favorites */
+  #mapLatest .lk-grid { margin-bottom: 0; } #mapLatest .lk-grid > :only-child { grid-column: 1 / -1; margin-top: 0; }
   @media (min-width: 761px) { .lk-card.ml-card:not(.lk-wr) .lk-row { grid-template-columns: 54px minmax(0, 219px) minmax(0, 1fr) 80px 66px minmax(124px, 1fr); gap: 12px; } .ml-card .lk-row .mthumb { width: 54px; height: 30px; } }
   /* a map without a picture (none has one in the preview): its name takes the picture's place */
   @media (min-width: 561px) { .lk-row:not(:has(> .mthumb)) { grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr) 60px 50px 100px !important; } .lk-card.nogap .lk-row:not(:has(> .mthumb)) { grid-template-columns: minmax(0, 1.4fr) minmax(0, .9fr) 60px 100px !important; } }
@@ -2396,7 +2397,7 @@ const skDiscovery = () => `${[15, 25, 25].map(n => `<div class="sc-tabs" style="
   <div class="mi-body"><h3 class="mi-name">${skT(5.4)}</h3><div class="mi-stats ci-st sc-st sc-3">${skStats([[2.4, 1.4], [[1.9, 3], 5.2], [[1.1, 1.8, 4.1], 5], [[2.6, 4.4], 4.6, 3.4], [[2.3, 4.4], 5, 4], [[3.1, 4.4], 5, 4.6]])}</div><div class="mi-links">${[143, 138, 151, 105, 100, 112].map(w => skP("mi-btn", w)).join("")}</div></div>${skTop5()}</div>`;
 const skMapRow = i => [[SK_TH + skT([6.4, 7, 5.6, 6.8][i % 4])], [skName(i + 2)], [skT(3), "num"], [skT(5), "num"], [skT(3), "num"], [`<span class="sty-wrap">${skP("sk-chip", 88)}</span>`, "styles-td"], ["", "more-td"]];
 const skMaps = () => { $("mapBanner").innerHTML = `<div class="mapbanner" ${SK}><div class="mb-art">${skB("").repeat(4)}</div><div class="mb-n"><b>${skT(1.7)}</b><span>${skT(2.4)}</span></div><div class="mb-g">${[[5.6, 1.4], [5.4, 2], [5.2, 4.4], [7.9, 5.4], [5, 8.4], [4.8, 9.3], [6, 5.2], [6, 5.7]].map(([a, b]) => `<div class="mb-s"><small>${skT(a)}</small><b>${skT(b)}</b></div>`).join("")}</div></div>`;
-  $("mapLatest").innerHTML = `<div class="lk-card ml-card" ${SK}><h3>${SK_IC}${skT(6.4)}</h3>${skScroll("ml-box", skMany(6, i => skLkRow(i, 1)))}</div><h3 class="sub-h" ${SK}>${skT(2.7)}</h3>`;
+  $("mapLatest").innerHTML = `${skLatest()}<h3 class="sub-h" ${SK}>${skT(2.7)}</h3>`;
   $("mapTable").innerHTML = skHead([[2.1], [2.9], [1.7, "num"], [2.9, "num"], [1.2, "num"], [2.8, "styles-th"], [0, "more-th"]], ["", "mg-pl", "mg-wr", "mg-dr", "mg-at", "mg-sty", "mg-more"]) + skBody(12, skMapRow); };
 const skCountries = () => skHead([[.6, "num"], [3.6, "", 267], [4.2, "ct-p", 139], [3.6, "num"], [6.2, "num"], [6.2, "num"], [2.2, "num"], [6.6, "num"]], ["5.7%", "27.8%", "15.8%", "11.5%", "12%", "10.8%", "5.4%", "11%"]) + skBody(18, i => [[skNo(i), "num"], [skB("flag") + skT([3.4, 4.2, 6, 6.6, 5.4, 3.8][i % 6])], [skT([3.8, 3, 5.6][i % 3]), "ct-p"], [skT(6), "num"], [skT(2.4), "num"], [skT(2.8), "num"], [skT(1.2), "num"], [skT(.6), "num"]]);
 const skTimeline = () => { $("tlLegend").innerHTML = [90, 112, 113, 96, 79, 90, 99, 72, 115].map(w => skP("tl-key", w).replace(">", ` ${SK}>`)).join("") + `<span class="tl-all" ${SK}>${skBtn(107)}</span>`;
@@ -5579,12 +5580,18 @@ function renderMaps() {
     if (shown.has(mi) && inC(r[R.code]) && !(best.get(mi)?.p <= p)) best.set(mi, {r, p, t, ts}); }));
   const l10 = (M.latest10 || []).filter(x => shown.has(x[0]) && inC(x[5])).slice(0, PK_ROWS)
     .map(([mi, p, t, ts, name, code]) => ({mi, p, t, ts, name, code}));
-  $("mapLatest").innerHTML = l10.length ? `<div class="lk-card ml-card"><h3>${ICON.podium}Latest top 10s</h3><div class="hs-box ml-box" style="--n:${l10.length}"><div class="hs-scroll">${l10.map(x => {
-      const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : 0;
-      return `<div class="lk-row click" data-mi="${x.mi}">${mapThumb(m)}<span class="lk-map"><span class="lk-tag${x.p <= 3 ? " t" + x.p : ""}">${x.p === 1 ? "WR" : "#" + x.p}</span><span class="lk-nm">${esc(m.name)}</span></span>
-        <span class="lk-pl">${flag(x.code)}${esc(x.name)}</span><span class="lk-tm">${fmtTime(x.t)}</span><span class="lk-dl behind">${gap > 0 ? `+${(gap / 1000).toFixed(3)}` : ""}</span><span class="lk-dr">${wrWhen(x.ts, 0)}</span></div>`; }).join("")}</div></div></div><h3 class="sub-h">Maps</h3>` : "";
+  // the newest WRs (of the maps shown) and top 10 times as the campaign pages' two cards; alone, a card takes the whole row
+  const wrs = maps.filter(m => m.wrDate && m.wrDate[1] !== 1 && inC(m.wrCode)).sort((a, b) => b.wrDate[0] - a.wrDate[0]).slice(0, PK_ROWS);      // 1: not known when
+  const wrGap = m => m.wrPrev > m.wrTime ? `−${((m.wrPrev - m.wrTime) / 1000).toFixed(3)}` : "", wrHas = wrs.some(wrGap);
+  const lkRow = (m, tag, code, who, time, gap, when) => `<div class="lk-row click" data-mi="${M.maps.indexOf(m)}">${mapThumb(m)}<span class="lk-map">${tag}<span class="lk-nm">${esc(m.name)}</span></span>
+        <span class="lk-pl">${flag(code)}${nameLink(who)}</span><span class="lk-tm">${fmtTime(time)}</span>${gap}<span class="lk-dr">${when}</span></div>`;
+  const lkCard = (cls, title, l) => l.length ? `<div class="lk-card ${cls}"><h3>${title}</h3><div class="hs-box ml-box cl-box" style="--n:${l.length}"><div class="hs-scroll">${l.join("")}</div></div></div>` : "";
+  $("mapLatest").innerHTML = wrs.length || l10.length ? `<div class="lk-grid">${
+    lkCard(`lk-wr${wrHas ? "" : " nogap"}`, `${ICON.crown}Latest WRs`, wrs.map(m => lkRow(m, "", m.wrCode, m.wrName, m.wrTime, wrHas ? `<span class="lk-dl gain">${wrGap(m)}</span>` : "", wrDateCell(m.wrDate))))}${
+    lkCard(wrs.length ? "" : "ml-card", `${ICON.podium}Latest top 10s`, l10.map(x => { const m = M.maps[x.mi], gap = m.wrTime != null ? x.t - m.wrTime : 0;
+      return lkRow(m, `<span class="lk-tag${x.p <= 3 ? " t" + x.p : ""}">${x.p === 1 ? "WR" : "#" + x.p}</span>`, x.code, x.name, x.t, `<span class="lk-dl behind">${gap > 0 ? `+${(gap / 1000).toFixed(3)}` : ""}</span>`, wrWhen(x.ts, 0)); }))}</div><h3 class="sub-h">Maps</h3>` : "";
   fadeLists($("mapLatest"));
-  $("mapLatest").querySelectorAll("[data-mi]").forEach(el => el.onclick = () => openCampaign(M.maps[+el.dataset.mi].c, -1, +el.dataset.mi));
+  $("mapLatest").querySelectorAll("[data-mi]").forEach(el => el.onclick = e => { if (!e.target.closest("a")) openCampaign(M.maps[+el.dataset.mi].c, -1, +el.dataset.mi); });
   const name = m => mapLink(m)
     + (one == null && !m.name.startsWith(M.campaigns[m.c].name) ? ` <span class="muted" style="font-size:12px">· ${esc(M.campaigns[m.c].name)}</span>` : "");
   const MCOLS = [["map", "Map", "", 1], ["player", byC ? "Best player" : "Player", "", 1], ["wr", byC ? "Time" : "WR", "num", 1],
