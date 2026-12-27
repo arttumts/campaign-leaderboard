@@ -4442,14 +4442,14 @@ const MORE_STEP = 100;
   const RGB = ["240, 199, 94", "143, 220, 198", "255, 132, 66", "118, 168, 244", "240, 122, 152", "205, 222, 84", "184, 166, 255"], any = a => a[Math.floor(Math.random() * a.length)], tip = {};
   let shots = [], next = .3;
   // a spot in the open: of six, the one with the most page showing (cards and tables would hide it)
-  const clear = (x, y) => { let e = document.elementFromPoint(x, y); if (cover.includes(e?.closest(COVER))) return 0;
+  const clear = (x, y) => { let e = document.elementFromPoint(x, y); const o = e?.closest(COVER); if (o && cover.some(c => c[0] === o)) return 0;
     for (; e && e !== document.body && e !== document.documentElement; e = e.parentElement) { const c = getComputedStyle(e); if (c.backgroundImage !== "none" || !/^rgba\(.*, 0(\.[0-2]\d*)?\)$/.test(c.backgroundColor)) return 0; } return 1; };
-  const shoot = () => { const gold = Math.random() < .25, ring = !gold && Math.random() < .16, R = Math.min(W * .34, rnd(105, 185)) * (gold ? 1.1 : 1); let best = null;
+  const shoot = () => { const gold = Math.random() < .25, R = Math.min(W * .34, rnd(105, 185)) * (gold ? 1.1 : 1); let best = null;
     for (let i = 0; i < 6; i++) { const x = rnd(W * .06, W * .94), y = rnd(H * .14, H * .62), n = clear(x, y) * 1.5 + clear(x - R * .55, y) + clear(x + R * .55, y) + clear(x, y - R * .55) + clear(x, y + R * .55); if (!best || n > best.n) best = {x, y, n}; }
-    const up = rnd(.75, 1), n = ring ? 46 : Math.round(rnd(84, 112) * (W < 700 ? .75 : 1)), c = gold ? RGB[0] : any(RGB), P = new Float32Array(n * 3);      // a spark's direction, and how fast it is
-    for (let i = 0; i < n; i++) { const a = i * 2.39996 + rnd(-.12, .12), z = 1 - 2 * (i + .5) / n, q = ring ? 1 : Math.sqrt(1 - z * z);      // spread evenly over a ball seen from the side, or a ring
-      P[i * 3] = Math.cos(ring ? i / n * 6.2832 : a) * q; P[i * 3 + 1] = Math.sin(ring ? i / n * 6.2832 : a) * q * (ring ? .42 : 1); P[i * 3 + 2] = ring ? 1 : rnd(.72, 1); }
-    shots.push({x: best.x, y: best.y, from: best.x + rnd(-40, 40), t: -up, up, R, P, n, c, c2: ring || gold || Math.random() < .5 ? c : any(RGB), k: gold ? 1.7 : 2.6, g: gold ? 40 : 26, life: gold ? 2.9 : rnd(1.8, 2.2), gold}); };
+    const up = rnd(.75, 1), n = Math.round(rnd(84, 112) * (W < 700 ? .75 : 1)), c = gold ? RGB[0] : any(RGB), P = new Float32Array(n * 3);      // a spark's direction, and how fast it is
+    for (let i = 0; i < n; i++) { const a = i * 2.39996 + rnd(-.12, .12), z = 1 - 2 * (i + .5) / n, q = Math.sqrt(1 - z * z);      // spread evenly over a ball seen from the side
+      P[i * 3] = Math.cos(a) * q; P[i * 3 + 1] = Math.sin(a) * q; P[i * 3 + 2] = rnd(.72, 1); }
+    shots.push({x: best.x, y: best.y, from: best.x + rnd(-40, 40), t: -up, up, R, P, n, c, c2: gold || Math.random() < .5 ? c : any(RGB), k: gold ? 1.7 : 2.6, g: gold ? 40 : 26, life: gold ? 2.9 : rnd(1.8, 2.2), gold}); };
   const spark = (b, i, s) => { const e = b.R * b.P[i * 3 + 2] * (1 - Math.exp(-b.k * s)); return [b.x + b.P[i * 3] * e, b.y + b.P[i * 3 + 1] * e + b.g * s * s / 2]; };
   const rocket = (b, s) => { const u = Math.max(0, 1 + s / b.up); return [b.from + (b.x - b.from) * u, H + 10 + (b.y - H - 10) * (1 - (1 - u) ** 2)]; };
   const point = (c, x, y, r, a) => { cx.globalAlpha = a; cx.drawImage(tip[c] ||= glow(document.createElement("canvas"), c, .12), x - r, y - r, r * 2, r * 2); };
@@ -4467,12 +4467,14 @@ const MORE_STEP = 100;
         for (let i = f; i < t; i++) { const q = spark(b, i, s); point(c, q[0], q[1], r, a * (1 - Math.max(0, u - .4) * Math.random() * (b.gold ? 1.5 : .9))); } }      // they twinkle as they die out
       b.box = [b.x - m, b.y - m, m * 2, m * 2 + b.g * b.life ** 2 / 2]; } };
   // cards cover the snow by themselves; these let the page show through, so the snow is left out where they are
-  // (the front page's row of cards goes on past its ends with cards that can't be seen: they don't count)
+  // (as much as the element itself shows: the front page's cards fade out and in at the ends of their row, and the snow comes and goes with them)
   const COVER = "main table, .maptabs, .reel .rc, .topbar"; let cover = [], seen = -1e9;
   const draw = t => { raf = requestAnimationFrame(draw); if (t - last < (NY && W > 700 ? 12 : 30)) return; const dt = Math.min(.05, (t - last) / 1000); last = t;      // 30 frames a second is enough for the snow, and lighter for a phone
-    if (t - seen > 300) { seen = t; cover = [...document.querySelectorAll(COVER)].filter(e => { if (!e.offsetParent) return false; const c = getComputedStyle(e); return c.visibility === "visible" && c.opacity > .04; }); }
+    if (t - seen > 300) { seen = t; cover = [...document.querySelectorAll(COVER)].map(e => [e, getComputedStyle(e)]).filter(([e, c]) => e.offsetParent && c.visibility === "visible"); }
     NY ? fireworks(dt) : snow(dt);
-    for (const e of cover) { const b = e.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < H) cx.clearRect(b.left, b.top, b.width, b.height); } };
+    cx.globalCompositeOperation = "destination-out";
+    for (const [e, c] of cover) { const k = Math.min(1, (c.opacity - .3) / .5); if (!(k > 0)) continue; const b = e.getBoundingClientRect(); if (b.width && b.bottom > 0 && b.top < H) { cx.globalAlpha = k; cx.fillRect(b.left, b.top, b.width, b.height); } }
+    cx.globalCompositeOperation = "source-over"; };
   const show = () => { clearTimeout(stop); btn.setAttribute("aria-pressed", on); btn.dataset.tip = `Turn ${on ? "off" : "on"} the ${NY ? "fireworks" : "snow"}`;
     if (on) { cv.hidden = false; size(); cancelAnimationFrame(raf); raf = requestAnimationFrame(t => { last = t - 30; cv.classList.add("on"); draw(t); }); }
     else { cv.classList.remove("on"); stop = setTimeout(() => { cancelAnimationFrame(raf); cv.hidden = true; W = H = 0; shots = []; }, cv.hidden ? 0 : 600); } };

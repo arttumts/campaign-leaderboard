@@ -129,7 +129,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   is left out from) from December to February, and a snowflake button in the bottom left corner that turns it off with one press (and back on; `localStorage` "snow"). Off at first for those who have asked for less motion. The rest of the year neither is there.
   **Fireworks** take the snow's place over New Year, 30.12.–2.1. in the visitor's own time (the owner's wish, 27.12.2026): same canvas, button and rules, one pick for both. `?fireworks` in the address shows them on any day.
   Each opens where the page shows most (`clear`), and the colours are the site's own (`RGB`).
-  Only the `COVER` elements that can be seen count: the front page's row of map cards goes on past its ends with invisible ones, which used to leave gaps in the snow and the fireworks.
+  Both are left out under the `COVER` elements only as much as the element itself shows, frame by frame: the front page's map cards fade out and in at the ends of their row, and flakes there used to blink with them.
+  Bursts are balls of sparks, no rings (the owner's wish).
 - **Name and logo** (27.12.2026; the owner's): the site is **TMPOINTS** everywhere (NADEO CAMPAIGN POINTS before that). The logo is an inline SVG in the top bar's `h1` (redrawn from his PNG), BETA beside it;
   the footer and the Share picture take it from there (`LOGO`), and the link previews' pictures have it from `tools/logo.png` (the same SVG, 136 px high: make it again if the logo changes).
 - **Newest release in the top bar** (`navNew`, `#navCamp`, `.navnew`; the owner's wish, 25.12.2026): Learn with its NEW tag has the first place until the next seasonal
