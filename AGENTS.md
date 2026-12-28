@@ -96,9 +96,13 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   there's more than one WR (most maps have one, and it's on the map's card already), and a pick stays from map to map. A short list goes on as empty rows whose lines fade out
   (the owner's choice over a skeleton and a faint crown); in campaigns from before `WR_SINCE` (1.12.2026, about when the site began to follow WRs) the title has a * and the fifth row (or the end of a longer list) says why there are no older ones (the owner's wish). A WR followed by a slower one was taken off the
   leaderboard and is left out (here and in `recap`). Tried first: the lists as tables with an arrow to open them.
-- **Going back** (`spots`, `keepSpot`, `returning`, `landAt`; the owner's wish, 26.12.2026): each page's scroll and number of rows ("Show 100 more") are kept as it's left, by `showPage` and `showTab`; the back buttons
-  (`goBackToTab`, `backToCamp`) and the browser's own land in the same place with the same rows. Opened any other way, a page starts from the top. A profile opened from a campaign or map page goes back there (`fromCamp`,
-  also in its history entry), not to the tab. A new back button sets `returning = true` before it opens the page.
+- **Going back** (`spots`, `keepSpot`, `returning`, `landAt`, `cameFrom`, `goBack`; the owner's wish, 26. and 28.12.2026): each page's scroll and number of rows ("Show 100 more") are kept as it's left, by `showPage` and `showTab`; the back buttons
+  (`goBack`) and the browser's own land in the same place with the same rows. Opened any other way, a page starts from the top. A back button leads to the page its page was opened from, not to the tab: a map opened from
+  a campaign's page, a profile or its Missing list goes back there (`cameFrom`: a chain of pages, also in the history entries; `pview` / `setView`: the profile's open view with its filters and sorting). A new view of the
+  profile calls `setView`. Only at the chain's end does it lead to the tab or the Stats page (`goBackToTab`, `fromStat`).
+- **Opening in a new tab** (`OPENS`, `inTab`, `toTab`; the owner's wish, 28.12.2026): a middle click or Ctrl / Cmd + click on anything that opens a page (rows, map squares, cards, tabs, search results). The element's own click
+  runs with `inTab` on, and the function that opens the page (`openCampaign`, `openPlayer`, `openStat`…) sends its address to a new tab instead. Add a new kind of element to `OPENS`, and `if (inTab) return toTab(…)` to a new
+  opener. The copy inside Claude opens the live site. `&c=<campaign>` in a player's address opens their results in that campaign.
 - **Lists inside a card** (`.hs-box` / `.hs-scroll`, `fadeLists`; the owner's wish, 26.12.2026): no "Show more" in cards; five rows and a bit of the sixth in sight, the rest by scrolling. Also the profile's
   Latest top 10s / 1000s and Most points to gain (`pkBox`, `pkFill`, `PK_ROWS` = 20 rows; a wide card in two columns) the Maps tab's Latest WRs and Latest top 10s (20 each, following the filters; two cards like a campaign's: the owner's wish, 28.12.2026) and a campaign's
   Latest WRs (every map's) and Latest top 10s (25; `.cl-box`). A WR's gain in

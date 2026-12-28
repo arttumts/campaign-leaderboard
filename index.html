@@ -2732,10 +2732,11 @@ function gsRender() {
 }
 const gsMark = () => $("gsList").querySelectorAll(".gs-o").forEach((el, i) => { el.classList.toggle("act", i === gsAct); el.setAttribute("aria-selected", i === gsAct); });
 function gsGo(h) {
-  if (!h) return; gsClose();
+  if (!h) return; if (!inTab) gsClose();
   if (h.t === "p") return h.r.far ? openFar(h.r[R.id], h.r[R.name], -1, true) : openPlayer(h.r);
   if (h.s.k === (SET || "")) return openCampaign(h.ci, -1, h.t === "m" ? h.mi : null);
-  location.href = `${setHref(h.s.k)}#campaign=${h.ci}${h.t === "m" ? `&map=${h.mi}` : ""}`;
+  const to = `#campaign=${h.ci}${h.t === "m" ? `&map=${h.mi}` : ""}`; if (inTab) return toTab(to, h.s.k);
+  location.href = setHref(h.s.k) + to;
 }
 const gsOpen = () => whenReady(() => { if (gsIsOpen()) return $("gsQ").focus(); closeBurger(); document.querySelectorAll("#tabs .tabmenu.open").forEach(m => m._close());
   const h = document.querySelector("header"); if (h.getBoundingClientRect().bottom < 40) scrollTo(0, 0);      // phones: the bar scrolls away with the page
@@ -3250,6 +3251,27 @@ function capsTop(root) {
 // rows that open something work by keyboard too: Tab stops at each, Enter does what a click does
 const ROWS = "tr.click, li.click, .lk-row.click, .pk-row.click, .sp-row[data-sprank], .sp-row[data-spmap], .sp-row[data-spcamp], .pcampinfo .ci-top li[data-prank]:not(.me)";
 function rowStops(root) { if (root.nodeType !== 1) return; if (root.matches(ROWS)) root.tabIndex = 0; root.querySelectorAll(ROWS).forEach(el => { el.tabIndex = 0; }); }
+// a middle click, or Ctrl / Cmd + click, on anything that opens a page opens it in a new tab: the element's own click runs, and the page it would open
+// (openCampaign, openPlayer, openStat …) goes to a new tab instead (toTab). OPENS = everything that opens one; real links do it by themselves
+const OPENS = `[data-mi]:not(.mapmore), [data-spmap], [data-spcamp], [data-sprank], [data-tlmap], [data-tlopen], [data-camp], [data-pl], [data-wk], [data-pid], [data-fid], [data-pj], [data-lead],
+  [data-pcbest], [data-opencamp], [data-view^="camp:"], .gs-o, a.plink, .cmp-nm[data-go], .fullprof, h2.tofull, .tofull + .mi-btn, .maptabs [data-k], .camp-nav [data-ci], .camp-nav [data-up], #campGrid .card.click,
+  #mapCards [data-ci], .lk-row.click, .ci-top li:is([data-wr], [data-prank]:not(.me)), .sp-no .ci-top li, table.ctop tr[data-wr], #rankTable tr[data-i], #favorites tr[data-i], .statfull tr[data-i], #statGrid .card.click, .sr-card`;
+let inTab = false;
+const asTab = fn => { const st = fromStat; inTab = true; try { fn(); } finally { inTab = false; fromStat = st; } };
+const toTab = (hash, set = SET) => { window.open((PREVIEW ? `https://arttumts.github.io/campaign-leaderboard/${set ? set + "/" : ""}` : set === SET ? HOME : setHref(set)) + hash, "_blank", "noopener"); };
+const campTab = (ci, mi) => toTab(`#campaign=${ci}${mi != null ? `&map=${mi}` : ""}`), playerTab = (r, ci = -1) => toTab(playerHash(r) + (ci >= 0 ? `&c=${ci}` : ""));
+{ // the ones with an address of their own: a tab, a country's ranking and, in the copy inside Claude, the links to a #hash
+  const hashOf = t => { const b = t.closest?.("#tabs button[data-tab], #home [data-go], #countryTable tr[data-c], a[href^='#']"); if (!b || b.matches("a") !== !!t.closest("a")) return null;
+      if (b.matches("a")) { const h = b.getAttribute("href"); return PREVIEW && h.length > 1 ? h : null; }
+      const k = b.dataset.tab || b.dataset.go; return k === "home" ? "" : k ? "#" + k : `#ranking&country=${b.dataset.c}`; },
+    opens = t => { const a = t.closest?.("a[href], button, input, select"); if (hashOf(t) != null) return true;
+      return a && (a.getAttribute("href") ?? "#") !== "#" ? false : !!(a && !a.matches("a") ? a.matches(OPENS) : t.closest?.(OPENS)); },
+    go = e => { e.preventDefault(); const h = hashOf(e.target); if (h != null) return toTab(h, e.target.closest("#tabs") ? "" : SET);
+      asTab(() => e.target.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true}))); };
+  document.addEventListener("mousedown", e => { if (e.button === 1 && opens(e.target)) e.preventDefault(); });      // no scrolling mode
+  document.addEventListener("auxclick", e => { if (e.button === 1 && opens(e.target)) go(e); });
+  document.addEventListener("click", e => { if (e.isTrusted && (e.ctrlKey || e.metaKey) && opens(e.target)) { e.stopImmediatePropagation(); go(e); } }, true);
+}
 document.addEventListener("keydown", e => { if (e.key !== "Enter" || e.defaultPrevented || !e.target.matches?.(ROWS)) return;
   e.preventDefault(); (e.target.querySelector("[data-pl]") || e.target).click(); });      // the front page's standings: the player, not the whole card
 capsTop(document.body);
@@ -3279,19 +3301,38 @@ const spots = new Map();
 let returning = false, popping = false, openCamp = null, openStatId = "";      // openCamp: the campaign or map page that's open {key, ci, mi}
 const pageKind = () => $("campview").classList.contains("hidden") ? "" : $("campview").dataset.kind;
 function keepSpot() {
-  const kind = pageKind(), key = kind === "" ? `tab ${lastTab}` : kind === "camp" ? openCamp?.key : kind === "stat" ? `stat ${openStatId}` : null;
+  const kind = pageKind(), key = kind === "" ? `tab ${lastTab}` : kind === "camp" ? openCamp?.key : kind === "stat" ? `stat ${openStatId}` : kind === "player" ? pview && viewKey(pview) : kind === "pf" && lastPF ? `pf ${pid(lastPF.r)}` : null;
   if (key) spots.set(key, {y: scrollY, n: kind === "camp" ? shownN[moreHook?.key] : 0}); }
 // (once more after the browser has put its own remembered place back)
 const landAt = y => { scrollTo({top: y}); const n = navN; requestAnimationFrame(() => requestAnimationFrame(() => { if (n === navN) scrollTo({top: y}); })); };
-let fromCamp = null;      // the campaign or map page a profile was opened from: its back button returns there
-const backToCamp = () => { returning = true; openCampaign(fromCamp.ci, -1, fromCamp.mi); };
-const playerState = () => fromCamp && {from: fromCamp};
+// cameFrom: the page the open one was opened from, {t: "camp" | "player" | "pf", …, from: the one before it}; null = the tab, or the Stats card page
+// (fromStat). A back button goes through them one by one (goBack). Plain data, kept in the history entries too, for the browser's own buttons.
+// pview: the profile's open view (the profile, Completed / Missing, World records, one campaign), want: the one going back opens
+let cameFrom = null, backing = null, pview = null, want = null;
+const VISIT = Math.random(), kept = [];      // what a history entry can't hold: the list a view was opened from (pcCtx) and its previous / next players (pnav)
+const keptOf = v => v?.x?.[0] === VISIT ? kept[v.x[1]] : [];
+const viewKey = v => `player ${v.id} ${v.k} ${v.a}`, pageState = () => cameFrom || pview ? {from: cameFrom, v: pview} : null;
+function setView(k, a = 0) {
+  if (!playerRow || pageKind() !== "player") return;      // redrawn after it was left
+  const l = kept[kept.length - 1]; if (!l || l[0] !== pcCtx || l[1] !== pnav) kept.push([pcCtx, pnav]);
+  pview = {t: "player", id: pid(playerRow), name: playerRow[R.name], k, a, ps: {...pcSort}, cs: {...compSort}, cf: {...compFilter}, x: [VISIT, kept.length - 1]};
+  try { history.replaceState(pageState(), ""); } catch (e) {}
+}
+function openView(v) {
+  pcCtx = keptOf(v)[0] || null; compSort = {...v.cs}; compFilter = {...v.cf};
+  ({comp: playerCompletion, list: playerList, places: playerPlaces, camp: playerCampaign})[v.k]?.(v.a);
+}
+const goBack = () => { const f = cameFrom; if (!f || f.t === "pf" && !lastPF) return goBackToTab();
+  backing = f; if (f.t !== "player") returning = true;
+  if (f.t === "camp") return openCampaign(f.ci, -1, f.mi);
+  if (f.t === "pf") return playerPage(lastPF.r, lastPF.f);
+  want = f; const r = rowByPid(f.id); r ? openPlayer(r) : openFar(f.id, f.name, -1, true); };
 let rankJump = false;   // set before opening the ranking from another page: land on it straight away, without the scroll down the front page
 function showTab(tab) {
   if (SET) tab = "ranking";          // Discovery and Training show only their ranking for now
   keepSpot(); const at = returning ? spots.get(`tab ${tab}`) : null; returning = false;
   if (tab === "campaigns" && lastTab !== "campaigns" && lastTab !== undefined) nextDiscCar();
-  lastTab = tab; fromStat = null; navNewOn(false);
+  lastTab = tab; fromStat = cameFrom = pview = want = null; navNewOn(false);
   // the ranking is part of the front page, below the recent records: "Ranking" shows the front page and scrolls down to it
   const front = !SET && (tab === "home" || tab === "ranking");
   document.body.dataset.tab = front ? "home" : tab;
@@ -3319,13 +3360,23 @@ function showTab(tab) {
 // pages that take the place of the tab content: "camp" (campaign), "pf" (filtered player), "player" (player profile)
 // in the other sets the front page and the ranking go by the set's name (Discovery, Training, Learn)
 let fromStat = null;      // the Stats card page (openStat) that a map, campaign or player was opened from: "back" returns to it
-const backLabel = () => fromStat ? `← ${STATS.find(x => x.id === fromStat).title}` : `← ${SET && ["home", "ranking"].includes(lastTab) ? SET[0].toUpperCase() + SET.slice(1) : $("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? "Ranking"}`;
+const backLabel = () => cameFrom ? cameFrom.name ?? (cameFrom.mi != null ? M.maps[cameFrom.mi] : M.campaigns[cameFrom.ci]).name : fromStat ? `← ${STATS.find(x => x.id === fromStat).title}` : `← ${SET && ["home", "ranking"].includes(lastTab) ? SET[0].toUpperCase() + SET.slice(1) : $("tabs").querySelector(`[data-tab="${lastTab}"]`)?.textContent ?? "Ranking"}`;
 // a back button's inside: the ‹ arrow of the previous / next bars, then the label (without the old ← )
 const backHtml = (label = backLabel()) => `<span class="cn-arr">‹</span>${esc(label.replace(/^← /, ""))}`;
-function showPage(kind) {
+// to = the campaign that opens {ci, map: one of its maps}
+function showPage(kind, to) {
   const was = pageKind(); keepSpot(); navN++;
-  if (kind === "player" && (popping || was !== "player")) fromCamp = popping ? history.state?.from || null : was === "camp" ? openCamp : null;
-  openCamp = null;
+  const prev = was === "camp" ? openCamp && {t: "camp", ci: openCamp.ci, mi: openCamp.mi, from: cameFrom} : was === "player" ? pview && {...pview, from: cameFrom}
+    : was === "pf" && lastPF ? {t: "pf", name: lastPF.r[R.name], from: cameFrom} : null;
+  if (kind !== "player" || !backing && !popping && was !== "player") want = null;
+  if (backing) cameFrom = backing.from || null;
+  else if (popping) { cameFrom = history.state?.from || null; if (kind === "player") want = history.state?.v || null; }
+  else if (!was || was === "stat" || kind === "camp" && !to) cameFrom = null;
+  else if (kind !== was) cameFrom = prev || cameFrom;
+  // from a campaign's page to one of its maps: back leads to the campaign; from map to map (or on to another campaign) it stays the same
+  else if (kind === "camp" && prev && prev.mi == null && to.map && to.ci === prev.ci) cameFrom = prev;
+  else if (kind === "camp" && prev && prev.mi != null && !to.map && cameFrom?.t === "camp" && cameFrom.mi == null && cameFrom.ci === to.ci) cameFrom = cameFrom.from;
+  backing = openCamp = pview = null;
   document.querySelectorAll("dialog[open]").forEach(dl => dl.close());
   TABS.forEach(id => $(id).classList.add("hidden"));
   $("campview").classList.remove("hidden"); $("campview").dataset.kind = kind;
@@ -3406,7 +3457,7 @@ const deepRow = (id, [name, code, rest]) => { const r = []; r[R.rank] = 0; r[R.n
 function openDeep(id, deep, push) {
   const [, code, , ts] = deep, r = deepRow(id, deep);
   playerRow = r;
-  const hash = playerHash(r); if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](playerState(), "", hash); } catch (e) {}
+  const hash = playerHash(r); if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](pageState(), "", hash); } catch (e) {}
   setTitle(r[R.name]);
   const times = []; for (let i = 0; i < ts.length; i += 3) if (M.maps[ts[i]]) times.push([ts[i], ts[i + 1], ts[i + 2]]);
   times.sort((a, b) => a[1] - b[1]);
@@ -3417,8 +3468,10 @@ function openDeep(id, deep, push) {
       return `<tr class="click" data-mi="${mi}"><td>${mapLink(m)}</td><td class="num">#${fmt(p)}</td><td class="num">${fmtTime(t)}</td><td class="num">${g > 0 ? `<span class="behind">+${(g / 1000).toFixed(3)}</span>` : dash}</td></tr>`; }).join("")}</tbody></table></div></div>${xcCards(r)}`;
   $("playerBody").querySelectorAll("tr[data-mi]").forEach(tr => tr.onclick = () => openCampaign(M.maps[+tr.dataset.mi].c, -1, +tr.dataset.mi));
   linkTmio(r); fillXc(r);
+  const at = want?.id === pid(r) && spots.get(viewKey(want)); want = null; setView("main"); if (at) landAt(at.y);
 }
 async function openFar(id, name, ci = -1, push = false) {
+  if (inTab) return toTab(`#player=${id}&name=${encodeURIComponent(name)}`);
   const tok = ++farTok;
   playerRow = null; showPage("player"); resetBackLink(); $("playerNav").innerHTML = "";
   $("playerBody").innerHTML = skPlayer(); skShare(!SET); scrollTo({top: 0});
@@ -3443,7 +3496,7 @@ function routeHash(push = false) {
   if (STAT_IDS.includes(p.get("stat"))) { lastTab = "stats"; return openStat(p.get("stat"), push), true; }
   if (n && p.has("f") && lastPF && pid(lastPF.r) === n) return playerPage(lastPF.r, lastPF.f, push), true;
   const r = n && rowByPid(n);
-  const ci = SET && p.has("c") && M.campaigns[+p.get("c")] ? +p.get("c") : -1;      // &c=N: straight to the player's view of campaign N
+  const ci = p.has("c") && M.campaigns[+p.get("c")] ? +p.get("c") : -1;      // &c=N: straight to the player's view of campaign N
   if (r) { openPlayer(r, push); if (ci >= 0) playerCampaign(ci); return true; }
   if (n && !/^\d{1,7}$/.test(n)) return openFar(n, p.get("name"), ci), true;             // below the world list, or not in this ranking
   return false;
@@ -3744,7 +3797,7 @@ function renderHome() {
 }
 // a click on the front page before top.json has arrived waits for it (the pages it opens need the full data)
 let readyQueue = [];
-const whenReady = fn => { if (TOP && MS.country) fn(); else readyQueue.push(fn); };
+const whenReady = fn => { if (TOP && MS.country) fn(); else readyQueue.push(inTab ? () => asTab(fn) : fn); };
 function wireHome(h) {
   h.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { showTab(b.dataset.go); scrollTo({top: 0}); });
   h.querySelectorAll("[data-camp]").forEach(b => b.onclick = () => openCampaign(+b.dataset.camp, -1, null, true));
@@ -4235,6 +4288,7 @@ const cdText = at => { let s = Math.round((at - Date.now()) / 1000); if (s <= 0)
   return `${d ? d + "d " : ""}${d || h ? h + "h " : ""}${String(m).padStart(2, "0")}m ${String(sec).padStart(2, "0")}s`; };
 const releaseDate = at => new Date(at).toLocaleString("en-GB", {weekday: "short", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short"}).replace(" at ", ", ");
 function openUpcoming(push = true) {
+  if (inTab) return toTab("#upcoming");
   const u = upcoming(); if (!u) return false;
   showPage("camp");
   if (location.hash !== "#upcoming") try { history[push ? "pushState" : "replaceState"](null, "", "#upcoming"); } catch (e) {}
@@ -4565,9 +4619,12 @@ const pnavBar = (nav, r) => { const k = nav ? nav.rows.indexOf(r) : -1; if (k < 
     return `<button type="button" class="cn-btn" data-pj="${j}">${dir < 0 ? `<span class="cn-arr">‹</span>` : ""}<span class="pn-pos">#${fmt(nav.pos[j])}</span><span class="pn-flag">${flag(x[R.code])}</span>${esc(x[R.name])}${dir > 0 ? `<span class="cn-arr">›</span>` : ""}</button>`; };
   return `<div class="camp-nav">${nb(k - 1, -1)}${nb(k + 1, 1)}</div>`; };
 function openPlayer(r, push = true, nav = null) {
+  if (inTab) return playerTab(r);
+  if (popping) want = history.state?.v || null;
+  if (want && want.id === pid(r)) nav ??= keptOf(want)[1];      // going back to a profile: as it was left
   if (!Array.isArray(r[R.camp])) {      // the rest of the world list is still on its way
     playerRow = r; pcCtx = null; showPage("player"); resetBackLink(); $("playerNav").innerHTML = ""; const h = playerHash(r);
-    if (location.hash !== h) try { history[push ? "pushState" : "replaceState"](playerState(), "", h); } catch (e) {}
+    if (location.hash !== h) try { history[push ? "pushState" : "replaceState"](pageState(), "", h); } catch (e) {}
     setTitle(r[R.name]);
     $("playerBody").innerHTML = skPlayer(r); skShare(!SET); scrollTo({top: 0});
     const i = TOP.indexOf(r), n = navN, go = () => { if (n === navN) openPlayer(r, false, nav); };
@@ -4577,18 +4634,22 @@ function openPlayer(r, push = true, nav = null) {
   pnav = nav && nav.rows.includes(r) ? nav : null; pcCtx = null;
   playerRow = r; pcSort = {k: "camp", dir: -1}; compSort = {k: "", dir: 1}; compFilter = {camp: "all", style: ""}; showPage("player");
   const hash = playerHash(r);
-  if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](playerState(), "", hash); } catch (e) {}
+  if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](pageState(), "", hash); } catch (e) {}
   setTitle(r[R.name]);
-  playerMain(); scrollTo({top: 0});
+  const v = want?.id === pid(r) ? want : null, at = v && spots.get(viewKey(v)); want = null;
+  if (v) pcSort = {...v.ps};
+  playerMain(); if (v) openView(v);
+  scrollTo({top: 0}); if (at) landAt(at.y);
 }
-const resetBackLink = () => { const b = $("playerBackLink"), f = fromCamp; b.innerHTML = backHtml(f ? f.mi != null ? M.maps[f.mi].name : M.campaigns[f.ci].name : undefined); b.onclick = f ? backToCamp : goBackToTab; skShare(false); };
+const resetBackLink = () => { const b = $("playerBackLink"); b.innerHTML = backHtml(); b.onclick = goBack; skShare(false); };
 
 // the player's results on only the maps matching the ranking filters (style or campaign), as a page in place of the
 // tab content (like the campaign page), with a button for the full profile
 let lastPF = null;
 async function playerPage(r, f, push = true) {
-  lastPF = {r, f};
-  showPage("pf");
+  if (inTab) return playerTab(r);
+  const at = returning ? spots.get(`pf ${pid(r)}`) : null; returning = false;
+  showPage("pf"); lastPF = {r, f};
   const hash = playerHash(r, true);
   if (location.hash !== hash) try { history[push ? "pushState" : "replaceState"](null, "", hash); } catch (e) {}
   setTitle(r[R.name]); scrollTo({top: 0});
@@ -4638,7 +4699,7 @@ async function playerPage(r, f, push = true) {
       <td class="num">${gap > 0 ? `<span class="behind">+${(gap / 1000).toFixed(3)}</span>` : dash}</td>
       <td class="num muted">${e && e[3] ? wrWhen(e[3], 0) : dash}</td>
       <td class="num">${e ? fmt(Math.round(mapPts(e[0]))) : dash}</td></tr>`; }).join("")}</tbody></table></div>`;
-  wire();
+  wire(); if (at) landAt(at.y);
   B.querySelectorAll("tr[data-mi]").forEach(tr => tr.onclick = () => openCampaign(M.maps[+tr.dataset.mi].c, -1, +tr.dataset.mi));
 }
 
@@ -4862,7 +4923,7 @@ function drawCampChart(r) {
 }
 addEventListener("resize", () => { if (playerRow && $("playerBody")?.querySelector(".cchart")) drawCampChart(playerRow); });
 function playerMain() {
-  resetBackLink();
+  resetBackLink(); setView("main");
   $("shareBtn").hidden = !!SET || !playerRow[R.rank]; $("shareBtn").onclick = () => shareProfile(playerRow);
   const r = playerRow, camp = r[R.camp], max = Math.max(...camp, 1);
   const topCamp = camp.indexOf(Math.max(...camp)), bestCi = r[R.best][3];
@@ -5074,13 +5135,14 @@ const wireBack = () => { const b = $("playerBackLink"); skShare(false); scrollTo
   nm.classList.add("tofull"); nm.insertAdjacentHTML("afterend", nm.closest(".pcampinfo") ? `<button type="button" class="mi-btn">Full profile ${ARROW}</button>`
     : `<button type="button" class="backlink fullprof">Full profile<span class="cn-arr">›</span></button>`);
   nm.onclick = nm.nextElementSibling.onclick = () => openPlayer(playerRow); };
-function openPlayerCampaign(r, ctx) { openPlayer(r, true);
+function openPlayerCampaign(r, ctx) { if (inTab) return playerTab(r, ctx.ci); openPlayer(r, true);
   if (!Array.isArray(r[R.camp])) return whenFull(() => { if (playerRow === r && !$("campview").classList.contains("hidden")) openPlayerCampaign(r, ctx); });
   pcCtx = ctx; playerCampaign(ctx.ci); }
 
 // every map where the player has a time in the top `lim` (1 = world records)
 // the campaigns the player finished 1st, 2nd or 3rd in; a row opens that campaign's maps
 function playerPlaces(n) {
+  setView("places", n);
   const r = playerRow, cr = r[R.cranks] || [];
   const per = M.campaigns.map(() => [0, 0]);
   (Array.isArray(r[R.top]) ? r[R.top] : []).forEach(([mi, p]) => { const c = per[M.maps[mi].c]; c[0] += p === 1; c[1] += p <= 10; });
@@ -5125,6 +5187,7 @@ function topTimes(r, redraw) {
 }
 const dayOf = min => min ? `<span class="when" data-tip="${esc(fullTime(min * 60))}">${SHORT_DATE.format(min * 6e4)}</span>` : dash;
 function playerCompletion(inTop) {
+  setView("comp", inTop);
   const r = playerRow, b = mapBits(r), rank = new Map((Array.isArray(r[R.top]) ? r[R.top] : []).map(([mi, p, t]) => [mi, [p, t]]));
   const again = k => () => { if (playerRow === r && $("playerBody").querySelector(`.ctog [data-in="${k}"].on`)) { const y = scrollY; playerCompletion(k); scrollTo({top: y}); } };
   const deep = inTop ? null : deepRanks(r, again(0)), own = inTop ? topTimes(r, again(1)) : null;
@@ -5180,6 +5243,7 @@ function playerCompletion(inTop) {
 }
 
 function playerList(lim) {
+  setView("list", lim);
   const r = playerRow, list = r[R.top].filter(([, p]) => p <= lim)
     .sort((a, b) => a[1] - b[1] || M.maps[b[0]].c - M.maps[a[0]].c || a[0] - b[0]);
   const title = lim === 1 ? "World records" : `Top ${lim} times`;
@@ -5194,9 +5258,9 @@ function playerList(lim) {
 
 // the player's results on every map of one campaign, and their rank in that campaign
 async function playerCampaign(ci) {
-  const r = playerRow, c = M.campaigns[ci];
+  const r = playerRow, c = M.campaigns[ci]; if (inTab) return playerTab(r, ci);
   if (!Array.isArray(r[R.camp])) return whenFull(() => { if (playerRow === r && !$("campview").classList.contains("hidden")) playerCampaign(ci); });
-  $("playerBody").innerHTML = backBtn + skPlCamp();
+  setView("camp", ci); $("playerBody").innerHTML = backBtn + skPlCamp();
   wireBack();
   let d;
   try { d = await loadCamp(ci); } catch (e) {
@@ -5352,14 +5416,16 @@ function campNav(ci, fromUpcoming = false) {
   return M.campaigns.length > 1 ? `<div class="camp-nav">${fromUpcoming ? btn(ci, -1) : btn(ci - 1, -1) + btn(ci + 1, 1)}</div>` : "";
 }
 async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
+  if (inTab) return campTab(ci, mapIdx ?? (k >= 0 ? M.maps.findIndex(m => m.c === ci) + k : null));
   const c = M.campaigns[ci], seq = ++campSeq, body0 = $("campBody"), ret = returning; returning = false;
   const wasOpen = !$("campview").classList.contains("hidden") && $("campview").dataset.kind === "camp";
-  showPage("camp"); navNewOn(c.name === NAV_NEW);
-  const back = SOLO ? "" : `<button type="button" class="backlink">${backHtml()}</button>`;     // Learn / Training: the campaign page is the page
-  if (!wasOpen) { body0.innerHTML = skCampTop(back) + skCamp(k >= 0 || mapIdx != null, ci); const bl = body0.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; }
+  const from0 = cameFrom, toMap = k >= 0 || mapIdx != null; showPage("camp", {ci, map: toMap}); navNewOn(c.name === NAV_NEW);
+  const step = !wasOpen || toMap && cameFrom !== from0;      // a new entry in the browser's history
+  const back = SOLO && cameFrom?.t !== "player" ? "" : `<button type="button" class="backlink">${backHtml()}</button>`;     // Learn / Training: the campaign page is the page
+  if (!wasOpen) { body0.innerHTML = skCampTop(back) + skCamp(k >= 0 || mapIdx != null, ci); const bl = body0.querySelector(".backlink"); if (bl) bl.onclick = goBack; }
   if (!FULL && MS.country.state.set.size) return later(() => { returning = ret; openCampaign(ci, k, mapIdx, push); });      // the country's list needs whole rows
   let d;
-  try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="muted">Could not load this campaign.</div>`; const bl = body0.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; return; }
+  try { d = await loadCamp(ci); } catch (e) { body0.innerHTML = `${back}<h2>${campTitle(c)}</h2><div class="muted">Could not load this campaign.</div>`; const bl = body0.querySelector(".backlink"); if (bl) bl.onclick = goBack; return; }
   if (seq !== campSeq) return;
   if (mapIdx != null) k = d.maps.indexOf(mapIdx);
   const key = `camp ${ci}:${k}`, at = ret ? spots.get(key) : null;
@@ -5367,7 +5433,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   openCamp = {key, ci, mi: k >= 0 ? d.maps[k] : null};
   // Learn / Training: their campaign page sits at the plain address (…/learn/), a map adds #campaign=0&map=…
   const hash = SOLO && k < 0 ? "" : `#campaign=${ci}${k >= 0 ? `&map=${d.maps[k]}` : ""}`;
-  if (location.hash !== hash) try { history[push && !wasOpen ? "pushState" : "replaceState"](null, "", hash || HOME); } catch (e) {}
+  if (location.hash !== hash) try { history[push && step ? "pushState" : "replaceState"](pageState(), "", hash || HOME); } catch (e) {}
   setTitle(k < 0 ? c.name : M.maps[d.maps[k]].name);
   const P = d.players || {};
   const person = wr => { const p = P[wr]; if (!p) return `<span class="muted">world #${fmt(wr)}</span>`;
@@ -5488,7 +5554,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   B.innerHTML = `${top ? `<div class="camp-h camp-top">${top}</div>` : ""}${tabs}${body}`;
   if (at?.n > 100) headCount(B.querySelector(".tb-card tbody"));
   if (at) landAt(at.y); else if (!wasOpen || scrollY > top0) scrollTo({top: wasOpen ? Math.max(0, top0 - 120) : 0});
-  { const bl = B.querySelector(".backlink"); if (bl) bl.onclick = goBackToTab; }
+  { const bl = B.querySelector(".backlink"); if (bl) bl.onclick = goBack; }
   B.querySelectorAll(".maptabs button").forEach(b => b.onclick = () => openCampaign(ci, +b.dataset.k));
   // previous / next campaign: the same map number there when a map is open
   B.querySelectorAll(".camp-nav [data-up]").forEach(b => b.onclick = () => openUpcoming());
@@ -5511,10 +5577,10 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const trs = [...ctb.querySelectorAll("tr[data-wr]")].map(t => ({r: rowOf(+t.dataset.wr), pos: +t.dataset.pos, s: +t.dataset.pts})).filter(x => x.r);
     const me = rowOf(+tr.dataset.wr); if (!me) return;
     const nav = {rows: trs.map(x => x.r), pos: trs.map(x => x.pos), pts: trs.map(x => x.s)};
-    openPlayerCampaign(me, {ci, nav, back: backToCamp, backLabel: M.campaigns[ci].name}); };
+    openPlayerCampaign(me, {ci, nav, back: goBack, backLabel: M.campaigns[ci].name}); };
   // the card's top 5: a row opens that player's results in this campaign (the name itself opens their profile)
   B.querySelectorAll(".campinfo .ci-top li[data-wr]").forEach(li => { const row = rowOf(+li.dataset.wr); if (!row) return;
-    li.classList.add("click"); li.onclick = () => { openPlayer(row); playerCampaign(ci); }; });
+    li.classList.add("click"); li.onclick = () => { if (inTab) return playerTab(row, ci); openPlayer(row); playerCampaign(ci); }; });
 }
 
 // a WR's date: hovering shows the full date and time in the visitor's own time zone.
@@ -5568,7 +5634,7 @@ function mapBanner(maps, ci) {
     $("q").value = ""; sortKey = "wr"; shown = 100; rankJump = true; document.querySelector('[data-tab="ranking"]').click(); renderRanking(); };
   // the player with the most WRs: all their world records, with a button back to this page
   const lb = $("mapBanner").querySelector("[data-lead]");
-  if (lb) lb.onclick = () => { openPlayer(leadRow); pcCtx = {nav: null, back: goBackToTab, backLabel: "Maps"}; playerList(1); };
+  if (lb) lb.onclick = () => { openPlayer(leadRow); if (inTab) return; pcCtx = {nav: null, back: goBackToTab, backLabel: "Maps"}; playerList(1); };
   $("mapBanner").querySelectorAll("[data-mi]").forEach(b => b.onclick = () => openCampaign(M.maps[+b.dataset.mi].c, -1, +b.dataset.mi));
 }
 // Maps tab: click a heading to sort by it (again to reverse); default is campaign order
@@ -6506,6 +6572,7 @@ function spRender(st) {
   if (o.wait) ensurePos([...MS.country.state.set]).then(() => { if ($("spTop") === box && box.isConnected) { const x = spData(st, spSel); if (!x.wait) spRender(st); } });
 }
 function openStat(id, push = true) {
+  if (inTab) return toTab(`#stat=${id}`);
   const ret = returning; returning = false;
   if (!FULL) { fromStat = null; showPage("camp"); $("campview").dataset.kind = "stat"; openStatId = ""; $("campBody").innerHTML = `<button type="button" class="backlink">${backHtml()}</button>${skStat(id)}`;
     $("campBody").querySelector(".backlink").onclick = goBackToTab; return later(() => { returning = ret; openStat(id, push); }); }
