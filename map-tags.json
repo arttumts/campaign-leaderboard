@@ -1,5 +1,5 @@
 {
- "_comment": "Maps with a cut, a trick or an undone cut, marked by hand by the site's owner. Key = map uid. kind = the owner's own mark: trick is the style Trick on the site, undone cut is Undone cut, every other kind is Cut. gone = no longer possible, as the physics have changed.",
+ "_comment": "Maps with a cut, a trick or an undone cut, marked by hand by the site's owner. Key = map uid. kind = the owner's own mark: trick is the style Trick on the site, undone cut is Undone cut, every other kind is Cut. gone = no longer possible, and why: wood or water (GONE in index.html has the texts).",
  "cut": {
   "8rWFH6JI2N1UuHeaS9dmMkTojS": {"map": "Summer 2020 - 04", "kind": "trick"},
   "uQrUHGT16AptHdxkUKL3MWuh0Gm": {"map": "Summer 2020 - 14", "kind": "reactor"},
@@ -18,7 +18,7 @@
   "KgbioVodMzbDJ12vxsiwzbBJl6g": {"map": "Fall 2020 - 20", "kind": "undone cut"},
   "3SBSRxbUI6IMLHUBexzkMpXQHf9": {"map": "Fall 2020 - 21", "kind": "cut"},
   "ek4ENkRCk4pLFTc85XYQoq0jMG6": {"map": "Fall 2020 - 24", "kind": "trick"},
-  "_56ShK3GhrFWZX6HABS9HQgnTAb": {"map": "Winter 2021 - 14", "kind": "wood", "gone": true},
+  "_56ShK3GhrFWZX6HABS9HQgnTAb": {"map": "Winter 2021 - 14", "kind": "wood", "gone": "wood"},
   "wXypu0soxQBVjcXeh9q5J_q_Ca7": {"map": "Winter 2021 - 16", "kind": "cut"},
   "A3j_Wcr2EZV5pSFLzaO3JZQ0Z75": {"map": "Winter 2021 - 17", "kind": "cut"},
   "ciMOK0OEvvYY_y4WVjqhnK3V2N3": {"map": "Winter 2021 - 21", "kind": "cut"},
@@ -38,7 +38,7 @@
   "uvGBpGFqnkUPXlGoy4I2Pj6QEwg": {"map": "Fall 2021 - 23", "kind": "cut"},
   "aB67AQFN5n4kh140rxm95un652f": {"map": "Winter 2022 - 05", "kind": "trick"},
   "kfmo19rqYZWXuWZ0IGMMUWsZZva": {"map": "Winter 2022 - 11", "kind": "cut"},
-  "EkM6k5Gwc0seTqIhdCgv38wBkX0": {"map": "Spring 2022 - 03", "kind": "trick", "gone": true},
+  "EkM6k5Gwc0seTqIhdCgv38wBkX0": {"map": "Spring 2022 - 03", "kind": "trick", "gone": "water"},
   "Hz1D89pylgGSRRn9WDPDLUhfbkf": {"map": "Spring 2022 - 08", "kind": "undone cut"},
   "i420xKlU8N4BGb5Tt73b2_UsChl": {"map": "Spring 2022 - 13", "kind": "trick"},
   "WhWHftoBbgpOm4ow0eXop5J0px3": {"map": "Spring 2022 - 18", "kind": "cut"},
@@ -59,7 +59,7 @@
   "zijil4jxTIiY6oE5k3gQIUs7sT4": {"map": "Spring 2023 - 24", "kind": "cut"},
   "0JGCnvDEnFZTSDmDOhprPUYvwIh": {"map": "Summer 2023 - 08", "kind": "trick"},
   "5SSmvmxxcl9PSOpihacP0fVyJ5m": {"map": "Summer 2023 - 09", "kind": "cut"},
-  "SnsXvJAbLLmYNUnWP2xEbuEWBUb": {"map": "Summer 2023 - 16", "kind": "wood", "gone": true},
+  "SnsXvJAbLLmYNUnWP2xEbuEWBUb": {"map": "Summer 2023 - 16", "kind": "wood", "gone": "wood"},
   "L1cU9ejaXHgQkz7lIXEuxh5YGW": {"map": "Summer 2023 - 18", "kind": "trick"},
   "ar1YeCxCQ8osUUmwyAprVyRc4Wb": {"map": "Summer 2023 - 25", "kind": "cut"},
   "kYBkv6xlVVbXRVHDXWEem3cYtOg": {"map": "Fall 2023 - 21", "kind": "undone cut"},

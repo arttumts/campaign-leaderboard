@@ -1072,7 +1072,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
             if m["uid"] in MAP_TAGS:
                 maps_out[-1]["mark"] = {"trick": "trick", "undone cut": "undone"}.get(MAP_TAGS[m["uid"]]["kind"], "cut")     # ("cut" is the #1000 time)
                 if MAP_TAGS[m["uid"]].get("gone"):
-                    maps_out[-1]["gone"] = 1
+                    maps_out[-1]["gone"] = MAP_TAGS[m["uid"]]["gone"]          # why: "wood" or "water"
             man = MANUAL_VIDEOS.get(m["uid"])
             if wr and man and man.get("time") == wr[2]:          # a video added by hand (e.g. not in the channel's uploads list)
                 maps_out[-1]["yt"] = man["video"]
@@ -1825,7 +1825,7 @@ def fmt_ms(ms):
 
 # videos added by hand: {map uid: {"video": id, "time": WR time in ms, "map": name}}; used only while that time is the WR
 MANUAL_VIDEOS = {k: v for k, v in load_json(ROOT / "videos-manual.json", {}).items() if not k.startswith("_")}
-# maps marked by hand as having a cut, a trick or an undone cut: {map uid: {"map": name, "kind": the owner's mark, "gone": no longer possible}}
+# maps marked by hand as having a cut, a trick or an undone cut: {map uid: {"map": name, "kind": the owner's mark, "gone": why it's no longer possible}}
 MAP_TAGS = load_json(ROOT / "map-tags.json", {}).get("cut", {})
 WRITE_SNAPSHOT = True     # rebuild.py (no new data) turns this off
 _cheated = lambda title: "cheat" in title.lower()
