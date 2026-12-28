@@ -295,13 +295,15 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
 - **Physics check (24.12.2026, finished 27.12.2026):** on which older maps (Summer 2020 – Summer 2022) a top 1000 time is still possible, from the dates of their top 1000 times (all in now). The owner's
   sheet: https://claude.ai/artifact/2UY48XBuW3z4ZE1ZjSC66s (in English, keep it so; Claude workspace: `/home/claude/physics`, `make3.py` writes the whole sheet). Every map has a result now. Input for the map tags.
-  - **No** top 1000 time since 1.10.2022 (8): Summer 2020 - 03, 10; Winter 2021 - 03, 10; Fall 2021 - 01; Winter 2022 - 07; Summer 2022 - 01, 14. **Close** (2): Fall 2020 - 03; Summer 2022 - 24.
+  - **No** top 1000 time since 1.10.2022 (8): Summer 2020 - 03, 10; Winter 2021 - 03, 10; Fall 2021 - 01; Winter 2022 - 07; Summer 2022 - 01, 14. **Close** (1): Fall 2020 - 03.
     Winter 2022 - 08 and 12 were "close" too, until the owner drove their first ones on 27.12.2026 (27.153, #948; 31.706, #858). So "close" doesn't mean impossible.
+    Summer 2022 - 24 is possible by the owner's word (28.12.2026): "Yes" in the sheet, though nobody has a top 1000 time there since the update yet (checked that day; the closest is 55.223, #1,208, and 55.024 is needed).
+    Changed by hand in the sheet only: `make3.py` would still write "Close".
   - One top 1000 time since the update is enough for "Yes" (the owner's rule, 27.12.2026; "Barely" was tried and dropped). The weakest is Spring 2021 - 24 (#993).
   - By update: 18.6.2021 (frozen tyres, bounces) probably broke Summer 2020 - 10 and Winter 2021 - 10, and nearly Spring 2021 - 24 (two top 1000 times since; new times stopped that day) and 15; the rest are from 1.10.2022
     15:00 UTC (ice, bobsleigh, water). 1.7.2021, 1.10.2021 and 9.1.2024 (wood) broke none. None of the 167 older maps without Ice/Water/Bobsleigh/Wood tags is impossible (1–157 new times each, median 17).
   - The WR of five maps is from the day of the changed dirt physics (8.–9.9.2022): Spring 2022 - 02, 06; Summer 2022 - 03, 06, 10.
-  - **Next (the owner's wish, 24.12.2026):** add the maps each physics update broke to that update's Timeline entry (`TIMELINE`, `maps`). Ask the owner first whether the two "close" ones belong there.
+  - **Next (the owner's wish, 24.12.2026):** add the maps each physics update broke to that update's Timeline entry (`TIMELINE`, `maps`). Ask the owner first whether the "close" one, Fall 2020 - 03, belongs there.
 - **Planned (owner, 24.12.2026; the physics check's list is ready, so this can be done):** a number like "Impossible maps left" on the Highest completion
   page's card (`#stat=completion`, beside Missing / Top 100 / Full campaigns): the picked player's missing maps where a top 1000 time is no longer possible.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
