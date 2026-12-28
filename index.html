@@ -619,11 +619,11 @@
   .mq.lit { background: var(--m); color: var(--t); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
   .mq.off { background: rgba(var(--ink), .035); color: rgba(var(--ink), .2); box-shadow: none; }
   .mq:is(:hover, :focus-visible) { transform: scale(1.1); } @media (prefers-reduced-motion: reduce) { .mq { transition: none; } .mq:hover { transform: none; } }
-  /* a map with a shortcut: the tag after its name on the map's own page */
-  .mi-name:has(> .cuttag) { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
-  .cuttag { display: inline-flex; align-items: center; gap: 5px; height: 26px; box-sizing: border-box; padding: 0 10px 0 7px; border: 1px solid rgba(242, 166, 94, .42); border-radius: var(--brs); background: rgba(242, 166, 94, .13);
-    color: #f2a65e; font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; }
-  .cuttag svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } @media (max-width: 760px) { .cuttag { height: 24px; } }
+  /* a map with a cut or a trick: the tag after its name on the map's own page */
+  .mi-name:has(> .marktag) { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
+  .marktag { display: inline-flex; align-items: center; gap: 5px; height: 26px; box-sizing: border-box; padding: 0 10px 0 7px; border: 1px solid rgba(var(--mk), .42); border-radius: var(--brs); background: rgba(var(--mk), .13);
+    color: rgb(var(--mk)); font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; }
+  .marktag svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } @media (max-width: 760px) { .marktag { height: 24px; } }
   /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled green NEW */
   /* ...and a white highlight that sweeps through the word now and then */
   #tabs .settab.navnew { --lc: var(--muted); background: linear-gradient(100deg, var(--lc) 38%, #fff 50%, var(--lc) 62%) 100% 0 / 260% 100% no-repeat;
@@ -1997,11 +1997,13 @@ const avgRank = (r, a = r[R.best][2], n = campsPlayed(r), need = avgMin(), unit 
 ${unit[0].toUpperCase() + unit.slice(1)}s|${n}
 Minimum|${need}">${txt}</span>` : txt; };
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
-// Cut (a map with a shortcut: map-tags.json, kept by hand) is a style of the filters, and a tag on the map's own page; the others are TMX's tags
-const CUT = {id: "cut", name: "Cut", color: "f2a65e"};
-const CUT_TAG = `<i class="cuttag"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.8" cy="6" r="2.9"/><circle cx="5.8" cy="18" r="2.9"/><path d="M8.1 7.8 20.5 18.6M8.1 16.2 20.5 5.4"/></svg>Cut</i>`;
-const stylesOf = m => m.hasCut ? [...(m.tags || []), CUT.id] : m.tags || [];
-const styleById = id => id === CUT.id ? CUT : M.styles.find(x => x.id === id);
+// Cut and Trick (map-tags.json, kept by hand; m.mark) are styles of the filters, and a tag on the map's own page; the others are TMX's tags
+const MARKS = {
+  cut: {id: "cut", name: "Cut", color: "f2a65e", svg: `<circle cx="5.8" cy="6" r="2.9"/><circle cx="5.8" cy="18" r="2.9"/><path d="M8.1 7.8 20.5 18.6M8.1 16.2 20.5 5.4"/>`},
+  trick: {id: "trick", name: "Trick", color: "f28ac6", svg: `<path d="M3.6 20.4 12.6 11.4M16.2 2.8c.5 3.2 1.8 4.5 5 5-3.2.5-4.5 1.8-5 5-.5-3.2-1.8-4.5-5-5 3.2-.5 4.5-1.8 5-5ZM18.6 16.6v4.4M16.4 18.8h4.4"/>`}};
+const stylesOf = m => m.mark ? [...(m.tags || []), m.mark] : m.tags || [];
+const styleById = id => MARKS[id] || M.styles.find(x => x.id === id);
+const markTag = m => { const k = MARKS[m.mark]; return k ? `<i class="marktag" style="--mk: ${styleRgb(k.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${k.svg}</svg>${k.name}</i>` : ""; };
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 // heights of the sticky header and ranking filters, for the sticky table header's offset
 let toolsRo = null;
@@ -3620,9 +3622,9 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
 }
 // the pickers of a ranking (the front page's and Favorites'); camp = the state of the campaign picker beside the styles
 const campPick = (host, onChange) => multiSelect(host, {allLabel: "All campaigns", noun: "campaigns", items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(), onChange});
-const withCut = () => { const n = M.maps.filter(m => m.hasCut).length; return n ? [...M.styles, {...CUT, maps: n}].sort((a, b) => b.maps - a.maps) : M.styles; };
+const withMarks = () => [...M.styles, ...Object.values(MARKS).map(k => ({...k, maps: M.maps.filter(m => m.mark === k.id).length})).filter(k => k.maps)].sort((a, b) => b.maps - a.maps);
 const stylePick = (host, onChange, camp) => multiSelect(host, {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(camp), totalCount: styleTotalCount(camp),
-  items: withCut().map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})), onChange});
+  items: withMarks().map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})), onChange});
 // a track number (01-25), with a preset per difficulty; also on the Maps page
 const trackPick = (host, onChange) => { const tcol = n => TRACK_DIFF(n) === "black" ? "150, 150, 160" : DIFF[TRACK_DIFF(n)], two = n => String(n).padStart(2, "0");
   return multiSelect(host, {allLabel: "All tracks", noun: "tracks",
@@ -4367,7 +4369,7 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
     <div class="mi-img">${m.mid ? `<img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onerror="thumbFail(this)">` : ""}</div>
     <div class="mi-body">
       <div class="mi-kicker d-${dc}" style="--dc:${dcRgb(m, dc)}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
-      <h3 class="mi-name">${esc(m.name)}${m.hasCut ? CUT_TAG : ""}</h3>
+      <h3 class="mi-name">${esc(m.name)}${markTag(m)}</h3>
       <div class="mi-stats">
         <div><small>WR holder</small><b>${holder}</b></div>
         <div><small>World record</small><b class="r1">${wr ? fmtTime(wr[1]) : m.wrTime ? fmtTime(m.wrTime) : dash}</b></div>

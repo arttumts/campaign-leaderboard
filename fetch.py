@@ -1070,7 +1070,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                              "wrPrev": wr_prev(m["uid"], wr[2]) if wr else None,     # the previous WR's time, if known
                              "yt": match_video(videos, real or m["name"], wr[2]) if wr and videos else None})
             if m["uid"] in MAP_TAGS:
-                maps_out[-1]["hasCut"] = 1          # ("cut" is the #1000 time)
+                maps_out[-1]["mark"] = "trick" if MAP_TAGS[m["uid"]]["kind"] == "trick" else "cut"      # ("cut" is the #1000 time)
             man = MANUAL_VIDEOS.get(m["uid"])
             if wr and man and man.get("time") == wr[2]:          # a video added by hand (e.g. not in the channel's uploads list)
                 maps_out[-1]["yt"] = man["video"]
@@ -1823,7 +1823,7 @@ def fmt_ms(ms):
 
 # videos added by hand: {map uid: {"video": id, "time": WR time in ms, "map": name}}; used only while that time is the WR
 MANUAL_VIDEOS = {k: v for k, v in load_json(ROOT / "videos-manual.json", {}).items() if not k.startswith("_")}
-# maps marked by hand as having a cut (a shortcut): {map uid: {"map": name, "kind": the owner's mark}}
+# maps marked by hand as having a cut or a trick: {map uid: {"map": name, "kind": the owner's mark}}
 MAP_TAGS = load_json(ROOT / "map-tags.json", {}).get("cut", {})
 WRITE_SNAPSHOT = True     # rebuild.py (no new data) turns this off
 _cheated = lambda title: "cheat" in title.lower()

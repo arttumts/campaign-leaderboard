@@ -1,5 +1,5 @@
 {
- "_comment": "Maps with a cut, marked by hand by the site's owner (28.12.2026). Key = map uid. kind = the owner's own mark, not shown on the site yet.",
+ "_comment": "Maps with a cut or a trick, marked by hand by the site's owner. Key = map uid. kind = the owner's own mark: trick is the style Trick on the site, every other kind is Cut.",
  "cut": {
   "8rWFH6JI2N1UuHeaS9dmMkTojS": {"map": "Summer 2020 - 04", "kind": "trick"},
   "uQrUHGT16AptHdxkUKL3MWuh0Gm": {"map": "Summer 2020 - 14", "kind": "reactor"},
