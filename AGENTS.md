@@ -281,7 +281,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Map tags, the rest** (22.12.2026): Cut is in the style filters (28.12.2026). Left: telling the kinds apart (the owner: not for now), and maybe a tag for maps where a top 1000 time is no
   longer possible after physics updates (confirmed by the owner). Do the latter together with the "current physics WR" idea below.
   - The owner's sheet: https://claude.ai/artifact/2xi29yfdn7Z9bA2EoLoQEn (in English): 100 candidates with a clear gap in the times at the top (the owner's idea; Claude workspace: `/home/claude/physics/cuts-src`,
-    `cuts.py`) and the maps the owner added. Result "No" = no cut, everything else = Cut. A new one goes both there and into `map-tags.json`.
+    `cuts.py`) and the maps the owner added. Result "No" = no cut, everything else = Cut. A new one goes both there and into `map-tags.json`. Summer 2025 - 16 is only in the sheet (28.12.2026):
+    the owner wasn't sure of it.
   - No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source).
 - **A card on the Stats page about the cut maps** (the owner's wish, 27.12.2026; its contents are open, the tags are in now).
 - **Later, once the site is more or less finished (owner, 24.12.2026; no work yet):** a refresh button beside "Last update" on the map pages: any visitor
