@@ -60,7 +60,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `videos-manual.json`: WR videos by map uid, used while that time is still the WR.
   - `champion-manual.json`: champion-medal times typed in by the owner.
   - `map-tags.json`: the maps with a cut, a trick or an undone cut, by map uid, with the owner's own mark (`kind`: cut, trick, undone cut, reactor…); Cut, Trick and Undone cut in the style filters come from it
-    (`trick` = Trick, `undone cut` = Undone cut, every other kind = Cut).
+    (`trick` = Trick, `undone cut` = Undone cut, every other kind = Cut). `gone` = no longer possible.
   - `countries.json`, `flags/`, `img/` (season art, Training art).
 
 ## Key places in index.html
@@ -116,7 +116,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Cut, Trick and Undone cut in the style filter** (`MARKS`, `stylesOf`, `withMarks`; `meta.maps[].mark` from `map-tags.json`; the owner's wish, 28.12.2026): Cut (orange), Trick (pink) and Undone cut (violet: a cut nobody has done yet)
   are styles to pick on the Maps page, in Ranking and on Favorites, and light their maps in the campaign cards; a map is in one of them only. They aren't a map's styles anywhere else (Styles column, points per style, Style masters).
   In the lists the maps' names have no label (tried first, the owner didn't want it); the map's own page has the tag after its name (`markTag`, `.marktag`: Cut's scissors and orange edge are the owner's pick of six,
-  Trick has a wand and Undone cut small scissors with a dashed line in the same style). (`m.cut` is another thing: the #1000 time.)
+  Trick has a wand and Undone cut small scissors with a dashed line in the same style).
+  On the maps with `gone` (the wood bug's two and Spring 2022 - 03; the owner's wish, 28.12.2026) the tag also says "No longer possible". (`m.cut` is another thing: the #1000 time.)
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
 - **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card (a press opens the list to rank 1,000 and goes there: `.mi-go`; the owner's wish) and in the completion page's Missing list. Of equal times the

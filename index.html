@@ -623,6 +623,7 @@
   .mi-name:has(> .marktag) { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
   .marktag { display: inline-flex; align-items: center; gap: 5px; height: 26px; box-sizing: border-box; padding: 0 10px 0 7px; border: 1px solid rgba(var(--mk), .42); border-radius: var(--brs); background: rgba(var(--mk), .13);
     color: rgb(var(--mk)); font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; }
+  .marktag em { margin-left: 4px; padding-left: 9px; border-left: 1px solid rgba(var(--mk), .42); color: var(--muted); font-style: normal; font-weight: 600; line-height: 14px; }
   .marktag svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } @media (max-width: 760px) { .marktag { height: 24px; } }
   /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled green NEW */
   /* ...and a white highlight that sweeps through the word now and then */
@@ -2004,7 +2005,7 @@ const MARKS = {
   undone: {id: "undone", name: "Undone cut", color: "ab9dff", svg: `<circle cx="4.7" cy="7" r="2.6"/><circle cx="4.7" cy="17" r="2.6"/><path d="M6.8 8.6 14 14.4M6.8 15.4 14 9.6M17 12h.8M21 12h.8"/>`}};
 const stylesOf = m => m.mark ? [...(m.tags || []), m.mark] : m.tags || [];
 const styleById = id => MARKS[id] || M.styles.find(x => x.id === id);
-const markTag = m => { const k = MARKS[m.mark]; return k ? `<i class="marktag" style="--mk: ${styleRgb(k.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${k.svg}</svg>${k.name}</i>` : ""; };
+const markTag = m => { const k = MARKS[m.mark]; return k ? `<i class="marktag" style="--mk: ${styleRgb(k.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${k.svg}</svg>${k.name}${m.gone ? `<em>No longer possible</em>` : ""}</i>` : ""; };
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 // heights of the sticky header and ranking filters, for the sticky table header's offset
 let toolsRo = null;
