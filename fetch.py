@@ -2156,7 +2156,7 @@ def main():
     budget_hit = done < len(jobs)
 
     # nightly run (or FROZEN=1 by hand): the season-end leaderboards still missing, F_PER_RUN maps at a time
-    if RANKS == "top100" or os.getenv("FROZEN") == "1":
+    if (RANKS == "top100" and not PLAYER) or os.getenv("FROZEN") == "1":      # not with one player's refresh
         fjobs = frozen_jobs(campaigns, now)
         FROZEN_DIR.mkdir(parents=True, exist_ok=True)
         fdone = 0

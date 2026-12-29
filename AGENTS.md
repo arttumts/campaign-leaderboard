@@ -50,7 +50,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     - Hourly at :07 UTC: the current campaign, `RANKS=current`.
     - Daily at 00:17 UTC, every night except Sunday→Monday: `top100`, about 4 h while the 1001–10k first fill is running.
     - Weekly on Sunday at 22:17 UTC: `all`, about 3 h.
-    - Manual modes: daily, weekly, hourly, full and dates; a one-player refresh is also possible.
+    - Manual modes: daily, weekly, hourly, full and dates; a one-player refresh is also possible (`player`, and `player_maps` = one campaign's maps, "Spring 2022:19-19"; start it in the `hourly` mode, about 6 minutes).
+      Don't start one while the nightly run waits in the queue: only the newest waiting run is kept.
   - **`deploy.yml` (Deploy site):** runs on push to main.
   - **Both share** the concurrency group `site`: a deploy queued behind a long nightly run can be cancelled by a newer one.
     The next Update run then deploys the current main anyway.
