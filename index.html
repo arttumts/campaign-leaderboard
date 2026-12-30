@@ -77,7 +77,6 @@
   body[data-tab="home"] header { position: sticky; top: 0; z-index: 30; background: transparent; --hbg: transparent; }
   /* the owner's logo, drawn from his picture (27.12.2026) */
   .topbar h1 { display: flex; align-items: center; margin: 0; font-size: 15px; } .topbar h1 svg { display: block; height: 28px; width: auto; }
-  .metal { position: relative; } .metal .pts { visibility: hidden; } .metal canvas { position: absolute; pointer-events: none; }      /* the logo's POINTS, drawn as liquid metal (METAL) */
   .topbar h1 .beta { margin-left: 12px; padding: 2px 6px; font-size: 9.5px; line-height: 1.45; }
   header nav#tabs { margin: 0 0 0 auto; border: 0; gap: 2px; flex-wrap: nowrap; }
   #tabs button, #tabs .settab { padding: 8px 14px; text-decoration: none; line-height: 1.46; border: 0; margin: 0; border-radius: var(--br); font-size: 14px; color: var(--muted); transition: color .15s, background .15s; white-space: nowrap; }
@@ -1800,7 +1799,7 @@
 <body data-tab="home" class="loading">
 <header>
   <div class="topbar">
-    <h1><a class="home" href="./" title="Front page"><svg viewBox="0 0 849 134" role="img" aria-label="TMPOINTS"><rect width="134" height="134" rx="30" fill="#8fdcc6"/><g fill="#0b1512"><rect x="20" y="67" width="28" height="40" rx="7.5"/><rect x="53" y="27" width="28" height="80" rx="7.5"/><rect x="86" y="49" width="28" height="58" rx="7.5"/></g><path fill="#8fdcc6" d="M175 32H261V54H231V102H205V54H175ZM264 32H296L317.5 72 339 32H371V102H345V68.7L326 102H309L290 68.7V102H264Z"/><path class="pts" fill="currentColor" d="M401 102L375 102L375 32L427 32C433.4 32 440 32.6 445.5 36.2C460.8 46.1 460.8 71.9 445.5 81.8C440 85.4 433.4 86 427 86L401 86L401 102ZM427 54L401 54L401 64L427 64C427.7 63.8 429 63.8 429.5 63C431.7 60 431.4 58.8 430 55.5C429.8 54.9 428.9 54.7 428.5 54.3C428.2 54 427.4 54.1 427 54ZM499.5 31C510.2 30.8 523.1 31.5 532.5 37.1C536.7 39.6 540.5 43.2 542.8 47.5C548.5 57.9 548.5 76.1 542.8 86.5C539.8 92 534.3 96.5 528.5 98.9C518.8 102.9 507.8 103.3 497.5 102.8C473.7 101.6 458.9 92 459 66.5C459.1 47.5 468.4 35.3 487.5 32.2C489.5 31.9 491.5 31.8 493.5 31.6C495.5 31.4 497.5 31 499.5 31ZM505.5 53C500.6 52.7 493.6 53 489.5 56.1C483.1 60.9 483.1 74.6 490.5 78.6C494.4 80.7 499.1 81.1 503.5 81C512.9 80.9 520.7 78.3 521 67.5C521.3 57 515.1 53.5 505.5 53ZM550 32H576V102H550ZM580 32H613.8L644 73.3V32H670V102H636L606 60.8V102H580ZM673 32H759V54H729V102H703V54H673ZM760 77.3L785.3 77.3C786.3 79.7 786.9 80.6 789.5 81.6C793.6 83.1 817.3 83.9 820.5 82C822.1 81.1 823.3 80.8 822.9 78.5C822.4 75.4 810.9 75.9 808.5 75.8C807.9 75.8 807.2 75.5 806.5 75.4C801.8 75.1 797.2 75.3 792.5 74.9C777.2 73.5 758.6 70.5 760.8 50.5C761.5 44.1 765.8 39 771.5 36.2C785.3 29.3 818.3 29.4 832.5 35.3C835.3 36.5 838.1 38.4 840.3 40.5C843.9 43.9 845.5 48.8 846 53.5C846.2 55.8 845.8 53.2 845.8 55.5L820.3 55.5C819.4 54.1 819.1 53.3 817.5 52.4C814.3 50.8 789.3 50 787.5 52.4C786.6 53.6 786.4 55 787.5 56C789.2 57.5 798 57.1 800.5 57.2C801.1 57.2 801.8 57.5 802.5 57.6C807.1 57.9 811.8 57.8 816.5 58.1C831.4 59.1 850 61.1 849 80.5C848.7 86.3 846.3 92.2 841.5 95.8C838 98.3 833.7 99.9 829.5 100.9C817.1 103.9 791.8 104 779.5 100.8C775.4 99.8 771.1 98.2 767.8 95.5C761.7 90.7 760.4 84.6 760 77.3Z"/></svg></a><em class="beta" data-tip="Numbers may still change">BETA</em></h1>
+    <h1><a class="home" href="./" title="Front page"><svg viewBox="0 0 849 134" role="img" aria-label="TMPOINTS"><rect width="134" height="134" rx="30" fill="#8fdcc6"/><g fill="#0b1512"><rect x="20" y="67" width="28" height="40" rx="7.5"/><rect x="53" y="27" width="28" height="80" rx="7.5"/><rect x="86" y="49" width="28" height="58" rx="7.5"/></g><path fill="#8fdcc6" d="M175 32H261V54H231V102H205V54H175ZM264 32H296L317.5 72 339 32H371V102H345V68.7L326 102H309L290 68.7V102H264Z"/><path fill="currentColor" d="M401 102L375 102L375 32L427 32C433.4 32 440 32.6 445.5 36.2C460.8 46.1 460.8 71.9 445.5 81.8C440 85.4 433.4 86 427 86L401 86L401 102ZM427 54L401 54L401 64L427 64C427.7 63.8 429 63.8 429.5 63C431.7 60 431.4 58.8 430 55.5C429.8 54.9 428.9 54.7 428.5 54.3C428.2 54 427.4 54.1 427 54ZM499.5 31C510.2 30.8 523.1 31.5 532.5 37.1C536.7 39.6 540.5 43.2 542.8 47.5C548.5 57.9 548.5 76.1 542.8 86.5C539.8 92 534.3 96.5 528.5 98.9C518.8 102.9 507.8 103.3 497.5 102.8C473.7 101.6 458.9 92 459 66.5C459.1 47.5 468.4 35.3 487.5 32.2C489.5 31.9 491.5 31.8 493.5 31.6C495.5 31.4 497.5 31 499.5 31ZM505.5 53C500.6 52.7 493.6 53 489.5 56.1C483.1 60.9 483.1 74.6 490.5 78.6C494.4 80.7 499.1 81.1 503.5 81C512.9 80.9 520.7 78.3 521 67.5C521.3 57 515.1 53.5 505.5 53ZM550 32H576V102H550ZM580 32H613.8L644 73.3V32H670V102H636L606 60.8V102H580ZM673 32H759V54H729V102H703V54H673ZM760 77.3L785.3 77.3C786.3 79.7 786.9 80.6 789.5 81.6C793.6 83.1 817.3 83.9 820.5 82C822.1 81.1 823.3 80.8 822.9 78.5C822.4 75.4 810.9 75.9 808.5 75.8C807.9 75.8 807.2 75.5 806.5 75.4C801.8 75.1 797.2 75.3 792.5 74.9C777.2 73.5 758.6 70.5 760.8 50.5C761.5 44.1 765.8 39 771.5 36.2C785.3 29.3 818.3 29.4 832.5 35.3C835.3 36.5 838.1 38.4 840.3 40.5C843.9 43.9 845.5 48.8 846 53.5C846.2 55.8 845.8 53.2 845.8 55.5L820.3 55.5C819.4 54.1 819.1 53.3 817.5 52.4C814.3 50.8 789.3 50 787.5 52.4C786.6 53.6 786.4 55 787.5 56C789.2 57.5 798 57.1 800.5 57.2C801.1 57.2 801.8 57.5 802.5 57.6C807.1 57.9 811.8 57.8 816.5 58.1C831.4 59.1 850 61.1 849 80.5C848.7 86.3 846.3 92.2 841.5 95.8C838 98.3 833.7 99.9 829.5 100.9C817.1 103.9 791.8 104 779.5 100.8C775.4 99.8 771.1 98.2 767.8 95.5C761.7 90.7 760.4 84.6 760 77.3Z"/></svg></a><em class="beta" data-tip="Numbers may still change">BETA</em></h1>
   <span class="gsslot" aria-hidden="true"></span>
   <div class="gsf" id="gs" role="search"><button type="button" class="gsbtn" id="gsBtn" aria-label="Search players, campaigns and maps" aria-expanded="false" aria-controls="gsList"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
     <input type="search" id="gsQ" placeholder="Search players, campaigns or maps" aria-label="Search players, campaigns or maps" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="gsList">
@@ -1841,41 +1840,6 @@
   </nav>
   </div>
 </header>
-<script>
-// the logo's POINTS as liquid metal (the owner's wish, 27.12.2026), drawn over the letters of its SVG. The letters are blurred into a height, and bands of
-// a chrome ramp run across them, bent by the height's slopes, so the reflections follow the letters' shape. In the top bar the metal flows slowly (still for those who
-// have asked for less motion); the footer and the Share picture have one moment of it, and so has tools/logo.png
-const METAL = (() => {
-  const X = 373, Y = 29, W = 478, H = 76, STILL = 10, all = new Map(), wave = Float32Array.from({length: 1024}, (_, i) => Math.sin(i / 1024 * 2 * Math.PI)), ramp = new Float32Array(3072);      // the letters' box in the SVG
-  // along a band: white, a slow fade to dark and a sharp edge back to white. Light on the whole, as the letters are only 15 px high in the top bar
-  const R = [[0, 250, 252, 253], [.22, 255, 255, 255], [.42, 224, 230, 233], [.58, 182, 193, 197], [.7, 134, 147, 152], [.77, 92, 104, 110], [.81, 108, 120, 125], [.86, 214, 221, 224], [.9, 248, 250, 251], [1, 250, 252, 253]];
-  for (let i = 0, j = 0; i < 1024; i++) { const f = i / 1024; while (R[j + 1][0] < f) j++; for (let c = 1; c < 4; c++) ramp[i * 3 + c - 1] = R[j][c] + (R[j + 1][c] - R[j][c]) * (f - R[j][0]) / (R[j + 1][0] - R[j][0]); }
-  // the letters (d) into the canvas, k pixels a unit of the SVG: draw(seconds), and where the canvas goes (px, py). null if the browser won't let a canvas be read
-  const make = (cv, k, d) => { const px = Math.floor(X * k), py = Math.floor(Y * k), w = cv.width = Math.ceil(W * k), h = cv.height = Math.ceil(H * k), S = k < .35 ? 2 : 1, q = k * S, iw = w * S, ih = h * S, n = iw * ih, p = new Path2D(d);
-    const cx = cv.getContext("2d"), off = document.createElement("canvas"); off.width = iw; off.height = ih; const ox = off.getContext("2d", {willReadFrequently: true});
-    ox.setTransform(q, 0, 0, q, -px * S, -py * S); ox.fill(p); const im = ox.getImageData(0, 0, iw, ih), D = im.data; if (D[3]) return null;
-    let z = Float32Array.from({length: n}, (_, i) => D[i * 4 + 3] / 255), b = new Float32Array(n); const r = Math.max(1, Math.round(4.2 * q));
-    for (let s = 0; s < 6; s++) { const [len, cnt, st, ln] = s % 2 ? [ih, iw, iw, 1] : [iw, ih, 1, iw]; for (let j = 0; j < cnt; j++) { let sum = 0; const at = i => i < 0 || i >= len ? 0 : z[j * ln + i * st];
-      for (let i = 0; i <= r; i++) sum += at(i); for (let i = 0; i < len; i++) { b[j * ln + i * st] = sum / (2 * r + 1); sum += at(i + r + 1) - at(i - r); } } [z, b] = [b, z]; }
-    // for each pixel once: its place on the bands (1024 a band), in the wave that keeps them moving, and its shade (a light upper edge, a darker lower one)
-    const at = [], band = [], sway = [], mul = [], add = [];
-    for (let i = 0; i < n; i++) { if (z[i] < .02) continue; const u = i % iw / q, v = Math.floor(i / iw) / q, gx = ((z[i + 1] || 0) - (z[i - 1] || 0)) * q * 8, gy = ((z[i + iw] || 0) - (z[i - iw] || 0)) * q * 8, hi = Math.max(0, Math.min(1, gy * 1.5 - .25)) * .8;
-      at.push(i * 4); band.push(1024 * ((u + v * .7) / 120 + .22 * gx + .34 * gy + .1 * Math.sin(u / 31 + v / 17) + .07 * Math.sin(u / 13 - v / 21 + 2)) + 8192); sway.push(1024 * (u / 180 - v / 102) + 8192);
-      mul.push((1 - Math.max(0, Math.min(.34, -gy * .5))) * (1 - hi)); add.push(255 * hi); }
-    const [B, O, M, A] = [band, sway, mul, add].map(a => Float32Array.from(a));
-    const draw = t => { const a = 1024 - t * 61 % 1024, o = t * 81 % 1024; for (let e = 0; e < at.length; e++) { const f = (B[e] + a + 92 * wave[O[e] + o & 1023] & 1023) * 3, j = at[e]; D[j] = ramp[f] * M[e] + A[e]; D[j + 1] = ramp[f + 1] * M[e] + A[e]; D[j + 2] = ramp[f + 2] * M[e] + A[e]; D[j + 3] = 255; }
-      ox.putImageData(im, 0, 0); cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = "copy"; cx.drawImage(off, 0, 0, w, h); cx.globalCompositeOperation = "destination-in"; cx.setTransform(k, 0, 0, k, -px, -py); cx.fill(p); };
-    return {draw, px, py}; };
-  // over a logo in the page: made again when its size or the screen's pixels change
-  const fit = (host, x) => { const svg = host.querySelector("svg"), D = devicePixelRatio || 1, k = svg ? svg.getBoundingClientRect().height * D / 134 : 0; if (!k || k === x.k) return; x.k = k;
-    const cv = host.querySelector("canvas") || host.appendChild(document.createElement("canvas")), m = make(cv, k, svg.querySelector(".pts").getAttribute("d")); if (!m) { cv.remove(); return; }
-    x.draw = m.draw; m.draw(x.t); cv.style.cssText = `left: ${m.px / D}px; top: ${m.py / D}px; width: ${cv.width / D}px; height: ${cv.height / D}px`; host.classList.add("metal"); };
-  const put = host => { const x = {t: STILL}; all.set(host, x); try { fit(host, x); } catch (e) {} return x; };
-  addEventListener("resize", () => { for (const [host, x] of all) host.isConnected ? fit(host, x) : all.delete(host); });
-  const flow = x => { let last = 0; const step = t => { x.t += Math.min(.2, (t - last) / 1000); last = t; x.draw?.(x.t); setTimeout(requestAnimationFrame, 75, step); }; requestAnimationFrame(t => { last = t; step(t); }); };      // some 12 times a second is enough: it moves a pixel or two a second
-  return {put, flow, still: (cv, k, d) => { const m = make(cv, k, d); m?.draw(STILL); return m; }}; })();
-{ const x = METAL.put(document.querySelector("h1 a.home")); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) addEventListener("load", () => setTimeout(METAL.flow, 1200, x)); }
-</script>
 <div id="homeBg" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="img/home-s.webp"><img src="img/home.webp" alt="" loading="lazy" fetchpriority="low" decoding="async" onload="this.classList.add('ok')"></picture></div>
 <main>
   <section class="banner" id="banner" aria-label="Facts" hidden>
@@ -2330,8 +2294,7 @@ function setTitle(t) { pageName = t && t !== SET_NAME ? t.replace(TOP_RX, "TOP")
   const u = pageUrl(location.hash); if (location.pathname + location.search !== u) try { setUrl(history.state, "", u + location.hash); } catch (e) {} }); }      // a page opened by its #hash gets its folder too
 document.title = SITE_NAME;
 const LOGO = document.querySelector("h1 svg").outerHTML;      // the top bar's, also in the footer and the Share picture
-const footLogo = () => { const e = document.querySelector("#siteFoot .sf-name"); e.innerHTML = LOGO; METAL.put(e); };
-footLogo();
+document.querySelector("#siteFoot .sf-name").innerHTML = LOGO;
 // Favorites: the players starred in this browser (localStorage "fav": [id, name, country] each). The star is on the profile and, on hover, on the
 // ranking's rows; the page (More menu) has the players as cards and their newest top 1,000 times in one list
 const FAV = (() => { try { const a = JSON.parse(localStorage.getItem("fav")); return Array.isArray(a) ? a.filter(x => /^[0-9a-f]{10}$/.test(x?.[0])) : []; } catch (e) { return []; } })();
@@ -2520,8 +2483,8 @@ Promise.all([metaP, getEarly(DATA + "top.json")])
 function init() {
   const date = new Date(M.generated);
   // footer: last update time
-  $("siteFoot").innerHTML = `<span class="sf-left"><span class="sf-name"></span></span>
-    <span class="sf-upd"><a class="sf-link" href="#status">Status</a> · Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`; footLogo();
+  $("siteFoot").innerHTML = `<span class="sf-left"><span class="sf-name">${LOGO}</span></span>
+    <span class="sf-upd"><a class="sf-link" href="#status">Status</a> · Last updated ${esc(isNaN(date) ? M.generated : date.toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short"}))}</span>`;
   $("siteFoot").querySelector(".sf-link").onclick = e => { e.preventDefault();
     if (SET) { location.href = setHref("") + "#status"; return; }   // the status page lives on the seasonal site
     showTab("status"); scrollTo({top: 0});
@@ -3179,8 +3142,7 @@ async function profileCanvas(r) {
     const h = Math.max(6, (1 - Math.log10(rk[i]) / Math.log10(worst)) * (base - top)), col = SEASON_RGB[seasonOf(i)] || "143, 220, 198", g = x.createLinearGradient(0, base - h, 0, base);
     g.addColorStop(0, `rgba(${col}, .95)`); g.addColorStop(1, `rgba(${col}, .3)`); x.fillStyle = g; x.beginPath(); x.roundRect(bx, base - h, bw, h, 4); x.fill();
     if (rk[i] <= 99) text("#" + rk[i], 12, 700, h > 24 ? "rgba(0, 0, 0, .72)" : ink(.75), bx + bw / 2, h > 24 ? base - h + 16 : base - h - 6, "center"); });
-  const pts = document.createElement("canvas"), metal = METAL.still(pts, 34 / 134 * c.width / W, document.querySelector("h1 .pts").getAttribute("d")), one = W / c.width; if (metal) x.drawImage(pts, L + metal.px * one, 579 + metal.py * one, pts.width * one, pts.height * one);
-  const logo = await loadImg(svgUrl(LOGO.replace(/currentColor/i, metal ? "none" : "#fff"), 849, 134)); if (logo) x.drawImage(logo, L, 579, 34 * 849 / 134, 34);
+  const logo = await loadImg(svgUrl(LOGO.replace(/currentColor/i, "#fff"), 849, 134)); if (logo) x.drawImage(logo, L, 579, 34 * 849 / 134, 34);
   text(LIVE ? document.baseURI.replace(/^https?:\/\/|\/$/g, "") : "arttumts.github.io/campaign-leaderboard", 17, 400, ink(.55), right, 602, "right");
   return c;
 }
