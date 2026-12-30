@@ -127,7 +127,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   between 21.11.2023 and 9.1.2024, and 999 of Spring 2022 - 03's top 1000 times are from before 1.10.2022). (`m.cut` is another thing: the #1000 time.)
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
-- **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card (a press opens the list to rank 1,000 and goes there: `.mi-go`; the owner's wish) and in the completion page's Missing list. Of equal times the
+- **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card (a press opens the list to rank 1,000 and goes there: `.mi-go`; the owner's wish) and in the completion page's Missing list (the profile's completion opens on it: the owner's wish, 30.12.2026; with nothing missing on Completed). Of equal times the
   earlier one is ahead (18,707 of 18,709 ties checked), so matching #1000 gives 1,001 or worse on every map; on 549 of 765 maps the #1000 time is shared inside the top 1000 too.
 - **Text and filters:**
   - `capsTop` (MutationObserver) writes "top N" as "TOP N" everywhere.

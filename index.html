@@ -4703,7 +4703,7 @@ function playerHead(r, full = false) {
   const p = pct(r);
   const side = full ? `<div class="ph-side">
       <button type="button" class="ph-pts" data-tip="Campaigns by points">${"<b>" + fmt(r[R.total])}</b> <small>points</small></button>
-      <${mapBits(r) ? 'button type="button" data-view="comp:1"' : "span"} class="ph-comp" data-tip="Maps in the top ${fmt(M.depth)}|${r[R.maps]}/${M.maps.length}">
+      <${mapBits(r) ? `button type="button" data-view="comp:${r[R.maps] < M.maps.length ? 0 : 1}"` : "span"} class="ph-comp" data-tip="Maps in the top ${fmt(M.depth)}|${r[R.maps]}/${M.maps.length}">
         <b style="color:${p >= 100 ? "var(--accent)" : meterColor(p)}">${p}%</b>
         <span class="bar"><i class="${p >= 100 ? "full" : ""}" style="width:${p}%;background-color:${p >= 100 ? "" : meterColor(p)}"></i></span>
         <small>completion</small>${compHelp()}${mapBits(r) ? `<span class="go">${ARROW}</span></button>` : "</span>"}</div>` : "";
