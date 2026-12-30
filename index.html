@@ -623,6 +623,7 @@
   .mi-name:has(> .marktag) { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
   .marktag { display: inline-flex; align-items: center; gap: 5px; height: 26px; box-sizing: border-box; padding: 0 10px 0 7px; border: 1px solid rgba(var(--mk), .42); border-radius: var(--brs); background: rgba(var(--mk), .13);
     color: rgb(var(--mk)); font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; }
+  .marktag { cursor: pointer; transition: background .15s, border-color .15s; } .marktag:is(:hover, :focus-visible) { border-color: rgba(var(--mk), .75); background: rgba(var(--mk), .22); }
   .marktag em { margin-left: 4px; padding-left: 9px; border-left: 1px solid rgba(var(--mk), .42); color: var(--muted); font-style: normal; font-weight: 600; line-height: 14px; }
   .marktag .st-q.qin { margin-left: 0; vertical-align: 0; }
   .marktag > svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } @media (max-width: 760px) { .marktag { height: 24px; } }
@@ -2010,7 +2011,11 @@ const GONE = {
   water: "Physics changed\nThe trick only worked before this update\nIce & water physics rework|1 Oct 2022"};
 const stylesOf = m => m.mark ? [...(m.tags || []), m.mark] : m.tags || [];
 const styleById = id => MARKS[id] || M.styles.find(x => x.id === id);
-const markTag = m => { const k = MARKS[m.mark]; return k ? `<i class="marktag" style="--mk: ${styleRgb(k.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${k.svg}</svg>${k.name}${m.gone ? `<em>No longer possible</em>${GONE[m.gone] ? helpQ(GONE[m.gone]) : ""}` : ""}</i>` : ""; };
+// a press on the tag: the Maps page with the maps that have it, no other filter on
+const openMark = k => { if (inTab) return toTab(`#maps&style=${k}`);
+  whenReady(() => { MS.mcamp.clear(); MS.mtrack.clear(); $("mapQ").value = ""; MS.mstyle.set([k]); STALE.add("maps"); showTab("maps"); scrollTo({top: 0});
+    try { history.pushState(null, "", listHash()); } catch (e) {} }); };
+const markTag = m => { const k = MARKS[m.mark]; return k ? `<i class="marktag" role="link" tabindex="0" data-mark="${k.id}" style="--mk: ${styleRgb(k.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${k.svg}</svg>${k.name}${m.gone ? `<em>No longer possible</em>${GONE[m.gone] ? helpQ(GONE[m.gone]) : ""}` : ""}</i>` : ""; };
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 // heights of the sticky header and ranking filters, for the sticky table header's offset
 let toolsRo = null;
@@ -2599,6 +2604,7 @@ function init() {
   if (firstTab) lastTab = firstTab;          // before loadCountry, which writes the address from lastTab
   cmpRead();
   if (params.get("country")) MS.country.set(params.get("country").split(",").filter(c => M.countries.some(x => x.code === c)));
+  if (firstTab === "maps" && MARKS[params.get("style")]) MS.mstyle.set([params.get("style")]);      // #maps&style=trick: a map's tag opened in a new tab
   loadCountry();
   redraw("home", "maps", "countries");
   let openTab = null; try { openTab = sessionStorage.getItem("openTab"); sessionStorage.removeItem("openTab"); } catch (e) {}
@@ -3249,13 +3255,13 @@ function capsTop(root) {
   for (let n; (n = w.nextNode());) if (/\b[Tt]op ?[\d$]/.test(n.data) && !n.parentElement.closest("script, style")) n.data = n.data.replace(TOP_RX, "TOP");
 }
 // rows that open something work by keyboard too: Tab stops at each, Enter does what a click does
-const ROWS = "tr.click, li.click, .lk-row.click, .pk-row.click, .sp-row[data-sprank], .sp-row[data-spmap], .sp-row[data-spcamp], .pcampinfo .ci-top li[data-prank]:not(.me)";
+const ROWS = "tr.click, li.click, .lk-row.click, .pk-row.click, .sp-row[data-sprank], .sp-row[data-spmap], .sp-row[data-spcamp], .pcampinfo .ci-top li[data-prank]:not(.me), .marktag";
 function rowStops(root) { if (root.nodeType !== 1) return; if (root.matches(ROWS)) root.tabIndex = 0; root.querySelectorAll(ROWS).forEach(el => { el.tabIndex = 0; }); }
 // a middle click, or Ctrl / Cmd + click, on anything that opens a page opens it in a new tab: the element's own click runs, and the page it would open
 // (openCampaign, openPlayer, openStat …) goes to a new tab instead (toTab). OPENS = everything that opens one; real links do it by themselves
 const OPENS = `[data-mi]:not(.mapmore), [data-spmap], [data-spcamp], [data-sprank], [data-tlmap], [data-tlopen], [data-camp], [data-pl], [data-wk], [data-pid], [data-fid], [data-pj], [data-lead],
   [data-pcbest], [data-opencamp], [data-view^="camp:"], .gs-o, a.plink, .cmp-nm[data-go], .fullprof, h2.tofull, .tofull + .mi-btn, .maptabs [data-k], .camp-nav [data-ci], .camp-nav [data-up], #campGrid .card.click,
-  #mapCards [data-ci], .lk-row.click, .ci-top li:is([data-wr], [data-prank]:not(.me)), .sp-no .ci-top li, table.ctop tr[data-wr], #rankTable tr[data-i], #favorites tr[data-i], .statfull tr[data-i], #statGrid .card.click, .sr-card`;
+  #mapCards [data-ci], .lk-row.click, .ci-top li:is([data-wr], [data-prank]:not(.me)), .sp-no .ci-top li, table.ctop tr[data-wr], #rankTable tr[data-i], #favorites tr[data-i], .statfull tr[data-i], #statGrid .card.click, .sr-card, .marktag`;
 let inTab = false;
 const asTab = fn => { const st = fromStat; inTab = true; try { fn(); } finally { inTab = false; fromStat = st; } };
 const toTab = (hash, set = SET) => { window.open((PREVIEW ? `https://arttumts.github.io/campaign-leaderboard/${set ? set + "/" : ""}` : set === SET ? HOME : setHref(set)) + hash, "_blank", "noopener"); };
@@ -5561,6 +5567,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   B.querySelectorAll(".camp-nav [data-ci]").forEach(b => b.onclick = () => { const t = +b.dataset.ci;
     openCampaign(t, k >= 0 && k < M.maps.filter(m => m.c === t).length ? k : -1); });
   wireMore(B, ci, P);
+  { const t = B.querySelector(".marktag"); if (t) t.onclick = () => openMark(t.dataset.mark); }
   { const go = B.querySelector(".mi-go"), h = moreHook; if (go) go.onclick = async () => {
       if (h.has() && h.show) { go.disabled = true; await h.show(M.depth); go.disabled = false; }
       if (go.isConnected) B.querySelector(".tb-card tbody tr:last-child").scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }; }

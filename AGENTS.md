@@ -121,7 +121,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Cut, Trick and Undone cut in the style filter** (`MARKS`, `stylesOf`, `withMarks`; `meta.maps[].mark` from `map-tags.json`; the owner's wish, 28.12.2026): Cut (orange), Trick (pink) and Undone cut (violet: a cut nobody has done yet)
   are styles to pick on the Maps page, in Ranking and on Favorites, and light their maps in the campaign cards; a map is in one of them only. They aren't a map's styles anywhere else (Styles column, points per style, Style masters).
   In the lists the maps' names have no label (tried first, the owner didn't want it); the map's own page has the tag after its name (`markTag`, `.marktag`: Cut's scissors and orange edge are the owner's pick of six,
-  Trick has a light bulb, the owner's pick of eight, and Undone cut small scissors with a dashed line in the same style).
+  Trick has a light bulb, the owner's pick of eight, and Undone cut small scissors with a dashed line in the same style). A press on it opens the Maps page with only
+  that style picked (`openMark`; the owner's wish, 30.12.2026); in a new tab the address is `#maps&style=trick`.
   On the maps with `gone` (the wood bug's two and Spring 2022 - 03; the owner's wish, 28.12.2026) the tag also says "No longer possible", with a ? that tells why (`GONE`; checked from the times' dates: the two wood cuts were driven only
   between 21.11.2023 and 9.1.2024, and 999 of Spring 2022 - 03's top 1000 times are from before 1.10.2022). (`m.cut` is another thing: the #1000 time.)
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
