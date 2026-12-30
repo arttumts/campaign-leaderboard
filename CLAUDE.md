@@ -20,6 +20,7 @@
   "Unfinished / open" is added, done or dropped, change the doc too (done or dropped: take the line out), and the other way round.
 - **The owner's view of the runs** (30.12.2026, his wish; in Finnish): "TMPOINTS-ajot", https://claude.ai/artifact/CSMkxMaEpfBmiMY2UxiwzD (slug `5c9ee977-8249-47e7-b31e-bd9a2edde306`;
   local copy `/home/claude/runs-view`). A page in Claude can't fetch from GitHub: the schedule and what is coming go by the clock, but the runs done and the progress come from its `runs.json`. Refresh that when the
-  owner asks about the runs or the preview is updated: `python3 tools/runs_json.py /home/claude/runs-view/runs.json`, then `publish_files` with that file alone. The schedule, what each run fetches and the
+  owner asks about the runs or the preview is updated: `python3 tools/runs_json.py /home/claude/runs-view/runs.json`, then `publish_files` with that file alone. Keep the old file (read it back with `read_file` if the workspace is
+  new): its requests per day reach further back than the site's own log. The calculator (Paljonko voisi ajaa) counts what other intervals would cost a day. The schedule, what each run fetches and the
   one-off dates (Tulossa) are written in its `index.html`: change them when `update.yml` or the plans change.
 - **Never push** from `/home/claude/OLD-campaign-leaderboard-do-not-push`.

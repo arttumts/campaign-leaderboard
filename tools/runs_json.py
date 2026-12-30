@@ -1,6 +1,6 @@
 """Writes runs.json for the owner's own view of the runs (a Claude artifact, see CLAUDE.md): the latest GitHub Actions
-runs of the site, how long they take and how far the season-end leaderboards are. Reads only public addresses,
-nothing from Nadeo.
+runs of the site, how long they take, how many requests to Nadeo each day had and how far the season-end leaderboards
+are. Reads only public addresses, nothing from Nadeo. The days already in the file are kept: the site's log has only 60 runs.
 
     python3 tools/runs_json.py /home/claude/runs-view/runs.json
 """
@@ -9,11 +9,15 @@ import statistics
 import sys
 import urllib.request
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 REPO = "https://api.github.com/repos/arttumts/campaign-leaderboard/actions/runs?per_page=100&page="
 STATUS = "https://arttumts.github.io/campaign-leaderboard/data/status.json"
 KIND = {"current": "hour", "top100": "night", "all": "week"}
 KEEP_DAYS = 3
+LOAD_DAYS = 30
+HOME = ZoneInfo("Europe/Helsinki")
 
 
 def get(url):
@@ -29,6 +33,20 @@ def planned(kind, start):
     """The minutes from the scheduled time (00:17 UTC at night, 22:17 UTC on Sunday) to the start."""
     h = {"night": 0, "week": 22}[kind]
     return (start - start.replace(hour=h, minute=17, second=0)).total_seconds() / 60
+
+
+def load(log, old):
+    """{day in Finnish time: {"hour" | "night" | "frozen" | "week": requests to Nadeo}}; frozen = the season-end leaderboards' share of the
+    nights, 100 requests a map. The day the log begins on isn't whole, so it's taken only if nothing better is saved."""
+    days, first = {}, min(t for t, _ in log).astimezone(HOME).date().isoformat()
+    for t, x in log:
+        day = days.setdefault(t.astimezone(HOME).date().isoformat(), {})
+        frozen = 100 * x["segments"].get("F", 0)
+        for k, n in ((KIND.get(x["mode"], "hour"), x["requests"] - frozen), ("frozen", frozen)):
+            if n:
+                day[k] = day.get(k, 0) + n
+    days.pop(first)
+    return dict(sorted({**old, **days}.items())[-LOAD_DAYS:])
 
 
 def main(out):
@@ -61,12 +79,14 @@ def main(out):
         mins = [(x["e"] - x["s"]) / 60 for x in rows if x["k"] == kind and x["ok"] == "success"]
         usual[kind] = {"late": round(statistics.median(late)), "min": round(statistics.median(mins))} if late else None
     pace = [x["sec"] / x["requests"] for _, x in log if x["mode"] == "top100" and x["requests"] > 1000]
+    saved = Path(out)
+    days = load(log, json.loads(saved.read_text(encoding="utf-8")).get("days", {}) if saved.exists() else {})
     data = {"at": int(now.timestamp()), "usual": usual, "secPerRequest": round(statistics.median(pace), 3) if pace else 1.7,
-            "parts": status["parts"],
+            "parts": status["parts"], "days": days,
             "runs": [x for x in rows if x["s"] > (now - timedelta(days=KEEP_DAYS)).timestamp()]}
     with open(out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(data['runs'])} runs, usual {usual}, {data['secPerRequest']} s a request")
+    print(f"{len(data['runs'])} runs, usual {usual}, {data['secPerRequest']} s a request, {days}")
 
 
 if __name__ == "__main__":
