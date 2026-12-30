@@ -3074,9 +3074,13 @@ async function renderCompare() {
     return `<div class="cl" data-ci="${ci}" style="--cc:${SEASON_RGB[seasonOf(ci)] || "143, 220, 198"}"><button type="button" class="cl-h" aria-expanded="false">${seasonIcon(ci)}<span class="cl-n">${esc(M.campaigns[ci].name)}</span>${cell(ra, pa, pa > pb, "a")}
       <span class="cmp-m"><b class="${x > y ? "a" : ""}">${x}</b>${cmpBar(x, y)}<b class="${y > x ? "b" : ""}">${y}</b></span>${cell(rb, pb, pb > pa, "b")}${CHEVRON}</button><div class="cl-p"><div><div class="cmp-maps"></div></div></div></div>`; };
   draw(pl, duel, `<div class="lk-grid cmp-grid"><div class="lk-card cmp-l">${nums.map(row).join("")}</div>
-      <div class="lk-card cmp-l">${styles.map(styleRow).join("")}${styles.length >= nums.length ? `<button type="button" class="cmp-all">Show all styles</button>` : ""}</div></div>
+      <div class="lk-card cmp-l">${styles.map(styleRow).join("")}${styles.length >= nums.length ? `<button type="button" class="cmp-all" aria-expanded="false">Show all styles</button>` : ""}</div></div>
     <div class="cmp-camps">${M.campaigns.map((_, i) => i).reverse().map(cRow).join("")}</div>`);
-  const more = box.querySelector(".cmp-all"); if (more) more.onclick = () => { box.querySelectorAll(".cmp-s[hidden]").forEach(e => { e.hidden = false; }); more.remove(); };
+  // all the styles, or as many as there are numbers beside them; as the card gets shorter the button stays where it was pressed
+  const more = box.querySelector(".cmp-all"); if (more) more.onclick = () => { const on = more.getAttribute("aria-expanded") !== "true", y = more.getBoundingClientRect().top, root = document.documentElement.style;
+    root.overflowAnchor = "none"; requestAnimationFrame(() => requestAnimationFrame(() => { root.overflowAnchor = ""; }));      // or the browser may scroll to the end of the opened list by itself
+    box.querySelectorAll(".cmp-s").forEach((e, i) => { e.hidden = !on && i >= nums.length - 1; }); more.setAttribute("aria-expanded", on); more.textContent = on ? "Show fewer styles" : "Show all styles";
+    if (!on) scrollBy(0, more.getBoundingClientRect().top - y); };
   const toggle = (el, on, still) => { const ci = +el.dataset.ci; if (on) { CMP.open.add(ci); cmpMaps(el.querySelector(".cmp-maps"), ci, A, B, lead); } else CMP.open.delete(ci);
     if (still) { el.classList.add("still"); requestAnimationFrame(() => el.classList.remove("still")); }
     el.classList.toggle("open", on); el.querySelector(".cl-h").setAttribute("aria-expanded", String(on)); };
