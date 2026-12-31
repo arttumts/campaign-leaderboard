@@ -1491,7 +1491,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
 
     speedruns = load_json(STATE / "speedrun.json", {}).get("records", {})
     if out == OUT:                # every speedrun.com leaderboard (the other sets' too), for the Speedruns page
-        save_json(out / "speedruns.json", speedruns)
+        save_json(out / "speedruns.json", {"_at": load_json(STATE / "speedrun.json", {}).get("fetched", 0), **speedruns})          # _at = when
     meta = {
         "generated": generated, "depth": SCORE_DEPTH, "deep": DEPTH if "C" in SEGMENTS else 0, "players": int(len(order)),
         "campaigns": [{"name": c["name"], "start": c["start"], "end": c["end"], "id": c.get("id"),
@@ -1702,6 +1702,16 @@ def speedrun_records(force=False):
     [time in ms, runner(s), country code, date, the run's page]. Checked every SPEEDRUN_DAYS days, ~35 requests."""
     path = STATE / "speedrun.json"
     data = load_json(path, {"fetched": 0, "records": {}})
+    if data.get("v") == SPEEDRUN_V:          # what a visitor has fetched since with the Speedruns page's button (the site's own server, worker/)
+        try:
+            r = requests.get("https://api.tmpoints.com/speedruns", params={"since": data.get("fetched", 0)}, timeout=20)
+            if r.status_code == 200:
+                d = r.json()
+                data = {**data, "fetched": int(d["at"]), "records": {**data["records"], **d["records"]}}
+                save_json(path, data)
+                print(f"Speedrun records: {len(d['records'])} campaigns from the Speedruns page's button.", flush=True)
+        except (requests.RequestException, KeyError, ValueError, TypeError) as e:
+            print(f"Speedrun records: the button's not read ({type(e).__name__})", flush=True)
     age = time.time() - data.get("fetched", 0)
     if not force and data.get("v") == SPEEDRUN_V and age < SPEEDRUN_DAYS * 86400:
         return data["records"]

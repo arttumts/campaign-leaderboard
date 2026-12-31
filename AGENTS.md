@@ -124,6 +124,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   no "Last update" any more). A press asks the server (`API`, see "The server" above) and puts the new times into the open campaign's data: the list, WR history, Latest top 10s and the map's card change at once, everything counted from all
   maps (points, profiles, Stats) in the next normal run. Opening a map asks without a press whether another visitor has fetched newer times than the site's (`?since=`, no request to Nadeo). Half an hour between presses on a map.
   In the copy inside Claude a press opens the live site. A campaign's TOP 100 has nothing in that corner, as a whole campaign can't be refreshed: its "Last update" is on the card above, and the "Next update in…" countdown was taken off (the owner's wish).
+  The same button is on the **Speedruns** page's first row (31.12.2026; the owner's wish): one press fetches speedrun.com's five best runs of every campaign (about 30 requests to speedrun.com, once in 6 hours for everyone;
+  `loadSpeedruns` in `worker/src/index.js`, also a new campaign's leaderboard), and the site's next hourly run takes them from the server (`speedrun_records` in fetch.py). `wireRef(B, path, since, apply, draw)` is shared by both.
 - **Discovery's card** (`renderSetCard`, `DISC_AT`; 26.12.2026): with two cars on, both show whole. `img/disc-<car>-tall.jpg` are the card's pictures with the sky continued upwards (+150 px)
   and a little more on the left (+72 px, mirrored); the places in `DISC_AT` were calculated from the cars' outlines.
 - **Speedruns** (`#speedruns`, `renderSpeedruns`, in the Leaderboards menu; the owner's wish, 26.12.2026): speedrun.com's leaderboards of whole campaigns as cards like the Campaigns tab's, the five best runs of
@@ -308,7 +310,6 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     probably not an undone cut, but the owner wants it remembered (31.12.2026).
   - No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source).
 - **A card on the Stats page about the cut maps** (the owner's wish, 27.12.2026; its contents are open, the tags are in now).
-- **Later (owner, 26.12.2026; no work yet):** a button on the Speedruns page that fetches the speedrun.com times by hand. It could use the same server as the map pages' refresh button (`worker/`).
 - **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. The server
   (`worker/`) could take the requests; their times would come in the nightly run
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.

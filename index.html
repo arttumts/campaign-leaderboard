@@ -745,6 +745,7 @@
   .campgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .campgrid .year { grid-column: 1 / -1; font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: .08em; margin: 10px 0 -4px; }
   .campgrid .year:first-child { margin-top: 0; }
+  .campgrid .year:has(.ref) { display: flex; align-items: center; min-height: 30px; } .year .ref { letter-spacing: 0; }
   /* Speedruns: a row is its run's link */
   .sr-card { display: flex; flex-direction: column; } .sr-card ol { padding-left: 20px; } .sr-card li > div { padding-left: 4px; } .sr-card li { position: relative; box-sizing: border-box; height: 30px; padding: 5px 0; font-size: 13.5px; line-height: 20px; } .sr-card li::marker { color: var(--muted); }
   .sr-card li a { color: inherit; text-decoration: none; } .sr-card li a::after { content: ""; position: absolute; inset: 0 -6px 0 -24px; border-radius: 7px; } .sr-card li:hover a::after { background: rgba(var(--ink), .05); }
@@ -2385,7 +2386,8 @@ const skYears = (card, up = "") => { const q = Math.floor(new Date().getUTCMonth
   return SET ? card.repeat(3) : q === 3 ? (up && year + up) + (year + card.repeat(4)).repeat(up ? 4 : 5) : year + up + card.repeat(q + 1) + (year + card.repeat(4)).repeat(up ? 3 : 4); };
 const skCampaigns = () => skYears(`<div class="card grows" style="--sc: 120, 120, 130" ${SK}><h3><span class="cg-name">${SK_IC}${skT(5.4)}</span><span class="go">${skT(4.4)}</span></h3><div class="lst"><ol>${skLi(7)}</ol></div></div>`,
   `<div class="card up-grid" style="--sc: 120, 120, 130" ${SK}><div class="upg-img skf"></div><div class="upg-txt"><h3><span class="cg-name">${SK_IC}${skT(5.4)}</span></h3><div class="upg-body"><small>${skT(4)}</small><b class="cdown">${skT(6.4)}</b><span class="upg-date">${skT(13)}</span></div></div></div>`);
-const skSpeedruns = () => skYears(`<div class="card sr-card" style="--sc: 120, 120, 130" ${SK}><h3><span class="cg-name">${SK_IC}${skT(5.4)}</span><span class="go">${skT(6.4)}</span></h3><ol>${skLi(5)}</ol><div class="sr-sum"><span>${skT(7.6)}</span><b>${skT(4.2)}</b></div></div>`);
+const skSpeedruns = () => skYears(`<div class="card sr-card" style="--sc: 120, 120, 130" ${SK}><h3><span class="cg-name">${SK_IC}${skT(5.4)}</span><span class="go">${skT(6.4)}</span></h3><ol>${skLi(5)}</ol><div class="sr-sum"><span>${skT(7.6)}</span><b>${skT(4.2)}</b></div></div>`)
+  .replace(skT(2.4), t => `${t}<span class="ref">${skT(5.4)}${skP("ref-b")}</span>`);      // the refresh button on the first year's row
 // Stats: nine cards and the style masters
 const skTile = () => `<ol>${skMany(3, i => `<li><span class="sl-who">${skName(i)}</span><span class="sl-pts">${skT(4)}</span></li>`)}</ol>`;
 const skStatGrid = () => `<div class="card grows" ${SK}><h3>${skT(7)}<span class="viewall">${skT(3.8)}</span></h3><div class="lst"><ol>${skLi(7)}</ol></div></div>`.repeat(9)
@@ -5323,10 +5325,17 @@ function renderSpeedruns() {
   const years = {}, part = (label, names) => { const h = names.map(card).join(""); return h && `<div class="year">${label}</div>${h}`; };
   Object.keys(srData).forEach(n => { const m = n.match(/^(\w+) (\d{4})$/); if (m) (years[m[2]] ??= []).push(n); });
   const late = n => ["Fall", "Summer", "Spring", "Winter"].indexOf(n.split(" ")[0]);
-  box.innerHTML = Object.keys(years).sort((a, b) => b - a).map(y => part(y, [...years[y].sort((a, b) => late(a) - late(b)), ...(y === "2020" ? ["Training"] : [])])).join("")
+  // the refresh button (the site's own server asks speedrun.com) is on the first year's row
+  box.innerHTML = Object.keys(years).sort((a, b) => b - a).map((y, i) => part(i ? y : `${y}${refHtml({uid: "speedruns"}, srData._at)}`, [...years[y].sort((a, b) => late(a) - late(b)), ...(y === "2020" ? ["Training"] : [])])).join("")
     + part("Other campaigns", ["Learn", "Snow Discovery", "Rally Discovery", "Desert Discovery"]);      // the cars as they came out
   box.querySelectorAll(".sr-card").forEach(el => { const go = () => window.open(el.dataset.u, "_blank", "noopener");
     el.onclick = e => { if (!e.target.closest("a")) go(); }; el.onkeydown = e => { if (e.key === "Enter" && e.target === el) go(); }; });
+  wireRef(box, "speedruns", () => srData._at, res => {
+    if (res.at <= (srData._at || 0)) return false;
+    srData = {...srData, ...res.records, _at: res.at};
+    M.campaigns.forEach(c => { const x = res.records[c.name]; if (x) c.sr = {t: x.t, p: x.p, u: x.u}; });      // the campaigns' cards have the WR too
+    return true;
+  }, focus => { renderSpeedruns(); if (focus) box.querySelector(".ref-b")?.focus({preventScroll: true}); });
 }
 
 // Campaign page (in place of the tab content): campaign top 100 by campaign points, or one map's WR history and top 100.
@@ -5358,29 +5367,30 @@ function wireMore(B, ci, P) {
 // points and the lists elsewhere follow in the next normal run. A map can be asked again after half an hour (refWait: when, in ms)
 const API = "https://api.tmpoints.com", refWait = {}, refAsked = {};
 const REF_ICON = `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 8a5.4 5.4 0 1 1-1.6-3.85L13.6 5.9"/><path d="M13.7 2.6v3.4h-3.4"/></svg>`;
-const refTip = uid => { const s = ((refWait[uid] || 0) - Date.now()) / 1000; return s > 0 ? `Available again in ${Math.ceil(s / 60)} min` : "Refresh"; };
+const refTip = uid => { const s = ((refWait[uid] || 0) - Date.now()) / 1000; return s > 0 ? `Available again in ${s > 5400 ? `${Math.round(s / 3600)} h` : `${Math.ceil(s / 60)} min`}` : "Refresh"; };
 const refHtml = (m, upd) => `<span class="ref">${upd ? `<span class="ref-t" data-upd="${upd}" data-tip="Last update\n${esc(new Date(upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(upd)}</span>` : ""}${
-  m.uid ? `<button type="button" class="ref-b" data-uid="${esc(m.uid)}" aria-label="Refresh the top 100"${refWait[m.uid] > Date.now() ? ` aria-disabled="true"` : ""} data-tip="${refTip(m.uid)}">${REF_ICON}</button>` : ""}</span>`;
+  m.uid ? `<button type="button" class="ref-b" data-uid="${esc(m.uid)}" aria-label="Refresh"${refWait[m.uid] > Date.now() ? ` aria-disabled="true"` : ""} data-tip="${refTip(m.uid)}">${REF_ICON}</button>` : ""}</span>`;
 setInterval(() => { document.querySelectorAll(".ref-t[data-upd]").forEach(e => { const t = timeAgo(+e.dataset.upd); if (!e.classList.contains("bad") && e.textContent !== t) e.textContent = t; });
   document.querySelectorAll(".ref-b").forEach(b => { b.dataset.tip = refTip(b.dataset.uid); if (refWait[b.dataset.uid] > Date.now()) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }); }, 5000);
-function wireRef(B, ci, k) {
+// path = the server's address for it, since = when the site's own were fetched, apply = puts an answer into the page's data (true: something is new)
+function wireRef(B, path, since, apply, draw) {
   const b = B.querySelector(".ref-b"); if (!b) return;
-  const uid = b.dataset.uid, tx = B.querySelector(".ref-t"), here = () => b.isConnected;
+  const id = b.dataset.uid, tx = B.querySelector(".ref-t"), here = () => b.isConnected;
   b.onclick = async () => {
     if (PREVIEW) return toTab(location.hash);          // the copy inside Claude can't ask the server
-    if (b.classList.contains("busy") || refWait[uid] > Date.now()) return;
+    if (b.classList.contains("busy") || refWait[id] > Date.now()) return;
     b.classList.add("busy"); let ok = false;
-    try { const x = await fetch(`${API}/map/${uid}`, {method: "POST"}), res = await x.json(); if (x.ok) { await refApply(ci, k, res); ok = true; } } catch (e) {}
+    try { const x = await fetch(`${API}/${path}`, {method: "POST"}), res = await x.json(); if (x.ok) { refWait[id] = Date.now() + (res.wait || 0) * 1000; await apply(res); ok = true; } } catch (e) {}
     if (!here()) return;
-    if (ok) return refDraw(ci, k, true);
+    if (ok) return draw(true);
     b.classList.remove("busy");
     if (tx) { tx.classList.add("bad"); tx.textContent = "Try again later"; setTimeout(() => { tx.classList.remove("bad"); tx.textContent = timeAgo(+tx.dataset.upd); }, 5000); }
   };
-  // times another visitor has fetched since the site's last run
-  if (PREVIEW || refAsked[uid] > Date.now() - 6e4) return;
-  refAsked[uid] = Date.now();
-  loadCamp(ci).then(d => fetch(`${API}/map/${uid}?since=${d.mt?.[k] || d.upd || 0}`)).then(x => x.status === 200 ? x.json() : null)
-    .then(async res => { if (res && await refApply(ci, k, res) && here()) refDraw(ci, k); }).catch(() => {});
+  // what another visitor has fetched since the site's last run
+  if (PREVIEW || refAsked[id] > Date.now() - 6e4) return;
+  refAsked[id] = Date.now();
+  Promise.resolve(since()).then(t => fetch(`${API}/${path}?since=${t || 0}`)).then(x => x.status === 200 ? x.json() : null)
+    .then(async res => { if (!res) return; refWait[id] = Date.now() + (res.wait || 0) * 1000; if (await apply(res) && here()) draw(); }).catch(() => {});
 }
 const refDraw = (ci, k, focus) => { returning = true; openCampaign(ci, k, null, false).then(() => { if (focus) $("campBody").querySelector(".ref-b")?.focus({preventScroll: true}); }); };
 // the site's number for a player (their place in the world list), and their name into the campaign's players; one the site doesn't know goes by their id
@@ -5394,7 +5404,7 @@ async function refPlayer(d, id) {
 }
 // {at, wait, rows: [[player's id, time, when driven], ...]} into the campaign's data; false = the site's own times are as new
 async function refApply(ci, k, res) {
-  const m = M.maps.filter(x => x.c === ci)[k]; refWait[m.uid] = Date.now() + (res.wait || 0) * 1000;
+  const m = M.maps.filter(x => x.c === ci)[k];
   const d = await loadMore(ci); await loadFarDates(ci);
   if (!res.rows?.length || res.at <= (d.mt?.[k] || d.upd || 0)) return false;
   const old = d.e[k] || [], was = new Map(old.map(e => [e[2], e])), top = [];
@@ -5569,7 +5579,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   B.querySelectorAll(".camp-nav [data-ci]").forEach(b => b.onclick = () => { const t = +b.dataset.ci;
     openCampaign(t, k >= 0 && k < M.maps.filter(m => m.c === t).length ? k : -1); });
   wireMore(B, ci, P);
-  if (k >= 0) wireRef(B, ci, k);
+  if (k >= 0) wireRef(B, `map/${M.maps.filter(x => x.c === ci)[k].uid}`, () => loadCamp(ci).then(d => d.mt?.[k] || d.upd), res => refApply(ci, k, res), focus => refDraw(ci, k, focus));
   { const t = B.querySelector(".marktag"); if (t) t.onclick = () => openMark(t.dataset.mark); }
   { const go = B.querySelector(".mi-go"), h = moreHook; if (go) go.onclick = async () => {
       if (h.has() && h.show) { go.disabled = true; await h.show(M.depth); go.disabled = false; }

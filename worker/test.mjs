@@ -8,6 +8,13 @@ const MORE = Array.from({ length: 30 }, (_, i) => "TestMapUid00000000000001" + S
 let ghRuns = [], log = [], mode = "ok", first = 20000, expired = false;
 const nadeo = createServer((q, a) => {
   const u = new URL(q.url, "http://x"), json = (d, s = 200) => { a.writeHead(s, { "Content-Type": "application/json" }); a.end(JSON.stringify(d)); };
+  if (u.pathname === "/data/speedruns.json") return json({ _at: 5, "Fall 2026": { u: "https://www.speedrun.com/tm?h=fall&x=cat1-var1.val1" }, Training: { u: "https://www.speedrun.com/tm?h=training&x=cat2" }, Odd: { u: "https://example.com/tm?x=cat3" } });
+  if (/^\/(variables|leaderboards)\//.test(u.pathname)) { log.push([u.pathname + u.search]);
+    if (mode === "sr down") return json({}, 420);
+    if (u.pathname.startsWith("/variables/")) return json({ data: { values: { values: { val1: { label: "Fall 2026" }, val2: { label: "Winter 2027" }, val3: { label: "Any%" } } } } });
+    if (u.pathname.endsWith("cat2")) return json({}, 404);
+    return json({ data: { weblink: "https://www.speedrun.com/tm?x=" + u.searchParams.get("var-var1"), runs: [{ place: 1, run: { times: { primary_t: 1023.45 }, date: "2026-11-24", weblink: "https://www.speedrun.com/tm/runs/a", players: [{ rel: "user", id: "u1" }, { rel: "guest", name: "Guest" }] } }],
+      players: { data: [{ rel: "user", id: "u1", names: { international: "tobias2g" }, location: { country: { code: "ch/zh" } } }, { rel: "guest", name: "Guest" }] } } }); }
   if (u.pathname.startsWith("/repos/")) {
     let b = ""; q.on("data", d => b += d); q.on("end", () => { log.push([q.method === "POST" ? "start" : "runs", b && JSON.parse(b), q.headers.authorization, u.pathname]);
       if (mode === "gh down") return json({}, 503);
@@ -27,7 +34,7 @@ const nadeo = createServer((q, a) => {
 await new Promise(r => nadeo.listen(9123, r));
 const env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" }; for (const k of Object.keys(env)) if (/proxy/i.test(k)) delete env[k];
 const M = "http://127.0.0.1:9123", W = "http://127.0.0.1:8799";
-const start = (...more) => new Promise((ok, no) => { const p = spawn("npx", ["wrangler", "dev", "--port", "8799", "--ip", "127.0.0.1", ...[`SITE:${M}`, `CORE:${M}`, `LIVE:${M}`, `GITHUB:${M}`, "RETRY_MS:1", ...more].flatMap(v => ["--var", v])], { env, detached: true });
+const start = (...more) => new Promise((ok, no) => { const p = spawn("npx", ["wrangler", "dev", "--port", "8799", "--ip", "127.0.0.1", ...[`SITE:${M}`, `CORE:${M}`, `LIVE:${M}`, `GITHUB:${M}`, `SPEEDRUN:${M}`, "RUNS_GAP:1", "RETRY_MS:1", ...more].flatMap(v => ["--var", v])], { env, detached: true });
   let out = ""; const t = setTimeout(() => no(new Error(out)), 60000); for (const s of [p.stdout, p.stderr]) s.on("data", d => { out += d; if (/Ready on/.test(out)) { clearTimeout(t); ok(p); } }); });
 const stop = p => new Promise(r => { p.on("exit", r); process.kill(-p.pid, "SIGTERM"); });
 const post = (uid, ip = "1.1.1.1", origin = "https://tmpoints.com") => fetch(`${W}/map/${uid}`, { method: "POST", headers: { Origin: origin, "CF-Connecting-IP": ip } });
@@ -67,6 +74,13 @@ try {
   is("four at a time, the rest later", [q.filter(x => x === 200).length, q.filter(x => x === 503).length], [4, 2]);
   mode = "down"; log = []; const down = (await post(MORE[22], "6.6.6.1")).status, after = (await post(MORE[23], "6.6.6.2")).status; await again();
   is("Nadeo in trouble: a rest, also over a restart", [down, after, (await post(MORE[23], "6.6.6.3")).status, log.filter(x => x[0] === "top").length], [502, 503, 503, 1]);
+  const runs = (method, origin = "https://tmpoints.com") => fetch(`${W}/speedruns?since=0`, { method, headers: { Origin: origin } });
+  mode = "sr down"; log = []; is("speedrun.com refuses: nothing is saved, and a rest", [(await runs("POST")).status, (await runs("POST")).status, log.length, (await runs("GET")).status, (await runs("POST", "https://example.com")).status], [502, 503, 1, 204, 403]);
+  rmSync(new URL(".wrangler/state", import.meta.url), { recursive: true, force: true }); await again(); mode = "ok"; log = [];
+  const [r1, r2] = await Promise.all([runs("POST"), runs("POST")]), sr = await r1.json(), n1 = log.length;
+  is("the speedruns, a new campaign's too, once for two presses", [log.map(x => x[0]), (await r2.json()).at === sr.at], [["/variables/var1", "/leaderboards/tm/category/cat1?top=5&embed=players&var-var1=val2", "/leaderboards/tm/category/cat1?top=5&embed=players&var-var1=val1", "/leaderboards/tm/category/cat2?top=5&embed=players"], true]);
+  is("a run", [Object.keys(sr.records), sr.records["Fall 2026"], sr.wait > 21500], [["Winter 2027", "Fall 2026"], { t: 1023450, p: "tobias2g, Guest", u: "https://www.speedrun.com/tm?x=val1", top: [[1023450, "tobias2g, Guest", "ch", "2026-11-24", "https://www.speedrun.com/tm/runs/a"]] }, true]);
+  await runs("POST"); is("again too soon: the saved ones", [log.length, (await (await runs("GET")).json()).at], [n1, sr.at]);
   const tick = async time => { log = []; const r = await fetch(`${W}/cdn-cgi/handler/scheduled?cron=x&time=${Date.parse(time)}`); await r.text(); return log.map(x => x[0] === "start" ? x[1].inputs.mode : x[0]).join(" "); };
   const old = { created_at: "2026-12-31T10:00:00Z", status: "completed", display_title: "Update points: hourly" };
   mode = "ok"; ghRuns = [old]; is("no key: nothing is started", await tick("2027-01-01T16:07:00Z"), "");

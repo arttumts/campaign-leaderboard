@@ -3,6 +3,8 @@
 //
 //   GET  /map/<mapUid>?since=<unix time>   the times fetched last, if they're newer than that (204 if not); asks Nadeo nothing
 //   POST /map/<mapUid>                     fetches them now, or gives the ones fetched less than MAP_WAIT ago
+//   GET and POST /speedruns                the same for the Speedruns page: speedrun.com's leaderboards of whole campaigns, {at, wait, records} with
+//                                          the records as in the site's data/speedruns.json; about 30 requests to speedrun.com, once in RUNS_WAIT
 //
 // Both answer {at, wait, rows: [[player's short id, time in ms, unix time driven or 0], ...]} in rank order; `wait` = seconds until the
 // map can be fetched again. An error is {error: "busy" | "limit" | "nadeo" | "unknown map" | "setup"} with a matching status.
@@ -16,6 +18,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 const MAP_WAIT = 1800, DAY_CAP = 500, IP_HOUR = 10, IP_DAY = 30, REQUEST_GAP = 1500, PRESS_GAP = 10000, QUEUE_MAX = 4, REST = 600;
+const RUNS_WAIT = 6 * 3600, RUNS_GAP = 300, RUNS_MAX = 45, RUNS_TOP = 5;
 const AGENT = "tmpoints.com map refresh (github.com/arttumts/campaign-leaderboard)";
 const SETS = ["", "discovery/", "training/", "learn/"];
 const REPO = "arttumts/campaign-leaderboard", RETRY = [20, 60, 180];
@@ -28,6 +31,11 @@ function network(ip) {
   if (!ip.includes(":") || ip.includes(".")) return ip;
   const [a, b] = ip.split("::").map(x => x.split(":").filter(Boolean));
   return [...a, ...(b ? Array(Math.max(0, 8 - a.length - b.length)).fill("0") : []), ...(b || [])].slice(0, 4).map(g => parseInt(g, 16)).join(":");
+}
+// "https://www.speedrun.com/tm?h=...&x=<category>-<variable>.<value>" -> the leaderboard's address in speedrun.com's API
+function boardOf(u) {
+  const m = /^https:\/\/www\.speedrun\.com\/(\w+)\?.*?\bx=([a-z0-9]+)((?:-[a-z0-9]+\.[a-z0-9]+)*)$/.exec(u || "");
+  return m && { game: m[1], cat: m[2], vars: m[3].split("-").filter(Boolean).map(v => v.split(".")) };
 }
 class Refused extends Error { constructor(code, status) { super(code); this.status = status; } }
 
@@ -95,6 +103,45 @@ export class Hub extends DurableObject {
     if (all.some(x => x.n >= x.cap)) throw new Refused("limit", 429);
     this.sql.exec("DELETE FROM kept WHERE until <= ?", now());
     for (const x of all) this.keep(x.k, x.n + 1, x.until);
+  }
+
+  // speedrun.com's leaderboards, all of them with one press; they stay for the site's next run, which takes them from here (speedrun_records in fetch.py)
+  speedrunsNow() { const v = this.kept("speedruns"); return v && JSON.parse(v); }
+  speedrunsSince(since) { const d = this.speedrunsNow(); return d && d.at > since ? { ...d, wait: Math.max(0, d.at + RUNS_WAIT - now()) } : null; }
+  async speedruns() {
+    try {
+      const d = this.speedrunsNow();
+      if (!d || d.at + RUNS_WAIT <= now()) {
+        if (this.kept("runs rest")) throw new Refused("busy", 503);
+        await (this.runsGoing ??= this.loadSpeedruns().finally(() => { this.runsGoing = null; }));
+      }
+      return this.speedrunsSince(0);
+    } catch (e) {
+      if (!(e instanceof Refused)) { console.error("speedruns:", e.message); this.keep("runs rest", 1, now() + REST); }
+      return { error: e instanceof Refused ? e.message : "speedrun.com", status: e instanceof Refused ? e.status : 502 };
+    }
+  }
+  async loadSpeedruns() {
+    const ask = async path => { await sleep(+(this.env.RUNS_GAP || RUNS_GAP)); const r = await fetch(this.env.SPEEDRUN + path, { headers: { "User-Agent": AGENT }, signal: AbortSignal.timeout(20000) });
+      if (r.ok) return (await r.json()).data; await r.body?.cancel(); if (r.status === 404) return null; throw new Error(`speedrun.com answered ${r.status}`); };
+    const site = await fetch(`${this.env.SITE}/data/speedruns.json`, { headers: { "User-Agent": AGENT } }); if (!site.ok) throw new Error(`the site answered ${site.status}`);
+    const boards = Object.entries(await site.json()).map(([name, x]) => [name, boardOf(x?.u)]).filter(x => x[1]);
+    if (!boards.length) throw new Error("no leaderboards");
+    // a new campaign's leaderboard isn't in the site's data before somebody has a run there: it's one more value of the seasonal campaigns' variable
+    const season = /^(Winter|Spring|Summer|Fall) \d{4}$/, one = boards.find(([n, b]) => season.test(n) && b.vars.length === 1)?.[1];
+    const all = one && await ask(`/variables/${one.vars[0][0]}`);
+    for (const [id, v] of Object.entries(all?.values?.values || {})) { const name = v.label.trim(); if (season.test(name) && !boards.some(x => x[0] === name)) boards.unshift([name, { ...one, vars: [[one.vars[0][0], id]] }]); }
+    const records = {};
+    for (const [name, b] of boards.slice(0, RUNS_MAX)) {
+      const d = await ask(`/leaderboards/${b.game}/category/${b.cat}?top=${RUNS_TOP}&embed=players${b.vars.map(([k, v]) => `&var-${k}=${v}`).join("")}`); if (!d) continue;
+      const users = new Map((d.players?.data || []).filter(p => p.rel === "user").map(p => [p.id, p]));
+      const top = (d.runs || []).slice(0, RUNS_TOP).map(({ run }) => [Math.round(run.times.primary_t * 1000),
+        run.players.map(p => p.rel === "user" ? users.get(p.id)?.names?.international || "?" : p.name || "?").join(", "),
+        (users.get(run.players[0]?.id)?.location?.country?.code || "").split("/")[0], run.date || null, run.weblink || null]);
+      if (top.length) records[name] = { t: top[0][0], p: top[0][1], u: d.weblink, top };
+    }
+    if (!Object.keys(records).length) throw new Error("no runs");
+    this.keep("speedruns", JSON.stringify({ at: now(), records }), now() + 60 * 86400);
   }
 
   // one press at a time, PRESS_GAP after the last one's requests
@@ -178,10 +225,15 @@ export default {
     const url = new URL(req.url), origin = req.headers.get("Origin") || "", ours = ORIGINS.test(origin);
     const say = (status, body) => new Response(body && JSON.stringify(body), { status, headers: { "Cache-Control": "no-store", Vary: "Origin",
       ...(body && { "Content-Type": "application/json" }), ...(ours && { "Access-Control-Allow-Origin": origin }) } });
+    const hub = env.HUB.get(env.HUB.idFromName("hub")), since = +url.searchParams.get("since") || 0;
+    if (url.pathname === "/speedruns") {
+      if (req.method === "GET") { const d = await hub.speedrunsSince(since); return d ? say(200, d) : say(204); }
+      if (req.method !== "POST" || !ours) return say(req.method === "POST" ? 403 : 405, { error: "not found" });
+      const { status = 200, ...d } = await hub.speedruns(); return say(status, d);
+    }
     const uid = url.pathname.match(/^\/map\/([A-Za-z0-9_-]{20,30})$/)?.[1];
     if (!uid) return say(404, { error: "not found" });
-    const hub = env.HUB.get(env.HUB.idFromName("hub"));
-    if (req.method === "GET") { const d = await hub.newer(uid, +url.searchParams.get("since") || 0); return d ? say(200, d) : say(204); }
+    if (req.method === "GET") { const d = await hub.newer(uid, since); return d ? say(200, d) : say(204); }
     if (req.method !== "POST") return say(405, { error: "not found" });
     if (!ours) return say(403, { error: "not found" });          // the button is on the site only
     const { status = 200, ...d } = await hub.refresh(uid, req.headers.get("CF-Connecting-IP") || "");
