@@ -1110,9 +1110,7 @@
     .pk-srow { grid-template-columns: minmax(0, 1fr) auto; } .pk-srow .lk-dr { display: none; } }
   .ph-hs-grid { margin: 18px 0 0; } .ph-hs-grid > .lk-card { padding-bottom: 12px; } .ph-hs-grid > .lk-card:only-child { grid-column: 1 / -1; }
   .ph-hs-tog { display: inline-flex; gap: 12px; margin-left: auto; font-size: 13px; font-weight: 500; } .ph-hs-tog button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; } .ph-hs-tog button:hover, .ph-hs-tog button.on { color: var(--strong); } .ph-hs-tog button.on { font-weight: 600; } .ph-hs-tog b { font-weight: 600; color: var(--muted); }
-  .ph-hs-plot { height: 176px; } .ph-hs-plot svg, .ph-hs-cal svg { display: block; } .ph-hs-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ph-hs-pt circle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; opacity: 0; } .ph-hs-pt:hover circle { opacity: 1; }
-  .ph-hs-cal { overflow-x: auto; scrollbar-width: none; padding-top: 6px; } @media (min-width: 1301px) { .ph-hs-cal { display: grid; align-content: center; height: 176px; padding: 0; } } .ph-hs-cal::-webkit-scrollbar { display: none; } .ph-hs-cal .hl0 { fill: rgba(var(--ink), .075); } .ph-hs-cal .hl1 { fill: rgba(143, 220, 198, .3); } .ph-hs-cal .hl2 { fill: rgba(143, 220, 198, .52); } .ph-hs-cal .hl3 { fill: rgba(143, 220, 198, .76); } .ph-hs-cal .hl4 { fill: rgb(143, 220, 198); } .ph-hs-cal .off { fill: rgba(var(--ink), .025); }
-  .ph-hs-cal rect[data-tip]:hover { stroke: rgba(var(--ink), .7); stroke-width: 1; }
+  .ph-hs-plot { height: 176px; } .ph-hs-plot svg { display: block; } .ph-hs-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ph-hs-pt circle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; opacity: 0; } .ph-hs-pt:hover circle { opacity: 1; }
   .pk-grid > .gn-card.wide { grid-column: 1 / -1; } 
   /* the profile's lists: five rows and the top of the sixth in sight, the rest by scrolling inside the card (fades: .hs-scroll); a wide card has two columns */
   .hs-box.pk-box { height: calc(45px * min(5.6, var(--n))); margin-top: 0; } .pk-box .pk-row { height: 45px; } .pk-box .pk-row:first-child { border-top: 0; }
@@ -4989,20 +4987,18 @@ function topRow(mi, p, t, ts) {
       <span class="pk-tg"><span class="lk-tm">${fmtTime(t)}</span>${gap > 0 ? `<span class="lk-dl behind">+${(gap / 1000).toFixed(3)}</span>`
         : p === 1 ? `<span class="lk-dl gain" data-wrg="${mi}:${t}"></span>` : ""}</span><span class="lk-dr">${wrWhen(ts, 0)}</span></div>`;
 }
-// Ranking history and the activity calendar (data/hs/, see build_history in fetch.py): both start with 2027, and the cards appear with the
-// first data (M.hist = its first day, as days since 1970). The history needs two days
+// Ranking history (data/hs/, see build_history in fetch.py): it starts with 2027, and the card appears once there are two days
+// (M.hist = the first one, as days since 1970)
 const hsCache = {}, DAY = 864e5, dayText = (d, o = {day: "numeric", month: "long", year: "numeric"}) => new Date(d * DAY).toLocaleDateString("en-GB", {...o, timeZone: "UTC"});
-let hsKind = "rank", hsYear = 0;
-const histCards = r => SET || M.hist == null || !TOP.includes(r) ? "" : `<div class="lk-grid ph-hs-grid"><div class="lk-card pk-card ph-hs-h"><h3>${ICON.line}Ranking history<span class="ph-hs-tog">${[["rank", "Rank"], ["pts", "Points"]].map(([k, l]) => `<button type="button" data-hk="${k}">${l}</button>`).join("")}</span></h3><div class="ph-hs-plot"></div></div>
-  <div class="lk-card pk-card ph-hs-a"><h3>${ICON.calendar}Activity<span class="ph-hs-tog ph-hs-yrs"></span></h3><div class="ph-hs-cal"></div></div></div>`;
+let hsKind = "rank";
+const histCards = r => SET || M.hist == null || Math.floor(Date.parse(M.generated) / DAY) <= M.hist || !TOP.includes(r) ? "" : `<div class="lk-grid ph-hs-grid"><div class="lk-card pk-card ph-hs-h"><h3>${ICON.line}Ranking history<span class="ph-hs-tog">${[["rank", "Rank"], ["pts", "Points"]].map(([k, l]) => `<button type="button" data-hk="${k}">${l}</button>`).join("")}</span></h3><div class="ph-hs-plot"></div></div></div>`;
 function fillHist(r) {
   const grid = $("playerBody").querySelector(".ph-hs-grid"); if (!grid) return;
   const i = TOP.indexOf(r), k = Math.floor(i / PH_ROWS);
   (hsCache[k] ??= getJson(`${DATA}hs/${k}.json`).catch(() => null)).then(d => {
     if (!grid.isConnected) return; if (!d) return grid.remove();
     const j = i % PH_ROWS, pts = d.d.map((day, n) => ({day, rank: d.r[j][n], pts: d.p[j][n]})).filter(x => x.rank);
-    if (pts.length < 2) grid.querySelector(".ph-hs-h").remove(); else drawHist(grid.querySelector(".ph-hs-h"), pts);
-    drawCal(grid.querySelector(".ph-hs-a"), d.a[j] || []); });
+    if (pts.length < 2) grid.remove(); else drawHist(grid.querySelector(".ph-hs-h"), pts); });
 }
 // a line through the days: the rank (#1 at the top) or the points
 function drawHist(card, pts) {
@@ -5027,24 +5023,6 @@ function drawHist(card, pts) {
     ${ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" class="cc-grid"/><text x="${pl - 10}" y="${y(t) + 4}" text-anchor="end" class="cc-tick">${short(t)}</text>`).join("")}
     ${marks.map(([d, l], n) => `<text x="${x(d).toFixed(1)}" y="${H - 6}" text-anchor="${n === 0 && x(d) < pl + 14 ? "start" : x(d) > W - 34 ? "end" : "middle"}" class="cc-tick">${l}</text>`).join("")}
     <path d="${line}L${x(pts[pts.length - 1].day).toFixed(1)} ${H - pb}L${x(d0)} ${H - pb}Z" fill="url(#hsG)"/><path d="${line}" class="ph-hs-line"/>${hit}</svg>`;
-}
-// a square per day of the year (weeks from Monday), brighter for more maps with a new top 1,000 time that day
-function drawCal(card, act) {
-  const by = new Map(); for (let k = 0; k < act.length; k += 2) by.set(act[k], act[k + 1]);
-  const now = Math.floor(Date.parse(M.generated) / DAY) || Math.floor(Date.now() / DAY), yOf = d => new Date(d * DAY).getUTCFullYear(), first = yOf(M.hist), last = Math.max(yOf(now), first);
-  if (!hsYear || hsYear < first || hsYear > last) hsYear = last;
-  const years = Array.from({length: last - first + 1}, (_, k) => first + k), tog = card.querySelector(".ph-hs-yrs");
-  tog.innerHTML = years.length > 1 ? years.map(y => `<button type="button" data-y="${y}" class="${y === hsYear ? "on" : ""}">${y}</button>`).join("") : `<b>${first}</b>`;
-  tog.querySelectorAll("[data-y]").forEach(b => b.onclick = () => { hsYear = +b.dataset.y; drawCal(card, act); });
-  const a = Date.UTC(hsYear, 0, 1) / DAY, z = Date.UTC(hsYear, 11, 31) / DAY, wd = d => (d + 3) % 7, weeks = Math.floor((z - a + wd(a)) / 7) + 1;      // day 0 of 1970 was a Thursday
-  const box = card.querySelector(".ph-hs-cal"), pl = box.clientWidth < 520 ? 0 : 30, step = Math.max(pl ? 10.4 : 12, (box.clientWidth - pl) / weeks), c = step - 2.4, top = 20, lvl = n => !n ? 0 : n < 3 ? 1 : n < 6 ? 2 : n < 12 ? 3 : 4;
-  let out = ""; for (let d = a; d <= z; d++) { const col = Math.floor((d - a + wd(a)) / 7), n = by.get(d) || 0;
-    out += `<rect x="${(pl + col * step).toFixed(1)}" y="${(top + wd(d) * step).toFixed(1)}" width="${c.toFixed(1)}" height="${c.toFixed(1)}" rx="2.4" class="hl${lvl(n)}${d > now ? " off" : ""}"${d > now ? "" : ` data-tip="${dayText(d)}\nTop ${fmt(M.depth)} times|${n}"`}/>`; }
-  const mon = Array.from({length: 12}, (_, m) => { const d = Date.UTC(hsYear, m, 1) / DAY; return `<text x="${(pl + Math.ceil((d - a + wd(a)) / 7) * step).toFixed(1)}" y="11" class="cc-tick">${dayText(d, {month: "short"})}</text>`; }).join("");
-  const W = pl + weeks * step, H = top + 7 * step;
-  box.innerHTML = `<svg width="${W.toFixed(1)}" height="${H.toFixed(1)}" role="img" aria-label="Activity in ${hsYear}">${mon}${(pl ? [["Mon", 0], ["Wed", 2], ["Fri", 4]] : []).map(([l, k]) => `<text x="0" y="${(top + k * step + c * .5 + 4).toFixed(1)}" class="cc-tick">${l}</text>`).join("")}${out}</svg>`;
-  if (box.scrollWidth > box.clientWidth && now <= z) box.scrollLeft = Math.floor((now - a) / 7) * step - box.clientWidth + 60;
-  card._draw = () => drawCal(card, act);
 }
 addEventListener("resize", () => document.querySelectorAll("#playerBody .ph-hs-grid > .lk-card").forEach(c => c._draw?.()));
 // Most points to gain: the maps where a small improvement gives the most points (data/gn/, see points_to_gain in fetch.py): the rank now

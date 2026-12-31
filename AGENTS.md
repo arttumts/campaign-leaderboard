@@ -225,10 +225,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **A player's own top 1000 times** (`data/tt/`, `topTimes`, `own` in fetch.py): rank, time and when driven, `meta.tt` players a file, the players below the world list
   in `f<n>.json`. Used by the profile's **Latest TOP 1000s** (`fillLatest`; only dated times) and the completion page (its **Driven** column, and the exact ranks and times).
 - **Share as an image** (profile, the Share button in the row above the card, the owner's choice; `shareProfile`, `profileCanvas`): draws a 1200×630 picture in the browser; campaign bars in the season colours, art from the best campaign.
-- **Ranking history and Activity** (profile; `histCards`, `fillHist`, `drawHist`, `drawCal`; `update_history`, `build_history`, `Activity` in fetch.py, `data/hs/`):
-  saved from 1.1.2027 on (`HISTORY_START`, the owner's choice: no earlier years), and the cards appear by themselves with the first data (`meta.hist`).
-  `state/history.npz` = the top 12,000 of each day, kept daily for 90 days, then weekly. `state/activity.json.gz` = maps with a new top 1000 time per day,
-  noted as the record dates are fetched (a time beaten again before its date was fetched is missed). When points from ranks 1,001–10,000 are added, the
+- **Ranking history** (profile; `histCards`, `fillHist`, `drawHist`; `update_history`, `build_history` in fetch.py, `data/hs/`): saved from 1.1.2027 on (`HISTORY_START`, the owner's choice: no earlier years), and the card
+  appears by itself once there are two days (`meta.hist` = the first one). `state/history.npz` = the top 12,000 of each day, kept daily for 90 days, then weekly. When points from ranks 1,001–10,000 are added, the
   points line jumps that day: mark it or start the line again.
 - **Event achievements on the profile** (`EVENTS`, `playerEvents`, `evIcon`; 25.12.2026): hand-kept results in the achievements strip, one tile per series (the owner's choice)
   with every year in the hover; the bubble counts the best place. World Cup: top 8; tournaments: at least those who played the final; Kacky: top 10; Deep Dip: finishers.
@@ -272,6 +270,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   season's own leaderboard, all ranks counted (one request per player and campaign; `{}` for some players).
 - **Club tags:** the Ubisoft login was refused for both accounts, so club tags were removed from the site entirely.
 - **Thumbnails through an image proxy (wsrv.nl):** slow and sometimes empty. Replaced by `thumbs.py`.
+- **Activity calendar on the profile** (a square a day, by the maps with a new top 1000 time): made 25.12.2026, taken out on 31.12.2026 before its first day (the owner: only times in the top 1000 are known).
 - **Liquid metal on the logo's POINTS:** live 27.–30.12.2026 (commit 84eb5f5), then the owner had it taken off: plain white.
 - **Card styles the owner rejected:**
   - A full gold border, which looked "selected".
