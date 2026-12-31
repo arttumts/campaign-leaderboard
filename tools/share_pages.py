@@ -31,7 +31,7 @@ TABS = {"campaigns": ("Campaigns", "Every seasonal campaign's leaderboard"), "ma
         "stats": ("Stats", "Most WRs, highest completion, style masters and more"), "timeline": ("Timeline", "Trackmania from 2020 to today"),
         "compare": ("Compare", "Two players side by side"), "calculator": ("Calculator", "What your ranks would give"), "status": ("Status", "When each leaderboard was last updated")}
 STATS = {"wr": "Most WRs", "t10": "Most TOP 10 times", "completion": "Highest completion", "consistent": "Most consistent", "single": "Best single campaigns",
-         "versatile": "Most versatile", "oldmaps": "Old map masters", "careers": "Unc still got it", "longmaps": "Long map masters"}
+         "versatile": "Most versatile", "cuts": "Filthy cuttahs", "careers": "Unc still got it", "longmaps": "Long map masters"}
 RANK, PNAME, CODE, TOTAL, WR, T10, T100, MAPS, BEST, CRANK, ID, ECH = 0, 1, 2, 3, 4, 5, 6, 8, 9, 12, 19, 21      # R in index.html
 
 load = lambda p: json.loads((SITE / "data" / p).read_text(encoding="utf-8"))

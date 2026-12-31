@@ -199,11 +199,11 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   (seasonal; found by the start of any word in the name, `data/dn/`, small profile `openDeep` from `data/dp/`, both written by `build_deep`;
   nightly runs fetch their names, best rank first), and campaigns
   and maps of every set (the other sets' `meta.json` load when it is first opened).
-- **Stats card pages** (`#stat=wr|t10|completion|consistent|single|versatile|oldmaps|careers|longmaps`; "Most top 100 times" was replaced on 25.12.2026 by the last four, `openStat`, `spRender`, `spData`; 24.12.2026): a header card like a campaign's
+- **Stats card pages** (`#stat=wr|single|completion|t10|consistent|versatile|cuts|careers|longmaps`: the cards' order, `STAT_IDS`, is the owner's, 31.12.2026; "Most top 100 times" was replaced on 25.12.2026 by the last four, `openStat`, `spRender`, `spData`; 24.12.2026): a header card like a campaign's
   (a graphic: a bar per campaign with the missing maps in red, the top 5's campaign ranks as lines, or the 25 maps of a campaign), numbers, and the top 5 (picking one changes the
   graphic and their numbers), two smaller cards, then the top 100. The numbers are tiles (the owner's choice), the title is in the same
-  place and the card is as high as the campaign cards on every page (246 px, 452 px at 1100 px and below; the owner's wish). Most WRs, Most top 10 times and Old map masters have no graphic (the owner found the map squares unnecessary) and no picking: a press opens
-  the profile. Most versatile counts the styles with a WR (the owner's wish, 31.12.2026; a top 3 time until then, now on its second card) and leaves out the same tags as Style masters (`LEADER_SKIP`); careers ("Unc still got it", the owner's meme title; a new top 10 time
+  place and the card is as high as the campaign cards on every page (246 px, 452 px at 1100 px and below; the owner's wish). Most WRs, Most top 10 times and Filthy cuttahs have no graphic (the owner found the map squares unnecessary) and no picking: a press opens
+  the profile. Most versatile counts the styles with a WR (the owner's wish, 31.12.2026; a top 3 time until then, now on its second card) and leaves out the same tags as Style masters (`LEADER_SKIP`); **Filthy cuttahs** (`cuts`; the owner's name and wish, 31.12.2026, in place of Old map masters) has the points from the maps with a cut or a trick (`cutTotals`, from the ranks like Style masters', `statsPos`); its numbers of cuts, tricks and undone cuts open the Maps page. The other sets have no such maps and keep Old map masters (`oldmaps`) there; careers ("Unc still got it", the owner's meme title; a new top 10 time
   within 12 months is needed), streaks and old maps know only the times still in the top 10. Rejected: players with one WR, countries, the top 5's share, completion by difficulty. `meta.maps[].t10` / `t100` = the times of ranks 10 and 100. Most consistent's second card is Best median ranks (whole ranks, players with 75 % of the campaigns like the page's
   list; the owner's choice, 26.12.2026): top 10 streaks were misleading, as today's ranks can come from times driven long after the season. Real streaks need the season-end leaderboards. Best single campaigns: a neutral card (no season colour, the owner's
   wish), white ranks, and the campaign beside the points in their colour (`.li-x`). They follow the country filter and work in the other sets. `meta.holders` = exact
@@ -309,8 +309,6 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     `cuts.py`) and the maps the owner added. Result "No" = neither, "Trick" = Trick, "undone cut" = Undone cut, everything else = Cut. A new one goes both there and into `map-tags.json`. Summer 2025 - 16 is only in the sheet:
     probably not an undone cut, but the owner wants it remembered (31.12.2026).
   - No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source).
-- **A card on the Stats page about the cut maps** (the owner's wish, 27.12.2026): three versions went to him as a picture on 31.12.2026 (A: three cards Cut masters / Trick masters / Undone cuts; B: one wide card with three tiles
-  like Style masters; C: a bar per campaign and the most WRs on them); his pick is open.
 - **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. The server
   (`worker/`) could take the requests; their times would come in the nightly run
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
