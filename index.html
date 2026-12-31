@@ -6564,14 +6564,14 @@ function spData(st, sel) {
     const per = M.campaigns.map((_, ci) => [ci, M.maps.filter((m, mi) => m.c === ci && isCut(mi)).length]).sort((a, z) => z[1] - a[1])[0];
     o.all = num("Cuts", fmt(n("cut")), "", open("data-spmark", "cut")) + num("Tricks", fmt(n("trick")), "", open("data-spmark", "trick")) + num("Undone cuts", fmt(n("undone")), "", open("data-spmark", "undone"))
       + num("Players", fmt([...cutOf.values()].filter(d => d.p > 0).length)) + num("New in 30 days", fmt(all.filter(a => a.e[3] > now - 30 * 86400).length), "Top 10 times") + num("Most in a campaign", per[1], M.campaigns[per[0]].name, open("data-spcamp", per[0]));
-    o.cards = card("Latest on cut and trick maps", mark("cut"), all.slice(0, 5).map(({x, e}) => mRow(e[0], who(x), `${fmtTime(e[2])} <span class="muted ago">${wrWhen(e[3], 0)}</span>`, tag(e[1]))).join(""))
+    o.cards = card("Latest top 10s on cut and trick maps", mark("cut"), all.slice(0, 5).map(({x, e}) => mRow(e[0], who(x), `${fmtTime(e[2])} <span class="muted ago">${wrWhen(e[3], 0)}</span>`, tag(e[1]))).join(""))
       + card("Most WRs on cut and trick maps", ICON.crown, w.map(([x, v]) => pRow(x, fmt(v))).join(""), true);
   } else if (st.id === "oldmaps") {
     o.icon = ICON.hourglass;
     const all = rows.flatMap(x => x[R.t10] ? oldTimes(x).map(e => ({x, e, age: ageThen(e)})) : []).sort((a, z) => z.e[3] - a.e[3]), old = [...all].sort((a, z) => z.age - a.age)[0], yrs = v => `${v.toFixed(1)} years`;
     o.all = num("Players", fmt(new Set(all.map(a => a.x)).size)) + num("Top 10 times", fmt(all.length)) + num("WRs", fmt(all.filter(a => a.e[1] === 1).length)) + num("New in 30 days", fmt(all.filter(a => a.e[3] > now - 30 * 86400).length))
       + num("Average map age", yrs(avg(all.map(a => a.age)))) + num("Oldest map", yrs(old.age), `${M.maps[old.e[0]].name}\n#${old.e[1]} ${old.x[R.name]}|${fmtTime(old.e[2])}`, open("data-spmap", old.e[0]));
-    o.cards = card("Latest on old maps", ICON.hourglass, all.slice(0, 5).map(({x, e}) => mRow(e[0], who(x), `${fmtTime(e[2])} <span class="muted ago">${wrWhen(e[3], 0)}</span>`, tag(e[1]))).join(""))
+    o.cards = card("Latest top 10s on old maps", ICON.hourglass, all.slice(0, 5).map(({x, e}) => mRow(e[0], who(x), `${fmtTime(e[2])} <span class="muted ago">${wrWhen(e[3], 0)}</span>`, tag(e[1]))).join(""))
       + card("Highest average map age", ICON.podium, best(x => { const a = x[R.t10] >= 15 ? datedTimes(x).map(ageThen) : []; return a.length >= 15 ? avg(a) : 0; }, 5, .01).map(([x, v]) => pRow(x, yrs(v))).join(""));
   } else if (st.id === "careers") {
     o.icon = ICON.calendar; o.wide = true; o.g = spCareers(top5, sel);
