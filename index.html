@@ -5880,8 +5880,8 @@ const TIMELINE = [
    x: "Fourteen mappers release Deep Dip, a tower map with no checkpoints and a $1,000 prize pool for the first finishers. Bren is the first to reach the top, after six days.",
    src: "https://en.wikipedia.org/wiki/Deep_Dip"},
   {d: "2022-10-01", k: "physics", t: "Ice & water physics rework",
-   x: "With the Fall 2022 campaign, ice and water physics are reworked to even out controller and keyboard. Smooth steering no longer beats tapping in bobsleigh corners, and ice and water wiggles no longer gain time. Bobsleigh corners became slower than before, so some older WRs can no longer be matched.",
-   src: "https://blog.trackmania.com/?p=7126"},
+   x: "With the Fall 2022 campaign, ice and water physics are reworked to even out controller and keyboard. Smooth steering no longer beats tapping in bobsleigh corners, and ice and water wiggles no longer gain time. Bobsleigh corners became slower than before, so some older WRs can no longer be matched. These campaign maps have had no top 1000 time since.",
+   imp: 1, src: "https://blog.trackmania.com/?p=7126"},
   {d: "2023-02-02", k: "game", t: "Steam release",
    x: "Trackmania comes to Steam, still running through Ubisoft Connect.",
    src: "https://www.pcgamer.com/three-years-after-its-original-release-the-latest-trackmania-is-finally-coming-to-steam"},
@@ -5953,7 +5953,7 @@ const TIMELINE = [
    src: "https://news.ubisoft.com/en-au/article/2CAU0wtMUsoGDzK0z3USly/trackmanias-royal-mode-out-now"},
   {d: "2021-06-18", k: "physics", t: "Frozen tires physics fix",
    x: "An update fixes the physics of frozen tires, the state the car is in after driving on ice, along with the way it bounces. Two campaign maps with both ice and dirt have had no top 1000 time since: the last ones are from January 2021 on Summer 2020 - 10 and from May 2021 on Winter 2021 - 10.",
-   maps: ["Summer 2020 - 10", "Winter 2021 - 10"],
+   imp: 1,
    src: "https://liquipedia.net/trackmania/Portal:Patches"},
   {d: "2021-10-13", k: "physics", t: "Ice wall speed boost removed",
    x: "An update fixes a bug that gave the car a speed boost when it hit a wall from behind while driving on ice. Players had reported that it made records on some ice maps depend on luck.",
@@ -6234,9 +6234,9 @@ function tlList() {
 }
 function tlCard(id) {
   if (id[0] === "e") {
-    const e = TIMELINE[+id.slice(1)];
+    const e = TIMELINE[+id.slice(1)], maps = e.imp ? M.maps.filter(m => m.imp === e.d).map(m => m.name) : e.maps || [];     // imp = the maps this update broke (broken-maps.json)
     return `<div class="tl-exp" style="--c:${TL_KINDS[e.k][1]}"><p>${esc(e.x)}</p>
-      ${e.maps ? `<div class="mi-links">${e.maps.map(n => n.u
+      ${maps.length ? `<div class="mi-links">${maps.map(n => n.u
           ? `<a class="mi-btn" href="${esc(n.u)}" target="_blank" rel="noopener">${esc(n.n)} ${ARROW_OUT}</a>`
           : (i => i >= 0 ? `<button type="button" class="mi-btn" data-tlmap="${i}">${esc(M.maps[i].name)} ${ARROW}</button>` : "")(M.maps.findIndex(m => m.name === n))).join("")}</div>` : ""}
       ${e.src ? `<div class="mi-links"><a class="mi-btn" href="${esc(e.src)}" target="_blank" rel="noopener">Source ${ARROW_OUT}</a></div>` : ""}</div>`;
@@ -6484,8 +6484,11 @@ function spData(st, sel) {
     // their exact ranks, 1,001-10,000 too: the missing map that is closest to counting
     const rk = spRanks.get(r[R.id]), ins = rk ? [...rk.values()].filter(p => p <= M.depth) : [], near = rk ? miss.filter(mi => rk.get(mi)).sort((a, c) => rk.get(a) - rk.get(c))[0] : null;
     if (!rk) o.load = playerRanks(TOP.find(x => x[R.id] === r[R.id]) || r, r[R.id]).catch(() => new Map()).then(m => spRanks.set(r[R.id], m));
-    o.one = num(`<i class="sq" style="--dc:239, 100, 100"></i>Missing`, fmt(miss.length)) + (near != null ? num("Closest missing", `#${fmt(rk.get(near))}`, M.maps[near].name, open("data-spmap", near)) : num("Closest missing", dash))
-      + num("Full campaigns", `${Object.keys(size).filter(c => got[c] === size[c]).length} / ${M.campaigns.length}`) + num("Average rank", ins.length ? avgS(avg(ins)) : dash) + num("Top 100", fmt(r[R.t100])) + num("Top 10", fmt(r[R.t10]));
+    // the missing maps that a physics update broke (broken-maps.json); the sets without any show the average rank there
+    const imp = miss.filter(mi => M.maps[mi].imp), hasImp = M.maps.some(m => m.imp);
+    o.one = num(`<i class="sq" style="--dc:239, 100, 100"></i>Missing`, fmt(miss.length))
+      + (hasImp ? num("Impossible left", fmt(imp.length), imp.length ? `Broken by physics updates\n${imp.map(mi => `${M.maps[mi].name}|${new Date(M.maps[mi].imp).toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"})}`).join("\n")}` : "") : "") + (near != null ? num("Closest missing", `#${fmt(rk.get(near))}`, M.maps[near].name, open("data-spmap", near)) : num("Closest missing", dash))
+      + num("Full campaigns", `${Object.keys(size).filter(c => got[c] === size[c]).length} / ${M.campaigns.length}`) + (hasImp ? "" : num("Average rank", ins.length ? avgS(avg(ins)) : dash)) + num("Top 100", fmt(r[R.t100])) + num("Top 10", fmt(r[R.t10]));
     // the maps that the 100 players with the highest completion miss the most
     const lot = best(x => x[R.maps], 100).map(x => mapBits(x[0])).filter(Boolean), cnt = M.maps.map((_, mi) => [mi, lot.filter(q => !((q[mi >> 3] >> (mi & 7)) & 1)).length]).filter(x => x[1]).sort((a, c) => c[1] - a[1]);
     o.cards = card(`Missing maps <span class="muted" style="font-weight:400">· ${esc(r[R.name])}</span>`, ICON.podium, miss.length ? `<div class="sp-chips">${miss.slice(0, 24).map(mi => `<button type="button" data-spmap="${mi}">${esc(M.maps[mi].name)}</button>`).join("")}${miss.length > 24 ? `<span class="muted">+${miss.length - 24}</span>` : ""}</div>` : "")

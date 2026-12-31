@@ -69,6 +69,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `champion-manual.json`: champion-medal times typed in by the owner.
   - `map-tags.json`: the maps with a cut, a trick or an undone cut, by map uid, with the owner's own mark (`kind`: cut, trick, undone cut, reactor…); Cut, Trick and Undone cut in the style filters come from it
     (`trick` = Trick, `undone cut` = Undone cut, every other kind = Cut). `gone` = no longer possible, and why (`wood`, `water`).
+  - `broken-maps.json`: the maps where a physics update made a top 1000 time impossible (`since` = the update; the physics check below and the owner's word: Fall 2020 - 03 belongs there, 31.12.2026; Summer 2022 - 24 doesn't).
+    The build writes `meta.maps[].imp` (the update's day) as long as nobody has driven a top 1000 time there since, so a map drops out by itself (the owner's wish). Used by the Timeline (`imp: 1` = that update's maps)
+    and by "Impossible left" on Highest completion's card (in place of the average rank: only six numbers fit), with the maps in its hover.
   - `countries.json`, `flags/`, `img/` (season art, Training art).
 
 ## Key places in index.html
@@ -301,8 +304,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Map tags, the rest** (22.12.2026): Cut, Trick and Undone cut are in the style filters (28.12.2026). Left: telling the other kinds apart (reactor, wood…; the owner: not for now), and maybe a tag for maps where a top 1000 time is no
   longer possible after physics updates (confirmed by the owner). Do the latter together with the "current physics WR" idea below.
   - The owner's sheet: https://claude.ai/artifact/2xi29yfdn7Z9bA2EoLoQEn (in English): 100 candidates with a clear gap in the times at the top (the owner's idea; Claude workspace: `/home/claude/physics/cuts-src`,
-    `cuts.py`) and the maps the owner added. Result "No" = neither, "Trick" = Trick, "undone cut" = Undone cut, everything else = Cut. A new one goes both there and into `map-tags.json`. Summer 2025 - 16 is only in the sheet (28.12.2026):
-    the owner wasn't sure of it.
+    `cuts.py`) and the maps the owner added. Result "No" = neither, "Trick" = Trick, "undone cut" = Undone cut, everything else = Cut. A new one goes both there and into `map-tags.json`. Summer 2025 - 16 is only in the sheet:
+    probably not an undone cut, but the owner wants it remembered (31.12.2026).
   - No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source).
 - **A card on the Stats page about the cut maps** (the owner's wish, 27.12.2026; its contents are open, the tags are in now).
 - **Later (owner, 26.12.2026; no work yet):** a button on the Speedruns page that fetches the speedrun.com times by hand. It could use the same server as the map pages' refresh button (`worker/`).
@@ -319,11 +322,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - By update: 18.6.2021 (frozen tyres, bounces) probably broke Summer 2020 - 10 and Winter 2021 - 10, and nearly Spring 2021 - 24 (two top 1000 times since; new times stopped that day) and 15; the rest are from 1.10.2022
     15:00 UTC (ice, bobsleigh, water). 1.7.2021, 1.10.2021 and 9.1.2024 (wood) broke none. None of the 167 older maps without Ice/Water/Bobsleigh/Wood tags is impossible (1–157 new times each, median 17).
   - The WR of five maps is from the day of the changed dirt physics (8.–9.9.2022): Spring 2022 - 02, 06; Summer 2022 - 03, 06, 10.
-  - **Next (the owner's wish, 24.12.2026):** add the maps each physics update broke to that update's Timeline entry (`TIMELINE`, `maps`). 18.6.2021 has its two; the six of 1.10.2022 are left. Ask the owner first whether the "close" one, Fall 2020 - 03, belongs there.
-- **Planned (owner, 24.12.2026; the physics check's list is ready, so this can be done):** a number like "Impossible maps left" on the Highest completion
-  page's card (`#stat=completion`, beside Missing / Top 100 / Full campaigns): the picked player's missing maps where a top 1000 time is no longer possible.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
+- **Later (owner, 31.12.2026):** go through the link previews in Discord properly (texts, pictures, colours; the front page's top 3 has flags that show as letters on a computer: DE, FR, DK).
 - **Open questions:**
   - Should the player's campaign view (`.pcampinfo`) also get the season icon?
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the

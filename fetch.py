@@ -1276,6 +1276,10 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                      [entry(i, p, t) for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1])])
             if me is not None:
                 days = [x[3] // 60 if len(x) > 3 else 0 for x in e[-1] if x[0] <= 100] + rows
+                # broken by a physics update, and nobody has driven a top 1000 time there since: the day of the update (Timeline, Highest completion)
+                since = BROKEN_MAPS.get(map_uids[mi], {}).get("since")
+                if since and max(days, default=0) * 60 < datetime.fromisoformat(since).timestamp():
+                    maps_out[mi]["imp"] = since[:10]
                 for (i, p, t), d in zip(sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1]), days):
                     own.setdefault(i, []).extend((p, t, d))
                 for i, p, t in zip(me[0].tolist(), me[1].tolist(), me[2].tolist()):
@@ -1827,6 +1831,8 @@ def fmt_ms(ms):
 MANUAL_VIDEOS = {k: v for k, v in load_json(ROOT / "videos-manual.json", {}).items() if not k.startswith("_")}
 # maps marked by hand as having a cut, a trick or an undone cut: {map uid: {"map": name, "kind": the owner's mark, "gone": why it's no longer possible}}
 MAP_TAGS = load_json(ROOT / "map-tags.json", {}).get("cut", {})
+# maps broken by a physics update: {map uid: {"map": name, "since": when the update came}}
+BROKEN_MAPS = load_json(ROOT / "broken-maps.json", {}).get("maps", {})
 WRITE_SNAPSHOT = True     # rebuild.py (no new data) turns this off
 _cheated = lambda title: "cheat" in title.lower()
 _norm = lambda t: re.sub(r"\s+", " ", re.sub(r"[–—]", "-", t.lower()))
