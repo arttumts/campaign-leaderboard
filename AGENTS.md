@@ -113,6 +113,10 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   the profile's lists loads its campaign's file (some 400 kB) only once the row is in sight (`wrGains`).
 - **Top 100 in a card** (`.lk-card.tb-card`; the owner's wish, 26.12.2026): the campaign pages, the map pages and the Stats card pages, all in a neutral grey with the
   winners' podium icon (`ICON.ranks`; the owner's choice over the season's colour and icon, bronze, mint and violet), with "Show 100 more" (and the trackmania.io link after rank 1,000) on the card's bottom edge, half over it (the owner's choice over inside and below the card). Its edge and glow are measured in pixels, as percents would stretch over a card this tall. The owner wants the front page's ranking, the Maps tab and the Discovery page's list left as tables without a card.
+- **Refresh button on a map's top 100** (`refHtml`, `wireRef`, `refApply`, `refDraw`; the owner's wish, 31.12.2026): in the card's top right corner the time since the last update and an icon button (the owner's pick of three; the map's upper card has
+  no "Last update" any more). A press asks the server (`API`, see "The server" above) and puts the new times into the open campaign's data: the list, WR history, Latest top 10s and the map's card change at once, everything counted from all
+  maps (points, profiles, Stats) in the next normal run. Opening a map asks without a press whether another visitor has fetched newer times than the site's (`?since=`, no request to Nadeo). Ten minutes between presses on a map.
+  In the copy inside Claude a press opens the live site.
 - **Discovery's card** (`renderSetCard`, `DISC_AT`; 26.12.2026): with two cars on, both show whole. `img/disc-<car>-tall.jpg` are the card's pictures with the sky continued upwards (+150 px)
   and a little more on the left (+72 px, mirrored); the places in `DISC_AT` were calculated from the cars' outlines.
 - **Speedruns** (`#speedruns`, `renderSpeedruns`, in the Leaderboards menu; the owner's wish, 26.12.2026): speedrun.com's leaderboards of whole campaigns as cards like the Campaigns tab's, the five best runs of
@@ -297,14 +301,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     the owner wasn't sure of it.
   - No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source).
 - **A card on the Stats page about the cut maps** (the owner's wish, 27.12.2026; its contents are open, the tags are in now).
-- **Later, once the site is more or less finished (owner, 24.12.2026; no work yet):** a refresh button beside "Last update" on the map pages: any visitor
-  fetches that map's top 100 right away. Needs a small server (e.g. Cloudflare Workers, on the owner's account; the owner enters the server account's
-  credentials there), since the page can't hold them: 1–3 requests a press, a cooldown per map (~10 min) and a daily cap. The map page shows the new times
-  at once, the totals follow in the next normal run. The "add me" button below could use the same server. Lighter option without a server: a second top 100
-  run of the older maps in the afternoon (~715 requests, under half an hour).
-- **Later (owner, 26.12.2026; no work yet):** a button on the Speedruns page that fetches the speedrun.com times by hand. It could use the same server as the refresh button above.
-- **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. Needs a small
-  server (e.g. Cloudflare Workers, on the owner's account) to take the requests; their times would come in the nightly run
+- **Later (owner, 26.12.2026; no work yet):** a button on the Speedruns page that fetches the speedrun.com times by hand. It could use the same server as the map pages' refresh button (`worker/`).
+- **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. The server
+  (`worker/`) could take the requests; their times would come in the nightly run
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
 - **Physics check (24.12.2026, finished 27.12.2026):** on which older maps (Summer 2020 – Summer 2022) a top 1000 time is still possible, from the dates of their top 1000 times (all in now). The owner's
   sheet: https://claude.ai/artifact/2UY48XBuW3z4ZE1ZjSC66s (in English, keep it so; Claude workspace: `/home/claude/physics`, `make3.py` writes the whole sheet). Every map has a result now. Input for the map tags.

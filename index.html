@@ -863,6 +863,10 @@
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
   .next-upd { margin-left: auto; padding-right: 10px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ref { margin: -6px 0 -6px auto; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; } .ref-t.bad { color: #ff8d8d; }
+  .ref-b { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--brs); background: rgba(var(--ink), .07); color: var(--text); cursor: pointer; }
+  .ref-b:is(:hover, :focus-visible) { background: rgba(var(--ink), .14); color: var(--strong); outline: none; } .ref-b[aria-disabled], .ref-b.busy { cursor: default; } .ref-b[aria-disabled] { opacity: .45; background: rgba(var(--ink), .07); }
+  .ref-b.busy svg { animation: refspin .8s linear infinite; } @keyframes refspin { to { transform: rotate(1turn); } } @media (prefers-reduced-motion: reduce) { .ref-b.busy svg { animation-duration: 2.4s; } }
   #mapTable .styles-th, #mapTable .styles-td { text-align: right; padding-left: 28px; }
   #mapTable .styles-td { white-space: normal; line-height: 2; }
   .ptable.mapt { table-layout: fixed; }
@@ -2337,7 +2341,7 @@ const skTop = (kind, x, v = 1.6) => { const [cls, cols, ths, row] = {
     map: ["mapt", ["c-rank", "", "c-time", "c-date", "c-pts"], [[.6, "num"], [2.9], [2.1, "tcell"], [2.9, "num"], [2.8, "num"]],
       i => [[skNo(i), "num"], [skName(i)], [`<span class="t">${skT(3.1)}</span><span class="d">${i ? skT(3.4) : ""}</span>`, "tcell"], [skT(5.2), "num"], [skT(2.8), "num"]]],
     stat: ["statfull", x ? ["c-n", "", "c-x", "c-v"] : ["c-n", "", "c-v"], [[.6, "num"], [2.9], ...(x ? [[4.6, "num"]] : []), [2.6, "num"]], i => [[skNo(i), "num"], [skName(i)], ...(x ? [[skT(2.4), "num"]] : []), [skT(v), "num"]]]}[kind];
-  return `<div class="lk-card tb-card" ${SK}><h3>${SK_IC}<span>${skT(kind === "camp" ? 8.2 : 3.6)}</span>${kind === "camp" ? `<span class="next-upd">${skT(9)}</span>` : ""}</h3><div class="wrap"><table class="ptable ${cls}">${skHead(ths, cols)}${skBody(15, row)}</table></div></div>`; };
+  return `<div class="lk-card tb-card" ${SK}><h3>${SK_IC}<span>${skT(kind === "camp" ? 8.2 : 3.6)}</span>${kind === "camp" ? `<span class="next-upd">${skT(9)}</span>` : kind === "map" ? `<span class="ref">${skT(5.4)}${skP("ref-b")}</span>` : ""}</h3><div class="wrap"><table class="ptable ${cls}">${skHead(ths, cols)}${skBody(15, row)}</table></div></div>`; };
 // a list card's rows: a time (thumbnail, map, player, time, gap, when)
 const skLkRow = (i, tag) => `<div class="lk-row">${SK_TH}<span class="lk-map">${tag ? skP("lk-tag") : ""}<span class="lk-nm">${skT([6.4, 7, 5.6, 6.8, 6.1][i % 5])}</span></span><span class="lk-pl">${skName(i)}</span><span class="lk-tm">${skT(3)}</span><span class="lk-dl">${skT(2.9)}</span><span class="lk-dr">${skT(5)}</span></div>`;
 const skScroll = (cls, rows, css = "--n:6") => `<div class="hs-box ${cls}" style="${css}"><div class="hs-scroll">${rows}</div></div>`;
@@ -2346,7 +2350,7 @@ const skTop5 = (v = 3.8) => `<ol class="ci-top">${skMany(5, i => `<li><span clas
 const skStats = l => l.map(([a, b, runner]) => `<div${runner ? ` class="mi-sr"` : ""}><small>${skW(...[a].flat())}</small><b>${skT(b)}${runner ? ` <span class="muted">${skT(runner)}</span>` : ""}</b></div>`).join("");
 // a campaign's or a map's page under the row with the back button: the map buttons, the card, the latest times and the top 100
 const skCamp = (map = false, ci = 0, groups = !SET || SET === "learn" ? [5, 5, 5, 5, 5] : [SET === "discovery" && !ci ? 15 : 25]) => `<div class="maptabs" ${SK}><button type="button" class="camp-chip skf" disabled style="width:${SET === "discovery" ? 126 : 85}px"></button>${groups.map(n => `<div class="mt-g">${`<button type="button" class="skf" disabled></button>`.repeat(n)}</div>`).join("")}</div>`
-  + (map ? `<div class="mapinfo mapcol" style="--bc: 120, 120, 130" ${SK}><div class="mi-img skf"></div><div class="mi-body"><div class="mi-kicker">${skT(7)}</div><h3 class="mi-name">${skT(6.4)}</h3><div class="mi-stats">${skStats([[4.6, 4.4], [5.9, 3.4], [6.4, 3.4], [4.1, 6.4], [5.2, 5.4]])}</div>
+  + (map ? `<div class="mapinfo mapcol" style="--bc: 120, 120, 130" ${SK}><div class="mi-img skf"></div><div class="mi-body"><div class="mi-kicker">${skT(7)}</div><h3 class="mi-name">${skT(6.4)}</h3><div class="mi-stats">${skStats([[4.6, 4.4], [5.9, 3.4], [6.4, 3.4], [4.1, 6.4]])}</div>
       <div class="mi-medals">${[184, 125, 103, 68].map(w => skP("mi-medal", w)).join("")}</div><div class="mi-links">${[136, 153, 97, 107].map(w => skP("mi-btn", w)).join("")}</div></div></div>
     <div class="lk-grid mh-grid" data-tab="t10" ${SK}>${["wr", "t10"].map(k => `<div class="lk-card mh-${k}${k === "wr" ? " lk-wr" : ""}"><h3>${SK_IC}${skT(k === "wr" ? 5 : 6.4)}</h3><div class="mh-tabs">${skBtn(118)}${skBtn(146)}</div>${skScroll("mh-box", skMany(6, i => `<div class="mh-row">${k === "wr" ? "" : `<span class="lk-map">${skP("lk-tag")}</span>`}<span class="lk-pl">${skName(i)}</span><span class="lk-tm">${skT(3)}</span><span class="lk-dl">${skT(2.9)}</span><span class="lk-dr">${skT(5)}</span></div>`))}</div>`).join("")}</div>${skTop("map")}`
   : `<div class="mapinfo campinfo" style="--cc: 120, 120, 130" ${SK}><div class="mi-img skf"></div><div class="mi-body"><h3 class="mi-name">${skT(5.2)}</h3><div class="mi-stats ci-st">${skStats([[4.1, 6.7], [5.2, 5.2], [6.4, 6.7], [7.2, 4.6], [6, 4.8, 4.2]])}</div><div class="mi-links">${skP("mi-btn", 153)}</div></div>${skTop5()}</div>${skLatest()}${skTop("camp")}`);
@@ -4385,7 +4389,7 @@ function campInfoCard(ci, d, person) {
     ${top5.length ? `<ol class="ci-top">${top5.map(([wr, pts, cr]) => `<li data-wr="${wr}"><span class="ci-r ${rkc(cr)}">${cr}</span><span class="ci-p">${person(wr)}</span><span class="ci-pts">${fmt(pts)}</span></li>`).join("")}</ol>` : ""}
   </div>`;
 }
-function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
+function mapInfoCard(m, list, hist, oldVid, P = {}) {
   const camp = M.campaigns[m.c]?.name || "", dc = mapDiff(m);
   // released = the campaign's start in Nadeo's data (a map's upload date is often days earlier); Summer 2020's start
   // there is a pre-launch date, so it uses the game's launch, 1 July 2020
@@ -4409,7 +4413,6 @@ function mapInfoCard(m, list, hist, oldVid, P = {}, upd = 0) {
         ${t100 ? `<div><small>TOP 100 cutoff</small><b>${fmtTime(t100[1])}</b></div>` : ""}
         <div><small>Released</small><b>${up ? (() => { const ago = timeAgo(up.getTime() / 1000), date = up.toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short"}).replace(" at ", ", ");   // the visitor's own time zone
           return relBtn(up); })() : dash}</b></div>
-        <div><small>Last update</small><b>${upd ? `<span data-tip="${esc(new Date(upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(upd)}</span>` : dash}</b></div>
       </div>
       <div class="mi-medals">${m.ch ? `<a class="mi-medal ch" href="https://champion-medals.com/campaign/${encodeURIComponent(camp.toLowerCase().replace(/\s+/g, ""))}" target="_blank" rel="noopener"><img src="img/medals/champion.png" alt="Champion">${fmtTime(m.ch[0])}<i class="mi-div" aria-hidden="true"></i><span class="mi-cnt" aria-label="${fmt(m.ch[1])} players">${PERSON_ICON}${fmt(m.ch[1])}</span></a>` : ""}${m.cut ? `<span class="mi-medal k1"><button type="button" class="mi-go" aria-label="Go to rank ${fmt(M.depth)}">${TOP1000_MEDAL}${fmtTime(needTime(m))}</button><span class="mi-q" tabindex="0" data-tip="Time needed for the top ${fmt(M.depth)}" aria-label="Time needed for the top ${fmt(M.depth)}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.25" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M6.1 6.3a1.95 1.95 0 1 1 2.7 1.8c-.5.22-.8.6-.8 1.1v.45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".95" fill="currentColor"/></svg></span></span>` : ""}${medal("AT", m.at, "author")}${med[0] ? `<span class="mi-medal mstack" tabindex="0" aria-label="Gold ${fmtTime(med[0])}, silver ${fmtTime(med[1])}, bronze ${fmtTime(med[2])}">${
           [["gold", med[0]], ["silver", med[1]], ["bronze", med[2]]].filter(x => x[1]).map(([k, t]) => `<span class="ms-i"><img src="img/medals/${k}.png" alt=""><span class="ms-t">${fmtTime(t)}</span></span>`).join("")}</span>` : ""}</div>
@@ -5376,6 +5379,64 @@ function wireMore(B, ci, P) {
   };
   btn.onclick = () => h.show(shownN[h.key] + MORE_STEP);
 }
+// A map's refresh button, on its top 100: the site's own server (worker/) asks Nadeo for the top 100 right away, for everyone to see. The
+// points and the lists elsewhere follow in the next normal run. A map can be asked again after ten minutes (refWait: when, in ms)
+const API = "https://api.tmpoints.com", refWait = {}, refAsked = {};
+const REF_ICON = `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 8a5.4 5.4 0 1 1-1.6-3.85L13.6 5.9"/><path d="M13.7 2.6v3.4h-3.4"/></svg>`;
+const refTip = uid => { const s = ((refWait[uid] || 0) - Date.now()) / 1000; return s > 0 ? `Again in ${Math.ceil(s / 60)} min` : "Refresh"; };
+const refHtml = (m, upd) => `<span class="ref">${upd ? `<span class="ref-t" data-upd="${upd}" data-tip="Last update\n${esc(new Date(upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(upd)}</span>` : ""}${
+  m.uid ? `<button type="button" class="ref-b" data-uid="${esc(m.uid)}" aria-label="Refresh the top 100"${refWait[m.uid] > Date.now() ? ` aria-disabled="true"` : ""} data-tip="${refTip(m.uid)}">${REF_ICON}</button>` : ""}</span>`;
+setInterval(() => { document.querySelectorAll(".ref-t[data-upd]").forEach(e => { const t = timeAgo(+e.dataset.upd); if (!e.classList.contains("bad") && e.textContent !== t) e.textContent = t; });
+  document.querySelectorAll(".ref-b").forEach(b => { b.dataset.tip = refTip(b.dataset.uid); if (refWait[b.dataset.uid] > Date.now()) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }); }, 5000);
+function wireRef(B, ci, k) {
+  const b = B.querySelector(".ref-b"); if (!b) return;
+  const uid = b.dataset.uid, tx = B.querySelector(".ref-t"), here = () => b.isConnected;
+  b.onclick = async () => {
+    if (PREVIEW) return toTab(location.hash);          // the copy inside Claude can't ask the server
+    if (b.classList.contains("busy") || refWait[uid] > Date.now()) return;
+    b.classList.add("busy"); let ok = false;
+    try { const x = await fetch(`${API}/map/${uid}`, {method: "POST"}), res = await x.json(); if (x.ok) { await refApply(ci, k, res); ok = true; } } catch (e) {}
+    if (!here()) return;
+    if (ok) return refDraw(ci, k, true);
+    b.classList.remove("busy");
+    if (tx) { tx.classList.add("bad"); tx.textContent = "Try again later"; setTimeout(() => { tx.classList.remove("bad"); tx.textContent = timeAgo(+tx.dataset.upd); }, 5000); }
+  };
+  // times another visitor has fetched since the site's last run
+  if (PREVIEW || refAsked[uid] > Date.now() - 6e4) return;
+  refAsked[uid] = Date.now();
+  loadCamp(ci).then(d => fetch(`${API}/map/${uid}?since=${d.mt?.[k] || d.upd || 0}`)).then(x => x.status === 200 ? x.json() : null)
+    .then(async res => { if (res && await refApply(ci, k, res) && here()) refDraw(ci, k); }).catch(() => {});
+}
+const refDraw = (ci, k, focus) => { returning = true; openCampaign(ci, k, null, false).then(() => { if (focus) $("campBody").querySelector(".ref-b")?.focus({preventScroll: true}); }); };
+// the site's number for a player (their place in the world list), and their name into the campaign's players; one the site doesn't know goes by their id
+async function refPlayer(d, id) {
+  const P = d.players ??= {}, put = (wr, name, code) => { P[wr] ??= [name, code]; return wr; };
+  let r = TOP.find(x => x[R.id] === id) || (await loadFar()).find(x => x[R.id] === id);
+  if (r) return put(r[R.rank], r[R.name], r[R.code]);
+  if (SET) { const s = (await getJson("data/top.json").catch(() => [])).find(x => x[R.id] === id); if (s) return put(id, s[R.name], s[R.code]); }
+  r = !SET && await deepPlayer(id);
+  return put(id, r ? r[0] : id.slice(0, 8), r ? r[1] : "");
+}
+// {at, wait, rows: [[player's id, time, when driven], ...]} into the campaign's data; false = the site's own times are as new
+async function refApply(ci, k, res) {
+  const m = M.maps.filter(x => x.c === ci)[k]; refWait[m.uid] = Date.now() + (res.wait || 0) * 1000;
+  const d = await loadMore(ci); await loadFarDates(ci);
+  if (!res.rows?.length || res.at <= (d.mt?.[k] || d.upd || 0)) return false;
+  const old = d.e[k] || [], was = new Map(old.map(e => [e[2], e])), top = [];
+  for (const [id, t, ts] of res.rows) { const wr = await refPlayer(d, id), o = was.get(wr); top.push([top.length + 1, t, wr, ts || (o?.[1] === t ? o[3] : 0)]); }
+  // everyone else goes on after them in the old order: those who fell out of the top 100 with the times they have
+  const has = new Set(top.map(e => e[2])), rest = old.filter(e => !has.has(e[2]));
+  d.e[k] = [...top, ...rest.map((e, j) => [top.length + j + 1, ...e.slice(1)])].slice(0, M.depth);
+  (d.mt ??= [])[k] = res.at;
+  const [, t1, wr1, ts1] = top[0], who = d.players[wr1], prev = m.wrTime;
+  if (t1 !== prev || who[0] !== m.wrName) {
+    if (prev == null || t1 < prev) ((d.wrh ??= [])[k] ??= []).push([ts1 || res.at, who[0], who[1], t1, ts1 ? 0 : 3]);
+    if (m.yt) { if (!m.ytStar) m.ytOld = [m.yt, prev]; m.yt = null; m.ytStar = 0; }
+    Object.assign(m, {wrPrev: prev, wrTime: t1, wrName: who[0], wrCode: who[1], wrDate: [ts1 || res.at, ts1 ? 0 : 3]});
+  }
+  const at = n => d.e[k][n - 1]?.[1]; if (m.t10) m.t10 = at(10) ?? m.t10; if (m.t100) m.t100 = at(100) ?? m.t100; if (m.cut) m.cut = at(M.depth) ?? m.cut;
+  redraw("maps"); return true;
+}
 // previous and next campaign (by release) beside the campaign page's title, each in its season's colour
 function campNav(ci, fromUpcoming = false) {
   const u = upcoming();
@@ -5515,9 +5576,9 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const mapRows = n => all.slice(0, n).map(mapRow).join("");
     moreHook = {key: nKey, has: () => shownN[nKey] < all.length, need: true, dates: true, rows: () => mapRows(shownN[nKey]),
       end: m.cut && mapUrl(m) ? `<a class="mi-btn brand tmio morelink" href="${mapUrl(m)}" target="_blank" rel="noopener"><i class="bico"></i>Full leaderboard on trackmania.io ${ARROW_OUT}</a>` : ""};
-    body = `${mapInfoCard(m, list, hist, oldVid, P, d.mt?.[k] || d.upd)}
+    body = `${mapInfoCard(m, list, hist, oldVid, P)}
       ${mapLists}
-      <div class="lk-card tb-card"><h3>${ICON.ranks}<span>Top 100</span></h3>
+      <div class="lk-card tb-card"><h3>${ICON.ranks}<span>Top 100</span>${refHtml(m, d.mt?.[k] || d.upd)}</h3>
       <div class="wrap"><table class="ptable mapt">${COLG}<thead><tr><th class="num">#</th><th>Player</th><th class="tcell"><span class="t">Time</span></th><th class="num">Driven</th><th class="num">Points</th></tr></thead><tbody>${mapRows(shownN[nKey])}</tbody></table></div>${moreBtn()}</div>`;
   }
   const B = $("campBody"), top0 = B.getBoundingClientRect().top + scrollY;
@@ -5533,6 +5594,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
   B.querySelectorAll(".camp-nav [data-ci]").forEach(b => b.onclick = () => { const t = +b.dataset.ci;
     openCampaign(t, k >= 0 && k < M.maps.filter(m => m.c === t).length ? k : -1); });
   wireMore(B, ci, P);
+  if (k >= 0) wireRef(B, ci, k);
   { const t = B.querySelector(".marktag"); if (t) t.onclick = () => openMark(t.dataset.mark); }
   { const go = B.querySelector(".mi-go"), h = moreHook; if (go) go.onclick = async () => {
       if (h.has() && h.show) { go.disabled = true; await h.show(M.depth); go.disabled = false; }
