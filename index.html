@@ -1111,7 +1111,7 @@
   .ph-hs-grid { margin: 18px 0 0; } .ph-hs-grid > .lk-card { padding-bottom: 12px; } .ph-hs-grid > .lk-card:only-child { grid-column: 1 / -1; }
   .ph-hs-tog { display: inline-flex; gap: 12px; margin-left: auto; font-size: 13px; font-weight: 500; } .ph-hs-tog button { padding: 0; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; } .ph-hs-tog button:hover, .ph-hs-tog button.on { color: var(--strong); } .ph-hs-tog button.on { font-weight: 600; } .ph-hs-tog b { font-weight: 600; color: var(--muted); }
   .ph-hs-plot { height: 176px; } .ph-hs-plot svg, .ph-hs-cal svg { display: block; } .ph-hs-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ph-hs-pt circle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; opacity: 0; } .ph-hs-pt:hover circle { opacity: 1; }
-  .ph-hs-cal { overflow-x: auto; scrollbar-width: none; padding-top: 6px; } @media (min-width: 1301px) { .ph-hs-cal { display: grid; align-content: center; height: 176px; padding: 0; } } .ph-hs-cal::-webkit-scrollbar { display: none; } .ph-hs-cal .off { fill: rgba(var(--ink), .025); }
+  .ph-hs-cal { overflow-x: auto; scrollbar-width: none; padding-top: 6px; } @media (min-width: 1301px) { .ph-hs-cal { display: grid; align-content: center; height: 176px; padding: 0; } } .ph-hs-cal::-webkit-scrollbar { display: none; } .ph-hs-cal .hl0 { fill: rgba(var(--ink), .075); } .ph-hs-cal .hl1 { fill: rgba(143, 220, 198, .3); } .ph-hs-cal .hl2 { fill: rgba(143, 220, 198, .52); } .ph-hs-cal .hl3 { fill: rgba(143, 220, 198, .76); } .ph-hs-cal .hl4 { fill: rgb(143, 220, 198); } .ph-hs-cal .off { fill: rgba(var(--ink), .025); }
   .ph-hs-cal rect[data-tip]:hover { stroke: rgba(var(--ink), .7); stroke-width: 1; }
   .pk-grid > .gn-card.wide { grid-column: 1 / -1; } 
   /* the profile's lists: five rows and the top of the sixth in sight, the rest by scrolling inside the card (fades: .hs-scroll); a wide card has two columns */
@@ -1415,6 +1415,7 @@
     color: var(--text); font-size: 13px; font-weight: 600; transition: background .15s, color .15s; }
   .camp-top .backlink:hover, .backlink.pillback:hover { background: rgba(var(--ink), .08); color: var(--strong); }
   .up-card { margin-top: 14px; }
+  small:has(+ .cdown.out) { display: none; }
   .up-cd { margin-top: 18px; } .up-cd small { display: block; color: var(--muted); font-size: 12px; font-weight: 500; margin-bottom: 2px; }
   .up-cd b, .upg-body b { display: block; color: var(--strong); font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
   .campgrid .card.up-grid { grid-column: 1 / -1; padding: 0; overflow: hidden; min-height: 250px; display: flex; }
@@ -4237,7 +4238,7 @@ const SET_PLAYLIST = {training: "https://www.youtube.com/playlist?list=PLmaxLy04
 const DISC_PLAYLIST = {snow: "https://www.youtube.com/playlist?list=PLmaxLy04iiBmA2KORqxj6uOSejUNmQwYj",
   rally: "https://www.youtube.com/playlist?list=PLmaxLy04iiBlmYznMzmRn1tbzCDqr29J-",
   desert: "https://www.youtube.com/playlist?list=PLmaxLy04iiBkBV8OzxGKO6uvBLkZpPAfa"};
-setInterval(() => { document.querySelectorAll(".cdown[data-at]").forEach(e => { e.textContent = cdText(+e.dataset.at); }); }, 1000);
+setInterval(() => { document.querySelectorAll(".cdown[data-at]").forEach(e => { e.textContent = cdText(+e.dataset.at); e.classList.toggle("out", +e.dataset.at <= Date.now()); }); }, 1000);
 // the next seasonal campaign before it's out: named from the newest one (Fall 2026 → Winter 2027), released when the
 // newest one ends (its end time in Nadeo's data). Gone once the new campaign is in the data.
 function upcoming() {
@@ -4247,9 +4248,10 @@ function upcoming() {
   const name = `${order[(i + 1) % 4]} ${+yr + (i === 3 ? 1 : 0)}`, key = order[(i + 1) % 4].toLowerCase();
   return {name, key, at: last.end * 1000, prev: M.campaigns.length - 1};
 }
-const cdText = at => { let s = Math.round((at - Date.now()) / 1000); if (s <= 0) return "Out now";
+const cdText = at => { let s = Math.round((at - Date.now()) / 1000); if (s <= 0) return s > -7200 ? "Out now" : "Out soon";      // two hours on and still not in the data: Nadeo is late with it
   const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
   return `${d ? d + "d " : ""}${d || h ? h + "h " : ""}${String(m).padStart(2, "0")}m ${String(sec).padStart(2, "0")}s`; };
+const cdown = at => `<b class="cdown${at <= Date.now() ? " out" : ""}" data-at="${at}">${cdText(at)}</b>`;      // without "Starts in" once it's out (.cdown.out)
 const releaseDate = at => new Date(at).toLocaleString("en-GB", {weekday: "short", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short"}).replace(" at ", ", ");
 function openUpcoming(push = true) {
   if (inTab) return toTab("#upcoming");
@@ -4266,7 +4268,7 @@ function openUpcoming(push = true) {
         <div class="mi-stats">
           <div><small>Release</small><b>${esc(releaseDate(u.at))}</b></div>
         </div>
-        <div class="up-cd"><small>Starts in</small><b class="cdown" data-at="${u.at}">${cdText(u.at)}</b></div>
+        <div class="up-cd"><small>Starts in</small>${cdown(u.at)}</div>
       </div>
     </div>`;
   B.querySelector(".backlink").onclick = goBackToTab;
@@ -5297,7 +5299,7 @@ function renderCampaigns() {
   const up = upcoming();
   if (up) { const [se, yr] = up.name.split(" "); (years[yr] ??= {})[se] = "up"; }
   const upCard = () => `<div class="card click up-grid season-${up.key}" style="--sc: ${SEASON_RGB[up.key]}" data-up="1" tabindex="0" role="button" aria-label="${esc(up.name)}: release countdown"><img class="upg-img" alt="" decoding="async" src="${(SEASON_ART[up.key] ?? SEASON_ART.fall).src}"><div class="upg-txt"><h3><span class="cg-name">${ICON[up.key] || ""}${esc(up.name)}</span></h3>
-      <div class="upg-body"><small>Starts in</small><b class="cdown" data-at="${up.at}">${cdText(up.at)}</b><span class="upg-date">${esc(releaseDate(up.at))}</span></div></div></div>`;
+      <div class="upg-body"><small>Starts in</small>${cdown(up.at)}<span class="upg-date">${esc(releaseDate(up.at))}</span></div></div></div>`;
   $("campGrid").innerHTML = SET ? M.campaigns.map((c, i) => card(i)).join("") : Object.keys(years).sort((a, b) => b - a).map(y =>
     `<div class="year">${y}</div>` + SEASONS.filter(se => years[y][se] != null).map(se => years[y][se] === "up" ? upCard() : card(years[y][se])).join("")).join("")
     // after the very first campaigns: ways to the separate Training and Discovery campaigns
