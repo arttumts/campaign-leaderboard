@@ -153,7 +153,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Hover tips** (`data-tip`, `tipLines`): short, no sentences. With several lines (`\n`) the first is a bold heading; a `label|value` line becomes two
   columns. Don't repeat what the title or the element already says (the owner's wish, 22.12.2026).
   A card's ? (`helpQ`, `info` of `STATS`) has a bold heading that says what the number is and, only when it adds something, one plain line under it (the owner's wish, 31.12.2026): nothing the card shows already
-  ("Out of 650"), no two columns. A line break at the end of a one-line tip makes it a heading.
+  ("Out of 650"), no totals like "24 styles in total", no two columns. A line break at the end of a one-line tip makes it a heading.
 - **Skeletons** (26.12.2026; the owner's wish: the loading view looks like the open page, every element of it): made of each page's own classes, so places and sizes match at every
   width, with grey bars for the texts (`skT(em)`), pictures and icons (`skB`), buttons and tags (`skP`). `SK_TABS` / `skTab(tab)` = the tabs', `skCamp`, `skStat`, `skPlayer`, `skPlCamp` and the others the pages'.
   **Change a page's layout: change its skeleton too.** Real from the start: the top bar, the front page's title and button, back buttons and what is already known. `[data-sk]` marks the parts until the page

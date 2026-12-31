@@ -6328,7 +6328,7 @@ function renderStats() {
      items: rows.flatMap(r => r[R.camp].map((v, i) => ({r, v, i}))).sort((a, b) => b.v - a.v).slice(0, N)
        .map(x => ({r: x.r, v: fmt(x.v), x: esc(M.campaigns[x.i].name), i: x.i}))},
     // (n in styleBest = their WRs of the style); equal ones by the styles with a top 3 time
-    {id: "versatile", title: "Most versatile", info: `World records in different styles\n${mainStyles().length} styles in total`, col: "Styles",
+    {id: "versatile", title: "Most versatile", info: "World records in different styles\n", col: "Styles",
      items: ranked(r => r[R.wr] ? styleBest(r) : null, b => [b.filter(x => x.n).length, b.filter(x => x.best <= 3).length]).map(x => ({r: x.r, v: x.k[0],
        tip: () => styleBest(x.r).filter(y => y.n).sort((a, b) => b.n - a.n).map(y => `${y.st.name}|${y.n} WR${y.n === 1 ? "" : "s"}`).join("\n")}))},
     // points on the maps with a cut or a trick; the other sets have none, so Old map masters is in its place there
