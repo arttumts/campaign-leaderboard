@@ -18,7 +18,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 const MAP_WAIT = 1800, DAY_CAP = 500, IP_HOUR = 10, IP_DAY = 30, REQUEST_GAP = 1500, PRESS_GAP = 10000, QUEUE_MAX = 4, REST = 600;
-const RUNS_WAIT = 6 * 3600, RUNS_GAP = 300, RUNS_MAX = 45, RUNS_TOP = 5;
+const RUNS_WAIT = 6 * 3600, RUNS_GAP = 300, RUNS_MAX = 42, RUNS_TOP = 5;
 const AGENT = "tmpoints.com map refresh (github.com/arttumts/campaign-leaderboard)";
 const SETS = ["", "discovery/", "training/", "learn/"];
 const REPO = "arttumts/campaign-leaderboard", RETRY = [20, 60, 180];
@@ -118,7 +118,7 @@ export class Hub extends DurableObject {
       return this.speedrunsSince(0);
     } catch (e) {
       if (!(e instanceof Refused)) { console.error("speedruns:", e.message); this.keep("runs rest", 1, now() + REST); }
-      return { error: e instanceof Refused ? e.message : "speedrun.com", status: e instanceof Refused ? e.status : 502 };
+      return e instanceof Refused ? { error: e.message, status: e.status } : { error: "speedrun.com", why: e.message, status: 502 };
     }
   }
   async loadSpeedruns() {
@@ -127,13 +127,15 @@ export class Hub extends DurableObject {
     const site = await fetch(`${this.env.SITE}/data/speedruns.json`, { headers: { "User-Agent": AGENT } }); if (!site.ok) throw new Error(`the site answered ${site.status}`);
     const boards = Object.entries(await site.json()).map(([name, x]) => [name, boardOf(x?.u)]).filter(x => x[1]);
     if (!boards.length) throw new Error("no leaderboards");
+    // the game by its id: with its short name every request is redirected and counts as two (Cloudflare allows 50 in all)
+    const game = (await ask(`/games/${boards[0][1].game}`))?.id; if (!game) throw new Error("no game");
     // a new campaign's leaderboard isn't in the site's data before somebody has a run there: it's one more value of the seasonal campaigns' variable
     const season = /^(Winter|Spring|Summer|Fall) \d{4}$/, one = boards.find(([n, b]) => season.test(n) && b.vars.length === 1)?.[1];
     const all = one && await ask(`/variables/${one.vars[0][0]}`);
     for (const [id, v] of Object.entries(all?.values?.values || {})) { const name = v.label.trim(); if (season.test(name) && !boards.some(x => x[0] === name)) boards.unshift([name, { ...one, vars: [[one.vars[0][0], id]] }]); }
     const records = {};
     for (const [name, b] of boards.slice(0, RUNS_MAX)) {
-      const d = await ask(`/leaderboards/${b.game}/category/${b.cat}?top=${RUNS_TOP}&embed=players${b.vars.map(([k, v]) => `&var-${k}=${v}`).join("")}`); if (!d) continue;
+      const d = await ask(`/leaderboards/${game}/category/${b.cat}?top=${RUNS_TOP}&embed=players${b.vars.map(([k, v]) => `&var-${k}=${v}`).join("")}`); if (!d) continue;
       const users = new Map((d.players?.data || []).filter(p => p.rel === "user").map(p => [p.id, p]));
       const top = (d.runs || []).slice(0, RUNS_TOP).map(({ run }) => [Math.round(run.times.primary_t * 1000),
         run.players.map(p => p.rel === "user" ? users.get(p.id)?.names?.international || "?" : p.name || "?").join(", "),

@@ -9,8 +9,9 @@ let ghRuns = [], log = [], mode = "ok", first = 20000, expired = false;
 const nadeo = createServer((q, a) => {
   const u = new URL(q.url, "http://x"), json = (d, s = 200) => { a.writeHead(s, { "Content-Type": "application/json" }); a.end(JSON.stringify(d)); };
   if (u.pathname === "/data/speedruns.json") return json({ _at: 5, "Fall 2026": { u: "https://www.speedrun.com/tm?h=fall&x=cat1-var1.val1" }, Training: { u: "https://www.speedrun.com/tm?h=training&x=cat2" }, Odd: { u: "https://example.com/tm?x=cat3" } });
-  if (/^\/(variables|leaderboards)\//.test(u.pathname)) { log.push([u.pathname + u.search]);
+  if (/^\/(games|variables|leaderboards)\//.test(u.pathname)) { log.push([u.pathname + u.search]);
     if (mode === "sr down") return json({}, 420);
+    if (u.pathname === "/games/tm") return json({ data: { id: "game1" } });
     if (u.pathname.startsWith("/variables/")) return json({ data: { values: { values: { val1: { label: "Fall 2026" }, val2: { label: "Winter 2027" }, val3: { label: "Any%" } } } } });
     if (u.pathname.endsWith("cat2")) return json({}, 404);
     return json({ data: { weblink: "https://www.speedrun.com/tm?x=" + u.searchParams.get("var-var1"), runs: [{ place: 1, run: { times: { primary_t: 1023.45 }, date: "2026-11-24", weblink: "https://www.speedrun.com/tm/runs/a", players: [{ rel: "user", id: "u1" }, { rel: "guest", name: "Guest" }] } }],
@@ -78,7 +79,7 @@ try {
   mode = "sr down"; log = []; is("speedrun.com refuses: nothing is saved, and a rest", [(await runs("POST")).status, (await runs("POST")).status, log.length, (await runs("GET")).status, (await runs("POST", "https://example.com")).status], [502, 503, 1, 204, 403]);
   rmSync(new URL(".wrangler/state", import.meta.url), { recursive: true, force: true }); await again(); mode = "ok"; log = [];
   const [r1, r2] = await Promise.all([runs("POST"), runs("POST")]), sr = await r1.json(), n1 = log.length;
-  is("the speedruns, a new campaign's too, once for two presses", [log.map(x => x[0]), (await r2.json()).at === sr.at], [["/variables/var1", "/leaderboards/tm/category/cat1?top=5&embed=players&var-var1=val2", "/leaderboards/tm/category/cat1?top=5&embed=players&var-var1=val1", "/leaderboards/tm/category/cat2?top=5&embed=players"], true]);
+  is("the speedruns, a new campaign's too, once for two presses", [log.map(x => x[0]), (await r2.json()).at === sr.at], [["/games/tm", "/variables/var1", "/leaderboards/game1/category/cat1?top=5&embed=players&var-var1=val2", "/leaderboards/game1/category/cat1?top=5&embed=players&var-var1=val1", "/leaderboards/game1/category/cat2?top=5&embed=players"], true]);
   is("a run", [Object.keys(sr.records), sr.records["Fall 2026"], sr.wait > 21500], [["Winter 2027", "Fall 2026"], { t: 1023450, p: "tobias2g, Guest", u: "https://www.speedrun.com/tm?x=val1", top: [[1023450, "tobias2g, Guest", "ch", "2026-11-24", "https://www.speedrun.com/tm/runs/a"]] }, true]);
   await runs("POST"); is("again too soon: the saved ones", [log.length, (await (await runs("GET")).json()).at], [n1, sr.at]);
   const tick = async time => { log = []; const r = await fetch(`${W}/cdn-cgi/handler/scheduled?cron=x&time=${Date.parse(time)}`); await r.text(); return log.map(x => x[0] === "start" ? x[1].inputs.mode : x[0]).join(" "); };
