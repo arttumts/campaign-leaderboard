@@ -7,7 +7,7 @@ Usage:  python tools/local_preview.py [port]      then open the address it print
 Needs only the Python standard library."""
 import http.server, socketserver, sys, os, urllib.request, urllib.error, pathlib
 
-LIVE = "https://arttumts.github.io/campaign-leaderboard/"
+LIVE = "https://tmpoints.com/"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 

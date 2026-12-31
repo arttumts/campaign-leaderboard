@@ -8,7 +8,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 ## How it works
 - **One repo:** `arttumts/campaign-leaderboard` (public; was `-src` until 17.12.2026, the separate site repo was deleted then).
   Branch `main` is live. The workflows build `_site/` and deploy it with GitHub Pages (Actions source) to
-  arttumts.github.io/campaign-leaderboard. `.github/build-site.sh` puts `_site/` together (both workflows) and takes comments and extra
+  **tmpoints.com** (since 31.12.2026; arttumts.github.io/campaign-leaderboard leads there). `.github/build-site.sh` puts `_site/` together (both workflows) and takes comments and extra
   spaces out of `index.html` (`tools/minify.mjs`, esbuild); if that fails, the page goes out as it is.
 - **Frontend:** `index.html` is the whole frontend: one file with CSS and JS, around 5,900 lines. It reads the JSON files in `data/`.
   `?set=discovery|training|learn` (or `/training/` and the other set folders, which use a `<base href="../">` copy) switch the set.
@@ -159,9 +159,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   picture for the chat; a person is led on to the site with the same hash, which alone tells what is open (the routing is as before). `build-site.sh` runs it last. Pictures: a card per campaign, tab and Stats page
   (season art + name), the map's own picture, a card for the first 1,000 players (like the Share picture) and the echelon for the rest of the 10,000. `slug` / `pageUrl` and the script must give the same
   addresses; a new tab needs a line in `TABS` there. `404.html` leads an address without a folder to the site. `tools/flags.png` = `flags/` as one picture, 64×48 each in the order of the codes, 16 a row: make it again when a flag is added.
-- **A domain of its own is coming** (the owner, 26.12.2026). Nothing in the code needs changing: the workflows give the address from the repo's Pages settings (`SITE_URL`), and `data-site` on `<html>`, written by `build-site.sh`, tells
-  the page it's the published one (`LIVE`). Tested with a made-up domain at the root. GitHub leads the old addresses to the new one. What visitors have saved in their browser (favorites, the calculator, snow off) doesn't move with
-  the address. Change `LIVE` in `tools/local_preview.py` and `pull_live.py` then.
+- **The domain** (tmpoints.com, bought 31.12.2026 from Cloudflare, the owner's account): set in the repo's Pages settings (and verified in the owner's GitHub account); the DNS records are at Cloudflare: four A records to GitHub Pages and
+  `www` as a CNAME to arttumts.github.io, all "DNS only". The workflows give the address from the Pages settings (`SITE_URL`), and `data-site` on `<html>`, written by `build-site.sh`, tells the page it's the published one (`LIVE`).
+  GitHub leads the old addresses to the new one. What visitors had saved in their browser at the old address (favorites, the calculator, snow off) didn't move. Written out in `index.html` (`toTab`, the Share picture) and `tools/`.
 - **Favorites** (`#favorites`, `FAV`, `favBtn`, `favSet`, `renderFav`, `skFav`; More menu; the owner's wish, 26.12.2026): players starred in this browser (`localStorage` "fav"). The star is on the profile, on the ranking's
   rows (with the pointer; not on phones until pressed) and on the page's cards; players are also added there with the search field. Under the cards their Latest WRs and Latest TOP 10s like on a campaign's page (25 each; the owner's wish, 27.12.2026),
   then the front page's ranking with only them in it (the owner's wish, 27.12.2026, in place of a list of their newest times): places 1–n, the same filters without the search (the owner's wish), and only their countries in the country filter.

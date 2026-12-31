@@ -3147,7 +3147,7 @@ async function profileCanvas(r) {
     g.addColorStop(0, `rgba(${col}, .95)`); g.addColorStop(1, `rgba(${col}, .3)`); x.fillStyle = g; x.beginPath(); x.roundRect(bx, base - h, bw, h, 4); x.fill();
     if (rk[i] <= 99) text("#" + rk[i], 12, 700, h > 24 ? "rgba(0, 0, 0, .72)" : ink(.75), bx + bw / 2, h > 24 ? base - h + 16 : base - h - 6, "center"); });
   const logo = await loadImg(svgUrl(LOGO.replace(/currentColor/i, "#fff"), 849, 134)); if (logo) x.drawImage(logo, L, 579, 34 * 849 / 134, 34);
-  text(LIVE ? document.baseURI.replace(/^https?:\/\/|\/$/g, "") : "arttumts.github.io/campaign-leaderboard", 17, 400, ink(.55), right, 602, "right");
+  text(LIVE ? document.baseURI.replace(/^https?:\/\/|\/$/g, "") : "tmpoints.com", 17, 400, ink(.55), right, 602, "right");
   return c;
 }
 async function shareProfile(r) {
@@ -3230,7 +3230,7 @@ const OPENS = `[data-mi]:not(.mapmore), [data-spmap], [data-spcamp], [data-spran
   #mapCards [data-ci], .lk-row.click, .ci-top li:is([data-wr], [data-prank]:not(.me)), .sp-no .ci-top li, table.ctop tr[data-wr], #rankTable tr[data-i], #favorites tr[data-i], .statfull tr[data-i], #statGrid .card.click, .sr-card, .marktag`;
 let inTab = false;
 const asTab = fn => { const st = fromStat; inTab = true; try { fn(); } finally { inTab = false; fromStat = st; } };
-const toTab = (hash, set = SET) => { window.open((PREVIEW ? `https://arttumts.github.io/campaign-leaderboard/${set ? set + "/" : ""}` : set === SET ? HOME : setHref(set)) + hash, "_blank", "noopener"); };
+const toTab = (hash, set = SET) => { window.open((PREVIEW ? `https://tmpoints.com/${set ? set + "/" : ""}` : set === SET ? HOME : setHref(set)) + hash, "_blank", "noopener"); };
 const campTab = (ci, mi) => toTab(`#campaign=${ci}${mi != null ? `&map=${mi}` : ""}`), playerTab = (r, ci = -1) => toTab(playerHash(r) + (ci >= 0 ? `&c=${ci}` : ""));
 { // the ones with an address of their own: a tab, a country's ranking and, in the copy inside Claude, the links to a #hash
   const hashOf = t => { const b = t.closest?.("#tabs button[data-tab], #home [data-go], #countryTable tr[data-c], a[href^='#']"); if (!b || b.matches("a") !== !!t.closest("a")) return null;

@@ -13,7 +13,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 REPO = "https://api.github.com/repos/arttumts/campaign-leaderboard/actions/runs?per_page=100&page="
-STATUS = "https://arttumts.github.io/campaign-leaderboard/data/status.json"
+STATUS = "https://tmpoints.com/data/status.json"
 KIND = {"current": "hour", "top100": "night", "all": "week"}
 KEEP_DAYS = 3
 LOAD_DAYS = 30

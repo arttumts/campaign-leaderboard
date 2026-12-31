@@ -9,7 +9,7 @@ import requests
 if len(sys.argv) < 2 or sys.argv[1].startswith("-"):
     sys.exit(__doc__)
 out = pathlib.Path(sys.argv[1])
-base = (sys.argv[2] if len(sys.argv) > 2 else "https://arttumts.github.io/campaign-leaderboard/").rstrip("/") + "/"
+base = (sys.argv[2] if len(sys.argv) > 2 else "https://tmpoints.com/").rstrip("/") + "/"
 S = requests.Session()
 
 def get(rel):

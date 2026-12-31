@@ -17,7 +17,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 SITE = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 # the site's address, from the repo's Pages settings
-URL = re.sub(r"^http:", "https:", os.environ.get("SITE_URL") or "https://arttumts.github.io/campaign-leaderboard").rstrip("/") + "/"
+URL = re.sub(r"^http:", "https:", os.environ.get("SITE_URL") or "https://tmpoints.com").rstrip("/") + "/"
 NAME = "TMPOINTS"
 CARDS = 1000                     # players with a picture of their own (some 35 kB each)
 W, H = 1200, 630
