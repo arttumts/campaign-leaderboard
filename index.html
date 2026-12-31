@@ -5380,7 +5380,7 @@ function wireMore(B, ci, P) {
   btn.onclick = () => h.show(shownN[h.key] + MORE_STEP);
 }
 // A map's refresh button, on its top 100: the site's own server (worker/) asks Nadeo for the top 100 right away, for everyone to see. The
-// points and the lists elsewhere follow in the next normal run. A map can be asked again after ten minutes (refWait: when, in ms)
+// points and the lists elsewhere follow in the next normal run. A map can be asked again after half an hour (refWait: when, in ms)
 const API = "https://api.tmpoints.com", refWait = {}, refAsked = {};
 const REF_ICON = `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 8a5.4 5.4 0 1 1-1.6-3.85L13.6 5.9"/><path d="M13.7 2.6v3.4h-3.4"/></svg>`;
 const refTip = uid => { const s = ((refWait[uid] || 0) - Date.now()) / 1000; return s > 0 ? `Again in ${Math.ceil(s / 60)} min` : "Refresh"; };

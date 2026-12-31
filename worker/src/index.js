@@ -7,17 +7,24 @@
 // Both answer {at, wait, rows: [[player's short id, time in ms, unix time driven or 0], ...]} in rank order; `wait` = seconds until the
 // map can be fetched again. An error is {error: "busy" | "limit" | "nadeo" | "unknown map" | "setup"} with a matching status.
 //
-// The load on Nadeo: two requests a press, at least REQUEST_GAP apart, a map once in MAP_WAIT, DAY_CAP presses a day in all and
-// IP_CAP an hour for one visitor; when Nadeo is in trouble, nothing for REST seconds. One Durable Object (Hub) handles every press, so the limits hold across the whole world.
+// The load on Nadeo (the limits are the owner's, 31.12.2026): a map once in MAP_WAIT, DAY_CAP presses a day in all, IP_HOUR an hour and IP_DAY a
+// day for one visitor. A press makes two requests, REQUEST_GAP apart, and the next press starts PRESS_GAP after them, with at most QUEUE_MAX going
+// or waiting. When Nadeo is in trouble, nothing for REST seconds. One Durable Object (Hub) handles every press, so the limits hold across the whole world.
 import { DurableObject } from "cloudflare:workers";
 
-const MAP_WAIT = 600, DAY_CAP = 500, IP_CAP = 20, REQUEST_GAP = 1500, QUEUE_MAX = 10, REST = 120;
+const MAP_WAIT = 1800, DAY_CAP = 500, IP_HOUR = 10, IP_DAY = 30, REQUEST_GAP = 1500, PRESS_GAP = 10000, QUEUE_MAX = 4, REST = 600;
 const AGENT = "tmpoints.com map refresh (github.com/arttumts/campaign-leaderboard)";
 const SETS = ["", "discovery/", "training/", "learn/"];
 const ORIGINS = /^(https:\/\/(www\.)?tmpoints\.com|http:\/\/localhost:\d+)$/;
 
 const now = () => Math.floor(Date.now() / 1000);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// a visitor's address; of an IPv6 one only the network's part (/64), as every device there has countless addresses of its own
+function network(ip) {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [a, b] = ip.split("::").map(x => x.split(":").filter(Boolean));
+  return [...a, ...(b ? Array(Math.max(0, 8 - a.length - b.length)).fill("0") : []), ...(b || [])].slice(0, 4).map(g => parseInt(g, 16)).join(":");
+}
 class Refused extends Error { constructor(code, status) { super(code); this.status = status; } }
 
 export class Hub extends DurableObject {
@@ -26,7 +33,7 @@ export class Hub extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec("CREATE TABLE IF NOT EXISTS maps (uid TEXT PRIMARY KEY, id TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, rows TEXT)");
     this.sql.exec("CREATE TABLE IF NOT EXISTS kept (k TEXT PRIMARY KEY, v TEXT NOT NULL, until INTEGER NOT NULL)");
-    this.going = new Map(); this.line = Promise.resolve(); this.waiting = 0; this.last = 0; this.rest = 0; this.ips = new Map();
+    this.going = new Map(); this.line = Promise.resolve(); this.waiting = 0; this.last = 0;
   }
   kept(k) { return this.sql.exec("SELECT v FROM kept WHERE k = ? AND until > ?", k, now()).toArray()[0]?.v; }
   keep(k, v, until) { this.sql.exec("INSERT OR REPLACE INTO kept VALUES (?, ?, ?)", k, String(v), until); }
@@ -53,9 +60,10 @@ export class Hub extends DurableObject {
       const m = await this.known(uid);
       if (!m) throw new Refused("unknown map", 404);
       if (m.rows && m.at + MAP_WAIT > now()) return this.answer(m);
+      const who = await this.visitor(ip);
       if (!this.going.has(uid)) {          // two visitors at once: one fetch, both get its times
-        this.count(ip);
-        this.going.set(uid, this.load(uid, m.id).finally(() => this.going.delete(uid)));
+        this.count(who);
+        this.going.set(uid, this.press(uid, m.id).finally(() => this.going.delete(uid)));
       }
       await this.going.get(uid);
       return this.answer(this.map(uid));
@@ -65,17 +73,36 @@ export class Hub extends DurableObject {
     }
   }
 
-  // the limits; a visitor's address is only in memory, for an hour at most
-  count(ip) {
+  // a visitor's mark for the day: made of their address and a random word that is new every day, so the address itself isn't saved anywhere
+  async visitor(ip) {
+    const day = Math.floor(now() / 86400), k = "salt" + day;
+    if (!this.kept(k)) this.keep(k, crypto.randomUUID(), (day + 1) * 86400);
+    const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(this.kept(k) + network(ip)));
+    return [...new Uint8Array(h)].slice(0, 8).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  // the limits; everything is in the storage, as the memory is emptied whenever nobody has pressed for a while
+  count(who) {
     if (!this.env.NADEO_LOGIN || !this.env.NADEO_PASSWORD) throw new Refused("setup", 503);
-    if (this.waiting >= QUEUE_MAX || this.rest > now()) throw new Refused("busy", 503);
-    const day = "day" + Math.floor(now() / 86400), n = +(this.kept(day) || 0), h = Math.floor(now() / 3600);
-    if (this.hour !== h) { this.hour = h; this.ips.clear(); }
-    const mine = this.ips.get(ip) || 0;
-    if (n >= DAY_CAP || mine >= IP_CAP) throw new Refused("limit", 429);
-    this.ips.set(ip, mine + 1);
+    if (this.waiting >= QUEUE_MAX || this.kept("rest")) throw new Refused("busy", 503);
+    const day = Math.floor(now() / 86400), hour = Math.floor(now() / 3600);
+    const all = [["day" + day, DAY_CAP, (day + 1) * 86400], [`d${day} ${who}`, IP_DAY, (day + 1) * 86400], [`h${hour} ${who}`, IP_HOUR, (hour + 1) * 3600]]
+      .map(([k, cap, until]) => ({ k, cap, until, n: +(this.kept(k) || 0) }));
+    if (all.some(x => x.n >= x.cap)) throw new Refused("limit", 429);
     this.sql.exec("DELETE FROM kept WHERE until <= ?", now());
-    this.keep(day, n + 1, now() + 2 * 86400);
+    for (const x of all) this.keep(x.k, x.n + 1, x.until);
+  }
+
+  // one press at a time, PRESS_GAP after the last one's requests
+  press(uid, id) {
+    this.waiting++;
+    const p = this.line.then(async () => {
+      await sleep(Math.max(0, this.last + +(this.env.PRESS_GAP || PRESS_GAP) - Date.now()));          // env: the tests don't wait that long
+      if (this.kept("rest")) throw new Refused("busy", 503);
+      await this.load(uid, id);
+    });
+    this.line = p.catch(() => {}).then(() => { this.waiting--; });
+    return p;
   }
 
   async load(uid, id) {
@@ -91,23 +118,18 @@ export class Hub extends DurableObject {
     this.sql.exec("UPDATE maps SET at = ?, rows = ? WHERE uid = ?", at, JSON.stringify(rows), uid);
   }
 
-  // one request to Nadeo at a time, REQUEST_GAP apart
-  nadeo(audience, url) {
-    this.waiting++;
-    const p = this.line.then(async () => {
-      let r;
-      for (const again of [false, true]) {
-        const token = await this.token(audience, again);
-        await sleep(Math.max(0, this.last + REQUEST_GAP - Date.now())); this.last = Date.now();
-        r = await fetch(url, { headers: { Authorization: `nadeo_v1 t=${token}`, "User-Agent": AGENT }, signal: AbortSignal.timeout(20000) });
-        if (r.status !== 401) break;
-        await r.body?.cancel();
-      }
-      if (!r.ok) { await r.body?.cancel(); if (r.status === 429 || r.status >= 500) this.rest = now() + REST; throw new Error(`Nadeo answered ${r.status}`); }
-      return r.json();
-    });
-    this.line = p.catch(() => {}).then(() => { this.waiting--; });
-    return p;
+  // a request to Nadeo, REQUEST_GAP after the one before it; a token that is no longer good is asked again once
+  async nadeo(audience, url) {
+    let r;
+    for (const again of [false, true]) {
+      const token = await this.token(audience, again);
+      await sleep(Math.max(0, this.last + REQUEST_GAP - Date.now())); this.last = Date.now();
+      r = await fetch(url, { headers: { Authorization: `nadeo_v1 t=${token}`, "User-Agent": AGENT }, signal: AbortSignal.timeout(20000) });
+      if (r.status !== 401) break;
+      await r.body?.cancel();
+    }
+    if (!r.ok) { await r.body?.cancel(); if (r.status === 429 || r.status >= 500) this.keep("rest", 1, now() + REST); throw new Error(`Nadeo answered ${r.status}`); }
+    return r.json();
   }
 
   async token(audience, again) {

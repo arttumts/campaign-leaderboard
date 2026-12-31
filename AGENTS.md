@@ -57,7 +57,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     The next Update run then deploys the current main anyway.
   - **Manual tool:** `probe.yml` runs `tools/probe_map.py` (a map's records with their dates). The other one-off tools were removed on 25.12.2026 (in git history).
 - **The server** (`worker/`, from 31.12.2026; Cloudflare Workers on the owner's account, api.tmpoints.com): a visitor's press on a map page's refresh button fetches the map's top 100 from Nadeo right away.
-  Its addresses, answers and limits are at the top of `src/index.js` (a map once in 10 minutes, 500 presses a day, two requests a press). It has a dedicated server account of its own, whose login the owner keeps in Cloudflare
+  Its addresses, answers and limits are at the top of `src/index.js` (the owner's limits: a map once in 30 minutes, 10 presses an hour and 30 a day for a visitor, 500 a day in all, two requests a press, 10 s between presses,
+  10 minutes' rest when Nadeo is in trouble). A visitor is a hash of their address that changes every day; everything is kept in the storage, as the memory is emptied within minutes. It has a dedicated server account of its own, whose login the owner keeps in Cloudflare
   (secrets `NADEO_LOGIN`, `NADEO_PASSWORD`). Cloudflare puts it online by itself on a push to main (root directory `worker`). Tests with a made-up Nadeo: `cd worker && npm install && node test.mjs`.
 - **Files added by hand:**
   - `campaign-videos.json`: WR comparison video per campaign. The running campaign's video is added by hand after the season.
@@ -115,7 +116,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   winners' podium icon (`ICON.ranks`; the owner's choice over the season's colour and icon, bronze, mint and violet), with "Show 100 more" (and the trackmania.io link after rank 1,000) on the card's bottom edge, half over it (the owner's choice over inside and below the card). Its edge and glow are measured in pixels, as percents would stretch over a card this tall. The owner wants the front page's ranking, the Maps tab and the Discovery page's list left as tables without a card.
 - **Refresh button on a map's top 100** (`refHtml`, `wireRef`, `refApply`, `refDraw`; the owner's wish, 31.12.2026): in the card's top right corner the time since the last update and an icon button (the owner's pick of three; the map's upper card has
   no "Last update" any more). A press asks the server (`API`, see "The server" above) and puts the new times into the open campaign's data: the list, WR history, Latest top 10s and the map's card change at once, everything counted from all
-  maps (points, profiles, Stats) in the next normal run. Opening a map asks without a press whether another visitor has fetched newer times than the site's (`?since=`, no request to Nadeo). Ten minutes between presses on a map.
+  maps (points, profiles, Stats) in the next normal run. Opening a map asks without a press whether another visitor has fetched newer times than the site's (`?since=`, no request to Nadeo). Half an hour between presses on a map.
   In the copy inside Claude a press opens the live site.
 - **Discovery's card** (`renderSetCard`, `DISC_AT`; 26.12.2026): with two cars on, both show whole. `img/disc-<car>-tall.jpg` are the card's pictures with the sky continued upwards (+150 px)
   and a little more on the left (+72 px, mirrored); the places in `DISC_AT` were calculated from the cars' outlines.

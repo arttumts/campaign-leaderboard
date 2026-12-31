@@ -1,6 +1,7 @@
 // Tests the server on this computer with a made-up Nadeo and a made-up site: node test.mjs (npm install first). Asks nothing from outside.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import { rmSync } from "node:fs";
 
 const UID = "TestMapUid0000000000000001", UID2 = "TestMapUid0000000000000002", ID = "00000000-0000-4000-8000-000000000001", acc = n => `${String(n).padStart(8, "0")}-aaaa-4bbb-8ccc-dddddddddddd`;
 const MORE = Array.from({ length: 30 }, (_, i) => "TestMapUid00000000000001" + String(i).padStart(2, "0"));
@@ -27,10 +28,11 @@ const post = (uid, ip = "1.1.1.1", origin = "https://tmpoints.com") => fetch(`${
 let bad = 0; const is = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; console.log(ok ? "ok  " : "FAIL", name, ok ? "" : `${JSON.stringify(got)} instead of ${JSON.stringify(want)}`); };
 const kinds = () => log.map(x => x[0]).filter(x => x !== "site").join(" ");
 
+rmSync(new URL(".wrangler/state", import.meta.url), { recursive: true, force: true });          // the last test's times and limits
 let w = await start();
 try {
   is("without the login: setup", [(await post(UID)).status, kinds()], [503, ""]);
-  await stop(w); log = []; w = await start("NADEO_LOGIN: user ", "NADEO_PASSWORD:pass");
+  await stop(w); log = []; w = await start("NADEO_LOGIN: user ", "NADEO_PASSWORD:pass", "PRESS_GAP:4000");
   is("nothing fetched yet", (await fetch(`${W}/map/${UID}?since=0`)).status, 204);
   is("a wrong address", [(await fetch(`${W}/`)).status, (await fetch(`${W}/map/x`)).status], [404, 404]);
   is("another site's page", [(await post(UID, "1.1.1.1", "https://example.com")).status, kinds()], [403, ""]);
@@ -39,17 +41,25 @@ try {
   is("the login without spaces", Buffer.from(log.find(x => x[0] === "login")[1].slice(6), "base64").toString(), "user:pass");
   is("the same times to both", d.rows, d2.rows);
   is("rows", [d.rows.length, d.rows[0], d.rows[5], d.rows[99].slice(0, 2)], [100, ["00000001aa", 20000, 1798718400], ["00000006aa", 20005, 0], ["00000100aa", 20099]]);
-  is("wait and CORS", [d.wait > 590 && d.wait <= 600, a.headers.get("Access-Control-Allow-Origin")], [true, "https://tmpoints.com"]);
+  is("wait and CORS", [d.wait > 1790 && d.wait <= 1800, a.headers.get("Access-Control-Allow-Origin")], [true, "https://tmpoints.com"]);
   const t = log.filter(x => x[1] > 1e12); is("the gap between requests", t[1][1] - t[0][1] >= 1400, true);
   const n = log.length; await post(UID); is("again too soon: the saved times", log.length, n);
   is("for the other visitors", [(await (await fetch(`${W}/map/${UID}?since=${d.at - 1}`)).json()).rows.length, (await fetch(`${W}/map/${UID}?since=${d.at}`)).status], [100, 204]);
   is("a map that isn't the site's", (await post("TestMapUid0000000000000009")).status, 404);
   log = []; expired = true; mode = "nodates"; const e = await (await post(UID2)).json();
   is("an old token, and no dates", [kinds(), e.rows.length, e.rows[0][2]], ["top login top dates", 100, 0]);
-  await stop(w); await new Promise(r => setTimeout(r, 500)); w = await start("NADEO_LOGIN:user", "NADEO_PASSWORD:pass");
+  is("the gap between presses", log.find(x => x[0] === "top")[1] - t[1][1] >= 3900, true);
+  const again = async () => { await stop(w); await new Promise(r => setTimeout(r, 500)); w = await start("NADEO_LOGIN:user", "NADEO_PASSWORD:pass", "PRESS_GAP:1500"); };
+  await again();
   is("the times stay over a restart", (await fetch(`${W}/map/${UID}?since=0`)).status, 200);
-  mode = "empty"; log = []; const s = []; for (let i = 0; i < 21; i++) s.push((await post(MORE[i], "3.3.3.3")).status);
-  is("an empty answer is not saved, 20 presses an hour for one visitor", [s.filter(x => x === 502).length, s[20], log.filter(x => x[0] === "top").length, (await fetch(`${W}/map/${MORE[0]}?since=0`)).status], [20, 429, 20, 204]);
-  mode = "down"; log = []; is("Nadeo in trouble: a rest", [(await post(MORE[22])).status, (await post(MORE[23])).status, log.filter(x => x[0] === "top").length], [502, 503, 1]);
+  mode = "empty"; log = []; const s = []; for (let i = 0; i < 11; i++) s.push((await post(MORE[i], "3.3.3.3")).status);
+  is("an empty answer is not saved, 10 presses an hour for one visitor", [s.filter(x => x === 502).length, s[10], log.filter(x => x[0] === "top").length, (await fetch(`${W}/map/${MORE[0]}?since=0`)).status], [10, 429, 10, 204]);
+  await again(); is("the visitor's presses stay over a restart, another one's are their own", [(await post(MORE[11], "3.3.3.3")).status, (await post(MORE[11], "4.4.4.4")).status], [429, 502]);
+  const v6 = []; for (let i = 0; i < 11; i++) v6.push((await post(MORE[12 + i], i % 2 ? `2001:db8:1:2:aaaa::${i + 1}` : `2001:0db8:1:2::${i + 1}`)).status);
+  is("one IPv6 network is one visitor", [v6.filter(x => x === 502).length, v6[10], (await post(MORE[22], "2001:db8:1:3::1")).status], [10, 429, 502]);
+  mode = "ok"; const q = (await Promise.all([24, 25, 26, 27, 28, 29].map((i, j) => post(MORE[i], `5.5.5.${j}`)))).map(x => x.status);
+  is("four at a time, the rest later", [q.filter(x => x === 200).length, q.filter(x => x === 503).length], [4, 2]);
+  mode = "down"; log = []; const down = (await post(MORE[22], "6.6.6.1")).status, after = (await post(MORE[23], "6.6.6.2")).status; await again();
+  is("Nadeo in trouble: a rest, also over a restart", [down, after, (await post(MORE[23], "6.6.6.3")).status, log.filter(x => x[0] === "top").length], [502, 503, 503, 1]);
 } finally { await stop(w).catch(() => {}); nadeo.close(); }
 console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0);
