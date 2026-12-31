@@ -6,6 +6,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
+    paths-ignore: ['worker/**']          # the server at api.tmpoints.com is put online by Cloudflare
   workflow_dispatch:
 
 permissions:

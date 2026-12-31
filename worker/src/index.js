@@ -1,0 +1,140 @@
+// The site's small server (Cloudflare Workers, api.tmpoints.com): a visitor's press on the refresh button of a map's page
+// fetches the map's top 100 from Nadeo right away. The page can't do it itself, as the login would show to everyone.
+//
+//   GET  /map/<mapUid>?since=<unix time>   the times fetched last, if they're newer than that (204 if not); asks Nadeo nothing
+//   POST /map/<mapUid>                     fetches them now, or gives the ones fetched less than MAP_WAIT ago
+//
+// Both answer {at, wait, rows: [[player's short id, time in ms, unix time driven or 0], ...]} in rank order; `wait` = seconds until the
+// map can be fetched again. An error is {error: "busy" | "limit" | "nadeo" | "unknown map" | "setup"} with a matching status.
+//
+// The load on Nadeo: two requests a press, at least REQUEST_GAP apart, a map once in MAP_WAIT, DAY_CAP presses a day in all and
+// IP_CAP an hour for one visitor; when Nadeo is in trouble, nothing for REST seconds. One Durable Object (Hub) handles every press, so the limits hold across the whole world.
+import { DurableObject } from "cloudflare:workers";
+
+const MAP_WAIT = 600, DAY_CAP = 500, IP_CAP = 20, REQUEST_GAP = 1500, QUEUE_MAX = 10, REST = 120;
+const AGENT = "tmpoints.com map refresh (github.com/arttumts/campaign-leaderboard)";
+const SETS = ["", "discovery/", "training/", "learn/"];
+const ORIGINS = /^(https:\/\/(www\.)?tmpoints\.com|http:\/\/localhost:\d+)$/;
+
+const now = () => Math.floor(Date.now() / 1000);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+class Refused extends Error { constructor(code, status) { super(code); this.status = status; } }
+
+export class Hub extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec("CREATE TABLE IF NOT EXISTS maps (uid TEXT PRIMARY KEY, id TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, rows TEXT)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS kept (k TEXT PRIMARY KEY, v TEXT NOT NULL, until INTEGER NOT NULL)");
+    this.going = new Map(); this.line = Promise.resolve(); this.waiting = 0; this.last = 0; this.rest = 0; this.ips = new Map();
+  }
+  kept(k) { return this.sql.exec("SELECT v FROM kept WHERE k = ? AND until > ?", k, now()).toArray()[0]?.v; }
+  keep(k, v, until) { this.sql.exec("INSERT OR REPLACE INTO kept VALUES (?, ?, ?)", k, String(v), until); }
+  map(uid) { return this.sql.exec("SELECT id, at, rows FROM maps WHERE uid = ?", uid).toArray()[0]; }
+  answer(m) { return { at: m.at, wait: Math.max(0, m.at + MAP_WAIT - now()), rows: JSON.parse(m.rows) }; }
+
+  // only the site's own maps: their ids come from its data, asked again (at most every ten minutes) when a map isn't known
+  async known(uid) {
+    let m = this.map(uid);
+    if (m || this.kept("asked")) return m;
+    this.keep("asked", 1, now() + 600);
+    for (const s of SETS) {
+      const r = await fetch(`${this.env.SITE}/data/${s}meta.json`, { headers: { "User-Agent": AGENT } });
+      if (!r.ok) { await r.body?.cancel(); continue; }
+      for (const x of (await r.json()).maps) if (x.uid && x.mid) this.sql.exec("INSERT INTO maps (uid, id) VALUES (?, ?) ON CONFLICT (uid) DO UPDATE SET id = excluded.id", x.uid, x.mid);
+    }
+    return this.map(uid);
+  }
+
+  async newer(uid, since) { const m = this.map(uid); return m?.rows && m.at > since ? this.answer(m) : null; }
+
+  async refresh(uid, ip) {
+    try {
+      const m = await this.known(uid);
+      if (!m) throw new Refused("unknown map", 404);
+      if (m.rows && m.at + MAP_WAIT > now()) return this.answer(m);
+      if (!this.going.has(uid)) {          // two visitors at once: one fetch, both get its times
+        this.count(ip);
+        this.going.set(uid, this.load(uid, m.id).finally(() => this.going.delete(uid)));
+      }
+      await this.going.get(uid);
+      return this.answer(this.map(uid));
+    } catch (e) {
+      if (!(e instanceof Refused)) console.error(e);
+      return { error: e instanceof Refused ? e.message : "nadeo", status: e instanceof Refused ? e.status : 502 };
+    }
+  }
+
+  // the limits; a visitor's address is only in memory, for an hour at most
+  count(ip) {
+    if (!this.env.NADEO_LOGIN || !this.env.NADEO_PASSWORD) throw new Refused("setup", 503);
+    if (this.waiting >= QUEUE_MAX || this.rest > now()) throw new Refused("busy", 503);
+    const day = "day" + Math.floor(now() / 86400), n = +(this.kept(day) || 0), h = Math.floor(now() / 3600);
+    if (this.hour !== h) { this.hour = h; this.ips.clear(); }
+    const mine = this.ips.get(ip) || 0;
+    if (n >= DAY_CAP || mine >= IP_CAP) throw new Refused("limit", 429);
+    this.ips.set(ip, mine + 1);
+    this.sql.exec("DELETE FROM kept WHERE until <= ?", now());
+    this.keep(day, n + 1, now() + 2 * 86400);
+  }
+
+  async load(uid, id) {
+    const d = await this.nadeo("NadeoLiveServices", `${this.env.LIVE}/api/token/leaderboard/group/Personal_Best/map/${uid}/top?onlyWorld=true&length=100&offset=0`);
+    const top = (d.tops?.[0]?.top || []).filter(t => t.accountId && t.score > 0).sort((a, b) => a.position - b.position);
+    if (!top.length) throw new Error("an empty leaderboard: " + uid);          // never replaces saved times
+    const at = now(), when = new Map();
+    try {          // the dates are an extra: the times are good without them
+      const q = `accountIdList=${top.map(t => t.accountId).join(",")}&mapId=${id}`;
+      for (const r of await this.nadeo("NadeoServices", `${this.env.CORE}/v2/mapRecords/by-account/?${q}`)) when.set(r.accountId, [r.recordScore?.time, Math.floor(Date.parse(r.timestamp) / 1000)]);
+    } catch (e) { console.error("dates:", e.message); }
+    const rows = top.map(t => { const w = when.get(t.accountId); return [t.accountId.replaceAll("-", "").slice(0, 10), t.score, w && w[0] === t.score && w[1] || 0]; });
+    this.sql.exec("UPDATE maps SET at = ?, rows = ? WHERE uid = ?", at, JSON.stringify(rows), uid);
+  }
+
+  // one request to Nadeo at a time, REQUEST_GAP apart
+  nadeo(audience, url) {
+    this.waiting++;
+    const p = this.line.then(async () => {
+      let r;
+      for (const again of [false, true]) {
+        const token = await this.token(audience, again);
+        await sleep(Math.max(0, this.last + REQUEST_GAP - Date.now())); this.last = Date.now();
+        r = await fetch(url, { headers: { Authorization: `nadeo_v1 t=${token}`, "User-Agent": AGENT }, signal: AbortSignal.timeout(20000) });
+        if (r.status !== 401) break;
+        await r.body?.cancel();
+      }
+      if (!r.ok) { await r.body?.cancel(); if (r.status === 429 || r.status >= 500) this.rest = now() + REST; throw new Error(`Nadeo answered ${r.status}`); }
+      return r.json();
+    });
+    this.line = p.catch(() => {}).then(() => { this.waiting--; });
+    return p;
+  }
+
+  async token(audience, again) {
+    const had = !again && this.kept(audience);
+    if (had) return had;
+    const login = btoa(`${this.env.NADEO_LOGIN.trim()}:${this.env.NADEO_PASSWORD.trim()}`);
+    const r = await fetch(`${this.env.CORE}/v2/authentication/token/basic`, { method: "POST", signal: AbortSignal.timeout(20000),
+      headers: { Authorization: `Basic ${login}`, "Content-Type": "application/json", "User-Agent": AGENT }, body: JSON.stringify({ audience }) });
+    if (!r.ok) { await r.body?.cancel(); throw new Error(`Nadeo's login answered ${r.status}`); }
+    const t = (await r.json()).accessToken;
+    this.keep(audience, t, now() + 50 * 60);          // a token is good for an hour
+    return t;
+  }
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url), origin = req.headers.get("Origin") || "", ours = ORIGINS.test(origin);
+    const say = (status, body) => new Response(body && JSON.stringify(body), { status, headers: { "Cache-Control": "no-store", Vary: "Origin",
+      ...(body && { "Content-Type": "application/json" }), ...(ours && { "Access-Control-Allow-Origin": origin }) } });
+    const uid = url.pathname.match(/^\/map\/([A-Za-z0-9_-]{20,30})$/)?.[1];
+    if (!uid) return say(404, { error: "not found" });
+    const hub = env.HUB.get(env.HUB.idFromName("hub"));
+    if (req.method === "GET") { const d = await hub.newer(uid, +url.searchParams.get("since") || 0); return d ? say(200, d) : say(204); }
+    if (req.method !== "POST") return say(405, { error: "not found" });
+    if (!ours) return say(403, { error: "not found" });          // the button is on the site only
+    const { status = 200, ...d } = await hub.refresh(uid, req.headers.get("CF-Connecting-IP") || "");
+    return say(status, d);
+  },
+};

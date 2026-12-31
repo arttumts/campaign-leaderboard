@@ -56,6 +56,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - **Both share** the concurrency group `site`: a deploy queued behind a long nightly run can be cancelled by a newer one.
     The next Update run then deploys the current main anyway.
   - **Manual tool:** `probe.yml` runs `tools/probe_map.py` (a map's records with their dates). The other one-off tools were removed on 25.12.2026 (in git history).
+- **The server** (`worker/`, from 31.12.2026; Cloudflare Workers on the owner's account, api.tmpoints.com): a visitor's press on a map page's refresh button fetches the map's top 100 from Nadeo right away.
+  Its addresses, answers and limits are at the top of `src/index.js` (a map once in 10 minutes, 500 presses a day, two requests a press). It has a dedicated server account of its own, whose login the owner keeps in Cloudflare
+  (secrets `NADEO_LOGIN`, `NADEO_PASSWORD`). Cloudflare puts it online by itself on a push to main (root directory `worker`). Tests with a made-up Nadeo: `cd worker && npm install && node test.mjs`.
 - **Files added by hand:**
   - `campaign-videos.json`: WR comparison video per campaign. The running campaign's video is added by hand after the season.
   - `videos-manual.json`: WR videos by map uid, used while that time is still the WR.
