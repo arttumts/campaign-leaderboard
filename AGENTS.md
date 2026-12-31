@@ -309,7 +309,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     `cuts.py`) and the maps the owner added. Result "No" = neither, "Trick" = Trick, "undone cut" = Undone cut, everything else = Cut. A new one goes both there and into `map-tags.json`. Summer 2025 - 16 is only in the sheet:
     probably not an undone cut, but the owner wants it remembered (31.12.2026).
   - No list of the maps with a cut was found anywhere (27.12.2026; Wuffeli's "TRICKS and CUTS" videos are the best source).
-- **A card on the Stats page about the cut maps** (the owner's wish, 27.12.2026; its contents are open, the tags are in now).
+- **A card on the Stats page about the cut maps** (the owner's wish, 27.12.2026): three versions went to him as a picture on 31.12.2026 (A: three cards Cut masters / Trick masters / Undone cuts; B: one wide card with three tiles
+  like Style masters; C: a bar per campaign and the most WRs on them); his pick is open.
 - **Put off (22.12.2026, probably not needed):** an "add me" button in the search for players without any top 10,000 rank. The server
   (`worker/`) could take the requests; their times would come in the nightly run
   (`record_times`, one request a map for about 150 players). The owner thinks the ~326,000 players on the site are enough: don't start it unasked.
@@ -327,6 +328,6 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   after physics updates, and show the "current physics WR".
 - **Later (owner, 31.12.2026):** go through the link previews in Discord properly (texts, pictures, colours; the front page's top 3 has flags that show as letters on a computer: DE, FR, DK).
 - **Open questions:**
-  - Should the player's campaign view (`.pcampinfo`) also get the season icon?
+  - Should the player's campaign view (`.pcampinfo`) also get the season icon? A picture went to the owner on 31.12.2026 (beside the campaign's name on the picture: A in the season's colour, B in white).
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the
   campaign page's Latest cards.
