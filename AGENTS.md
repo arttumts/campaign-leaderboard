@@ -316,7 +316,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - By update: 18.6.2021 (frozen tyres, bounces) probably broke Summer 2020 - 10 and Winter 2021 - 10, and nearly Spring 2021 - 24 (two top 1000 times since; new times stopped that day) and 15; the rest are from 1.10.2022
     15:00 UTC (ice, bobsleigh, water). 1.7.2021, 1.10.2021 and 9.1.2024 (wood) broke none. None of the 167 older maps without Ice/Water/Bobsleigh/Wood tags is impossible (1–157 new times each, median 17).
   - The WR of five maps is from the day of the changed dirt physics (8.–9.9.2022): Spring 2022 - 02, 06; Summer 2022 - 03, 06, 10.
-  - **Next (the owner's wish, 24.12.2026):** add the maps each physics update broke to that update's Timeline entry (`TIMELINE`, `maps`). Ask the owner first whether the "close" one, Fall 2020 - 03, belongs there.
+  - **Next (the owner's wish, 24.12.2026):** add the maps each physics update broke to that update's Timeline entry (`TIMELINE`, `maps`). 18.6.2021 has its two; the six of 1.10.2022 are left. Ask the owner first whether the "close" one, Fall 2020 - 03, belongs there.
 - **Planned (owner, 24.12.2026; the physics check's list is ready, so this can be done):** a number like "Impossible maps left" on the Highest completion
   page's card (`#stat=completion`, beside Missing / Top 100 / Full campaigns): the picked player's missing maps where a top 1000 time is no longer possible.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
