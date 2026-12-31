@@ -71,7 +71,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     (`trick` = Trick, `undone cut` = Undone cut, every other kind = Cut). `gone` = no longer possible, and why (`wood`, `water`).
   - `broken-maps.json`: the maps where a physics update made a top 1000 time impossible (`since` = the update; the physics check below and the owner's word: Fall 2020 - 03 belongs there, 31.12.2026; Summer 2022 - 24 doesn't).
     The build writes `meta.maps[].imp` (the update's day) as long as nobody has driven a top 1000 time there since, so a map drops out by itself (the owner's wish). Used by the Timeline (`imp: 1` = that update's maps)
-    and by "Impossible left" on Highest completion's card (in place of the average rank: only six numbers fit), with the maps in its hover.
+    and by "Impossible left" on Campaign completion's card (Highest completion until 31.12.2026) (in place of the average rank: only six numbers fit), with the maps in its hover.
   - `countries.json`, `flags/`, `img/` (season art, Training art).
 
 ## Key places in index.html

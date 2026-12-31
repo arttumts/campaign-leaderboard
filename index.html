@@ -6317,7 +6317,7 @@ function renderStats() {
   STATS = [
     {id: "wr", title: "Most WRs", col: "WRs", items: top("wr").map(r => ({r, v: r[R.wr]}))},
     {id: "t10", title: "Most top 10 times", col: "Top 10", items: top("t10").map(r => ({r, v: r[R.t10]}))},
-    {id: "completion", title: "Highest completion", info: compTip(M.depth), col: "Completion", items: top("maps").map(r => ({r, v: `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`}))},
+    {id: "completion", title: "Campaign completion", info: compTip(M.depth), col: "Completion", items: top("maps").map(r => ({r, v: `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`}))},
     // players with points in at least 75% of the campaigns, ranked by their average campaign rank over those they played
     {id: "consistent", title: "Most consistent",
      info: `Average campaign rank\n${M.campaigns.length > 1 ? `Min ${consNeed()} of ${M.campaigns.length} campaigns` : ""}`, col: "Avg rank", ccol: "Campaigns",
@@ -6454,7 +6454,7 @@ function spCareers(items, sel) {
   return `<svg class="sp-chart sp-car" viewBox="0 0 ${W} ${H}" role="img" aria-label="Careers of the top ${items.length}">${years.map(([v, X]) => `<line class="gl" x1="${X.toFixed(1)}" x2="${X.toFixed(1)}" y1="0" y2="${H - B}"/>${X > 14 && X < W - 14 ? `<text x="${X.toFixed(1)}" y="${H - 5}" text-anchor="middle">${v}</text>` : ""}`).join("")}${at.map((a, k) =>
     `<g class="${k === sel ? "on" : ""}" style="--c:rgb(${SP_COL[k]})"><line class="ln" x1="${x(a[0][3]).toFixed(1)}" x2="${x(a[a.length - 1][3]).toFixed(1)}" y1="${y(k)}" y2="${y(k)}"/>${a.map(e => `<circle class="dt" cx="${x(e[3]).toFixed(1)}" cy="${y(k)}" r="${k === sel ? 4 : 3}"/>${k === sel ? `<circle class="hit" data-spmap="${e[0]}" cx="${x(e[3]).toFixed(1)}" cy="${y(k)}" r="9" data-tip="${spCell(e[0], e[1], e[2])}\nDriven|${esc(wrWhen(e[3], 0).replace(/<[^>]*>/g, ""))}"/>` : ""}`).join("")}</g>`).join("")}</svg>`;
 }
-const spRanks = new Map();      // player id -> their ranks on all maps (Highest completion)
+const spRanks = new Map();      // player id -> their ranks on all maps (Campaign completion)
 // what the page of one stat shows: {cc, icon, g (graphic), wide, all (numbers), one (the picked player's numbers), cards}
 function spData(st, sel) {
   const {set, mode} = MS.country.state, okC = code => !set.size || (mode === "exclude") !== set.has(code), filtered = set.size > 0;

@@ -1276,7 +1276,7 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                      [entry(i, p, t) for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1])])
             if me is not None:
                 days = [x[3] // 60 if len(x) > 3 else 0 for x in e[-1] if x[0] <= 100] + rows
-                # broken by a physics update, and nobody has driven a top 1000 time there since: the day of the update (Timeline, Highest completion)
+                # broken by a physics update, and nobody has driven a top 1000 time there since: the day of the update (Timeline, Campaign completion)
                 since = BROKEN_MAPS.get(map_uids[mi], {}).get("since")
                 if since and max(days, default=0) * 60 < datetime.fromisoformat(since).timestamp():
                     maps_out[mi]["imp"] = since[:10]
