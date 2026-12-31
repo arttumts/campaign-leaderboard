@@ -1320,7 +1320,7 @@
   .st-q svg { width: 16px; height: 16px; display: block; }
   .st-q:hover, .st-q:focus-visible { color: var(--text); }
   .card li > div > span:has(.li-x) { flex: none; white-space: nowrap; } .li-x { font-weight: 400; opacity: .7; text-shadow: none; } .li-x i { display: inline-block; width: 18px; text-align: center; font-style: normal; }
-  @media (max-width: 400px) { .sp-sty button { font-size: 10.5px; letter-spacing: -.01em; } .li-x { font-size: 12.5px; } .li-x i { width: 12px; } }
+  @media (max-width: 400px) { .spcard.sp-cuts .mi-stats small { font-size: 11.5px; } .sp-sty button { font-size: 10.5px; letter-spacing: -.01em; } .li-x { font-size: 12.5px; } .li-x i { width: 12px; } }
   .statfull { table-layout: fixed; } .statfull .c-n { width: 60px; } .statfull .c-v { width: 212px; } .statfull .c-x { width: 130px; }
   .statfull .c-s { width: 21%; } .statfull .sc { text-align: left; white-space: nowrap; } .statfull td.sc svg { width: 14px; height: 14px; margin-right: 7px; vertical-align: -2px; fill: rgb(var(--cc)); stroke: rgb(var(--cc)); }
   /* the pages behind the Stats cards: a header card (a graphic, numbers, the top 5 to pick from), two smaller cards, then the list */
@@ -1339,6 +1339,8 @@
   .sq { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 3px; background: rgb(var(--dc)); } .sq.k { box-shadow: 0 0 0 1px rgba(var(--ink), .4); }
   .spcard .mi-stats .sq { margin-right: 6px; }
   .mapinfo.spcard.sp-wide { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 290px); }
+  /* Most consistent: "Top 10 campaigns" needs a wider tile */
+  .mapinfo.spcard.sp-wide.sp-consistent { grid-template-columns: minmax(0, 1.09fr) minmax(0, 1fr) minmax(0, 290px); } .campinfo.spcard.sp-consistent .mi-stats.n3 { grid-template-columns: repeat(3, minmax(max-content, 1fr)); } .spcard.sp-consistent:not(.sp-no) .mi-stats > div { padding-inline: 11px; }
   .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr) minmax(0, 290px); }
   .campinfo.spcard.sp-no > .mi-body { grid-area: 2 / 1; } .spcard.sp-no .ci-top { grid-area: 1 / 2 / 3 / 3; } .spcard.sp-no > .sp-who { grid-area: 1 / 1; justify-self: end; } #spTop .lk-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
   .sp-g { min-width: 0; min-height: 0; display: flex; align-items: center; } .sp-g > * { width: 100%; height: 100%; }
@@ -1369,14 +1371,15 @@
   .sp-row .lk-nm .flag { margin-right: 7px; }
   .sp-chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 7px 0 10px; } .sp-chips button { padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer; }
   .sp-chips button:hover { border-color: rgba(var(--ink), .3); color: var(--strong); } .sp-chips .muted { align-self: center; font-size: 12.5px; }
-  @media (max-width: 1240px) { .spcard:not(.sp-no) .mi-stats > div { padding-inline: 9px; } .mapinfo.spcard.sp-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 290px); } }
-  @media (max-width: 1100px) { .mapinfo.spcard { height: 452px; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-rows: 31px minmax(0, 1fr) 206px; } .mapinfo.spcard.sp-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 1240px) { .spcard:not(.sp-no) .mi-stats > div { padding-inline: 9px; } .mapinfo.spcard.sp-wide:is(*, .sp-consistent) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 290px); } .spcard.sp-consistent:not(.sp-no) .mi-stats > div { padding-inline: 9px; } }
+  @media (max-width: 1100px) { .mapinfo.spcard { height: 452px; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); grid-template-rows: 31px minmax(0, 1fr) 206px; } .mapinfo.spcard.sp-wide:is(*, .sp-consistent) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .mapinfo.spcard.sp-no { grid-template-columns: minmax(0, 1fr); } .spcard.spcard .ci-top { grid-area: 3 / 1 / 4 / -1; } }
-  @media (max-width: 760px) { .mapinfo.spcard, .mapinfo.spcard.sp-wide, .mapinfo.spcard.sp-no { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; }
+  @media (max-width: 760px) { .mapinfo.spcard, .mapinfo.spcard.sp-wide:is(*, .sp-consistent), .mapinfo.spcard.sp-no { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 16px; }
     .spcard > * { grid-area: auto !important; justify-self: stretch !important; } .spcard > .mi-name { order: -3; } .spcard > .sp-who { order: -2; } .campinfo.spcard > .mi-body { order: -1; gap: 14px; } .spcard .ci-top li { padding-block: 7px; }
     .sp-g.skf { height: var(--gh); } .sp-g > * { height: auto; } .sp-mos { grid-auto-rows: 38px; } .sp-mos.cols { grid-template-rows: repeat(5, 38px); } .sp-cols, .sp-sky { height: 170px; } .sp-sty { grid-auto-rows: 30px; } .sp-sty button { padding: 0 3px; }
     .campinfo.spcard .mi-stats:is(.n2, .n3, .n4) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .spcard .mi-stats:is(.n2, .n3, .n4) > :last-child:nth-child(n) { grid-column: auto; } .spcard .mi-stats:is(.n2, .n3, .n4) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
     .spcard .mi-stats > div, .spcard.sp-no .mi-stats > div { padding: 9px 11px 10px; }
+    .campinfo.spcard:is(.sp-consistent, .sp-cuts) .mi-stats.n3 { grid-template-columns: repeat(2, minmax(max-content, 1fr)); }
     #spTop .sp-row { row-gap: 3px; } #spTop .sp-row > * { grid-row: 1; } #spTop .sp-row > :first-child { grid-column: 1 / 3; } #spTop .sp-row > .v { grid-column: 3; }
     #spTop .sp-row > .lk-pl { grid-area: 2 / 1 / 3 / 4; font-size: 13px; } #spTop .sp-row > .v:has(.ago) { grid-row: 1 / 3; display: grid; row-gap: 3px; } #spTop .sp-row:has(.ago) > .lk-pl { grid-column: 1 / 3; }
     .sp-row .ago { font-size: 13px; } .sp-row .ago::before { content: none; } #spTop .sp-row:has(.mthumb) > .lk-pl { padding-left: 54px; }
@@ -2369,7 +2372,7 @@ const skStat = id => { const [cls, a, b, x] = SK_STAT[id] || SK_STAT.wr;
     q: () => `<div class="sp-row two"><span class="lk-map">${SK_TH}<span class="lk-nm">${skT(6.4)}</span></span><span class="v">${skT(3.4)}</span></div>`,
     p: i => `<div class="sp-row two"><span class="lk-nm">${skName(i)}</span><span class="v">${skT(1.6)}</span></div>`, x: i => `<div class="sp-row"><span class="lk-nm">${skName(i)}</span><span class="lk-pl">${skT(6)}</span><span class="v">${skT(3.4)}</span></div>`};
   const card = k => `<div class="lk-card${k[0] === "G" ? " lk-wr" : ""}"><h3>${SK_IC}${skT(7)}</h3>${k === "c" ? `<div class="sp-chips">${skMany(id === "completion" ? 22 : 5, () => skBtn(104))}</div>` : `<div class="sp-list">${skMany(5, row[k.at(-1)])}</div>`}</div>`;
-  return `<div id="spTop"><div class="mapinfo campinfo spcard${cls && " " + cls}" style="--cc: 120, 120, 130" ${SK}><h3 class="mi-name">${skB("ci-ic")}<span>${skT(6.6)}</span></h3>${cls === "sp-no" ? "" : `<div class="sp-g skf" style="--gh:${{consistent: 219, single: 250, versatile: 200, careers: 191}[id] || 170}px"></div><div class="sp-who">${skName(0)}</div>`}<div class="mi-body"><div class="mi-stats n3">${skStats(Array(6).fill([5, 3]))}</div></div>${skTop5({completion: 2.2, consistent: 1.8, single: 9.4, cuts: 3.6, careers: 3.4}[id] || 1.3)}</div>
+  return `<div id="spTop"><div class="mapinfo campinfo spcard sp-${id}${cls && " " + cls}" style="--cc: 120, 120, 130" ${SK}><h3 class="mi-name">${skB("ci-ic")}<span>${skT(6.6)}</span></h3>${cls === "sp-no" ? "" : `<div class="sp-g skf" style="--gh:${{consistent: 219, single: 250, versatile: 200, careers: 191}[id] || 170}px"></div><div class="sp-who">${skName(0)}</div>`}<div class="mi-body"><div class="mi-stats n3">${skStats(Array(6).fill([5, 3]))}</div></div>${skTop5({completion: 2.2, consistent: 1.8, single: 9.4, cuts: 3.6, careers: 3.4}[id] || 1.3)}</div>
     <div class="lk-grid" ${SK}>${card(a)}${card(b)}</div></div>${skTop("stat", x, {completion: 6.6, single: 9, cuts: 4, careers: 3.6}[id])}`; };
 const skStyRows = () => `<div class="pk-strows" ${SK}>${skMany(5, i => `<div class="pk-row pk-srow"><span class="lk-map"><span class="lk-nm">${skT([2.4, 3, 2.2, 4, 3.4][i])}</span></span><span class="lk-dr">${skT(3)}</span><span class="lk-tm">${skT(6)}</span></div>`)}</div>`;
 // a profile (r = the player's row, when it's known: only some have top 10 times)
@@ -6440,7 +6443,7 @@ function smooth(p) {
 }
 // each campaign's rank of the top 5, one line a player, rank 1 at the top (logarithmic)
 function spLines(items, sel) {
-  const small = matchMedia("(max-width: 760px)").matches, W = small ? 340 : matchMedia("(max-width: 1100px)").matches ? 440 : 500, H = small ? 230 : 170, L = 42, B = 22, T = 8, n = M.campaigns.length, all = items.flatMap(it => it.r[R.cranks].filter(Boolean)), hi = Math.max(10, ...all);
+  const small = matchMedia("(max-width: 760px)").matches, W = small ? 340 : matchMedia("(max-width: 1100px)").matches ? 440 : 460, H = small ? 230 : 170, L = small ? 42 : 47, B = 22, T = 8, n = M.campaigns.length, all = items.flatMap(it => it.r[R.cranks].filter(Boolean)), hi = Math.max(10, ...all);
   const x = i => L + (W - L - 10) * (n > 1 ? i / (n - 1) : .5), y = v => T + (H - T - B) * Math.log(v) / Math.log(hi);
   const grid = [1, 10, 100, 1000, 10000].filter(v => v <= hi).map(v => `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 10}" y="${y(v) + 4}" text-anchor="end">#${fmt(v)}</text>`).join("");
   const years = M.campaigns.map((c, i) => [i, /\b(20\d\d)\b/.exec(c.name)?.[1]]).filter(([i, yr], k, a) => yr && (k === 0 || a[k - 1][1] !== yr)).filter(([i], k, a) => !a[k + 1] || x(a[k + 1][0]) - x(i) > 34).map(([i, yr]) => `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${yr}</text>`).join("");
@@ -6530,7 +6533,7 @@ function spData(st, sel) {
     const med = x => { const a = x[R.cranks].filter(Boolean).sort((p, q) => p - q); return (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2; };
     o.wide = M.campaigns.length > 2; o.g = o.wide ? spLines(top5, sel) : "";
     const next = top5.filter(x => x !== it).map(av).sort((a, c) => a - c)[0], mineA = av(it);
-    o.one = num("Avg rank", avgS(mineA)) + num("Best", `#${fmt(Math.min(...cr))}`) + num("Worst", `#${fmt(Math.max(...cr))}`) + num("Wins", fmt(wins(r)), "Campaign wins") + num("Top 10", `${cr.filter(v => v <= 10).length} / ${M.campaigns.length}`, "Campaigns in the top 10")
+    o.one = num("Avg rank", avgS(mineA)) + num("Best", `#${fmt(Math.min(...cr))}`) + num("Worst", `#${fmt(Math.max(...cr))}`) + num("Campaign wins", fmt(wins(r))) + num("Top 10 campaigns", `${cr.filter(v => v <= 10).length} / ${M.campaigns.length}`)
       + (next > mineA ? num("Ahead of #2", `${(next / mineA).toFixed(next / mineA < 10 ? 1 : 0)}×`, `Average rank\n#1|${avgS(mineA)}\n#2|${avgS(next)}`) : "");
     if (o.wide) o.cards = card("Most campaign wins", ICON.crown, best(wins).map(([x, v]) => pRow(x, fmt(v))).join(""), true)
       + card("Best median ranks", ICON.podium, rows.filter(x => x[R.cranks] && nCamp(x) >= consNeed()).map(x => [x, med(x)]).sort((a, c) => a[1] - c[1]).slice(0, 5).map(([x, v]) => pRow(x, `#${fmt(Math.round(v))}`)).join(""));
@@ -6563,13 +6566,13 @@ function spData(st, sel) {
     const all = rows.flatMap(x => x[R.t10] ? datedTimes(x).filter(e => isCut(e[0])).map(e => ({x, e})) : []).sort((a, z) => z.e[3] - a.e[3]), w = best(x => cutOf.get(x)?.w || 0);
     const per = M.campaigns.map((_, ci) => [ci, M.maps.filter((m, mi) => m.c === ci && isCut(mi)).length]).sort((a, z) => z[1] - a[1])[0];
     o.all = num("Cuts", fmt(n("cut")), "", open("data-spmark", "cut")) + num("Tricks", fmt(n("trick")), "", open("data-spmark", "trick")) + num("Undone cuts", fmt(n("undone")), "", open("data-spmark", "undone"))
-      + num("Players", fmt([...cutOf.values()].filter(d => d.p > 0).length)) + num("New in 30 days", fmt(all.filter(a => a.e[3] > now - 30 * 86400).length), "Top 10 times") + num("Most in a campaign", per[1], M.campaigns[per[0]].name, open("data-spcamp", per[0]));
+      + num("Players", fmt([...cutOf.values()].filter(d => d.p > 0).length)) + num("New top 10s in 30 days", fmt(all.filter(a => a.e[3] > now - 30 * 86400).length)) + num("Most in a campaign", per[1], M.campaigns[per[0]].name, open("data-spcamp", per[0]));
     o.cards = card("Latest top 10s on cut and trick maps", mark("cut"), all.slice(0, 5).map(({x, e}) => mRow(e[0], who(x), `${fmtTime(e[2])} <span class="muted ago">${wrWhen(e[3], 0)}</span>`, tag(e[1]))).join(""))
       + card("Most WRs on cut and trick maps", ICON.crown, w.map(([x, v]) => pRow(x, fmt(v))).join(""), true);
   } else if (st.id === "oldmaps") {
     o.icon = ICON.hourglass;
     const all = rows.flatMap(x => x[R.t10] ? oldTimes(x).map(e => ({x, e, age: ageThen(e)})) : []).sort((a, z) => z.e[3] - a.e[3]), old = [...all].sort((a, z) => z.age - a.age)[0], yrs = v => `${v.toFixed(1)} years`;
-    o.all = num("Players", fmt(new Set(all.map(a => a.x)).size)) + num("Top 10 times", fmt(all.length)) + num("WRs", fmt(all.filter(a => a.e[1] === 1).length)) + num("New in 30 days", fmt(all.filter(a => a.e[3] > now - 30 * 86400).length))
+    o.all = num("Players", fmt(new Set(all.map(a => a.x)).size)) + num("Top 10 times", fmt(all.length)) + num("WRs", fmt(all.filter(a => a.e[1] === 1).length)) + num("New top 10s in 30 days", fmt(all.filter(a => a.e[3] > now - 30 * 86400).length))
       + num("Average map age", yrs(avg(all.map(a => a.age)))) + num("Oldest map", yrs(old.age), `${M.maps[old.e[0]].name}\n#${old.e[1]} ${old.x[R.name]}|${fmtTime(old.e[2])}`, open("data-spmap", old.e[0]));
     o.cards = card("Latest top 10s on old maps", ICON.hourglass, all.slice(0, 5).map(({x, e}) => mRow(e[0], who(x), `${fmtTime(e[2])} <span class="muted ago">${wrWhen(e[3], 0)}</span>`, tag(e[1]))).join(""))
       + card("Highest average map age", ICON.podium, best(x => { const a = x[R.t10] >= 15 ? datedTimes(x).map(ageThen) : []; return a.length >= 15 ? avg(a) : 0; }, 5, .01).map(([x, v]) => pRow(x, yrs(v))).join(""));
@@ -6607,7 +6610,7 @@ function spRender(st) {
   const o = spData(st, spSel), box = $("spTop"), top5 = st.items.slice(0, 5), flat = ["wr", "t10", "cuts", "oldmaps"].includes(st.id), me = flat ? -1 : spSel, dots = st.id === "consistent" || st.id === "careers";
   const tiles = h => { const n = h.split("<small>").length - 1; return n ? `<div class="mi-stats n${n === 2 || n === 4 ? n : 3}">${h}</div>` : ""; };
   if (!top5.length) { box.innerHTML = `<h2>${st.title}</h2>`; return; }
-  box.innerHTML = `<div class="mapinfo campinfo spcard${o.wide ? " sp-wide" : ""}${o.g ? "" : " sp-no"}" style="--cc:${o.cc}"><h3 class="mi-name">${o.icon}<span>${st.title}</span></h3>${o.g ? `<div class="sp-g">${o.g}</div>` : ""}
+  box.innerHTML = `<div class="mapinfo campinfo spcard sp-${st.id}${o.wide ? " sp-wide" : ""}${o.g ? "" : " sp-no"}" style="--cc:${o.cc}"><h3 class="mi-name">${o.icon}<span>${st.title}</span></h3>${o.g ? `<div class="sp-g">${o.g}</div>` : ""}
     ${o.one ? `<div class="sp-who">${who(top5[me].r)}${top5[me].x ? ` <span class="muted">· ${top5[me].x}</span>` : ""}</div>` : ""}<div class="mi-body">${tiles(o.all)}${tiles(o.one)}</div>
     <ol class="ci-top">${top5.map((it, k) => `<li role="button" tabindex="0" data-k="${k}" class="${k === me ? "me" : ""}"${flat ? "" : ` aria-pressed="${k === me}"`}><span class="ci-r ${rkc(k + 1)}">${k + 1}</span><span class="ci-p">${dots ? `<i class="sp-dot" style="background:rgb(${SP_COL[k]})"></i>` : ""}${who(it.r)}</span><span class="ci-pts"${tipAt(it.tip)}>${it.x ? `<span class="li-x">${it.x.replace(/ Discovery$/, "")}<i>·</i></span>` : ""}${st.id === "completion" ? `${pct(it.r)}%` : it.v}</span></li>`).join("")}</ol></div>
     ${o.cards ? `<div class="lk-grid">${o.cards}</div>` : ""}`;
