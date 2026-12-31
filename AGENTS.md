@@ -99,7 +99,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - The toggle (footer) and the early head script that applied the saved theme were removed; see the commit "Dark theme only".
 - **Page titles** (`setTitle`; 25.12.2026): every page has its own name in the browser's tab and history ("Maps · TMPOINTS"). A new page calls it after
   its `pushState`. The icon: `img/icon.svg` (the owner's pick), with `icon-48.png` and `icon-180.png` (phones) for the browsers that need a picture.
-- **A player's campaign view** (`playerCampaign`, `.pcampinfo`; the owner's wish, 26.12.2026): the player's name is the card's title with Full profile beside it, the campaign's name is on the picture (`.pc-camp`).
+- **A player's campaign view** (`playerCampaign`, `.pcampinfo`; the owner's wish, 26.12.2026): the player's name is the card's title with Full profile beside it, the campaign's name is on the picture with the season's icon in white (`.pc-camp`; the owner's pick over the season's colour, 31.12.2026).
   No world and country rank there: they're on the full profile.
 - **Maps on phones** (760 px and below): two lines a map, no thumbnails, AT or styles, no sideways scrolling; Rank and To WR in a column of their own, so they line up (the owner's wish).
 - **Cards above a map's top 100** (`mapLists`, `.mh-grid`, `mhTab`; 26.12.2026, the owner's choice): WR history (gold) and Latest top 10s (silver: the times in the top 10 now, newest first)
@@ -329,7 +329,5 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Later (owner, 31.12.2026):** go through the link previews in Discord properly (texts, pictures, colours; the front page's top 3 has flags that show as letters on a computer: DE, FR, DK).
-- **Open questions:**
-  - Should the player's campaign view (`.pcampinfo`) also get the season icon? A picture went to the owner on 31.12.2026 (beside the campaign's name on the picture: A in the season's colour, B in white).
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the
   campaign page's Latest cards.

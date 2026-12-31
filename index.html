@@ -1076,6 +1076,7 @@
   /* a player's campaign: the campaign's name on its picture, the player's beside it, with the way to the full profile */
   .pc-camp { position: absolute; inset: auto 0 0; margin: 0; padding: 44px 16px 13px; font-size: 20px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
     background: linear-gradient(transparent, rgba(8, 8, 11, .78)); } .pc-camp .dimyr { color: inherit; font-weight: 400; opacity: .7; }
+  .pc-camp { display: flex; align-items: center; gap: 9px; } .pc-camp .ci-ic { flex: none; width: 21px; height: 21px; fill: #fff; stroke: #fff; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .6)); } .pc-camp .ci-ic[fill="none"] { fill: none; }
   .pc-name { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; min-height: 32px; } #playerBody .pc-name h2 { display: flex; align-items: center; margin: 0; min-width: 0; overflow-wrap: anywhere; } .pc-name .mi-btn { height: 32px; box-sizing: border-box; } .pc-name .mi-name .flag { flex: none; width: 28px; height: 21px; border-radius: 3px; margin-right: 11px; }
   .pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; }
   .mapinfo.pcampinfo { grid-template-columns: minmax(0, 360px) minmax(0, 1fr) minmax(0, 290px); }
@@ -5233,7 +5234,7 @@ async function playerCampaign(ci) {
   const around = byCamp.slice(from, from + 5);
   $("playerBody").innerHTML = `${backBtn}
     <div class="mapinfo pcampinfo">
-      <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}"><h3 class="pc-camp">${campTitle(c)}</h3></div>
+      <div class="mi-img"><img alt="" decoding="async" src="${(SEASON_ART[seasonOf(ci)] ?? SEASON_ART.fall).src}"><h3 class="pc-camp">${ICON[seasonOf(ci)] || ""}<span>${campTitle(c)}</span></h3></div>
       <div class="mi-body">
         <div class="pc-name"><h2 class="mi-name">${who(r)}</h2></div>
         <div class="mi-stats pc-stats">
