@@ -1544,6 +1544,7 @@
          background: var(--panel2); color: var(--text); font-size: 12.5px; font-weight: 500; line-height: 1.45; padding: 7px 11px; border-radius: 9px;
          border: 1px solid rgba(var(--ink), .08); box-shadow: 0 8px 24px rgba(0, 0, 0, .5); font-variant-numeric: tabular-nums; }
   #tip .tt-h:last-child { margin-bottom: 0; } #tip .tt-m { color: var(--muted); }
+  #tip.q .tt-h { margin-bottom: 2px; } #tip.q .tt-h:last-child { margin-bottom: 0; } #tip.q .tt-m { color: var(--text); font-weight: 400; }   /* a card's ? */
   #tip.long { white-space: normal; width: max-content; max-width: 320px; } #tip.long:has(.tt-g) { max-width: min(440px, calc(100vw - 16px)); }
   .ms-mode { display: inline-flex; background: var(--panel2); border: 0; border-radius: var(--br); padding: 2px; }
   .ms-mode button { display: grid; place-items: center; width: 34px; height: 26px; background: none; border: 0; color: var(--muted); padding: 0;
@@ -1998,11 +1999,11 @@ if (window.ResizeObserver) {
   ro.observe(document.querySelector("header")); ro.observe(document.querySelector("#ranking .tools"));
   const f = document.getElementById("siteFoot"); if (f) ro.observe(f);
 }
-// a tooltip's text: one short text as it is; with several lines the first is the heading; "label|value" lines become two columns
+// a tooltip's text: one short text as it is; with several lines the first is the heading (a line break at the end: only a heading); "label|value" lines become two columns
 const tipLines = t => { const ls = t.split("\n"); if (ls.length === 1 && !t.includes("|")) return esc(t);
-  const head = ls[0].includes("|") ? "" : `<div class="tt-h">${esc(ls.shift())}</div>`, plain = ls.filter(l => !l.includes("|")), pairs = ls.filter(l => l.includes("|"));
+  const head = ls[0].includes("|") ? "" : `<div class="tt-h">${esc(ls.shift())}</div>`, plain = ls.filter(l => l && !l.includes("|")), pairs = ls.filter(l => l.includes("|"));
   return head + plain.map(l => `<div class="tt-m">${esc(l)}</div>`).join("") + (pairs.length ? `<div class="tt-g">${pairs.map(l => { const [a, b] = l.split("|"); return `<span>${esc(a)}</span><b>${esc(b)}</b>`; }).join("")}</div>` : ""); };
-const tipAria = t => esc(t.replace(/\n/g, ", ").replace(/\|/g, " "));      // the same for screen readers
+const tipAria = t => esc(t.trim().replace(/\n/g, ", ").replace(/\|/g, " "));      // the same for screen readers
 // tooltips for elements with data-tip: shown just below the mouse pointer
 {
   const tip = document.createElement("div"); tip.id = "tip"; tip.hidden = true; document.body.append(tip);
@@ -2015,6 +2016,7 @@ const tipAria = t => esc(t.replace(/\n/g, ", ").replace(/\|/g, " "));      // th
     // data-tip-html: a few formatted lines (only ever built by the page itself); otherwise plain text
     if (el.dataset.tipHtml) tip.innerHTML = el.dataset.tipHtml; else tip.innerHTML = tipLines(el.dataset.tip);
     tip.hidden = false;
+    tip.classList.toggle("q", el.matches(".st-q"));
     tip.classList.toggle("long", !el.dataset.tipHtml && el.dataset.tip.length > 70);      // long explanations wrap instead of running off the screen
     // to the right of the pointer and a little below; flipped to the left or above where it would leave the window
     const w = tip.offsetWidth, h = tip.offsetHeight;
@@ -2164,7 +2166,7 @@ const meter = (n, title, from = null, tot = M.maps.length, count = false) => { c
 // "?" next to Completion: what it means (hover, or tap / focus on touch screens)
 // a small ? with a tip, beside a heading
 const helpQ = t => `<span class="st-q qin" tabindex="0" role="img" data-tip="${esc(t)}" aria-label="${tipAria(t)}" onclick="event.stopPropagation()">${QMARK}</span>`;
-const compHelp = () => helpQ(`Maps with a top ${fmt(deep10() ? M.deep : M.depth)} time\nOut of|${fmt(M.maps.length)}`);
+const compTip = d => `Maps with a top ${fmt(d)} time\n`, compHelp = () => helpQ(compTip(deep10() ? M.deep : M.depth));
 // Ranking's completion column: percentage or count, remembered in this browser
 let compMode = "pct";
 try { compMode = localStorage.getItem("compMode") === "count" ? "count" : "pct"; } catch (e) {}
@@ -6315,10 +6317,10 @@ function renderStats() {
   STATS = [
     {id: "wr", title: "Most WRs", col: "WRs", items: top("wr").map(r => ({r, v: r[R.wr]}))},
     {id: "t10", title: "Most top 10 times", col: "Top 10", items: top("t10").map(r => ({r, v: r[R.t10]}))},
-    {id: "completion", title: "Highest completion", info: `Maps with a top ${fmt(M.depth)} time\nOut of|${fmt(M.maps.length)}`, col: "Completion", items: top("maps").map(r => ({r, v: `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`}))},
+    {id: "completion", title: "Highest completion", info: compTip(M.depth), col: "Completion", items: top("maps").map(r => ({r, v: `${pct(r)}% · ${r[R.maps]}/${M.maps.length}`}))},
     // players with points in at least 75% of the campaigns, ranked by their average campaign rank over those they played
     {id: "consistent", title: "Most consistent",
-     info: `Average campaign rank\nMinimum|${consNeed()} of ${M.campaigns.length} campaigns`, col: "Avg rank", ccol: "Campaigns",
+     info: `Average campaign rank\n${M.campaigns.length > 1 ? `Min ${consNeed()} of ${M.campaigns.length} campaigns` : ""}`, col: "Avg rank", ccol: "Campaigns",
      items: rows.filter(r => nCamp(r) >= consNeed() && r[R.cranks]).map(r => ({r, w: r[R.cranks].reduce((t, v) => t + (v || 0), 0) / r[R.cranks].filter(Boolean).length, k: nCamp(r)}))
        .sort((a, b) => a.w - b.w || b.k - a.k).slice(0, N)
        .map(x => ({r: x.r, v: x.w < 100 ? x.w.toFixed(1) : fmt(Math.round(x.w)), c: `${x.k}/${M.campaigns.length}`}))},
@@ -6326,20 +6328,20 @@ function renderStats() {
      items: rows.flatMap(r => r[R.camp].map((v, i) => ({r, v, i}))).sort((a, b) => b.v - a.v).slice(0, N)
        .map(x => ({r: x.r, v: fmt(x.v), x: esc(M.campaigns[x.i].name), i: x.i}))},
     // (n in styleBest = their WRs of the style); equal ones by the styles with a top 3 time
-    {id: "versatile", title: "Most versatile", info: `Styles with a WR\nOut of|${mainStyles().length}`, col: "Styles",
+    {id: "versatile", title: "Most versatile", info: `World records in different styles\n${mainStyles().length} styles in total`, col: "Styles",
      items: ranked(r => r[R.wr] ? styleBest(r) : null, b => [b.filter(x => x.n).length, b.filter(x => x.best <= 3).length]).map(x => ({r: x.r, v: x.k[0],
        tip: () => styleBest(x.r).filter(y => y.n).sort((a, b) => b.n - a.n).map(y => `${y.st.name}|${y.n} WR${y.n === 1 ? "" : "s"}`).join("\n")}))},
     // points on the maps with a cut or a trick; the other sets have none, so Old map masters is in its place there
-    ...(hasCuts() ? [{id: "cuts", title: "Filthy cuttahs", info: `Points on maps with a cut or trick\nMaps|${M.maps.filter((_, mi) => isCut(mi)).length}`, col: "Points", ccol: "WRs", wait: !posOk,
+    ...(hasCuts() ? [{id: "cuts", title: "Filthy cuttahs", info: `Points from cut and trick maps\n${["cut", "trick"].map(k => `${M.maps.filter(m => m.mark === k).length} ${k}s`).join(" and ")}`, col: "Points", ccol: "WRs", wait: !posOk,
      items: [...cutOf].filter(x => x[1].p > 0).sort((a, b) => b[1].p - a[1].p).slice(0, N).map(([r, d]) => ({r, v: fmt(d.p), c: d.w || "–",
        tip: () => `Cut|${fmt(d.cut)}\nTrick|${fmt(d.trick)}`, tipC: d.w ? () => mapsTip(spTop(r).filter(e => e[1] === 1 && isCut(e[0])), e => MARKS[M.maps[e[0]].mark].name) : null}))}] : [
-    {id: "oldmaps", title: "Old map masters", info: "Top 10 times in the last 12 months\nMap age|3+ years", col: "Top 10",
+    {id: "oldmaps", title: "Old map masters", info: "Top 10 times in the last 12 months\nOnly maps over 3 years old", col: "Top 10",
      items: ranked(oldTimes, a => [a.length]).map(x => ({r: x.r, v: x.k[0], tip: () => mapsTip(oldTimes(x.r).reverse(), e => `#${e[1]} · ${monYear(e[3])}`)}))}]),
-    // the longest careers: from the first to the latest of the times still in the top 10; only those who still got it (a new one within 12 months)
-    {id: "careers", title: "Unc still got it", info: "Time between the first and latest top 10\nLatest top 10|within 12 months", col: "Career", colQ: true, ccol: "Top 10 times",
-     items: ranked(datedTimes, a => [a.length > 1 && a[a.length - 1][3] > Date.now() / 1000 - YEAR ? a[a.length - 1][3] - a[0][3] : 0]).map(x => ({r: x.r, v: `${(x.k[0] / YEAR).toFixed(1)} years`, c: x.r[R.t10],
+    // the longest careers: from the first to the latest of the times still in the top 10
+    {id: "careers", title: "Unc still got it", info: "Time between first and latest top 10\n", col: "Career", colQ: true, ccol: "Top 10 times",
+     items: ranked(datedTimes, a => [a.length > 1 ? a[a.length - 1][3] - a[0][3] : 0]).map(x => ({r: x.r, v: `${(x.k[0] / YEAR).toFixed(1)} years`, c: x.r[R.t10],
        tip: () => { const a = datedTimes(x.r); return endsTip([a[0], a[a.length - 1]]); }, tipC: () => mapsTip(byRank(datedTimes(x.r)))}))},
-    {id: "longmaps", title: "Long map masters", info: `Top 10 times on maps\nWR time|over ${LONG_MAP / 1000} s\nMaps|${longMaps().length}`, col: "Top 10",
+    {id: "longmaps", title: "Long map masters", info: `Top 10 times on maps over ${LONG_MAP / 1000} s\n`, col: "Top 10",
      items: ranked(longTimes, a => [a.length]).map(x => ({r: x.r, v: x.k[0], tip: () => mapsTip(byRank(longTimes(x.r)))}))},
   ];
   STATS.sort((a, b) => STAT_IDS.indexOf(a.id) - STAT_IDS.indexOf(b.id));
@@ -6582,7 +6584,7 @@ function spData(st, sel) {
     const a = datedTimes(r), f = a[0], l = a[a.length - 1], g = gap(a), s = run(a), at = e => [`${M.maps[e[0]].name}\n#${e[1]}|${fmtTime(e[2])}`, open("data-spmap", e[0])], span = x => `${mon(x[1])} – ${mon(x[2])}`;
     o.one = num("First", mon(f[3]), ...at(f)) + num("Latest", mon(l[3]), ...at(l)) + num("Top 10 times", fmt(r[R.t10])) + num("Active months", fmt(new Set(a.map(e => idx(e[3]))).size)) + num("Longest streak", mths(s[0]), runTip([r, s])) + num("Longest break", long(g[0]), endsTip(g[3]));
     const top = (get, n) => rows.filter(x => x[R.t10] > 1).map(x => [x, get(datedTimes(x))]).filter(x => x[1][0] > 0).sort((p, q) => q[1][0] - p[1][0]).slice(0, n), cr = ([x, v], txt, tip) => `<div class="sp-row" data-sprank="${rows.indexOf(x)}" data-tip="${esc(tip)}"><span class="lk-nm">${who(x)}</span><span class="lk-pl muted">${span(v)}</span><span class="v">${txt(v[0])}</span></div>`;
-    o.cards = card("Longest streaks" + helpQ("Months in a row with a new top 10 time\nCounts|times still in the top 10"), ICON.calendar, top(run, 5).map(x => cr(x, mths, runTip(x))).join("")) + card("Longest breaks" + helpQ("Longest wait between two top 10 times\nCounts|times still in the top 10"), ICON.podium, top(gap, 5).map(x => cr(x, long, endsTip(x[1][3]))).join(""));
+    o.cards = card("Longest streaks" + helpQ("Months in a row with a new top 10 time\nOnly times still in the top 10"), ICON.calendar, top(run, 5).map(x => cr(x, mths, runTip(x))).join("")) + card("Longest breaks" + helpQ("Longest wait between two top 10 times\nOnly times still in the top 10"), ICON.podium, top(gap, 5).map(x => cr(x, long, endsTip(x[1][3]))).join(""));
   } else if (st.id === "longmaps") {
     o.icon = ICON.route;
     const l = longMaps().sort((a, z) => M.maps[a].wrTime - M.maps[z].wrTime), hi = M.maps[l[l.length - 1]].wrTime - LONG_MAP, has = l.map(mi => mine.get(mi)).filter(e => e?.[1] <= 10), far = has[has.length - 1];
