@@ -862,7 +862,6 @@
   .back svg { transform: rotate(180deg); }
   .back:hover { background: var(--hover); }
   .sub-h { margin: 16px 0 8px; font-size: 16px; font-weight: 600; }
-  .next-upd { margin-left: auto; padding-right: 10px; font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ref { margin: -6px 0 -6px auto; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; } .ref-t.bad { color: #ff8d8d; }
   .ref-b { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--brs); background: rgba(var(--ink), .07); color: var(--text); cursor: pointer; }
   .ref-b:is(:hover, :focus-visible) { background: rgba(var(--ink), .14); color: var(--strong); outline: none; } .ref-b[aria-disabled], .ref-b.busy { cursor: default; } .ref-b[aria-disabled] { opacity: .45; background: rgba(var(--ink), .07); }
@@ -2341,7 +2340,7 @@ const skTop = (kind, x, v = 1.6) => { const [cls, cols, ths, row] = {
     map: ["mapt", ["c-rank", "", "c-time", "c-date", "c-pts"], [[.6, "num"], [2.9], [2.1, "tcell"], [2.9, "num"], [2.8, "num"]],
       i => [[skNo(i), "num"], [skName(i)], [`<span class="t">${skT(3.1)}</span><span class="d">${i ? skT(3.4) : ""}</span>`, "tcell"], [skT(5.2), "num"], [skT(2.8), "num"]]],
     stat: ["statfull", x ? ["c-n", "", "c-x", "c-v"] : ["c-n", "", "c-v"], [[.6, "num"], [2.9], ...(x ? [[4.6, "num"]] : []), [2.6, "num"]], i => [[skNo(i), "num"], [skName(i)], ...(x ? [[skT(2.4), "num"]] : []), [skT(v), "num"]]]}[kind];
-  return `<div class="lk-card tb-card" ${SK}><h3>${SK_IC}<span>${skT(kind === "camp" ? 8.2 : 3.6)}</span>${kind === "camp" ? `<span class="next-upd">${skT(9)}</span>` : kind === "map" ? `<span class="ref">${skT(5.4)}${skP("ref-b")}</span>` : ""}</h3><div class="wrap"><table class="ptable ${cls}">${skHead(ths, cols)}${skBody(15, row)}</table></div></div>`; };
+  return `<div class="lk-card tb-card" ${SK}><h3>${SK_IC}<span>${skT(kind === "camp" ? 8.2 : 3.6)}</span>${kind === "map" ? `<span class="ref">${skT(5.4)}${skP("ref-b")}</span>` : ""}</h3><div class="wrap"><table class="ptable ${cls}">${skHead(ths, cols)}${skBody(15, row)}</table></div></div>`; };
 // a list card's rows: a time (thumbnail, map, player, time, gap, when)
 const skLkRow = (i, tag) => `<div class="lk-row">${SK_TH}<span class="lk-map">${tag ? skP("lk-tag") : ""}<span class="lk-nm">${skT([6.4, 7, 5.6, 6.8, 6.1][i % 5])}</span></span><span class="lk-pl">${skName(i)}</span><span class="lk-tm">${skT(3)}</span><span class="lk-dl">${skT(2.9)}</span><span class="lk-dr">${skT(5)}</span></div>`;
 const skScroll = (cls, rows, css = "--n:6") => `<div class="hs-box ${cls}" style="${css}"><div class="hs-scroll">${rows}</div></div>`;
@@ -4225,31 +4224,7 @@ const SET_PLAYLIST = {training: "https://www.youtube.com/playlist?list=PLmaxLy04
 const DISC_PLAYLIST = {snow: "https://www.youtube.com/playlist?list=PLmaxLy04iiBmA2KORqxj6uOSejUNmQwYj",
   rally: "https://www.youtube.com/playlist?list=PLmaxLy04iiBlmYznMzmRn1tbzCDqr29J-",
   desert: "https://www.youtube.com/playlist?list=PLmaxLy04iiBkBV8OzxGKO6uvBLkZpPAfa"};
-// "Next update in …" on the campaign page. The running campaign (and Learn) is fetched every hour, the others
-// in the nightly run (00:17 UTC, Sunday's at 22:17 UTC). GitHub starts scheduled runs late, often by 30-45 min, so
-// the times are estimates: the hourly one counts from the last fetch, the nightly one from the schedule + 40 min.
-function nextUpd(ci, upd) {
-  const c = M.campaigns[ci], now = Date.now();
-  const hourly = SET === "learn" || (!SET && M.campaigns.every((x, i) => i === ci || (x.start || 0) < (c.start || 0)));
-  if (hourly) return upd ? upd * 1000 + 3600e3 : now;
-  const d = new Date(now);
-  for (let k = 0; k < 8; k++) {
-    const day = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + k));
-    const wd = day.getUTCDay();          // the daily run skips Monday morning; Sunday evening has the weekly one
-    const runs = [...(wd !== 1 ? [17] : []), ...(wd === 0 ? [22 * 60 + 17] : [])].map(min => day.getTime() + (min + 40) * 60e3);
-    const next = runs.find(t => t > now);
-    if (next) return next;
-  }
-  return now;
-}
-const nextUpdText = at => { const s = Math.round((at - Date.now()) / 1000);
-  if (s <= 0) return "Next update any minute";
-  if (s < 3600) return `Next update in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
-  return `Next update in ~${h} h${m ? ` ${m} min` : ""}`; };
-const nextUpdHtml = (ci, upd) => { const at = nextUpd(ci, upd); return `<span class="next-upd" data-at="${at}">${nextUpdText(at)}</span>`; };
-setInterval(() => { document.querySelectorAll(".next-upd[data-at]").forEach(e => { e.textContent = nextUpdText(+e.dataset.at); });
-  document.querySelectorAll(".cdown[data-at]").forEach(e => { e.textContent = cdText(+e.dataset.at); }); }, 1000);
+setInterval(() => { document.querySelectorAll(".cdown[data-at]").forEach(e => { e.textContent = cdText(+e.dataset.at); }); }, 1000);
 // the next seasonal campaign before it's out: named from the newest one (Fall 2026 → Winter 2027), released when the
 // newest one ends (its end time in Nadeo's data). Gone once the new campaign is in the data.
 function upcoming() {
@@ -5525,7 +5500,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     const hasMore = () => byCountry ? (shownN[nKey] < ctopAll.length) : shownN[nKey] < Math.min(M.depth, d.np || 0) && (d.topMore ? shownN[nKey] < campAll().length : true);
     moreHook = {key: nKey, has: hasMore, need: !byCountry,
       rows: () => byCountry ? ctopAll.slice(0, shownN[nKey]).map(ctryRow).join("") : campAll().slice(0, shownN[nKey]).map(campRow).join("")};
-    body = `${campInfoCard(ci, d, person)}${latestCol}<div class="lk-card tb-card"><h3>${ICON.ranks}<span>${topTitle}</span>${nextUpdHtml(ci, d.upd)}</h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col>${byCountry ? `<col class="c-w">` : ""}<col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th>${byCountry ? `<th class="num">World</th>` : ""}<th class="num">Points</th></tr></thead><tbody>${
+    body = `${campInfoCard(ci, d, person)}${latestCol}<div class="lk-card tb-card"><h3>${ICON.ranks}<span>${topTitle}</span></h3><div class="wrap"><table class="ptable ctop"><colgroup><col class="c-n"><col>${byCountry ? `<col class="c-w">` : ""}<col class="c-p"></colgroup><thead><tr><th class="num">#</th><th>Player</th>${byCountry ? `<th class="num">World</th>` : ""}<th class="num">Points</th></tr></thead><tbody>${
       topRows || `<tr><td colspan="4" class="muted">No players from the selected countries in this campaign.</td></tr>`}</tbody></table></div>${moreBtn()}</div>`;
   } else {
     const m = M.maps[d.maps[k]], all = d.e[k] || [], list = all.filter(x => x[0] <= 100);

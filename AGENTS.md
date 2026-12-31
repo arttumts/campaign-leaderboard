@@ -117,7 +117,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Refresh button on a map's top 100** (`refHtml`, `wireRef`, `refApply`, `refDraw`; the owner's wish, 31.12.2026): in the card's top right corner the time since the last update and an icon button (the owner's pick of three; the map's upper card has
   no "Last update" any more). A press asks the server (`API`, see "The server" above) and puts the new times into the open campaign's data: the list, WR history, Latest top 10s and the map's card change at once, everything counted from all
   maps (points, profiles, Stats) in the next normal run. Opening a map asks without a press whether another visitor has fetched newer times than the site's (`?since=`, no request to Nadeo). Half an hour between presses on a map.
-  In the copy inside Claude a press opens the live site.
+  In the copy inside Claude a press opens the live site. A campaign's TOP 100 has nothing in that corner, as a whole campaign can't be refreshed: its "Last update" is on the card above, and the "Next update in…" countdown was taken off (the owner's wish).
 - **Discovery's card** (`renderSetCard`, `DISC_AT`; 26.12.2026): with two cars on, both show whole. `img/disc-<car>-tall.jpg` are the card's pictures with the sky continued upwards (+150 px)
   and a little more on the left (+72 px, mirrored); the places in `DISC_AT` were calculated from the cars' outlines.
 - **Speedruns** (`#speedruns`, `renderSpeedruns`, in the Leaderboards menu; the owner's wish, 26.12.2026): speedrun.com's leaderboards of whole campaigns as cards like the Campaigns tab's, the five best runs of
