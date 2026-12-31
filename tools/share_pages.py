@@ -40,7 +40,6 @@ fmt = lambda n: f"{n:,}"
 hexc = lambda c: "#%02x%02x%02x" % tuple(c)
 season = lambda name: name.split(" ")[0].lower()
 slug = lambda name: re.sub(r"[^a-z0-9]+", "-", re.sub(r" Discovery$", "", name).lower()).strip("-")       # slug in index.html
-emoji = lambda code: "".join(chr(0x1F1E6 + ord(c) - 97) for c in code) + " " if re.fullmatch("[a-z]{2}", code or "") else ""
 
 
 def time_text(ms):
@@ -246,8 +245,8 @@ def main():
     camps, maps = meta["campaigns"], meta["maps"]
     more = load("top-more.json") if meta.get("more") else [[r[10], r[14], r[15]] for r in top]
     countries = {c["code"]: c["name"] for c in meta["countries"]}
-    podium = lambda rows: "\n".join(f"{i}. {emoji(c)}{n}  {v}" for i, (c, n, v) in enumerate(rows, 1))
-    best = lambda rows, k: podium([(r[CODE], r[PNAME], fmt(r[k])) for r in sorted(rows, key=lambda r: -r[k])[:3]])
+    podium = lambda rows: "\n".join(f"{i}. {n}  {v}" for i, (n, v) in enumerate(rows, 1))
+    best = lambda rows, k: podium([(r[PNAME], fmt(r[k])) for r in sorted(rows, key=lambda r: -r[k])[:3]])
     pics = SITE / "img/share"
     pics.mkdir(parents=True, exist_ok=True)
     n = 0
@@ -259,7 +258,7 @@ def main():
             c = m["c"]
             seen[c] = seen.get(c, 0) + 1
             pic = f"data/tm/{m['mid']}.jpg" if m.get("mid") and (SITE / f"data/tm/{m['mid']}.jpg").exists() else f"img/share/{slug(cs[c]['name'])}.jpg"
-            wr = f"WR {time_text(m['wrTime'])} by {emoji(m.get('wrCode'))}{m.get('wrName') or '?'}\n" if m.get("wrTime") else ""
+            wr = f"WR {time_text(m['wrTime'])} by {m.get('wrName') or '?'}\n" if m.get("wrTime") else ""
             text = wr + " · ".join(f"{k} {time_text(v)}" for k, v in (("AT", m.get("at")), ("TOP 100", m.get("t100")), ("TOP 1000", m["cut"] - 1 if m.get("cut") else 0)) if v)
             name = m["name"] if cs[c]["name"].split(" ")[0] in m["name"] or prefix == "" else f"{cs[c]['name']} {m['name']}"
             page(f"{folder(c)}{seen[c]:02}/", f"{prefix}#campaign={c}&map={i}", name, text, pic, RGB.get(season(cs[c]["name"]), MINT))
@@ -271,7 +270,7 @@ def main():
         s, col = slug(c["name"]), RGB.get(season(c["name"]), MINT)
         art_card(pics / f"{s}.jpg", ART.get(season(c["name"]), "fall.jpg"), c["name"], col)
         rows = sorted(((x[0][i], r) for r, x in zip(top, more) if x[0][i] > 0), key=lambda t: -t[0])[:3]
-        page(f"{s}/", f"#campaign={i}", c["name"], podium([(r[CODE], r[PNAME], fmt(p)) for p, r in rows]), f"img/share/{s}.jpg", col)
+        page(f"{s}/", f"#campaign={i}", c["name"], podium([(r[PNAME], fmt(p)) for p, r in rows]), f"img/share/{s}.jpg", col)
         n += 1
     n += map_pages(maps, camps, lambda c: slug(camps[c]["name"]) + "/", "")
     # the next campaign
@@ -296,18 +295,18 @@ def main():
             art_card(pics / "discovery.jpg", "disc-rally.jpg", "Discovery", RGB["snow"], "Snow, Rally and Desert")
             for i, c in enumerate(xm["campaigns"]):
                 rows = sorted((r for r in xt if r[10] and r[10][i] > 0), key=lambda r: -r[10][i])[:3]
-                page(f"discovery/{slug(c['name'])}/", f"discovery/#campaign={i}", c["name"], podium([(r[CODE], r[PNAME], fmt(r[10][i])) for r in rows]), f"img/share/{slug(c['name'])}.jpg", RGB.get(season(c["name"]), MINT))
+                page(f"discovery/{slug(c['name'])}/", f"discovery/#campaign={i}", c["name"], podium([(r[PNAME], fmt(r[10][i])) for r in rows]), f"img/share/{slug(c['name'])}.jpg", RGB.get(season(c["name"]), MINT))
         n += map_pages(xm["maps"], xm["campaigns"], (lambda c: f"discovery/{slug(xm['campaigns'][c]['name'])}/") if x == "discovery" else (lambda c: f"{x}/"), f"{x}/")
         heads[f"{x}/"] = (x.title() if x == "discovery" else xm["campaigns"][0]["name"], best(xt, TOTAL), f"img/share/{x}.jpg", RGB["snow" if x == "discovery" else x])
     # the tabs and the Stats cards' pages
     for k, (title, text) in TABS.items():
         art_card(pics / f"{k}.jpg", "home.webp", title, MINT)
         if k == "countries":
-            text = podium([(c["code"], c["name"], fmt(c["points"])) for c in sorted(meta["countries"], key=lambda c: -c["points"])[:3]])
+            text = podium([(c["name"], fmt(c["points"])) for c in sorted(meta["countries"], key=lambda c: -c["points"])[:3]])
         page(f"{k}/", f"#{k}", title, text, f"img/share/{k}.jpg")
     for k, title in STATS.items():
         art_card(pics / f"stats-{k}.jpg", "home.webp", title, MINT)
-        text = best(top, {"wr": WR, "t10": T10}[k]) if k in ("wr", "t10") else podium([(r[CODE], r[PNAME], f"{round(r[MAPS] / len(maps) * 100)} %") for r in sorted(top, key=lambda r: -r[MAPS])[:3]]) if k == "completion" else TABS["stats"][1]
+        text = best(top, {"wr": WR, "t10": T10}[k]) if k in ("wr", "t10") else podium([(r[PNAME], f"{round(r[MAPS] / len(maps) * 100)} %") for r in sorted(top, key=lambda r: -r[MAPS])[:3]]) if k == "completion" else TABS["stats"][1]
         page(f"stats/{k}/", f"#stat={k}", title, text, f"img/share/stats-{k}.jpg")
     # the players of the world list
     colors, names = flag_colors(), [c["name"] for c in camps]

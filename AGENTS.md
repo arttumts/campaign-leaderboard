@@ -176,7 +176,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   has a folder of its own before the hash: `/fall-2026/#campaign=25`, `/fall-2026/16/`, `/player/<id>/`, `/stats/wr/`, `/learn/05/`, `/discovery/snow/05/`. The folder holds a small page with the title, text and
   picture for the chat; a person is led on to the site with the same hash, which alone tells what is open (the routing is as before). `build-site.sh` runs it last. Pictures: a card per campaign, tab and Stats page
   (season art + name), the map's own picture, a card for the first 1,000 players (like the Share picture) and the echelon for the rest of the 10,000. `slug` / `pageUrl` and the script must give the same
-  addresses; a new tab needs a line in `TABS` there. `404.html` leads an address without a folder to the site. `tools/flags.png` = `flags/` as one picture, 64×48 each in the order of the codes, 16 a row: make it again when a flag is added.
+  addresses; a new tab needs a line in `TABS` there. No flag emojis in the texts (the owner's wish, 1.1.2027): they show as letters on a computer. `404.html` leads an address without a folder to the site. `tools/flags.png` = `flags/` as one picture, 64×48 each in the order of the codes, 16 a row: make it again when a flag is added.
 - **The domain** (tmpoints.com, bought 31.12.2026 from Cloudflare, the owner's account): set in the repo's Pages settings (and verified in the owner's GitHub account); the DNS records are at Cloudflare: four A records to GitHub Pages and
   `www` as a CNAME to arttumts.github.io, all "DNS only". The workflows give the address from the Pages settings (`SITE_URL`), and `data-site` on `<html>`, written by `build-site.sh`, tells the page it's the published one (`LIVE`).
   GitHub leads the old addresses to the new one. What visitors had saved in their browser at the old address (favorites, the calculator, snow off) didn't move. Written out in `index.html` (`toTab`, the Share picture) and `tools/`.
@@ -327,6 +327,6 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   idea below. For the top 1000 the dates are in the data; for ranks 1,001–10,000 `probe.yml` finds it (Spring 2022 - 03: 21.858, #840, Tappiiii 27.5.2023; since 1.7.2023, when water changed again, 22.456, #3,080).
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
-- **Later (owner, 31.12.2026):** go through the link previews in Discord properly (texts, pictures, colours; the front page's top 3 has flags that show as letters on a computer: DE, FR, DK).
+- **Later (owner, 31.12.2026):** go through the link previews in Discord properly (texts, pictures, colours; the flags are off since 1.1.2027). He has pictures of all of them, A–J and 1–30, to say what to change.
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the
   campaign page's Latest cards.
