@@ -1,0 +1,28 @@
+name: Backup timer
+
+# The site's runs are started by the server at api.tmpoints.com (worker/). This looks every now and then whether they have come, and starts
+# the missing one if not, e.g. when the server's GitHub token has expired. GitHub runs it whenever it has time, so it's only a backup.
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Only tell what would be started"
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/backup_timer.py ${{ inputs.dry && '--dry' || '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}

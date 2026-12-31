@@ -56,12 +56,15 @@ def main(out):
     for page in (1, 2, 3):
         for r in get(REPO + str(page))["workflow_runs"]:
             a, b, done = when(r["run_started_at"]), when(r["updated_at"]), r["status"] == "completed"
-            name, hand = r["name"], r["event"] == "workflow_dispatch"
-            mine = next((x for t, x in log if name == "Update points" and a <= t <= b), None)
+            # (the clock's runs are started like the ones by hand; until 31.12.2026 GitHub's own schedule started them)
+            name, hand = r["path"].split("/")[-1], r["event"] == "workflow_dispatch" and not ("Update points: " in r["display_title"] and "by hand" not in r["display_title"])
+            if name == "backup-timer.yml":
+                continue
+            mine = next((x for t, x in log if name == "update.yml" and a <= t <= b), None)
             minutes = (b - a).total_seconds() / 60
-            if name == "Deploy site":
+            if name == "deploy.yml":
                 kind = "deploy"
-            elif name != "Update points":
+            elif name != "update.yml":
                 kind = "probe"
             elif mine:
                 kind = KIND.get(mine["mode"], "hand")

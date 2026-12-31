@@ -1,4 +1,5 @@
 name: Update points
+run-name: "${{ inputs.player && 'One player' || 'Update points' }}: ${{ inputs.mode }}${{ !inputs.timer && ' (by hand)' || '' }}"
 
 # Fetches leaderboards from Nadeo, rebuilds the data and deploys the site.
 #   daily  (every night except Sun→Mon): ranks 1-100 of every map, ranks 101-1000 of the current campaign (225 requests)
@@ -8,14 +9,12 @@ name: Update points
 #   weekly (Sun→Mon night):              ranks 1-1000 of every map + the same, ~6,500-7,500 requests, ~3 h
 #   "hourly" (every hour):               ranks 1-100 of the current campaign + record dates, ~25-50 requests; a new campaign's
 #                                        ranks 101-1000 too (225 requests), an hour after its start and then every ~6 hours for 2 days
+# Started by the server at api.tmpoints.com (worker/, startRun), as GitHub's own schedule was often hours late or left runs out (31.12.2026):
+# hourly at :07, daily at 00:17 except on Mondays, weekly on Sundays at 22:17. backup-timer.yml steps in when a run hasn't come.
 # Times are UTC: 00:17 UTC = 02:17 Finnish winter time, 22:17 UTC Sunday = 00:17 Monday Finnish winter time.
 
 on:
-  schedule:
-    - cron: "17 0 * * 0,2-6"   # daily, every night except Monday's
-    - cron: "17 22 * * 0"      # weekly, Sunday 22:17 UTC
-    - cron: "7 * * * *"        # current campaign, every hour
-  workflow_dispatch:        # manual: Actions → Update points → Run workflow
+  workflow_dispatch:        # by hand: Actions → Update points → Run workflow
     inputs:
       mode:
         description: "hourly = top 100 of the current campaign, daily = top 100 of every map, weekly = top 1000 of every map, full = mixed (current campaign top 1000 + rotation), or record dates + WR videos only"
@@ -33,6 +32,10 @@ on:
       player_maps:
         description: "With a player: campaign and map numbers, e.g. Fall 2026:1-15"
         default: ""
+      timer:
+        description: "Started by the clock (leave off)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -64,8 +67,8 @@ jobs:
           # stops here if the saved state exists but can't be read: a run from empty would overwrite it at the end
           rc=0; bash .github/state.sh get state.tar.gz || rc=$?
           if [ $rc = 0 ]; then tar xzf state.tar.gz; rm state.tar.gz; elif [ $rc = 1 ]; then echo "No saved state yet"; else echo "::error::The saved state could not be read; nothing is fetched or saved"; exit 1; fi
-          # partial runs (WR history only) keep the previous "Last updated" time, which is in the saved site data
-          if [ "${{ inputs.mode }}" != "" ] && [ "${{ inputs.mode }}" != "full" ] && bash .github/state.sh get site-data.tar.gz; then rm -rf data; tar xzf site-data.tar.gz; rm site-data.tar.gz; fi
+          # partial runs by hand (WR history only) keep the previous "Last updated" time, which is in the saved site data
+          if [ "${{ inputs.timer }}" != "true" ] && [ "${{ inputs.mode }}" != "full" ] && bash .github/state.sh get site-data.tar.gz; then rm -rf data; tar xzf site-data.tar.gz; rm site-data.tar.gz; fi
 
       - name: Fetch and build
         id: fetch
@@ -81,12 +84,11 @@ jobs:
           REQUEST_DELAY: "1.5"
           NAME_REQUESTS: "1000"
           # dates of ranks 101-1000: a few with every hourly run, more at night, the most in the dates mode
-          DATE_REQUESTS: ${{ inputs.mode == 'dates' && '750' || ((inputs.mode == 'weekly' || github.event.schedule == '17 22 * * 0') && '900' || ((inputs.mode == 'daily' || github.event.schedule == '17 0 * * 0,2-6') && '300' || '30')) }}
+          DATE_REQUESTS: ${{ inputs.mode == 'dates' && '750' || (inputs.mode == 'weekly' && '900' || (inputs.mode == 'daily' && '300' || '30')) }}
           ONLY_WR: ${{ inputs.mode == 'dates' && '1' || '0' }}
-          # scheduled runs: the Sunday-night cron is the weekly one, the other is daily
           PLAYER: ${{ inputs.player }}
           PLAYER_MAPS: ${{ inputs.player_maps }}
-          RANKS: ${{ (inputs.mode == 'weekly' || github.event.schedule == '17 22 * * 0') && 'all' || ((inputs.mode == 'daily' || github.event.schedule == '17 0 * * 0,2-6') && 'top100' || ((inputs.mode == 'hourly' || github.event.schedule == '7 * * * *') && 'current' || '')) }}
+          RANKS: ${{ inputs.mode == 'weekly' && 'all' || (inputs.mode == 'daily' && 'top100' || (inputs.mode == 'hourly' && 'current' || '')) }}
         run: python fetch.py
 
       - name: Map thumbnails

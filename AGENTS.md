@@ -46,7 +46,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   so a change to the frontend or the data format goes live without a new fetch.
 - **`thumbs.py`:** makes small map thumbnails into `state/thumbs` (216×128) and `state/thumbs-m` (560×330). The build copies them to `data/th` and `data/tm`.
 - **Workflows** (`.github/workflows/`):
-  - **`update.yml` (Update points):**
+  - **`update.yml` (Update points):** started by the clock in the server (`startRun` in `worker/src/index.js`, 31.12.2026; the owner's wish), as GitHub's own schedule came hours late and left most runs out
+    (24 a day → 4). The clock's runs have `timer: true`, others "(by hand)" in their name. An hourly one isn't started while another run is going or waiting. When a run hasn't come, `backup-timer.yml` starts it
+    (`tools/backup_timer.py`, on GitHub's schedule; e.g. the server's token `GITHUB_KEY` has expired).
     - Hourly at :07 UTC: the current campaign, `RANKS=current`.
     - Daily at 00:17 UTC, every night except Sunday→Monday: `top100`, about 4 h while the 1001–10k first fill is running.
     - Weekly on Sunday at 22:17 UTC: `all`, about 3 h.
@@ -59,7 +61,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **The server** (`worker/`, from 31.12.2026; Cloudflare Workers on the owner's account, api.tmpoints.com): a visitor's press on a map page's refresh button fetches the map's top 100 from Nadeo right away.
   Its addresses, answers and limits are at the top of `src/index.js` (the owner's limits: a map once in 30 minutes, 10 presses an hour and 30 a day for a visitor, 500 a day in all, two requests a press, 10 s between presses,
   10 minutes' rest when Nadeo is in trouble). A visitor is a hash of their address that changes every day; everything is kept in the storage, as the memory is emptied within minutes. It has a dedicated server account of its own, whose login the owner keeps in Cloudflare
-  (secrets `NADEO_LOGIN`, `NADEO_PASSWORD`). Cloudflare puts it online by itself on a push to main (root directory `worker`). Tests with a made-up Nadeo: `cd worker && npm install && node test.mjs`.
+  (secrets `NADEO_LOGIN`, `NADEO_PASSWORD`). It's also the clock of the runs (see Workflows; crons in `wrangler.jsonc`, secret `GITHUB_KEY`: the owner's fine-grained GitHub token,
+  only this repo, Actions: read and write). Cloudflare puts it online by itself on a push to main (root directory `worker`). Tests with a made-up Nadeo: `cd worker && npm install && node test.mjs`.
 - **Files added by hand:**
   - `campaign-videos.json`: WR comparison video per campaign. The running campaign's video is added by hand after the season.
   - `videos-manual.json`: WR videos by map uid, used while that time is still the WR.

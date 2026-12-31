@@ -10,11 +10,15 @@
 // The load on Nadeo (the limits are the owner's, 31.12.2026): a map once in MAP_WAIT, DAY_CAP presses a day in all, IP_HOUR an hour and IP_DAY a
 // day for one visitor. A press makes two requests, REQUEST_GAP apart, and the next press starts PRESS_GAP after them, with at most QUEUE_MAX going
 // or waiting. When Nadeo is in trouble, nothing for REST seconds. One Durable Object (Hub) handles every press, so the limits hold across the whole world.
+//
+// It is also the clock of the site's runs: it starts "Update points" on GitHub at the scheduled minute (startRun), as GitHub's own schedule is
+// often hours late or leaves runs out. If it can't, GitHub's schedule steps in (.github/workflows/backup-timer.yml).
 import { DurableObject } from "cloudflare:workers";
 
 const MAP_WAIT = 1800, DAY_CAP = 500, IP_HOUR = 10, IP_DAY = 30, REQUEST_GAP = 1500, PRESS_GAP = 10000, QUEUE_MAX = 4, REST = 600;
 const AGENT = "tmpoints.com map refresh (github.com/arttumts/campaign-leaderboard)";
 const SETS = ["", "discovery/", "training/", "learn/"];
+const REPO = "arttumts/campaign-leaderboard", RETRY = [20, 60, 180];
 const ORIGINS = /^(https:\/\/(www\.)?tmpoints\.com|http:\/\/localhost:\d+)$/;
 
 const now = () => Math.floor(Date.now() / 1000);
@@ -145,7 +149,31 @@ export class Hub extends DurableObject {
   }
 }
 
+// what is due at a moment of the crons in wrangler.jsonc (UTC): every hour at :07 the current campaign, at 00:17 the nightly run (not on
+// Mondays, which the weekly one takes care of) and on Sundays at 22:17 the weekly one
+function due(time) {
+  const d = new Date(time), h = d.getUTCHours(), day = d.getUTCDay();
+  return d.getUTCMinutes() < 17 ? "hourly" : h === 0 && day !== 1 ? "daily" : h === 22 && day === 0 ? "weekly" : "";
+}
+// starts a run; an hourly one only when none is going or waiting (a long run fetches the same, and a waiting deploy would be dropped)
+async function startRun(env, mode) {
+  if (!mode) return "nothing due";
+  if (!env.GITHUB_KEY) return "no GITHUB_KEY";
+  const began = Date.now() - 60000, wait = +(env.RETRY_MS || 1000);          // env: the tests don't wait that long
+  const ask = async (path, more) => { const r = await fetch(`${env.GITHUB}/repos/${REPO}/actions/workflows/update.yml/${path}`, { ...more, signal: AbortSignal.timeout(20000),
+    headers: { Authorization: `Bearer ${env.GITHUB_KEY.trim()}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": AGENT } });
+    if (r.ok) return r; await r.body?.cancel(); throw new Error(`GitHub answered ${r.status}`); };
+  for (let i = 0; ; i++) try {
+    const runs = (await (await ask("runs?per_page=10")).json()).workflow_runs;
+    if (runs.some(x => Date.parse(x.created_at) >= began && x.display_title.includes(mode))) return "already started";
+    if (mode === "hourly" && runs.some(x => x.status !== "completed")) return "another run is going";
+    await (await ask("dispatches", { method: "POST", body: JSON.stringify({ ref: "main", inputs: { mode, timer: "true" } }) })).body?.cancel();
+    return "started";
+  } catch (e) { if (i === RETRY.length) throw e; console.error(e.message); await sleep(RETRY[i] * wait); }
+}
+
 export default {
+  async scheduled(c, env) { const mode = due(c.scheduledTime); console.log(mode, await startRun(env, mode)); },
   async fetch(req, env) {
     const url = new URL(req.url), origin = req.headers.get("Origin") || "", ours = ORIGINS.test(origin);
     const say = (status, body) => new Response(body && JSON.stringify(body), { status, headers: { "Cache-Control": "no-store", Vary: "Origin",

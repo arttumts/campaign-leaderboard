@@ -7,12 +7,16 @@
   "routes": [{ "pattern": "api.tmpoints.com", "custom_domain": true }],
   "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }],
+  // the clock of the site's runs (UTC); due() in src/index.js tells what each moment starts
+  "triggers": { "crons": ["7 * * * *", "17 0,22 * * *"] },
   // addresses that the tests replace with their own (test.mjs)
   "vars": {
     "SITE": "https://tmpoints.com",
     "CORE": "https://prod.trackmania.core.nadeo.online",
-    "LIVE": "https://live-services.trackmania.nadeo.live"
+    "LIVE": "https://live-services.trackmania.nadeo.live",
+    "GITHUB": "https://api.github.com"
   }
   // Secrets, set by the owner in the Cloudflare dashboard (Settings > Variables and Secrets), never here:
   // NADEO_LOGIN and NADEO_PASSWORD = a Trackmania dedicated server account of this worker's own
+  // GITHUB_KEY = a fine-grained GitHub token for this repo only, Actions: read and write (it starts the runs)
 }

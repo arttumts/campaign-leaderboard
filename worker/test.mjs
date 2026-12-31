@@ -5,9 +5,15 @@ import { rmSync } from "node:fs";
 
 const UID = "TestMapUid0000000000000001", UID2 = "TestMapUid0000000000000002", ID = "00000000-0000-4000-8000-000000000001", acc = n => `${String(n).padStart(8, "0")}-aaaa-4bbb-8ccc-dddddddddddd`;
 const MORE = Array.from({ length: 30 }, (_, i) => "TestMapUid00000000000001" + String(i).padStart(2, "0"));
-let log = [], mode = "ok", first = 20000, expired = false;
+let ghRuns = [], log = [], mode = "ok", first = 20000, expired = false;
 const nadeo = createServer((q, a) => {
   const u = new URL(q.url, "http://x"), json = (d, s = 200) => { a.writeHead(s, { "Content-Type": "application/json" }); a.end(JSON.stringify(d)); };
+  if (u.pathname.startsWith("/repos/")) {
+    let b = ""; q.on("data", d => b += d); q.on("end", () => { log.push([q.method === "POST" ? "start" : "runs", b && JSON.parse(b), q.headers.authorization, u.pathname]);
+      if (mode === "gh down") return json({}, 503);
+      if (q.method !== "POST") return json({ workflow_runs: ghRuns });
+      if (mode === "gh lost") { ghRuns = [{ created_at: new Date().toISOString(), status: "queued", display_title: "Update points: daily" }]; return json({}, 502); }
+      a.writeHead(204); a.end(); }); return; }
   if (u.pathname.startsWith("/data/")) { log.push(["site"]); return u.pathname === "/data/meta.json" ? json({ maps: [UID, UID2, ...MORE].map(uid => ({ uid, mid: ID })) }) : json({}, 404); }
   if (u.pathname.endsWith("/token/basic")) { log.push(["login", q.headers.authorization]); return mode === "login" ? json({}, 401) : json({ accessToken: "t" + log.length }); }
   log.push([u.pathname.includes("leaderboard") ? "top" : "dates", Date.now(), u]);
@@ -21,7 +27,7 @@ const nadeo = createServer((q, a) => {
 await new Promise(r => nadeo.listen(9123, r));
 const env = { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" }; for (const k of Object.keys(env)) if (/proxy/i.test(k)) delete env[k];
 const M = "http://127.0.0.1:9123", W = "http://127.0.0.1:8799";
-const start = (...more) => new Promise((ok, no) => { const p = spawn("npx", ["wrangler", "dev", "--port", "8799", "--ip", "127.0.0.1", ...[`SITE:${M}`, `CORE:${M}`, `LIVE:${M}`, ...more].flatMap(v => ["--var", v])], { env, detached: true });
+const start = (...more) => new Promise((ok, no) => { const p = spawn("npx", ["wrangler", "dev", "--port", "8799", "--ip", "127.0.0.1", ...[`SITE:${M}`, `CORE:${M}`, `LIVE:${M}`, `GITHUB:${M}`, "RETRY_MS:1", ...more].flatMap(v => ["--var", v])], { env, detached: true });
   let out = ""; const t = setTimeout(() => no(new Error(out)), 60000); for (const s of [p.stdout, p.stderr]) s.on("data", d => { out += d; if (/Ready on/.test(out)) { clearTimeout(t); ok(p); } }); });
 const stop = p => new Promise(r => { p.on("exit", r); process.kill(-p.pid, "SIGTERM"); });
 const post = (uid, ip = "1.1.1.1", origin = "https://tmpoints.com") => fetch(`${W}/map/${uid}`, { method: "POST", headers: { Origin: origin, "CF-Connecting-IP": ip } });
@@ -61,5 +67,15 @@ try {
   is("four at a time, the rest later", [q.filter(x => x === 200).length, q.filter(x => x === 503).length], [4, 2]);
   mode = "down"; log = []; const down = (await post(MORE[22], "6.6.6.1")).status, after = (await post(MORE[23], "6.6.6.2")).status; await again();
   is("Nadeo in trouble: a rest, also over a restart", [down, after, (await post(MORE[23], "6.6.6.3")).status, log.filter(x => x[0] === "top").length], [502, 503, 503, 1]);
+  const tick = async time => { log = []; const r = await fetch(`${W}/cdn-cgi/handler/scheduled?cron=x&time=${Date.parse(time)}`); await r.text(); return log.map(x => x[0] === "start" ? x[1].inputs.mode : x[0]).join(" "); };
+  const old = { created_at: "2026-12-31T10:00:00Z", status: "completed", display_title: "Update points: hourly" };
+  mode = "ok"; ghRuns = [old]; is("no key: nothing is started", await tick("2027-01-01T16:07:00Z"), "");
+  await stop(w); await new Promise(r => setTimeout(r, 500)); w = await start("GITHUB_KEY:key ");
+  is("every hour", await tick("2027-01-01T16:07:00Z"), "runs hourly");
+  const g = log.find(x => x[0] === "start"); is("what GitHub is asked", [g[1], g[2], g[3]], [{ ref: "main", inputs: { mode: "hourly", timer: "true" } }, "Bearer key", "/repos/arttumts/campaign-leaderboard/actions/workflows/update.yml/dispatches"]);
+  is("the nights, Monday's and Sunday's", [await tick("2027-01-02T00:17:00Z"), await tick("2027-01-04T00:17:00Z"), await tick("2027-01-03T22:17:00Z"), await tick("2027-01-02T22:17:00Z")], ["runs daily", "", "runs weekly", ""]);
+  ghRuns = [{ ...old, status: "in_progress", display_title: "Update points: daily" }]; is("one is going: no hourly run, but a nightly one", [await tick("2027-01-01T16:07:00Z"), await tick("2027-01-02T00:17:00Z")], ["runs", "runs daily"]);
+  ghRuns = [old]; mode = "gh down"; is("GitHub is down: four tries", await tick("2027-01-02T00:17:00Z"), "runs runs runs runs");
+  mode = "gh lost"; is("started although the answer was lost: not twice", await tick("2027-01-02T00:17:00Z"), "runs daily runs");
 } finally { await stop(w).catch(() => {}); nadeo.close(); }
 console.log(bad ? `${bad} failed` : "all passed"); process.exit(bad ? 1 : 0);
