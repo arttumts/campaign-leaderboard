@@ -6332,7 +6332,7 @@ function renderStats() {
      items: ranked(r => r[R.wr] ? styleBest(r) : null, b => [b.filter(x => x.n).length, b.filter(x => x.best <= 3).length]).map(x => ({r: x.r, v: x.k[0],
        tip: () => styleBest(x.r).filter(y => y.n).sort((a, b) => b.n - a.n).map(y => `${y.st.name}|${y.n} WR${y.n === 1 ? "" : "s"}`).join("\n")}))},
     // points on the maps with a cut or a trick; the other sets have none, so Old map masters is in its place there
-    ...(hasCuts() ? [{id: "cuts", title: "Filthy cuttahs", info: `Points from cut and trick maps\n${["cut", "trick"].map(k => `${M.maps.filter(m => m.mark === k).length} ${k}s`).join(" and ")}`, col: "Points", ccol: "WRs", wait: !posOk,
+    ...(hasCuts() ? [{id: "cuts", title: "Filthy cuttahs", info: "Points from cut and trick maps\n", col: "Points", ccol: "WRs", wait: !posOk,
      items: [...cutOf].filter(x => x[1].p > 0).sort((a, b) => b[1].p - a[1].p).slice(0, N).map(([r, d]) => ({r, v: fmt(d.p), c: d.w || "–",
        tip: () => `Cut|${fmt(d.cut)}\nTrick|${fmt(d.trick)}`, tipC: d.w ? () => mapsTip(spTop(r).filter(e => e[1] === 1 && isCut(e[0])), e => MARKS[M.maps[e[0]].mark].name) : null}))}] : [
     {id: "oldmaps", title: "Old map masters", info: "Top 10 times in the last 12 months\nOnly maps over 3 years old", col: "Top 10",
