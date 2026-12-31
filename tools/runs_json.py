@@ -73,14 +73,15 @@ def main(out):
                 long = minutes > 150 or r["status"] == "in_progress"
                 kind = "week" if long and h >= 22.2 and a.weekday() == 6 else "night" if long and .28 <= h < 5 else "hour"
             start = when(mine["t"]) if mine else a          # without the time spent in the queue
-            rows.append({"k": kind, "hand": hand, "s": int(start.timestamp()), "e": int(b.timestamp()) if done else None,
+            rows.append({"k": kind, "hand": hand, "clock": "Update points: " in r["display_title"] and not hand, "s": int(start.timestamp()), "e": int(b.timestamp()) if done else None,
                          "ok": r["conclusion"] if done else r["status"], "req": mine and mine["requests"],
                          "t": r["display_title"] if kind == "deploy" else None, "id": r["id"]})
     usual = {}
     for kind in ("night", "week"):
-        late = [planned(kind, datetime.fromtimestamp(x["s"], timezone.utc)) for x in rows if x["k"] == kind and not x["hand"] and x["ok"] == "success"]
+        # our own clock (worker/) starts them at their minute; what GitHub's schedule did before it doesn't tell anything any more
+        late = [planned(kind, datetime.fromtimestamp(x["s"], timezone.utc)) for x in rows if x["k"] == kind and x["clock"] and x["ok"] == "success"] or [2]
         mins = [(x["e"] - x["s"]) / 60 for x in rows if x["k"] == kind and x["ok"] == "success"]
-        usual[kind] = {"late": round(statistics.median(late)), "min": round(statistics.median(mins))} if late else None
+        usual[kind] = {"late": round(statistics.median(late)), "min": round(statistics.median(mins))} if mins else None
     pace = [x["sec"] / x["requests"] for _, x in log if x["mode"] == "top100" and x["requests"] > 1000]
     saved = Path(out)
     days = load(log, json.loads(saved.read_text(encoding="utf-8")).get("days", {}) if saved.exists() else {})

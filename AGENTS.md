@@ -324,6 +324,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - By update: 18.6.2021 (frozen tyres, bounces) probably broke Summer 2020 - 10 and Winter 2021 - 10, and nearly Spring 2021 - 24 (two top 1000 times since; new times stopped that day) and 15; the rest are from 1.10.2022
     15:00 UTC (ice, bobsleigh, water). 1.7.2021, 1.10.2021 and 9.1.2024 (wood) broke none. None of the 167 older maps without Ice/Water/Bobsleigh/Wood tags is impossible (1–157 new times each, median 17).
   - The WR of five maps is from the day of the changed dirt physics (8.–9.9.2022): Spring 2022 - 02, 06; Summer 2022 - 03, 06, 10.
+- **Later (owner, 31.12.2026):** "Fastest time since physics update" on the pages of the maps that physics updates have touched (`broken-maps.json`, `gone`, maybe others with ice, water, bobsleigh or wood). Belongs together with the "current physics WR"
+  idea below. For the top 1000 the dates are in the data; for ranks 1,001–10,000 `probe.yml` finds it (Spring 2022 - 03: 21.858, #840, Tappiiii 27.5.2023; since 1.7.2023, when water changed again, 22.456, #3,080).
 - **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
   after physics updates, and show the "current physics WR".
 - **Later (owner, 31.12.2026):** go through the link previews in Discord properly (texts, pictures, colours; the front page's top 3 has flags that show as letters on a computer: DE, FR, DK).
