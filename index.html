@@ -5383,7 +5383,7 @@ function wireMore(B, ci, P) {
 // points and the lists elsewhere follow in the next normal run. A map can be asked again after half an hour (refWait: when, in ms)
 const API = "https://api.tmpoints.com", refWait = {}, refAsked = {};
 const REF_ICON = `<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 8a5.4 5.4 0 1 1-1.6-3.85L13.6 5.9"/><path d="M13.7 2.6v3.4h-3.4"/></svg>`;
-const refTip = uid => { const s = ((refWait[uid] || 0) - Date.now()) / 1000; return s > 0 ? `Again in ${Math.ceil(s / 60)} min` : "Refresh"; };
+const refTip = uid => { const s = ((refWait[uid] || 0) - Date.now()) / 1000; return s > 0 ? `Next refresh in ${Math.ceil(s / 60)} min` : "Refresh"; };
 const refHtml = (m, upd) => `<span class="ref">${upd ? `<span class="ref-t" data-upd="${upd}" data-tip="Last update\n${esc(new Date(upd * 1000).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false}))}">${timeAgo(upd)}</span>` : ""}${
   m.uid ? `<button type="button" class="ref-b" data-uid="${esc(m.uid)}" aria-label="Refresh the top 100"${refWait[m.uid] > Date.now() ? ` aria-disabled="true"` : ""} data-tip="${refTip(m.uid)}">${REF_ICON}</button>` : ""}</span>`;
 setInterval(() => { document.querySelectorAll(".ref-t[data-upd]").forEach(e => { const t = timeAgo(+e.dataset.upd); if (!e.classList.contains("bad") && e.textContent !== t) e.textContent = t; });
