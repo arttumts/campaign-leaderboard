@@ -4,7 +4,7 @@ A chat's preview knows nothing of what comes after the # of an address, so each 
 /fall-2026/, /fall-2026/16/, /player/<id>/, /stats/wr/ … (pageUrl in index.html gives the same addresses). For a person
 the small page only leads on to the site, with the same #hash. Run by .github/build-site.sh once _site/ is otherwise ready:
     python3 tools/share_pages.py [_site]
-Pictures: a card per campaign and tab, the map's own picture, a card for the first CARDS players and the trophy echelon for the rest."""
+Pictures: the small logo (PICTURES: a card per campaign and tab), the map's own picture, a card for the first CARDS players and the trophy echelon for the rest."""
 import datetime, html, json, math, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
@@ -20,18 +20,26 @@ SITE = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 URL = re.sub(r"^http:", "https:", os.environ.get("SITE_URL") or "https://tmpoints.com").rstrip("/") + "/"
 NAME = "TMPOINTS"
 CARDS = 1000                     # players with a picture of their own (some 35 kB each)
+PICTURES = False                 # the front page, tabs, Stats cards and campaigns with art_card's picture; until the owner has finished those, the small logo beside the text (1.1.2027)
+ICON = "img/icon-180.png"
 W, H = 1200, 630
 MINT, GROUND = (143, 220, 198), (18, 18, 20)
 RGB = {"fall": (232, 92, 23), "winter": (78, 128, 206), "spring": (196, 92, 116), "summer": (191, 208, 60), "training": (104, 226, 88),
        "learn": (96, 214, 120), "snow": (232, 78, 88), "rally": (232, 166, 93), "desert": (236, 202, 62)}
 ART = {**{s: f"{s}.jpg" for s in ("fall", "winter", "spring", "summer", "training", "learn")}, **{s: f"disc-{s}.jpg" for s in ("snow", "rally", "desert")}}
-# the site's tabs: address, title and text
-TABS = {"campaigns": ("Campaigns", "Every seasonal campaign's leaderboard"), "maps": ("Maps", "World records, medals and times to beat"),
-        "countries": ("Countries", ""), "speedruns": ("Speedruns", "The fastest runs of whole campaigns"),
-        "stats": ("Stats", "Most WRs, campaign completion, style masters and more"), "timeline": ("Timeline", "Trackmania from 2020 to today"),
-        "compare": ("Compare", "Two players side by side"), "calculator": ("Calculator", "What your ranks would give"), "status": ("Status", "When each leaderboard was last updated")}
-STATS = {"wr": "Most WRs", "t10": "Most TOP 10 times", "completion": "Campaign completion", "consistent": "Most consistent", "single": "Best single campaigns",
-         "versatile": "Most versatile", "cuts": "Filthy cuttahs", "careers": "Unc still got it", "longmaps": "Long map masters"}
+# the site's tabs: address, title and text (one line that says what opens; the owner's choice, 1.1.2027)
+TABS = {"campaigns": ("Campaigns", "Leaderboards for every seasonal campaign since 2020"), "maps": ("Maps", "World records and leaderboards for every campaign map"),
+        "countries": ("Countries", "Countries ranked by their players' total points"), "speedruns": ("Speedruns", "Fastest full-campaign runs from speedrun.com"),
+        "stats": ("Stats", "Rankings by WRs, completion, map styles and more"), "timeline": ("Timeline", "See what has happened in Trackmania since 2020"),
+        "compare": ("Compare", "Two players' points, records and ranks side by side"), "calculator": ("Calculator", "Enter your map ranks to see where you would place"),
+        "status": ("Status", "When each leaderboard was last updated")}
+STATS = {"wr": ("Most WRs", "World records held right now across all seasonal campaigns"), "single": ("Best single campaigns", "Most points in one campaign"),
+         "completion": ("Campaign completion", "Share of maps with a TOP 1000 time"), "t10": ("Most TOP 10 times", "TOP 10 times held right now across all seasonal campaigns"),
+         "consistent": ("Most consistent", "Best average rank across campaigns"), "versatile": ("Most versatile", "World records in the most map styles"),
+         "cuts": ("Filthy cuttahs", "Total points on maps with cuts or tricks"), "careers": ("Unc still got it", "Longest time between first and latest TOP 10"),
+         "longmaps": ("Long map masters", "TOP 10 times on maps over 50 seconds long")}
+# the other sets' maps in their texts
+SET_MAPS = {"training": "training", "learn": "tutorial", "discovery": "snow, rally and desert car"}
 RANK, PNAME, CODE, TOTAL, WR, T10, T100, MAPS, BEST, CRANK, ID, ECH = 0, 1, 2, 3, 4, 5, 6, 8, 9, 12, 19, 21      # R in index.html
 
 load = lambda p: json.loads((SITE / "data" / p).read_text(encoding="utf-8"))
@@ -161,6 +169,24 @@ def art_card(out, art, name, sub=""):
     im.save(out, quality=84, optimize=True)
 
 
+def picture(name, art, title, sub=""):
+    """A page's picture and whether it is a large one: its card, or the small logo for now (PICTURES)."""
+    if not PICTURES:
+        return ICON, False
+    art_card(SITE / f"img/share/{name}.jpg", art, title, sub)
+    return f"img/share/{name}.jpg", True
+
+
+def dates(c):
+    """A seasonal campaign's days: 1 July – 1 October 2026."""
+    a, b = [t and datetime.datetime.fromtimestamp(t, datetime.timezone.utc) for t in (c.get("start"), c.get("end"))]
+    if not a or not b:
+        return ""
+    if c["name"] == "Summer 2020":
+        a = a.replace(month=7, day=1)            # the game's release; its maps were put up a week earlier
+    return f"{a.day} {a:%B}{'' if a.year == b.year else f' {a.year}'} – {b.day} {b:%B %Y}"
+
+
 @lru_cache(None)
 def player_art(key):
     """The ground of a player's card, as in profileCanvas (index.html): the art of their best campaign fading in from the right."""
@@ -243,8 +269,6 @@ def main():
     camps, maps = meta["campaigns"], meta["maps"]
     more = load("top-more.json") if meta.get("more") else [[r[10], r[14], r[15]] for r in top]
     countries = {c["code"]: c["name"] for c in meta["countries"]}
-    podium = lambda rows: "\n".join(f"{i}. {n}  {v}" for i, (n, v) in enumerate(rows, 1))
-    best = lambda rows, k: podium([(r[PNAME], fmt(r[k])) for r in sorted(rows, key=lambda r: -r[k])[:3]])
     pics = SITE / "img/share"
     pics.mkdir(parents=True, exist_ok=True)
     n = 0
@@ -255,20 +279,19 @@ def main():
         for i, m in enumerate(ms):
             c = m["c"]
             seen[c] = seen.get(c, 0) + 1
-            pic = f"data/tm/{m['mid']}.jpg" if m.get("mid") and (SITE / f"data/tm/{m['mid']}.jpg").exists() else f"img/share/{slug(cs[c]['name'])}.jpg"
+            own = bool(m.get("mid")) and (SITE / f"data/tm/{m['mid']}.jpg").exists()
             wr = f"WR {time_text(m['wrTime'])} by {m.get('wrName') or '?'}\n" if m.get("wrTime") else ""
             text = wr + " · ".join(f"{k} {time_text(v)}" for k, v in (("AT", m.get("at")), ("TOP 100", m.get("t100")), ("TOP 1000", m["cut"] - 1 if m.get("cut") else 0)) if v)
             name = m["name"] if cs[c]["name"].split(" ")[0] in m["name"] or prefix == "" else f"{cs[c]['name']} {m['name']}"
-            page(f"{folder(c)}{seen[c]:02}/", f"{prefix}#campaign={c}&map={i}", name, text, pic, RGB.get(season(cs[c]["name"]), MINT))
+            page(f"{folder(c)}{seen[c]:02}/", f"{prefix}#campaign={c}&map={i}", name, text, f"data/tm/{m['mid']}.jpg" if own else ICON, RGB.get(season(cs[c]["name"]), MINT), own)
             count += 1
         return count
 
     # seasonal campaigns and their maps
     for i, c in enumerate(camps):
         s, col = slug(c["name"]), RGB.get(season(c["name"]), MINT)
-        art_card(pics / f"{s}.jpg", ART.get(season(c["name"]), "fall.jpg"), c["name"])
-        rows = sorted(((x[0][i], r) for r, x in zip(top, more) if x[0][i] > 0), key=lambda t: -t[0])[:3]
-        page(f"{s}/", f"#campaign={i}", c["name"], podium([(r[PNAME], fmt(p)) for p, r in rows]), f"img/share/{s}.jpg", col)
+        pic, large = picture(s, ART.get(season(c["name"]), "fall.jpg"), c["name"])
+        page(f"{s}/", f"#campaign={i}", c["name"], " · ".join(filter(None, ("Campaign leaderboard", dates(c)))), pic, col, large)
         n += 1
     n += map_pages(maps, camps, lambda c: slug(camps[c]["name"]) + "/", "")
     # the next campaign
@@ -277,9 +300,9 @@ def main():
     if end and s.lower() in order:
         k = (order.index(s.lower()) + 1) % 4
         name = f"{order[k].title()} {int(year) + (k == 0)}"
-        art_card(pics / "upcoming.jpg", ART[order[k]], name)
+        pic, large = picture("upcoming", ART[order[k]], name)
         when = datetime.datetime.fromtimestamp(end, datetime.timezone.utc)
-        page("upcoming/", "#upcoming", name, f"Starts {when.day} {when:%B %Y}", "img/share/upcoming.jpg", RGB[order[k]])
+        page("upcoming/", "#upcoming", name, f"Starts {when.day} {when:%B %Y}", pic, RGB[order[k]], large)
     # Discovery, Training and Learn: the set's own page is a copy of the whole site, so it only gets the tags
     heads = {}
     for x in ("training", "learn", "discovery"):
@@ -287,25 +310,22 @@ def main():
             xm, xt = load(f"x/{x}/meta.json"), load(f"x/{x}/top.json")
         except OSError:
             continue
-        for c in xm["campaigns"]:
-            art_card(pics / f"{slug(c['name'])}.jpg", ART.get(season(c["name"]), "fall.jpg"), c["name"])
         if x == "discovery":
-            art_card(pics / "discovery.jpg", "disc-rally.jpg", "Discovery", "Snow, Rally and Desert")
             for i, c in enumerate(xm["campaigns"]):
-                rows = sorted((r for r in xt if r[10] and r[10][i] > 0), key=lambda r: -r[10][i])[:3]
-                page(f"discovery/{slug(c['name'])}/", f"discovery/#campaign={i}", c["name"], podium([(r[PNAME], fmt(r[10][i])) for r in rows]), f"img/share/{slug(c['name'])}.jpg", RGB.get(season(c["name"]), MINT))
+                car, count = c["name"].split(" ")[0], sum(m["c"] == i for m in xm["maps"])
+                pic, large = picture(slug(c["name"]), ART.get(season(c["name"]), "fall.jpg"), c["name"])
+                page(f"discovery/{slug(c['name'])}/", f"discovery/#campaign={i}", c["name"], f"Leaderboard for the {count} {car.lower()} car maps", pic, RGB.get(season(c["name"]), MINT), large)
         n += map_pages(xm["maps"], xm["campaigns"], (lambda c: f"discovery/{slug(xm['campaigns'][c]['name'])}/") if x == "discovery" else (lambda c: f"{x}/"), f"{x}/")
-        heads[f"{x}/"] = (x.title() if x == "discovery" else xm["campaigns"][0]["name"], best(xt, TOTAL), f"img/share/{x}.jpg", RGB["snow" if x == "discovery" else x])
+        title = "Discovery" if x == "discovery" else xm["campaigns"][0]["name"]
+        pic, large = picture(x, "disc-rally.jpg" if x == "discovery" else f"{x}.jpg", title, "Snow, Rally and Desert" if x == "discovery" else "")
+        heads[f"{x}/"] = (title, f"Leaderboard for the {'' if x == 'discovery' else str(len(xm['maps'])) + ' '}{SET_MAPS[x]} maps", pic, RGB["snow" if x == "discovery" else x], large)
     # the tabs and the Stats cards' pages
     for k, (title, text) in TABS.items():
-        art_card(pics / f"{k}.jpg", "home.webp", title)
-        if k == "countries":
-            text = podium([(c["name"], fmt(c["points"])) for c in sorted(meta["countries"], key=lambda c: -c["points"])[:3]])
-        page(f"{k}/", f"#{k}", title, text, f"img/share/{k}.jpg")
-    for k, title in STATS.items():
-        art_card(pics / f"stats-{k}.jpg", "home.webp", title)
-        text = best(top, {"wr": WR, "t10": T10}[k]) if k in ("wr", "t10") else podium([(r[PNAME], f"{round(r[MAPS] / len(maps) * 100)} %") for r in sorted(top, key=lambda r: -r[MAPS])[:3]]) if k == "completion" else TABS["stats"][1]
-        page(f"stats/{k}/", f"#stat={k}", title, text, f"img/share/stats-{k}.jpg")
+        pic, large = picture(k, "home.webp", title)
+        page(f"{k}/", f"#{k}", title, text, pic, large=large)
+    for k, (title, text) in STATS.items():
+        pic, large = picture(f"stats-{k}", "home.webp", title)
+        page(f"stats/{k}/", f"#stat={k}", title, text, pic, large=large)
     # the players of the world list
     colors, names = flag_colors(), [c["name"] for c in camps]
     (pics / "p").mkdir(exist_ok=True)
@@ -322,12 +342,12 @@ def main():
         text = where if card else f"{where}\n{fmt(r[TOTAL])} points · {round(r[MAPS] / len(maps) * 100)} % completion" + (f"\n{fmt(r[WR])} WRs" if r[WR] > 1 else "") + (f" · {fmt(r[T10])} TOP 10{'s' if r[T10] > 1 else ''}" if r[T10] else "")
         page(f"player/{r[ID]}/", f"#player={r[ID]}", r[PNAME], text, f"img/share/p/{r[ID]}.jpg" if card else f"img/echelon/{r[ECH] if r[ECH] is not None else 0}.png", col, card)
     # the front page's and the sets' tags go into the pages themselves. <base>: files are read from the site's root whatever the address shows
-    art_card(pics / "home.jpg", "home.webp", "All-time leaderboard", "Every seasonal campaign")
-    heads[""] = (NAME, "All-time points leaderboard of Trackmania's official campaigns\n" + best(top, TOTAL), "img/share/home.jpg", MINT)
-    for path, (title, text, pic, col) in heads.items():
+    pic, large = picture("home", "home.webp", "All-time leaderboard", "Every seasonal campaign")
+    heads[""] = (NAME, "All-time points leaderboard of Trackmania's official campaigns", pic, MINT, large)
+    for path, (title, text, pic, col, large) in heads.items():
         f = SITE / path / "index.html"
         s = f.read_text(encoding="utf-8")
-        tags = meta_tags(path, title, text, pic, col)[0]
+        tags = meta_tags(path, title, text, pic, col, large)[0]
         assert s.count('<meta name="description"') == 1
         s = s.replace('<meta name="description"', tags + '<meta name="description"', 1)
         if not path:

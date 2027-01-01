@@ -27,7 +27,5 @@
   local copy `/home/claude/preview-editor`). He drags and sizes the elements there; it saves into its database: `db_get` `design/settings` → `s` = `all` / `groups` (site, stats, camps, map, player) / `pics` (the narrowest wins), each with the changed values of
   an element (bg, title, sub, top3, logo, info, head, ranks, stats, bars); own backgrounds are its assets (`img: "a:<id>"`, `read_asset`). When he says he is done, take them into `tools/share_pages.py`, which doesn't read them yet.
   The editor draws the way that script does (`defaults` = today's pictures): change both together.
-  The messages' texts go in at the same time (agreed 1.1.2027, in the editor's `sample.json`, `msg` and `tips`): no top 3 lists in any of them, and every page has one line
-  that says what opens. Seasonal campaigns have their dates, which the script makes from `start` / `end` ("Campaign leaderboard · 1 October 2026 – 1 January 2027", one year when it's the same; Summer 2020 from 1 July), the other sets their number of maps.
-  Maps and players keep theirs.
+  The cards aren't on the site now: the small logo is in their place until he is done (`PICTURES` in the script). The texts in its `sample.json` (`msg`, `tips`) are the site's (`TABS`, `STATS`…): change both together.
 - **Never push** from `/home/claude/OLD-campaign-leaderboard-do-not-push`.
