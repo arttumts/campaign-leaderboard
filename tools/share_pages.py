@@ -38,8 +38,6 @@ STATS = {"wr": ("Most WRs", "World records held right now across all seasonal ca
          "consistent": ("Most consistent", "Best average rank across campaigns"), "versatile": ("Most versatile", "World records in the most map styles"),
          "cuts": ("Filthy cuttahs", "Total points on maps with cuts or tricks"), "careers": ("Unc still got it", "Longest time between first and latest TOP 10"),
          "longmaps": ("Long map masters", "TOP 10 times on maps over 50 seconds long")}
-# the other sets' maps in their texts
-SET_MAPS = {"training": "training", "learn": "tutorial", "discovery": "snow, rally and desert car"}
 RANK, PNAME, CODE, TOTAL, WR, T10, T100, MAPS, BEST, CRANK, ID, ECH = 0, 1, 2, 3, 4, 5, 6, 8, 9, 12, 19, 21      # R in index.html
 
 load = lambda p: json.loads((SITE / "data" / p).read_text(encoding="utf-8"))
@@ -178,13 +176,13 @@ def picture(name, art, title, sub=""):
 
 
 def dates(c):
-    """A seasonal campaign's days: 1 July – 1 October 2026."""
+    """A seasonal campaign's days: 1 Jul – 1 Oct 2026."""
     a, b = [t and datetime.datetime.fromtimestamp(t, datetime.timezone.utc) for t in (c.get("start"), c.get("end"))]
     if not a or not b:
-        return ""
+        return "Campaign leaderboard"
     if c["name"] == "Summer 2020":
         a = a.replace(month=7, day=1)            # the game's release; its maps were put up a week earlier
-    return f"{a.day} {a:%B}{'' if a.year == b.year else f' {a.year}'} – {b.day} {b:%B %Y}"
+    return f"{a.day} {a:%b}{'' if a.year == b.year else f' {a.year}'} – {b.day} {b:%b %Y}"
 
 
 @lru_cache(None)
@@ -282,7 +280,7 @@ def main():
             own = bool(m.get("mid")) and (SITE / f"data/tm/{m['mid']}.jpg").exists()
             wr = f"WR {time_text(m['wrTime'])} by {m.get('wrName') or '?'}\n" if m.get("wrTime") else ""
             text = wr + " · ".join(f"{k} {time_text(v)}" for k, v in (("AT", m.get("at")), ("TOP 100", m.get("t100")), ("TOP 1000", m["cut"] - 1 if m.get("cut") else 0)) if v)
-            name = m["name"] if cs[c]["name"].split(" ")[0] in m["name"] or prefix == "" else f"{cs[c]['name']} {m['name']}"
+            name = m["name"] if cs[c]["name"].split(" ")[0] in m["name"] or prefix == "" else f"{cs[c]['name']}{' ' if m['name'][0].isdigit() else ' - '}{m['name']}"
             page(f"{folder(c)}{seen[c]:02}/", f"{prefix}#campaign={c}&map={i}", name, text, f"data/tm/{m['mid']}.jpg" if own else ICON, RGB.get(season(cs[c]["name"]), MINT), own)
             count += 1
         return count
@@ -291,7 +289,7 @@ def main():
     for i, c in enumerate(camps):
         s, col = slug(c["name"]), RGB.get(season(c["name"]), MINT)
         pic, large = picture(s, ART.get(season(c["name"]), "fall.jpg"), c["name"])
-        page(f"{s}/", f"#campaign={i}", c["name"], " · ".join(filter(None, ("Campaign leaderboard", dates(c)))), pic, col, large)
+        page(f"{s}/", f"#campaign={i}", c["name"], dates(c), pic, col, large)
         n += 1
     n += map_pages(maps, camps, lambda c: slug(camps[c]["name"]) + "/", "")
     # the next campaign
@@ -302,7 +300,10 @@ def main():
         name = f"{order[k].title()} {int(year) + (k == 0)}"
         pic, large = picture("upcoming", ART[order[k]], name)
         when = datetime.datetime.fromtimestamp(end, datetime.timezone.utc)
-        page("upcoming/", "#upcoming", name, f"Starts {when.day} {when:%B %Y}", pic, RGB[order[k]], large)
+        # from a day before its start it reads like a running campaign (the owner's wish, 1.1.2027); the end is the next quarter's first day until the data has the real one
+        stop = (when.replace(day=1) + datetime.timedelta(days=100)).replace(day=1)
+        text = dates({"name": name, "start": end, "end": stop.timestamp()}) if end - datetime.datetime.now().timestamp() < 86400 else f"Starts {when.day} {when:%B %Y}"
+        page("upcoming/", "#upcoming", name, text, pic, RGB[order[k]], large)
     # Discovery, Training and Learn: the set's own page is a copy of the whole site, so it only gets the tags
     heads = {}
     for x in ("training", "learn", "discovery"):
@@ -318,7 +319,8 @@ def main():
         n += map_pages(xm["maps"], xm["campaigns"], (lambda c: f"discovery/{slug(xm['campaigns'][c]['name'])}/") if x == "discovery" else (lambda c: f"{x}/"), f"{x}/")
         title = "Discovery" if x == "discovery" else xm["campaigns"][0]["name"]
         pic, large = picture(x, "disc-rally.jpg" if x == "discovery" else f"{x}.jpg", title, "Snow, Rally and Desert" if x == "discovery" else "")
-        heads[f"{x}/"] = (title, f"Leaderboard for the {'' if x == 'discovery' else str(len(xm['maps'])) + ' '}{SET_MAPS[x]} maps", pic, RGB["snow" if x == "discovery" else x], large)
+        text = "Combined snow, rally and desert leaderboard" if x == "discovery" else f"Leaderboard for the {len(xm['maps'])} {'tutorial' if x == 'learn' else x} maps"
+        heads[f"{x}/"] = (title, text, pic, RGB["snow" if x == "discovery" else x], large)
     # the tabs and the Stats cards' pages
     for k, (title, text) in TABS.items():
         pic, large = picture(k, "home.webp", title)
@@ -339,11 +341,11 @@ def main():
     for r in top:
         where = f"World #{fmt(r[RANK])}" + (f" · {countries[r[CODE]]} #{fmt(r[CRANK])}" if r[CODE] in countries and r[CRANK] else "")
         card, col = r[ID] in made, (colors.get(r[CODE]) or [MINT])[0]
-        text = where if card else f"{where}\n{fmt(r[TOTAL])} points · {round(r[MAPS] / len(maps) * 100)} % completion" + (f"\n{fmt(r[WR])} WRs" if r[WR] > 1 else "") + (f" · {fmt(r[T10])} TOP 10{'s' if r[T10] > 1 else ''}" if r[T10] else "")
+        text = where if card else f"{where}\n{fmt(r[TOTAL])} points · {round(r[MAPS] / len(maps) * 100)}% completion" + (f"\n{fmt(r[WR])} WRs" if r[WR] > 1 else "") + (f" · {fmt(r[T10])} TOP 10{'s' if r[T10] > 1 else ''}" if r[T10] else "")
         page(f"player/{r[ID]}/", f"#player={r[ID]}", r[PNAME], text, f"img/share/p/{r[ID]}.jpg" if card else f"img/echelon/{r[ECH] if r[ECH] is not None else 0}.png", col, card)
     # the front page's and the sets' tags go into the pages themselves. <base>: files are read from the site's root whatever the address shows
     pic, large = picture("home", "home.webp", "All-time leaderboard", "Every seasonal campaign")
-    heads[""] = (NAME, "All-time points leaderboard of Trackmania's official campaigns", pic, MINT, large)
+    heads[""] = ("All-time leaderboard", "Total points from Trackmania's seasonal campaigns", pic, MINT, large)
     for path, (title, text, pic, col, large) in heads.items():
         f = SITE / path / "index.html"
         s = f.read_text(encoding="utf-8")
