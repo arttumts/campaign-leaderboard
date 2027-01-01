@@ -630,7 +630,7 @@
   .marktag em { margin-left: 4px; padding-left: 9px; border-left: 1px solid rgba(var(--mk), .42); color: var(--muted); font-style: normal; font-weight: 600; line-height: 14px; }
   .marktag .st-q.qin { margin-left: 0; vertical-align: 0; } .marktag[data-mark="impwr"] .st-q { color: inherit; }      /* (after "No longer possible" it is grey like those words) */
   .marktag > svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } @media (max-width: 760px) { .marktag { height: 24px; } }
-  /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled green NEW */
+  /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled NEW, green for Learn and in the season's colour for a campaign */
   /* ...and a white highlight that sweeps through the word now and then */
   #tabs .settab.navnew { --lc: var(--muted); background: linear-gradient(100deg, var(--lc) 38%, #fff 50%, var(--lc) 62%) 100% 0 / 260% 100% no-repeat;
     -webkit-background-clip: text; background-clip: text; color: transparent; animation: learnShine 4s ease-in-out 1s infinite; }
@@ -639,7 +639,8 @@
   @keyframes learnShine { 0% { background-position: 100% 0; } 45%, 100% { background-position: 0 0; } }
   @media (prefers-reduced-motion: reduce) { #tabs .settab.navnew { animation: none; } }
   @media (max-width: 900px) { #tabs .settab.navnew:not(.on) { --lc: var(--text); } }   /* phone menu: same colour as the other items */
-  #tabs .settab.navnew .newtag { -webkit-text-fill-color: #0d1a10; color: #0d1a10; background: #5fd872; border: 0; box-shadow: 0 0 10px rgba(95, 216, 114, .45); }
+  #tabs .settab.navnew .newtag { -webkit-text-fill-color: #0d1a10; color: #0d1a10; background: rgb(var(--nt, 95, 216, 114)); border: 0; box-shadow: 0 0 10px rgba(var(--nt, 95, 216, 114), .45); }
+  #navCamp { --nt: 95, 216, 114; } #navCamp[data-s="winter"] { --nt: 112, 168, 246; } #navCamp[data-s="spring"] { --nt: 236, 134, 156; } #navCamp[data-s="summer"] { --nt: 200, 217, 72; } #navCamp[data-s="fall"] { --nt: 246, 128, 62; }
   @media (min-width: 901px) and (max-width: 980px) { #tabs:has(#navCamp) > :is(button, .settab), #tabs:has(#navCamp) .tabmenu-btn { padding-inline: 9px; } }      /* "Winter 2027" is longer than "Learn" */
   .tabmenu-btn .newtag { margin-right: 4px; }
   .tabmenu-pop .newtag { margin-left: auto; }
@@ -2318,9 +2319,9 @@ document.querySelectorAll("#tabs .settab:not(.soon)").forEach(a => a.href = setH
 let NAV_NEW = "";
 function navNew(name) {
   if (!name || name === NAV_NEW) return;
-  NAV_NEW = name; const old = $("navCamp"); if (old) { old.firstChild.data = name; return; }
+  NAV_NEW = name; const old = $("navCamp"), s = name.split(" ")[0].toLowerCase(); if (old) { old.firstChild.data = name; old.dataset.s = s; return; }
   const learn = document.querySelector("#tabs .navnew"), a = document.createElement("a");
-  a.id = "navCamp"; a.className = "settab navnew"; a.href = setHref("") + "#campaign=new"; a.innerHTML = `${esc(name)}<em class="newtag">New</em>`;
+  a.id = "navCamp"; a.dataset.s = s; a.className = "settab navnew"; a.href = setHref("") + "#campaign=new"; a.innerHTML = `${esc(name)}<em class="newtag">New</em>`;
   learn.before(a); learn.classList.remove("navnew"); learn.querySelector(".newtag").remove(); document.querySelector('#lbMenu [data-set="discovery"]').before(learn); lbMenuOn();
   a.onclick = e => { if (SET || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault(); whenReady(() => { lastTab = "home"; if (!nextSoon() || !openUpcoming()) openCampaign(M.campaigns.length - 1, -1, null, true); }); };
