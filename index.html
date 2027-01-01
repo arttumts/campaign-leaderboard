@@ -6326,7 +6326,7 @@ function renderStats() {
     {id: "careers", title: "Unc still got it", info: "Time between first and latest top 10\n", col: "Career", colQ: true, camps: M.campaigns.length > 1,
      items: ranked(datedTimes, a => [a.length > 1 ? a[a.length - 1][3] - a[0][3] : 0, a[0], a[a.length - 1]]).map(x => ({r: x.r, v: `${(x.k[0] / YEAR).toFixed(1)} years`, ends: x.k.slice(1),
        tip: () => endsTip(x.k.slice(1))}))},
-    {id: "longmaps", title: "Long map masters", info: `Top 10 times on maps over ${LONG_MAP / 1000} sec long\n`, col: "Top 10",
+    {id: "longmaps", title: "Long map masters", info: `Top 10 times on maps over ${LONG_MAP / 1000} seconds long\n`, col: "Top 10",
      items: ranked(longTimes, a => [a.length]).map(x => ({r: x.r, v: x.k[0], tip: () => mapsTip(byRank(longTimes(x.r)))}))},
   ];
   STATS.sort((a, b) => STAT_IDS.indexOf(a.id) - STAT_IDS.indexOf(b.id));
