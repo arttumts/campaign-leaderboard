@@ -2006,8 +2006,8 @@ const MARKS = {
   // nobody can reach the top 1000 any more (m.imp, broken-maps.json)
   imptop: {id: "imptop", name: "Impossible TOP 1000", color: "ef5468", svg: `<path d="M9.8 5.5H21M3 12h4.8M16.2 12H21M3 18.5h11.3"/><path d="m3.5 3.5 17 17"/>`},
   // the same where it isn't sure (m.phys.q, m.maybe)
-  maywr: {id: "maywr", name: "Maybe impossible WR", color: "ecc95a", svg: `<path d="M14.4 19H5L3.2 7.1l4.6 3.9L12 4.3l4.2 6.7 4.6-3.9-.5 3.4"/><path d="M17 15.4a2 2 0 1 1 2.9 1.8c-.6.3-.9.7-.9 1.3M19 21.3v.1" stroke-width="2"/>`},
-  maytop: {id: "maytop", name: "Maybe impossible TOP 1000", color: "ecc95a", svg: `<path d="M3 5.5h18M3 12h8.5M3 18.5h8.5"/><path d="M15.6 12.6a2.7 2.7 0 1 1 4 2.4c-.8.4-1.3 1-1.3 1.8M18.3 20.4v.1"/>`}};
+  maywr: {id: "maywr", name: "Maybe possible WR", color: "ecc95a", svg: `<path d="M14.4 19H5L3.2 7.1l4.6 3.9L12 4.3l4.2 6.7 4.6-3.9-.5 3.4"/><path d="M17 15.4a2 2 0 1 1 2.9 1.8c-.6.3-.9.7-.9 1.3M19 21.3v.1" stroke-width="2"/>`},
+  maytop: {id: "maytop", name: "Maybe possible TOP 1000", color: "ecc95a", svg: `<path d="M3 5.5h18M3 12h8.5M3 18.5h8.5"/><path d="M15.6 12.6a2.7 2.7 0 1 1 4 2.4c-.8.4-1.3 1-1.3 1.8M18.3 20.4v.1"/>`}};
 // the marks a map has
 const marksOf = m => [m.mark, m.phys?.x ? "impwr" : m.phys?.q && "maywr", m.imp ? "imptop" : m.maybe && "maytop"].filter(Boolean);
 // why a cut or a trick is no longer possible (m.gone): the updates are called what they are on the Timeline

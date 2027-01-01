@@ -155,7 +155,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **Impossible TOP 1000** (`MARKS.imptop`, `marksOf`, `m.imp` from `broken-maps.json`; the owner's wish, 1.1.2027): a tag and a style filter's pick like Impossible WR, in a deeper red with a crossed-out list, on the eight maps
   that a physics update broke; it goes by itself once somebody drives a top 1000 time there. Beside Impossible WR when a map has both (`marksOf` = all marks of a map). Its ? has the same day as Impossible WR's (`physOf`: the two maps of the
   frozen tires fix have that update's).
-- **Maybe impossible WR** (25) **and Maybe impossible TOP 1000** (Fall 2020 - 03) (`MARKS.maywr`, `maytop`; the owner's wish, 1.1.2027): the same tags and filters in yellow with a question mark, where it isn't sure.
+- **Maybe possible WR** (25) **and Maybe possible TOP 1000** (Fall 2020 - 03) (`MARKS.maywr`, `maytop`; the owner's wish and words, 1.1.2027): the same tags and filters in yellow with a question mark, where it isn't sure.
   The WRs are the ones that are Not sure in the owner's sheet.
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
@@ -339,7 +339,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - By update: 18.6.2021 (frozen tyres, bounces) probably broke Summer 2020 - 10 and Winter 2021 - 10, and nearly Spring 2021 - 24 (two top 1000 times since; new times stopped that day) and 15; the rest are from 1.10.2022
     15:00 UTC (ice, bobsleigh, water). 1.7.2021, 1.10.2021 and 9.1.2024 (wood) broke none. None of the 167 older maps without Ice/Water/Bobsleigh/Wood tags is impossible (1–157 new times each, median 17).
   - The WR of five maps is from the day of the changed dirt physics (8.–9.9.2022): Spring 2022 - 02, 06; Summer 2022 - 03, 06, 10.
-- **Impossible WRs, to check** (1.1.2027): the owner goes through the list (the tab "Impossible WRs" of the physics sheet above; "Impossible WR grid" beside it shows the same marks as campaigns × maps and follows the list by itself; WR possible? No = Impossible WR on the site, Not sure = Maybe impossible WR. His own words so far, 1.1.2027: Not sure Winter 2022 - 18; possible Winter 2022 - 21, Spring 2022 - 06,
+- **Impossible WRs, to check** (1.1.2027): the owner goes through the list (the tab "Impossible WRs" of the physics sheet above; "Impossible WR grid" beside it shows the same marks as campaigns × maps and follows the list by itself; WR possible? No = Impossible WR on the site, Not sure = Maybe possible WR. His own words so far, 1.1.2027: Not sure Winter 2022 - 18; possible Winter 2022 - 21, Spring 2022 - 06,
   Summer 2022 - 13, Fall 2022 - 15, Winter 2023 - 12, Spring 2023 - 15; impossible Fall 2020 - 03, Spring 2021 - 08, Summer 2021 - 08, 23, Fall 2021 - 09, 22, Winter 2022 - 11, Spring 2022 - 02, 14, 18, 21) and says which marks are wrong or missing; then change `impossible` and `maybe` in `physics.json`.
 - **Link previews' pictures** (owner, 1.1.2027): the cards of the front page, campaigns, tabs and Stats pages, and the players' cards. He designs them in his own editor (Claude's "Esikatselukuvien editori"; see CLAUDE.md); until then the
   small logo is in their place. The texts are done.
