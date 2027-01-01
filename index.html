@@ -624,7 +624,7 @@
     color: rgb(var(--mk)); font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; }
   .marktag { cursor: pointer; transition: background .15s, border-color .15s; } .marktag:is(:hover, :focus-visible) { border-color: rgba(var(--mk), .75); background: rgba(var(--mk), .22); }
   .marktag em { margin-left: 4px; padding-left: 9px; border-left: 1px solid rgba(var(--mk), .42); color: var(--muted); font-style: normal; font-weight: 600; line-height: 14px; }
-  .marktag .st-q.qin { margin-left: 0; vertical-align: 0; }
+  .marktag .st-q.qin { margin-left: 0; vertical-align: 0; } .marktag[data-mark="impwr"] .st-q { color: inherit; }      /* (after "No longer possible" it is grey like those words) */
   .marktag > svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } @media (max-width: 760px) { .marktag { height: 24px; } }
   /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled green NEW */
   /* ...and a white highlight that sweeps through the word now and then */
