@@ -28,6 +28,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     current campaign every night, and a new campaign an hour after its start and then every ~6 hours for two days (`NEW_B_DAYS`, hourly runs; the owner's wish,
     25.12.2026), Learn's about every 6 hours; C (1001–10k) on a 90-day rotation, `C_PER_RUN` maps per run. A campaign ending within 21 days (`C_WAIT_DAYS`) is skipped in C
     until a day after its end, and is then fetched first (the owner's wish for Fall 2026, which ends 1.1.2027).
+  - A is newer than B most of the time. `settle` (1.1.2027) joins them without a request: those pushed out of the top 100 by a new time go on to 101+, the ones who have moved up leave, and the ranks below are counted again.
+    Before it a pushed-out player had no time and no points on the map until the next fetch of 101–1000 (up to a week), and a rank was missing there.
   - Trophy echelons (0–9) for the players on the site: daily and weekly runs, 100 players a request, `ECH_PER_RUN` requests a run,
     each player refreshed monthly (`state/echelons.json.gz`, row field 21). Shown before the flag on the profile; icons in `img/echelon/`.
   - Dates of ranks 101–1000 (`update_far_dates`, `state/recdates2.json.gz`, `DATE_REQUESTS` a run): 30 requests an hourly run, 300 nightly,
@@ -105,6 +107,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
 - **A player's campaign view** (`playerCampaign`, `.pcampinfo`; the owner's wish, 26.12.2026): the player's name is the card's title with Full profile beside it, the campaign's name is on the picture with the season's icon in white (`.pc-camp`; the owner's pick over the season's colour, 31.12.2026).
   No world and country rank there: they're on the full profile.
 - **Maps on phones** (760 px and below): two lines a map, no thumbnails, AT or styles, no sideways scrolling; Rank and To WR in a column of their own, so they line up (the owner's wish).
+  A profile's other lists are the same on phones (`.pcmaps`; 1.1.2027): a player's campaign, World records / Top 10… (`.pl`) and a filtered ranking's maps (`.fm`), the rank under the map's name and the second time under the first.
 - **Cards above a map's top 100** (`mapLists`, `.mh-grid`, `mhTab`; 26.12.2026, the owner's choice): WR history (gold) and Latest top 10s (silver: the times in the top 10 now, newest first)
   side by side, five rows in sight and the rest by scrolling, with the Stats cards' fade and blur (`fadeLists`). Below 1000 px one card with tabs to switch; it opens on WR history only when
   there's more than one WR (most maps have one, and it's on the map's card already), and a pick stays from map to map. A short list goes on as empty rows whose lines fade out
@@ -179,7 +182,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   the footer and the Share picture take it from there (`LOGO`), and the link previews' pictures have it from `tools/logo.png` (the same SVG, 136 px high: make it again if the logo changes).
 - **Newest release in the top bar** (`navNew`, `#navCamp`, `.navnew`; the owner's wish, 25.12.2026): Learn with its NEW tag has the first place until the next seasonal
   campaign is in the data (Winter 2027, 1.1.2027), then always the newest campaign ("Winter 2027 NEW", `#campaign=new`), and Learn moves into the Leaderboards menu. By the data,
-  not the calendar: releases can be weeks late. `.github/build-site.sh` writes the name into `data-new` of `#tabs`, so it's there before any data has loaded, in the other sets too.
+  not the calendar: releases can be weeks late. From a day before its release the coming campaign has the first place already (`nextSoon`; the owner's wish, 1.1.2027) and opens its own page (`#upcoming`) until it's in the data. `.github/build-site.sh` writes the name into `data-new` of `#tabs`, so it's there before any data has loaded, in the other sets too.
 - **Link previews and addresses** (26.12.2026; `tools/share_pages.py`, `pageUrl` in index.html): a chat (Discord) doesn't see what is after the # of an address, so on the published site every page's address
   has a folder of its own before the hash: `/fall-2026/#campaign=25`, `/fall-2026/16/`, `/player/<id>/`, `/stats/wr/`, `/learn/05/`, `/discovery/snow/05/`. The folder holds a small page with the title, text and
   picture for the chat; a person is led on to the site with the same hash, which alone tells what is open (the routing is as before). `build-site.sh` runs it last. Pictures: for now the small logo beside the text

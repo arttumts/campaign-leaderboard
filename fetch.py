@@ -932,6 +932,27 @@ def display_names(account_ids):
 
 
 # --------------------------------------------------------------------------- building the site data
+def settle(st, old_top=()):
+    """Ranks 101-1000 once the top 100 has been fetched without them (hourly and nightly runs; theirs come later): those who have moved up into
+    the top 100 leave, those of the previous top 100 (old_top) who have been pushed out of it come in, and everyone gets their rank again in the
+    order of the times. Otherwise the pushed-out players would have no time on the map until the next fetch of ranks 101-1000."""
+    top, b = st.get("A", {}).get("e", []), st.get("B", {}).get("e")
+    if not top or not b:
+        return
+    last, have = max(e[2] for e in top), {e[0] for e in top}
+    rest = [e for e in b if e[0] not in have]
+    have |= {e[0] for e in rest}
+    # a time faster than the last one of the top 100 that is no longer there was taken off the leaderboard
+    rest += [e for e in old_top if e[0] not in have and e[2] >= last]
+    rest.sort(key=lambda e: (e[2], e[1]))
+    rest = [[e[0], len(top) + k, e[2]] for k, e in enumerate(rest, 1)]
+    room = max(SEGMENTS["B"][1] - len(top), 0)
+    st["B"]["e"], out = rest[:room], rest[room:]
+    if out and st.get("C", {}).get("e"):                 # pushed out of the top 1000
+        gone = {e[0] for e in out}
+        st["C"]["e"] = out + [e for e in st["C"]["e"] if e[0] not in gone]
+
+
 def merged_entries(state):
     """Union of a map's segments; a player keeps the entry from the freshest/highest segment."""
     seen, out = set(), []
@@ -2031,8 +2052,8 @@ PLAYER_MAPS = os.getenv("PLAYER_MAPS", "").strip()  # "<campaign>:<first>-<last>
 
 def refresh_player(api, accounts, campaigns, now):
     """Updates one player's entry on some maps from their current PB: the time from the records API, the world position
-    from the positions-by-time call. Only this player's entry changes; others keep their stored positions until the
-    next normal fetch. The entry goes into the segment its position belongs to (A 1-100, B 101-1000, C deeper)."""
+    from the positions-by-time call. Only this player's time changes, and the others in the top 1000 give way to it. The
+    entry goes into the segment its position belongs to (A 1-100, B 101-1000, C deeper)."""
     names = load_json(STATE / "names.json.gz", {})
     want = PLAYER.lower()
     aid = next((a for a, n in names.items() if (n or "").lower() == want), None)
@@ -2083,8 +2104,15 @@ def refresh_player(api, accounts, campaigns, now):
                 pos = better + 1
         seg = None if not pos else "A" if pos <= 100 else "B" if pos <= 1000 else "C" if "C" in SEGMENTS and pos <= DEPTH else None
         if seg:
-            st.setdefault(seg, {"t": now, "e": []})["e"].append([idx, pos, t])
-            st[seg]["e"].sort(key=lambda e: e[1])
+            e = st.setdefault(seg, {"t": now, "e": []})["e"]
+            e.append([idx, pos, t])
+            e.sort(key=lambda e: (e[1], e[2]))
+            if seg == "A":                          # the others below drop by one, the last one out of the top 100
+                e[:] = [[i, k, x] for k, (i, _, x) in enumerate(e, 1)]
+                e[:], out = e[:SEGMENTS["A"][1]], e[SEGMENTS["A"][1]:]
+                settle(st, out)
+            elif seg == "B":
+                settle(st)
         save_json(path, st, compress=True)
         print(f"  {m['name']}: {t / 1000:.3f}  #{pos}", flush=True)
     accounts.save()
@@ -2138,7 +2166,10 @@ def main():
                 failed.append((m, seg))
                 print(f"  {m['name']} {seg}: empty answer, the saved times stay", flush=True)
                 continue
+            old_top = st.get("A", {}).get("e", [])
             st[seg] = {"t": now, "e": entries}
+            if seg == "A":
+                settle(st, old_top)
             save_json(path, st, compress=True)
             if done % 25 == 0:
                 print(f"  {done}/{len(jobs)} segments, {api.requests} requests", flush=True)
