@@ -75,7 +75,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
     The build writes `meta.maps[].imp` (the update's day) as long as nobody has driven a top 1000 time there since, so a map drops out by itself (the owner's wish). Used by the Timeline (`imp: 1` = that update's maps)
     and by "Impossible left" on Campaign completion's card (Highest completion until 31.12.2026) (in place of the average rank: only six numbers fit), with the maps in its hover.
   - `physics.json`: the maps whose WR was driven on physics that has changed since: `update` = the change that counts there (`ice`: ice and water, since 1.7.2023, the owner's choice; `tires`: 18.6.2021; `dirt` and `wood`: days when it
-    was different, and the old physics came back), `impossible` = the WR (ms) that is out of reach, `best` = by hand, the fastest time on the current physics where nobody has one in the top 1000 (`probe.yml`). The build (`current_physics` in
+    was different, and the old physics came back), `impossible` = the WR (ms) that is out of reach, `best` = by hand, the fastest time on the current physics where nobody has one in the top 1000 (`probe.yml`; nine maps on 1.1.2027, ranks 1,179–9,991. Summer 2020 - 10 and Winter 2021 - 10 have none in the top 10,000). The build (`current_physics` in
     fetch.py) writes `meta.maps[].phys`: that fastest time with its rank, player and day, and `x` for an impossible WR. Both drop out by themselves once the WR is driven on the current physics.
   - `countries.json`, `flags/`, `img/` (season art, Training art).
 
