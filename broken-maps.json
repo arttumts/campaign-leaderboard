@@ -1,10 +1,10 @@
 {
-  "_note": "Maps where a physics update made a top 1000 time impossible (the physics check, 27.12.2026). A map drops out by itself once it has a top 1000 time driven after the update.",
+  "_note": "Maps where a physics update made a top 1000 time impossible (the physics check, 27.12.2026). A map drops out by itself once it has a top 1000 time driven after the update. maybe = nobody has one yet, but it may be possible.",
   "maps": {
     "oTGP3jwCiubHBM6KtuR_aCtGWZi": {"map": "Summer 2020 - 10", "since": "2021-06-18T00:00:00+00:00"},
     "SqWGB1A792byk0qacCoTSYjwM1f": {"map": "Winter 2021 - 10", "since": "2021-06-18T00:00:00+00:00"},
     "xfRvyL9ByoJoPhlAvcNzbc4xD88": {"map": "Summer 2020 - 03", "since": "2022-10-01T15:00:00+00:00"},
-    "6khX4VKuPxznYS9OU5ef8acGVz6": {"map": "Fall 2020 - 03", "since": "2022-10-01T15:00:00+00:00"},
+    "6khX4VKuPxznYS9OU5ef8acGVz6": {"map": "Fall 2020 - 03", "since": "2022-10-01T15:00:00+00:00", "maybe": true},
     "uFFYXjB4srZnuKEENR6uxtd5Lde": {"map": "Winter 2021 - 03", "since": "2022-10-01T15:00:00+00:00"},
     "Nhg8q0K47asKBYRVBCNC8OguB8": {"map": "Fall 2021 - 01", "since": "2022-10-01T15:00:00+00:00"},
     "V9VX8WQg_8IBlI5Hdu1ManH2Gs2": {"map": "Winter 2022 - 07", "since": "2022-10-01T15:00:00+00:00"},

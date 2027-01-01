@@ -1267,20 +1267,22 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                      [entry(i, p, t) for i, p, t in sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1])])
             if me is not None:
                 days = [x[3] // 60 if len(x) > 3 else 0 for x in e[-1] if x[0] <= 100] + rows
-                # broken by a physics update, and nobody has driven a top 1000 time there since: the day of the update (Timeline, Campaign completion)
-                since = BROKEN_MAPS.get(map_uids[mi], {}).get("since")
+                # broken by a physics update, and nobody has driven a top 1000 time there since: the day of the update (Timeline, Campaign completion;
+                # maybe: a top 1000 time may be possible, only the map's own page says so)
+                broken = BROKEN_MAPS.get(map_uids[mi], {})
+                since = broken.get("since")
                 if since and max(days, default=0) * 60 < datetime.fromisoformat(since).timestamp():
-                    maps_out[mi]["imp"] = since[:10]
-                # the WR was driven on physics that has changed since: the fastest time on the current physics, and x = the WR is out of reach
+                    maps_out[mi]["maybe" if broken.get("maybe") else "imp"] = since[:10]
+                # the WR was driven on physics that has changed since: the fastest time on the current physics, x = the WR is out of reach, q = maybe
                 ph = PHYSICS_MAPS.get(map_uids[mi])
                 if ph and days:
                     ranked = [(*x, d * 60) for x, d in zip(sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1]), days)]
-                    gone = ph.get("impossible") == ranked[0][2]
+                    gone, maybe = (ph.get(k) == ranked[0][2] for k in ("impossible", "maybe"))
                     hit = next((x for x in ranked if x[3] and current_physics(ph["update"], x[3])), None)
-                    if hit is not ranked[0] and (gone or ranked[0][3]):
+                    if hit is not ranked[0] and (gone or maybe or ranked[0][3]):
                         i, p, t, d = hit or (None, 0, 0, 0)
                         b = {"p": p, "t": t, "d": d, "n": names.get(account_ids[i]) or account_ids[i][:8], "cc": zone_info[i][1]} if hit else ph.get("best", {})
-                        maps_out[mi]["phys"] = {"u": ph["update"], **b, **({"x": 1} if gone else {})}
+                        maps_out[mi]["phys"] = {"u": ph["update"], **b, **({"x": 1} if gone else {"q": 1} if maybe else {})}
                 for (i, p, t), d in zip(sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1]), days):
                     own.setdefault(i, []).extend((p, t, d))
                 for i, p, t in zip(me[0].tolist(), me[1].tolist(), me[2].tolist()):
@@ -1842,7 +1844,7 @@ def fmt_ms(ms):
 MANUAL_VIDEOS = {k: v for k, v in load_json(ROOT / "videos-manual.json", {}).items() if not k.startswith("_")}
 # maps marked by hand as having a cut, a trick or an undone cut: {map uid: {"map": name, "kind": the owner's mark, "gone": why it's no longer possible}}
 MAP_TAGS = load_json(ROOT / "map-tags.json", {}).get("cut", {})
-# maps broken by a physics update: {map uid: {"map": name, "since": when the update came}}
+# maps broken by a physics update: {map uid: {"map": name, "since": when the update came, "maybe": a top 1000 time may be possible}}
 BROKEN_MAPS = load_json(ROOT / "broken-maps.json", {}).get("maps", {})
 # maps whose WR was driven on physics that has changed since (see the file's _note)
 _PHYSICS = load_json(ROOT / "physics.json", {})
