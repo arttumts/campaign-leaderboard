@@ -2297,9 +2297,10 @@ lbMenuOn();
 })();
 document.querySelector("h1 a.home").href = setHref("");          // the title always leads to the seasonal front page
 document.querySelectorAll("#tabs .settab:not(.soon)").forEach(a => a.href = setHref(a.dataset.set));
-// the top bar's first place is for the newest release: Learn (15.12.2026) until the next seasonal campaign is out, then always the newest
-// campaign, and Learn moves into the Leaderboards menu. The build writes the campaign's name into data-new (.github/build-site.sh), so it's there
-// at once on every page; elsewhere (local preview, the copy inside Claude) it comes with meta.json and is remembered in this browser
+// the top bar's first place is for the newest release: Learn (15.12.2026) until the next seasonal campaign, then always the newest campaign, and
+// Learn moves into the Leaderboards menu. From a day before its release it's the coming one (nextSoon), which opens its countdown until it's in the
+// data. The build writes the campaign's name into data-new (.github/build-site.sh), so it's there at once on every page; elsewhere (local preview,
+// the copy inside Claude) it comes with meta.json and is remembered in this browser
 let NAV_NEW = "";
 function navNew(name) {
   if (!name || name === NAV_NEW) return;
@@ -2308,7 +2309,7 @@ function navNew(name) {
   a.id = "navCamp"; a.className = "settab navnew"; a.href = setHref("") + "#campaign=new"; a.innerHTML = `${esc(name)}<em class="newtag">New</em>`;
   learn.before(a); learn.classList.remove("navnew"); learn.querySelector(".newtag").remove(); document.querySelector('#lbMenu [data-set="discovery"]').before(learn); lbMenuOn();
   a.onclick = e => { if (SET || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-    e.preventDefault(); whenReady(() => { lastTab = "home"; openCampaign(M.campaigns.length - 1, -1, null, true); }); };
+    e.preventDefault(); whenReady(() => { lastTab = "home"; if (!nextSoon() || !openUpcoming()) openCampaign(M.campaigns.length - 1, -1, null, true); }); };
 }
 try { navNew($("tabs").dataset.new || localStorage.getItem("navNew")); } catch (e) {}
 const navNewOn = on => $("navCamp")?.classList.toggle("on", on && lastTab === "home");
@@ -2481,7 +2482,7 @@ const getJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + " " + r
 const getEarly = u => { const p = window.EARLY?.[u]; return p ? p.then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }) : getJson(u); };
 const metaP = getEarly(DATA + "meta.json");
 // the front page draws its reel and newest-times lists from meta.json alone, before the big top.json arrives
-metaP.then(meta => { const c = !SET && meta.campaigns.at(-1); if (c?.start * 1000 > Date.UTC(2026, 11, 15)) { navNew(c.name); try { localStorage.setItem("navNew", c.name); } catch (e) {} } }).catch(() => {});
+metaP.then(meta => { const c = !SET && (nextSoon(meta) || meta.campaigns.at(-1)); if (c && (c.at || c.start * 1000) > Date.UTC(2026, 11, 15)) { navNew(c.name); try { localStorage.setItem("navNew", c.name); } catch (e) {} } }).catch(() => {});
 metaP.then(meta => { if (TOP || SET || !$("home").querySelector(".home-sk") || document.documentElement.classList.contains("no-sk")) return;
   M = meta; M.maps.forEach(m => { if (m.ytAsWr && m.ytOld && !m.yt) { m.yt = m.ytOld[0]; m.ytStar = m.ytOld[1]; } });
   try { renderHome(); } catch (e) { console.error(e); } }).catch(() => {});
@@ -3492,7 +3493,7 @@ async function openFar(id, name, ci = -1, push = false) {
 }
 // the URL decides the page: #campaign=…, #player=N (profile) or #player=N&f (filtered results, only within a visit)
 function routeHash(push = false) {
-  if (location.hash === "#upcoming" && openUpcoming(push)) return true;
+  if ((location.hash === "#upcoming" || newHash()) && openUpcoming(push)) return true;
   const h = campHash(); if (h) return openCampaign(h.ci, -1, h.mi, push), true;
   const p = new URLSearchParams(location.hash.slice(1)), n = p.get("player");
   if (STAT_IDS.includes(p.get("stat"))) { lastTab = "stats"; return openStat(p.get("stat"), push), true; }
@@ -3504,8 +3505,9 @@ function routeHash(push = false) {
   return false;
 }
 // #campaign=25 (campaign page) or #campaign=25&map=640 (one map of it)
+const newHash = () => location.hash === "#campaign=new" && !!nextSoon();      // the top bar's link just before a release: the coming campaign's own page
 function campHash() {
-  const p = new URLSearchParams(location.hash.slice(1)), c = p.get("campaign") === "new" ? M.campaigns.length - 1 : p.get("campaign");      // new: the newest one (the top bar's link)
+  const p = new URLSearchParams(location.hash.slice(1)), c = newHash() ? null : p.get("campaign") === "new" ? M.campaigns.length - 1 : p.get("campaign");      // new: the newest one (the top bar's link)
   if (c == null || !M.campaigns[+c]) return null;
   const mi = p.get("map");
   return {ci: +c, mi: mi != null && M.maps[+mi]?.c === +c ? +mi : null};
@@ -3523,7 +3525,7 @@ let ctryTok = 0;
 const statsPos = () => whenFull(() => { const c = MS.country.state; if (!posReady(rows)) ensurePos(c.mode === "include" ? [...c.set] : []).then(() => { if (posReady(rows)) redraw("stats"); }); });
 async function loadCountry() {
   const st = MS.country.state, codes = [...st.set], tok = ++ctryTok;
-  if (!campHash() && !location.hash.startsWith("#player=") && !location.hash.startsWith("#stat=") && location.hash !== "#upcoming") try {
+  if (!campHash() && !newHash() && !location.hash.startsWith("#player=") && !location.hash.startsWith("#stat=") && location.hash !== "#upcoming") try {
     // a country picked while the ranking is still below the bar on the front page: the address keeps it too
     history.replaceState(null, "", !SET && lastTab === "home" && codes.length && st.mode === "include" ? `#ranking&country=${codes.join(",")}` : listHash()); } catch (e) {}
   if (!codes.length) rows = TOP;
@@ -4257,13 +4259,15 @@ const DISC_PLAYLIST = {snow: "https://www.youtube.com/playlist?list=PLmaxLy04iiB
 setInterval(() => { document.querySelectorAll(".cdown[data-at]").forEach(e => { e.textContent = cdText(+e.dataset.at); e.classList.toggle("out", +e.dataset.at <= Date.now()); }); }, 1000);
 // the next seasonal campaign before it's out: named from the newest one (Fall 2026 → Winter 2027), released when the
 // newest one ends (its end time in Nadeo's data). Gone once the new campaign is in the data.
-function upcoming() {
-  if (SET || !M.campaigns.length) return null;
-  const last = M.campaigns[M.campaigns.length - 1], [se, yr] = last.name.split(" "), order = ["Winter", "Spring", "Summer", "Fall"];
+function upcoming(m = M) {
+  if (SET || !m.campaigns.length) return null;
+  const last = m.campaigns[m.campaigns.length - 1], [se, yr] = last.name.split(" "), order = ["Winter", "Spring", "Summer", "Fall"];
   const i = order.indexOf(se); if (i < 0 || !last.end) return null;
   const name = `${order[(i + 1) % 4]} ${+yr + (i === 3 ? 1 : 0)}`, key = order[(i + 1) % 4].toLowerCase();
-  return {name, key, at: last.end * 1000, prev: M.campaigns.length - 1};
+  return {name, key, at: last.end * 1000, prev: m.campaigns.length - 1};
 }
+// the same once its release is less than a day away (or past, and it isn't in the data yet)
+const nextSoon = m => { const u = upcoming(m); return u && u.at - Date.now() < 864e5 ? u : null; };
 const cdText = at => { let s = Math.round((at - Date.now()) / 1000); if (s <= 0) return s > -7200 ? "Out now" : "Out soon";      // two hours on and still not in the data: Nadeo is late with it
   const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
   return `${d ? d + "d " : ""}${d || h ? h + "h " : ""}${String(m).padStart(2, "0")}m ${String(sec).padStart(2, "0")}s`; };
@@ -4274,7 +4278,7 @@ function openUpcoming(push = true) {
   const u = upcoming(); if (!u) return false;
   showPage("camp");
   if (location.hash !== "#upcoming") try { history[push ? "pushState" : "replaceState"](null, "", "#upcoming"); } catch (e) {}
-  setTitle(u.name);
+  setTitle(u.name); navNewOn(u.name === NAV_NEW);
   const B = $("campBody"), col = SEASON_RGB[u.key] || "143, 220, 198";
   B.innerHTML = `<button type="button" class="backlink">${backHtml()}</button><div class="camp-h"><h2>${esc(u.name)}</h2>${campNav(u.prev, true)}</div>
     <div class="mapinfo campinfo up-card" style="--cc:${col}">

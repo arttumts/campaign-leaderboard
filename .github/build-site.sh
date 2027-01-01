@@ -10,10 +10,14 @@ if (mkdir -p /tmp/min && cd /tmp/min && npm i --silent --no-audit --no-fund --pr
 else
   echo "::warning::index.html could not be made smaller; publishing it as it is"; rm -f _site/min.html
 fi
-# the newest seasonal campaign's name for the top bar, once one has come out after Learn (navNew in index.html)
+# the newest seasonal campaign's name for the top bar, once one has come out after Learn; the next one's from a day before its release (navNew, nextSoon in index.html)
 python3 - <<'PY' || echo "::warning::the newest campaign's name was not written into the page"
-import datetime, json
+import datetime, json, time
 c = json.load(open("_site/data/meta.json"))["campaigns"][-1]
+order, (season, year) = ["Winter", "Spring", "Summer", "Fall"], c["name"].split()[:2]
+if season in order and c.get("end") and c["end"] - time.time() < 86400:
+    k = (order.index(season) + 1) % 4
+    c = {"name": f"{order[k]} {int(year) + (k == 0)}", "start": c["end"]}
 if (c["start"] or 0) > datetime.datetime(2026, 12, 15, tzinfo=datetime.timezone.utc).timestamp():
     page = open("_site/index.html", encoding="utf-8").read()
     assert page.count('data-new=""') == 1 and '"' not in c["name"]
