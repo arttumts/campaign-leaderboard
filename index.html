@@ -1278,6 +1278,8 @@
   /* the top 1000's time: a press goes to rank 1,000 at the end of the list (the whole pill; the ? keeps its own tip) */
   .mi-medal.k1 { position: relative; transition: border-color .15s, background .15s; } .mi-medal.k1:has(.mi-go:hover, .mi-go:focus-visible) { border-color: rgba(var(--ink), .32); background: var(--hover); } .k1 .mi-q { z-index: 1; position: relative; }
   .mi-go { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-variant-numeric: inherit; cursor: pointer; outline: none; } .mi-go::after { content: ""; position: absolute; inset: -1px; border-radius: 999px; }
+  .mi-phys b > * { font: inherit; color: inherit; outline: none; } .mi-phys button { padding: 0; border: 0; background: none; cursor: pointer; } .mi-phys .muted { font-weight: 500; transition: color .15s; }
+  .mi-phys b > :is(:hover, :focus-visible) .muted { color: var(--text); } tr.found > td { animation: found 3.6s ease-out; } @keyframes found { 0%, 60% { background-color: rgba(var(--ink), .1); } }
   .mi-div { width: 2px; border-radius: 1px; height: 18px; margin: 0 6px; background: rgba(255, 92, 138, .35); flex: none; }
   .mi-cnt svg { opacity: .85; }
   .mi-medal.ch { border-color: rgba(255, 92, 138, .35); background: rgba(255, 92, 138, .08); text-decoration: none; transition: border-color .15s, background .15s; }
@@ -1977,18 +1979,29 @@ const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
 const MARKS = {
   cut: {id: "cut", name: "Cut", color: "f2a65e", svg: `<circle cx="5.8" cy="6" r="2.9"/><circle cx="5.8" cy="18" r="2.9"/><path d="M8.1 7.8 20.5 18.6M8.1 16.2 20.5 5.4"/>`},
   trick: {id: "trick", name: "Trick", color: "f28ac6", svg: `<path d="M9.2 17.2c0-2.2-3.6-3.6-3.6-7.8a6.4 6.4 0 0 1 12.8 0c0 4.2-3.6 5.6-3.6 7.8ZM9.8 21.2h4.4"/>`},
-  undone: {id: "undone", name: "Undone cut", color: "ab9dff", svg: `<circle cx="4.7" cy="7" r="2.6"/><circle cx="4.7" cy="17" r="2.6"/><path d="M6.8 8.6 14 14.4M6.8 15.4 14 9.6M17 12h.8M21 12h.8"/>`}};
+  undone: {id: "undone", name: "Undone cut", color: "ab9dff", svg: `<circle cx="4.7" cy="7" r="2.6"/><circle cx="4.7" cy="17" r="2.6"/><path d="M6.8 8.6 14 14.4M6.8 15.4 14 9.6M17 12h.8M21 12h.8"/>`},
+  // the WR is from before a physics update and out of reach since (m.phys.x, physics.json); beside one of the others, too
+  impwr: {id: "impwr", name: "Impossible WR", color: "ff7d72", svg: `<path d="m9.6 7.9 2.4-3.6 4.4 6.4 4.4-3.7-1.4 8.4M17 19H5L3.2 7.1l4.1 3.5"/><path d="m3.5 3.5 17 17"/>`}};
 // why a cut or a trick is no longer possible (m.gone): the updates are called what they are on the Timeline
 const GONE = {
   wood: "Wood physics changed back\nThe cut only worked between these updates\nWood gets grip|21 Nov 2023\nOld wood restored|9 Jan 2024",
   water: "Physics changed\nThe trick only worked before this update\nIce & water physics rework|1 Oct 2022"};
-const stylesOf = m => m.mark ? [...(m.tags || []), m.mark] : m.tags || [];
+// when the physics changed (m.phys.u; the updates are called what they are on the Timeline): a line of the current physics WR's hover, and the Impossible WR tag's reason
+const PHYS = {
+  ice: ["Last ice & water update|1 Jul 2023", "The WR was driven before this update\nIce & water physics rework|1 Oct 2022"],
+  tires: ["Frozen tires physics fix|18 Jun 2021", "The WR was driven before this update\nFrozen tires physics fix|18 Jun 2021"],
+  dirt: ["Different dirt physics|8–9 Sep 2022", "The WR was driven during this patch\nOne-day dirt physics patch|8 Sep 2022"],
+  wood: ["Wood with grip|21 Nov 2023 – 9 Jan 2024", "The WR was driven between these updates\nWood gets grip|21 Nov 2023\nOld wood restored|9 Jan 2024"]};
+const stylesOf = m => m.mark || m.phys?.x ? [...(m.tags || []), ...(m.mark ? [m.mark] : []), ...(m.phys?.x ? ["impwr"] : [])] : m.tags || [];
 const styleById = id => MARKS[id] || M.styles.find(x => x.id === id);
 // a press on the tag: the Maps page with the maps that have it, no other filter on
 const openMark = k => { if (inTab) return toTab(`#maps&style=${k}`);
   whenReady(() => { MS.mcamp.clear(); MS.mtrack.clear(); $("mapQ").value = ""; MS.mstyle.set([k]); STALE.add("maps"); showTab("maps"); scrollTo({top: 0});
     try { history.pushState(null, "", listHash()); } catch (e) {} }); };
-const markTag = m => { const k = MARKS[m.mark]; return k ? `<i class="marktag" role="link" tabindex="0" data-mark="${k.id}" style="--mk: ${styleRgb(k.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${k.svg}</svg>${k.name}${m.gone ? `<em>No longer possible</em>${GONE[m.gone] ? helpQ(GONE[m.gone]) : ""}` : ""}</i>` : ""; };
+const tagHtml = (k, more = "") => `<i class="marktag" role="link" tabindex="0" data-mark="${k.id}" style="--mk: ${styleRgb(k.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${k.svg}</svg>${k.name}${more}</i>`;
+// (a cut or a trick that is gone has its own reason already: one tag is enough)
+const markTag = (m, ph = m.phys) => (MARKS[m.mark] ? tagHtml(MARKS[m.mark], m.gone ? `<em>No longer possible</em>${GONE[m.gone] ? helpQ(GONE[m.gone]) : ""}` : "") : "")
+  + (ph?.x && !m.gone ? tagHtml(MARKS.impwr, helpQ(`Physics changed\n${PHYS[ph.u][1]}`)) : "");
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 // heights of the sticky header and ranking filters, for the sticky table header's offset
 let toolsRo = null;
@@ -3668,7 +3681,7 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
 }
 // the pickers of a ranking (the front page's and Favorites'); camp = the state of the campaign picker beside the styles
 const campPick = (host, onChange) => multiSelect(host, {allLabel: "All campaigns", noun: "campaigns", items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(), onChange});
-const withMarks = () => [...M.styles, ...Object.values(MARKS).map(k => ({...k, maps: M.maps.filter(m => m.mark === k.id).length})).filter(k => k.maps)].sort((a, b) => b.maps - a.maps);
+const withMarks = () => [...M.styles, ...Object.values(MARKS).map(k => ({...k, maps: M.maps.filter(m => m.mark === k.id || k.id === "impwr" && m.phys?.x).length})).filter(k => k.maps)].sort((a, b) => b.maps - a.maps);
 const stylePick = (host, onChange, camp) => multiSelect(host, {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(camp), totalCount: styleTotalCount(camp),
   items: withMarks().map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})), onChange});
 // a track number (01-25), with a preset per difficulty; also on the Maps page
@@ -4376,7 +4389,16 @@ function campInfoCard(ci, d, person) {
     ${top5.length ? `<ol class="ci-top">${top5.map(([wr, pts, cr]) => `<li data-wr="${wr}"><span class="ci-r ${rkc(cr)}">${cr}</span><span class="ci-p">${person(wr)}</span><span class="ci-pts">${fmt(pts)}</span></li>`).join("")}</ol>` : ""}
   </div>`;
 }
+// The fastest time on the physics the game has now, where the WR is from before they changed (m.phys, current_physics in fetch.py); a press goes to
+// it in the list. Times that the refresh button has just brought count too: a faster one takes its place, a new WR takes the number and the tag away
+const physNow = (m, list, P) => { const h = m.phys; if (!h) return null;
+  const f = list.find(e => e[3] > Date.parse(M.generated) / 1000 && (!h.t || e[1] < h.t)), at = f || list.find(e => e[3] === h.d && e[1] === h.t);
+  return f && f === list[0] ? null : at ? {...h, p: at[0], t: at[1], d: at[3], n: P[at[2]]?.[0] || h.n} : h; };
+const physTile = h => { if (!h?.t) return "";
+  const v = `${fmtTime(h.t)} <span class="muted">#${fmt(h.p)}</span>`, tip = esc(`Fastest time on the current physics\nPlayer|${h.n}\nDriven|${SHORT_DATE.format(h.d * 1000)}\n${PHYS[h.u][0]}`);
+  return `<div class="mi-phys"><small>Current physics WR</small><b>${h.p <= M.depth ? `<button type="button" data-goto="${h.p}" data-tip="${tip}">${v}</button>` : `<span tabindex="0" data-tip="${tip}">${v}</span>`}</b></div>`; };
 function mapInfoCard(m, list, hist, oldVid, P = {}) {
+  const ph = physNow(m, list, P);
   const camp = M.campaigns[m.c]?.name || "", dc = mapDiff(m);
   // released = the campaign's start in Nadeo's data (a map's upload date is often days earlier); Summer 2020's start
   // there is a pre-launch date, so it uses the game's launch, 1 July 2020
@@ -4393,10 +4415,11 @@ function mapInfoCard(m, list, hist, oldVid, P = {}) {
     <div class="mi-img">${m.mid ? `<img alt="" decoding="async" src="data/tm/${m.mid}.jpg" data-alt="data/th/${m.mid}.jpg ${thumbUrl(m)}" onerror="thumbFail(this)">` : ""}</div>
     <div class="mi-body">
       <div class="mi-kicker d-${dc}" style="--dc:${dcRgb(m, dc)}"><i></i>${esc(camp)}${(m.tags || []).length ? " · " + m.tags.map(t => styleById(t)?.name).filter(Boolean).map(esc).join(", ") : ""}</div>
-      <h3 class="mi-name">${esc(m.name)}${markTag(m)}</h3>
+      <h3 class="mi-name">${esc(m.name)}${markTag(m, ph)}</h3>
       <div class="mi-stats">
         <div><small>WR holder</small><b>${holder}</b></div>
         <div><small>World record</small><b class="r1">${wr ? fmtTime(wr[1]) : m.wrTime ? fmtTime(m.wrTime) : dash}</b></div>
+        ${physTile(ph)}
         ${t100 ? `<div><small>TOP 100 cutoff</small><b>${fmtTime(t100[1])}</b></div>` : ""}
         <div><small>Released</small><b>${up ? (() => { const ago = timeAgo(up.getTime() / 1000), date = up.toLocaleString("en-GB", {day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short"}).replace(" at ", ", ");   // the visitor's own time zone
           return relBtn(up); })() : dash}</b></div>
@@ -5544,7 +5567,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
       .map(([mt, img, label, cls]) => ({mt, html: `<tr class="medrow ${cls}"><td></td><td><img class="medimg" src="img/medals/${img}.png" alt="">${label}</td>
         ${timeCell(mt, wrT == null ? "" : `<span class="behind">(+${((mt - wrT) / 1000).toFixed(3)})</span>`)}<td></td><td></td></tr>`}));
     const before = (t, j, a) => medRows.filter(r => t > r.mt && j > 0 && a[j - 1][1] <= r.mt).map(r => r.html).join("");
-    const mapRow = ([p, t, wr, ts], j, a) => `${before(t, j, a)}<tr><td class="num ${rkc(p)}">${p}</td><td>${person(wr)}</td>
+    const mapRow = ([p, t, wr, ts], j, a) => `${before(t, j, a)}<tr data-p="${p}"><td class="num ${rkc(p)}">${p}</td><td>${person(wr)}</td>
         ${timeCell(t, p === 1 ? (m.wrTime === t ? ytBtn(m) : "") : (wrT == null ? "" : `<span class="behind">(+${((t - wrT) / 1000).toFixed(3)})</span>`)
           + (m.ytOld && m.ytOld[1] === t ? ytBtn(m, m.ytOld[0], "Watch this former WR") : ""))}
         <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`;
@@ -5570,10 +5593,15 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
     openCampaign(t, k >= 0 && k < M.maps.filter(m => m.c === t).length ? k : -1); });
   wireMore(B, ci, P);
   if (k >= 0) wireRef(B, `map/${M.maps.filter(x => x.c === ci)[k].uid}`, () => loadCamp(ci).then(d => d.mt?.[k] || d.upd), res => refApply(ci, k, res), focus => refDraw(ci, k, focus));
-  { const t = B.querySelector(".marktag"); if (t) t.onclick = () => openMark(t.dataset.mark); }
+  B.querySelectorAll(".marktag").forEach(t => t.onclick = () => openMark(t.dataset.mark));
   { const go = B.querySelector(".mi-go"), h = moreHook; if (go) go.onclick = async () => {
       if (h.has() && h.show) { go.disabled = true; await h.show(M.depth); go.disabled = false; }
-      if (go.isConnected) B.querySelector(".tb-card tbody tr:last-child").scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }; }
+      if (go.isConnected) B.querySelector(".tb-card tbody tr:last-child").scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
+    // the current physics WR: its row in the list, lit for a moment
+    const to = B.querySelector("[data-goto]"); if (to) to.onclick = async () => { const p = +to.dataset.goto, row = () => B.querySelector(`.tb-card tr[data-p="${p}"]`);
+      if (!row() && h.has() && h.show) { to.disabled = true; await h.show(Math.ceil(p / 100) * 100); to.disabled = false; }
+      const tr = to.isConnected && row(); if (!tr) return;
+      tr.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); tr.classList.remove("found"); void tr.offsetWidth; tr.classList.add("found"); }; }
   fadeLists(B);
   B.querySelectorAll(".mh-tabs button").forEach(b => b.onclick = () => { mhTab = b.dataset.mh; const g = b.closest(".mh-grid"); g.dataset.tab = mhTab; g.querySelector(`.mh-${mhTab} .mh-tabs .on`).focus({preventScroll: true}); });
   B.querySelectorAll(".lk-row.click").forEach(tr => tr.onclick = e => { if (!e.target.closest("a")) openCampaign(ci, +tr.dataset.k); });

@@ -72,6 +72,9 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - `broken-maps.json`: the maps where a physics update made a top 1000 time impossible (`since` = the update; the physics check below and the owner's word: Fall 2020 - 03 belongs there, 31.12.2026; Summer 2022 - 24 doesn't).
     The build writes `meta.maps[].imp` (the update's day) as long as nobody has driven a top 1000 time there since, so a map drops out by itself (the owner's wish). Used by the Timeline (`imp: 1` = that update's maps)
     and by "Impossible left" on Campaign completion's card (Highest completion until 31.12.2026) (in place of the average rank: only six numbers fit), with the maps in its hover.
+  - `physics.json`: the maps whose WR was driven on physics that has changed since: `update` = the change that counts there (`ice`: ice and water, since 1.7.2023, the owner's choice; `tires`: 18.6.2021; `dirt` and `wood`: days when it
+    was different, and the old physics came back), `impossible` = the WR (ms) that is out of reach, `best` = by hand, the fastest time on the current physics where nobody has one in the top 1000 (`probe.yml`). The build (`current_physics` in
+    fetch.py) writes `meta.maps[].phys`: that fastest time with its rank, player and day, and `x` for an impossible WR. Both drop out by themselves once the WR is driven on the current physics.
   - `countries.json`, `flags/`, `img/` (season art, Training art).
 
 ## Key places in index.html
@@ -141,6 +144,10 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   that style picked (`openMark`; the owner's wish, 30.12.2026); in a new tab the address is `#maps&style=trick`.
   On the maps with `gone` (the wood bug's two and Spring 2022 - 03; the owner's wish, 28.12.2026) the tag also says "No longer possible", with a ? that tells why (`GONE`; checked from the times' dates: the two wood cuts were driven only
   between 21.11.2023 and 9.1.2024, and 999 of Spring 2022 - 03's top 1000 times are from before 1.10.2022). (`m.cut` is another thing: the #1000 time.)
+- **Current physics WR and Impossible WR** (`physTile`, `physNow`, `PHYS`, `MARKS.impwr`; `physics.json`; the owner's wish, 1.1.2027): on a map whose WR is from before its physics changed, the map's card has the fastest time on the
+  current physics beside the World record (a press goes to its row in the list and lights it for a moment; the hover has the player, the day and the update). 34 WRs that are out of reach have the tag Impossible WR, which is also a pick in the
+  style filters like Cut and Trick (a map can have both). Picked from the dates of the top 1000 times (`/home/claude/physics/ev.py` in the Claude workspace): nobody has come even a third of the way from rank 1,000 to the WR on the
+  current physics, which only a tenth of the old maps without any physics change shows. The owner goes through the list himself later: his word goes before the numbers.
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
 - **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card (a press opens the list to rank 1,000 and goes there: `.mi-go`; the owner's wish) and in the completion page's Missing list (the profile's completion opens on it: the owner's wish, 30.12.2026; with nothing missing on Completed). Of equal times the
@@ -305,7 +312,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   players without any top 10,000 rank are unknown; mark such points as estimates.
 - **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
 - **Map tags, the rest** (22.12.2026): Cut, Trick and Undone cut are in the style filters (28.12.2026). Left: telling the other kinds apart (reactor, wood…; the owner: not for now), and maybe a tag for maps where a top 1000 time is no
-  longer possible after physics updates (confirmed by the owner). Do the latter together with the "current physics WR" idea below.
+  longer possible after physics updates (confirmed by the owner). (Impossible WRs have a tag since 1.1.2027.)
   - The owner's sheet: https://claude.ai/artifact/2xi29yfdn7Z9bA2EoLoQEn (in English): 100 candidates with a clear gap in the times at the top (the owner's idea; Claude workspace: `/home/claude/physics/cuts-src`,
     `cuts.py`) and the maps the owner added. Result "No" = neither, "Trick" = Trick, "undone cut" = Undone cut, everything else = Cut. A new one goes both there and into `map-tags.json`. Summer 2025 - 16 is only in the sheet:
     probably not an undone cut, but the owner wants it remembered (31.12.2026).
@@ -323,10 +330,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - By update: 18.6.2021 (frozen tyres, bounces) probably broke Summer 2020 - 10 and Winter 2021 - 10, and nearly Spring 2021 - 24 (two top 1000 times since; new times stopped that day) and 15; the rest are from 1.10.2022
     15:00 UTC (ice, bobsleigh, water). 1.7.2021, 1.10.2021 and 9.1.2024 (wood) broke none. None of the 167 older maps without Ice/Water/Bobsleigh/Wood tags is impossible (1–157 new times each, median 17).
   - The WR of five maps is from the day of the changed dirt physics (8.–9.9.2022): Spring 2022 - 02, 06; Summer 2022 - 03, 06, 10.
-- **Later (owner, 31.12.2026):** "Fastest time since physics update" on the pages of the maps that physics updates have touched (`broken-maps.json`, `gone`, maybe others with ice, water, bobsleigh or wood). Belongs together with the "current physics WR"
-  idea below. For the top 1000 the dates are in the data; for ranks 1,001–10,000 `probe.yml` finds it (Spring 2022 - 03: 21.858, #840, Tappiiii 27.5.2023; since 1.7.2023, when water changed again, 22.456, #3,080).
-- **Feature idea, to raise only when the owner asks** "is there something I wanted to add": mark maps whose WR is impossible
-  after physics updates, and show the "current physics WR".
+- **Impossible WRs, to check** (1.1.2027): the owner goes through the list (the tab "Impossible WRs" of the physics sheet above) and says which marks are wrong or missing; then change `impossible` in `physics.json`.
 - **Link previews' pictures** (owner, 1.1.2027): the cards of the front page, campaigns, tabs and Stats pages, and the players' cards. He designs them in his own editor (Claude's "Esikatselukuvien editori"; see CLAUDE.md); until then the
   small logo is in their place. The texts are done.
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the

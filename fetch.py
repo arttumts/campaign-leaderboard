@@ -1250,6 +1250,16 @@ def build(campaigns, map_states, account_ids, account_zones, countries, names, g
                 since = BROKEN_MAPS.get(map_uids[mi], {}).get("since")
                 if since and max(days, default=0) * 60 < datetime.fromisoformat(since).timestamp():
                     maps_out[mi]["imp"] = since[:10]
+                # the WR was driven on physics that has changed since: the fastest time on the current physics, and x = the WR is out of reach
+                ph = PHYSICS_MAPS.get(map_uids[mi])
+                if ph and days:
+                    ranked = [(*x, d * 60) for x, d in zip(sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1]), days)]
+                    gone = ph.get("impossible") == ranked[0][2]
+                    hit = next((x for x in ranked if x[3] and current_physics(ph["update"], x[3])), None)
+                    if hit is not ranked[0] and (gone or ranked[0][3]):
+                        i, p, t, d = hit or (None, 0, 0, 0)
+                        b = {"p": p, "t": t, "d": d, "n": names.get(account_ids[i]) or account_ids[i][:8], "cc": zone_info[i][1]} if hit else ph.get("best", {})
+                        maps_out[mi]["phys"] = {"u": ph["update"], **b, **({"x": 1} if gone else {})}
                 for (i, p, t), d in zip(sorted(zip(me[0].tolist(), me[1].tolist(), me[2].tolist()), key=lambda x: x[1]), days):
                     own.setdefault(i, []).extend((p, t, d))
                 for i, p, t in zip(me[0].tolist(), me[1].tolist(), me[2].tolist()):
@@ -1813,6 +1823,16 @@ MANUAL_VIDEOS = {k: v for k, v in load_json(ROOT / "videos-manual.json", {}).ite
 MAP_TAGS = load_json(ROOT / "map-tags.json", {}).get("cut", {})
 # maps broken by a physics update: {map uid: {"map": name, "since": when the update came}}
 BROKEN_MAPS = load_json(ROOT / "broken-maps.json", {}).get("maps", {})
+# maps whose WR was driven on physics that has changed since (see the file's _note)
+_PHYSICS = load_json(ROOT / "physics.json", {})
+PHYSICS_MAPS = _PHYSICS.get("maps", {})
+PHYSICS_UPDATES = {k: {x: datetime.fromisoformat(v).timestamp() for x, v in u.items()} for k, u in _PHYSICS.get("updates", {}).items()}
+
+
+def current_physics(update, ts):
+    """Was a time driven on the physics the game has now: since the update, or outside the days when it was different?"""
+    u = PHYSICS_UPDATES[update]
+    return ts >= u["since"] if "since" in u else not u["from"] <= ts < u["to"]
 WRITE_SNAPSHOT = True     # rebuild.py (no new data) turns this off
 _cheated = lambda title: "cheat" in title.lower()
 _norm = lambda t: re.sub(r"\s+", " ", re.sub(r"[–—]", "-", t.lower()))
