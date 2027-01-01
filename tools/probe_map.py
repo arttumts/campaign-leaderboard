@@ -1,6 +1,6 @@
 """One-off: print records of one or more maps with their dates.
 Usage: python tools/probe_map.py <mapUid>[,<mapUid>...] [n | from-to] [YYYY-MM-DD]
-With a date only the records driven on or after it are printed, without account ids."""
+With a date only the records driven on or after it are printed."""
 import sys, os
 from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -30,6 +30,6 @@ for uid in uids:
         d = datetime.fromtimestamp(t[1], timezone.utc).strftime("%Y-%m-%d %H:%M UTC") if t else "?"
         if since:
             if t and t[1] >= since:
-                print(" ", r["position"], r["score"], d)
+                print(" ", r["position"], r["score"], r["accountId"], d)
         else:
             print(r["position"], r["score"], r["accountId"], d, r.get("timestamp"))
