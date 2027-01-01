@@ -141,7 +141,7 @@ def sign(im):
     im.paste(logo(34), (56, 579), logo(34))
 
 
-def art_card(out, art, name, color, sub=""):
+def art_card(out, art, name, sub=""):
     """A picture filling the card, dark towards the name in the bottom left corner."""
     im = Image.open(SITE / "img" / art).convert("RGB")
     if art == "home.webp":
@@ -152,7 +152,6 @@ def art_card(out, art, name, color, sub=""):
     im = im.crop((x, (im.height - h) // 2, x + w, (im.height - h) // 2 + h)).resize((W, H), Image.LANCZOS)
     im = Image.composite(Image.new("RGB", (W, H), GROUND), im, ImageChops.lighter(ramp(W, H, ((0, 0), (.4, 10), (.78, 205), (1, 245)), True), ramp(W, H, ((0, 130), (.55, 0), (1, 0)))))
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, W, 5), fill=color)
     px = fit(name, 104, 750, W - 112)
     write(d, (56, 540 if not sub else 500), name, px, 750, (255, 255, 255))
     if sub:
@@ -204,7 +203,6 @@ def player_card(job):
     cols = colors or [(163, 173, 186)]
     im = player_art(season(names[r[BEST][3]]) if 0 <= r[BEST][3] < len(names) else "fall").copy()
     im.paste(cols[0], (0, 0, W, H), glow())
-    im.paste(Image.composite(Image.new("RGB", (W, 6), cols[-1]), Image.new("RGB", (W, 6), cols[0]), ramp(W, 6, ((0, 0), (1, 255)))), (0, 0))
     d, x = ImageDraw.Draw(im, "RGBA"), 56
     if r[ECH] is not None and (f := SITE / f"img/echelon/{r[ECH]}.png").exists():
         e = Image.open(f).convert("RGBA").resize((84, 84), Image.LANCZOS)
@@ -268,7 +266,7 @@ def main():
     # seasonal campaigns and their maps
     for i, c in enumerate(camps):
         s, col = slug(c["name"]), RGB.get(season(c["name"]), MINT)
-        art_card(pics / f"{s}.jpg", ART.get(season(c["name"]), "fall.jpg"), c["name"], col)
+        art_card(pics / f"{s}.jpg", ART.get(season(c["name"]), "fall.jpg"), c["name"])
         rows = sorted(((x[0][i], r) for r, x in zip(top, more) if x[0][i] > 0), key=lambda t: -t[0])[:3]
         page(f"{s}/", f"#campaign={i}", c["name"], podium([(r[PNAME], fmt(p)) for p, r in rows]), f"img/share/{s}.jpg", col)
         n += 1
@@ -279,7 +277,7 @@ def main():
     if end and s.lower() in order:
         k = (order.index(s.lower()) + 1) % 4
         name = f"{order[k].title()} {int(year) + (k == 0)}"
-        art_card(pics / "upcoming.jpg", ART[order[k]], name, RGB[order[k]])
+        art_card(pics / "upcoming.jpg", ART[order[k]], name)
         when = datetime.datetime.fromtimestamp(end, datetime.timezone.utc)
         page("upcoming/", "#upcoming", name, f"Starts {when.day} {when:%B %Y}", "img/share/upcoming.jpg", RGB[order[k]])
     # Discovery, Training and Learn: the set's own page is a copy of the whole site, so it only gets the tags
@@ -290,9 +288,9 @@ def main():
         except OSError:
             continue
         for c in xm["campaigns"]:
-            art_card(pics / f"{slug(c['name'])}.jpg", ART.get(season(c["name"]), "fall.jpg"), c["name"], RGB.get(season(c["name"]), MINT))
+            art_card(pics / f"{slug(c['name'])}.jpg", ART.get(season(c["name"]), "fall.jpg"), c["name"])
         if x == "discovery":
-            art_card(pics / "discovery.jpg", "disc-rally.jpg", "Discovery", RGB["snow"], "Snow, Rally and Desert")
+            art_card(pics / "discovery.jpg", "disc-rally.jpg", "Discovery", "Snow, Rally and Desert")
             for i, c in enumerate(xm["campaigns"]):
                 rows = sorted((r for r in xt if r[10] and r[10][i] > 0), key=lambda r: -r[10][i])[:3]
                 page(f"discovery/{slug(c['name'])}/", f"discovery/#campaign={i}", c["name"], podium([(r[PNAME], fmt(r[10][i])) for r in rows]), f"img/share/{slug(c['name'])}.jpg", RGB.get(season(c["name"]), MINT))
@@ -300,12 +298,12 @@ def main():
         heads[f"{x}/"] = (x.title() if x == "discovery" else xm["campaigns"][0]["name"], best(xt, TOTAL), f"img/share/{x}.jpg", RGB["snow" if x == "discovery" else x])
     # the tabs and the Stats cards' pages
     for k, (title, text) in TABS.items():
-        art_card(pics / f"{k}.jpg", "home.webp", title, MINT)
+        art_card(pics / f"{k}.jpg", "home.webp", title)
         if k == "countries":
             text = podium([(c["name"], fmt(c["points"])) for c in sorted(meta["countries"], key=lambda c: -c["points"])[:3]])
         page(f"{k}/", f"#{k}", title, text, f"img/share/{k}.jpg")
     for k, title in STATS.items():
-        art_card(pics / f"stats-{k}.jpg", "home.webp", title, MINT)
+        art_card(pics / f"stats-{k}.jpg", "home.webp", title)
         text = best(top, {"wr": WR, "t10": T10}[k]) if k in ("wr", "t10") else podium([(r[PNAME], f"{round(r[MAPS] / len(maps) * 100)} %") for r in sorted(top, key=lambda r: -r[MAPS])[:3]]) if k == "completion" else TABS["stats"][1]
         page(f"stats/{k}/", f"#stat={k}", title, text, f"img/share/stats-{k}.jpg")
     # the players of the world list
@@ -324,7 +322,7 @@ def main():
         text = where if card else f"{where}\n{fmt(r[TOTAL])} points · {round(r[MAPS] / len(maps) * 100)} % completion" + (f"\n{fmt(r[WR])} WRs" if r[WR] > 1 else "") + (f" · {fmt(r[T10])} TOP 10{'s' if r[T10] > 1 else ''}" if r[T10] else "")
         page(f"player/{r[ID]}/", f"#player={r[ID]}", r[PNAME], text, f"img/share/p/{r[ID]}.jpg" if card else f"img/echelon/{r[ECH] if r[ECH] is not None else 0}.png", col, card)
     # the front page's and the sets' tags go into the pages themselves. <base>: files are read from the site's root whatever the address shows
-    art_card(pics / "home.jpg", "home.webp", "All-time leaderboard", MINT, "Every seasonal campaign")
+    art_card(pics / "home.jpg", "home.webp", "All-time leaderboard", "Every seasonal campaign")
     heads[""] = (NAME, "All-time points leaderboard of Trackmania's official campaigns\n" + best(top, TOTAL), "img/share/home.jpg", MINT)
     for path, (title, text, pic, col) in heads.items():
         f = SITE / path / "index.html"

@@ -3130,7 +3130,6 @@ async function profileCanvas(r) {
     g = o.createLinearGradient(0, 0, 0, h); g.addColorStop(.3, "#000"); g.addColorStop(1, "transparent"); o.fillStyle = g; o.fillRect(0, 0, w, h);
     x.drawImage(off, W - w, 0); }
   const glow = x.createRadialGradient(0, 0, 0, 0, 0, 620); glow.addColorStop(0, `rgba(${rgb[0]}, .26)`); glow.addColorStop(1, `rgba(${rgb[0]}, 0)`); x.fillStyle = glow; x.fillRect(0, 0, W, H);
-  const edge = x.createLinearGradient(0, 0, W, 0); edge.addColorStop(0, `rgb(${rgb[0]})`); edge.addColorStop(1, `rgb(${rgb[1] || rgb[0]})`); x.fillStyle = edge; x.fillRect(0, 0, W, 6);
   // name, flag and echelon; the ranks
   let px = L; const ech = r[R.ech] != null ? await loadImg(`img/echelon/${r[R.ech]}.png`) : null;
   if (ech) { x.drawImage(ech, px - 14, 54, 84, 84); px += 74; }
