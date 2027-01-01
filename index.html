@@ -4396,7 +4396,7 @@ const physNow = (m, list, P) => { const h = m.phys; if (!h) return null;
   return f && f === list[0] ? null : at ? {...h, p: at[0], t: at[1], d: at[3], n: P[at[2]]?.[0] || h.n} : h; };
 const physTile = h => { if (!h?.t) return "";
   const v = `${fmtTime(h.t)} <span class="muted">#${fmt(h.p)}</span>`, tip = esc(`Fastest time on the current physics\nPlayer|${h.n}\nDriven|${SHORT_DATE.format(h.d * 1000)}\n${PHYS[h.u][0]}`);
-  return `<div class="mi-phys"><small>Current physics WR</small><b>${h.p <= M.depth ? `<button type="button" data-goto="${h.p}" data-tip="${tip}">${v}</button>` : `<span tabindex="0" data-tip="${tip}">${v}</span>`}</b></div>`; };
+  return `<div class="mi-phys"><small>Current physics WR</small><b>${h.p <= M.depth ? `<button type="button" data-goto="${h.p}" data-t="${h.t}" data-tip="${tip}">${v}</button>` : `<span tabindex="0" data-tip="${tip}">${v}</span>`}</b></div>`; };
 function mapInfoCard(m, list, hist, oldVid, P = {}) {
   const ph = physNow(m, list, P);
   const camp = M.campaigns[m.c]?.name || "", dc = mapDiff(m);
@@ -5567,7 +5567,7 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
       .map(([mt, img, label, cls]) => ({mt, html: `<tr class="medrow ${cls}"><td></td><td><img class="medimg" src="img/medals/${img}.png" alt="">${label}</td>
         ${timeCell(mt, wrT == null ? "" : `<span class="behind">(+${((mt - wrT) / 1000).toFixed(3)})</span>`)}<td></td><td></td></tr>`}));
     const before = (t, j, a) => medRows.filter(r => t > r.mt && j > 0 && a[j - 1][1] <= r.mt).map(r => r.html).join("");
-    const mapRow = ([p, t, wr, ts], j, a) => `${before(t, j, a)}<tr data-p="${p}"><td class="num ${rkc(p)}">${p}</td><td>${person(wr)}</td>
+    const mapRow = ([p, t, wr, ts], j, a) => `${before(t, j, a)}<tr data-p="${p}" data-t="${t}"><td class="num ${rkc(p)}">${p}</td><td>${person(wr)}</td>
         ${timeCell(t, p === 1 ? (m.wrTime === t ? ytBtn(m) : "") : (wrT == null ? "" : `<span class="behind">(+${((t - wrT) / 1000).toFixed(3)})</span>`)
           + (m.ytOld && m.ytOld[1] === t ? ytBtn(m, m.ytOld[0], "Watch this former WR") : ""))}
         <td class="num muted">${ts ? wrWhen(ts, 0) : p === 1 && hist[0]?.score === t ? dateCell(hist[0]) : dash}</td><td class="num">${fmt(mapPts(p))}</td></tr>`;
@@ -5598,7 +5598,8 @@ async function openCampaign(ci, k = -1, mapIdx = null, push = true) {
       if (h.has() && h.show) { go.disabled = true; await h.show(M.depth); go.disabled = false; }
       if (go.isConnected) B.querySelector(".tb-card tbody tr:last-child").scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
     // the current physics WR: its row in the list, lit for a moment
-    const to = B.querySelector("[data-goto]"); if (to) to.onclick = async () => { const p = +to.dataset.goto, row = () => B.querySelector(`.tb-card tr[data-p="${p}"]`);
+    const to = B.querySelector("[data-goto]"); if (to) to.onclick = async () => { const p = +to.dataset.goto, far = x => Math.abs(x.dataset.p - p),
+        row = () => [...B.querySelectorAll(`.tb-card tr[data-t="${to.dataset.t}"]`)].sort((a, b) => far(a) - far(b))[0];      // by the time: a rank can have moved since
       if (!row() && h.has() && h.show) { to.disabled = true; await h.show(Math.ceil(p / 100) * 100); to.disabled = false; }
       const tr = to.isConnected && row(); if (!tr) return;
       tr.scrollIntoView({block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); tr.classList.remove("found"); void tr.offsetWidth; tr.classList.add("found"); }; }
