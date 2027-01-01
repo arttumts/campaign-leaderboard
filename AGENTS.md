@@ -151,7 +151,10 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   map's TOP 100, in a block of its own above rank 1 with its real rank and one line that says what it is (his idea; a number beside the World record on the map's card was tried first: not clear enough). A press goes to its place in the
   list and lights the row for a moment. 41 WRs that are out of reach have the tag Impossible WR, which is also a pick in the style filters like Cut and Trick (a map can have both). Picked from the dates of the top 1000 times
   (`/home/claude/physics/ev.py` in the Claude workspace): nobody has come even a third of the way from rank 1,000 to the WR on the current physics, which only a tenth of the old maps without any physics change shows. The owner goes
-  through the list himself later: his word goes before the numbers. The block is a `tbody.pin` before the list's own: code for the list's rows asks for `tbody:not(.pin)`.
+  through the list himself later: his word goes before the numbers. The tag's ? names the same update and day as the list's row (ice and water: 1 Jul 2023; the owner's wish, 1.1.2027). The block is a `tbody.pin` before the list's own: code for the list's rows asks for `tbody:not(.pin)`.
+- **Impossible TOP 1000** (`MARKS.imptop`, `marksOf`, `m.imp` from `broken-maps.json`; the owner's wish, 1.1.2027): a tag and a style filter's pick like Impossible WR, in a deeper red with a crossed-out list, on the nine maps
+  that a physics update broke; it goes by itself once somebody drives a top 1000 time there. Beside Impossible WR when a map has both (`marksOf` = all marks of a map). Its ? has the same day as Impossible WR's (`physOf`: the two maps of the
+  frozen tires fix have that update's). Fall 2020 - 03 has only this one: the owner isn't sure of its WR.
 - **"Show 100 more"** (`moreHook`, `wireMore`): the campaign's and a map's list grow to the top 1,000; at a map's end the button becomes a link to its trackmania.io leaderboard
   (the owner's wish, 26.12.2026). Showing ranks 1,001–10,000 here too fits together with the points from those ranks (below): they're up to 90 days old until then.
 - **Time needed for the top 1000** (`needTime`; 26.12.2026): one thousandth under the #1000 time (`m.cut`), on the map's card (a press opens the list to rank 1,000 and goes there: `.mi-go`; the owner's wish) and in the completion page's Missing list (the profile's completion opens on it: the owner's wish, 30.12.2026; with nothing missing on Completed). Of equal times the
@@ -315,8 +318,8 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   to turn a time into a rough rank, plus the top 10,000 players' missing times (~43,000 requests). Ranks come out too good, since
   players without any top 10,000 rank are unknown; mark such points as estimates.
 - **Planned, after the season-end leaderboards (no work yet):** Weekly Shorts and Weekly Grands leaderboards.
-- **Map tags, the rest** (22.12.2026): Cut, Trick and Undone cut are in the style filters (28.12.2026). Left: telling the other kinds apart (reactor, wood…; the owner: not for now), and maybe a tag for maps where a top 1000 time is no
-  longer possible after physics updates (confirmed by the owner). (Impossible WRs have a tag since 1.1.2027.)
+- **Map tags, the rest** (22.12.2026): Cut, Trick and Undone cut are in the style filters (28.12.2026). Left: telling the other kinds apart (reactor, wood…; the owner: not for now).
+  (Impossible WRs and maps where a top 1000 time is no longer possible have tags since 1.1.2027.)
   - The owner's sheet: https://claude.ai/artifact/2xi29yfdn7Z9bA2EoLoQEn (in English): 100 candidates with a clear gap in the times at the top (the owner's idea; Claude workspace: `/home/claude/physics/cuts-src`,
     `cuts.py`) and the maps the owner added. Result "No" = neither, "Trick" = Trick, "undone cut" = Undone cut, everything else = Cut. A new one goes both there and into `map-tags.json`. Summer 2025 - 16 is only in the sheet:
     probably not an undone cut, but the owner wants it remembered (31.12.2026).

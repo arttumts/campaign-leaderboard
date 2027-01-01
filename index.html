@@ -628,7 +628,7 @@
     color: rgb(var(--mk)); font-size: 13px; font-style: normal; font-weight: 700; letter-spacing: 0; line-height: 1; white-space: nowrap; }
   .marktag { cursor: pointer; transition: background .15s, border-color .15s; } .marktag:is(:hover, :focus-visible) { border-color: rgba(var(--mk), .75); background: rgba(var(--mk), .22); }
   .marktag em { margin-left: 4px; padding-left: 9px; border-left: 1px solid rgba(var(--mk), .42); color: var(--muted); font-style: normal; font-weight: 600; line-height: 14px; }
-  .marktag .st-q.qin { margin-left: 0; vertical-align: 0; } .marktag[data-mark="impwr"] .st-q { color: inherit; }      /* (after "No longer possible" it is grey like those words) */
+  .marktag .st-q.qin { margin-left: 0; vertical-align: 0; } .marktag[data-mark^="imp"] .st-q { color: inherit; }      /* (after "No longer possible" it is grey like those words) */
   .marktag > svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } @media (max-width: 760px) { .marktag { height: 24px; } }
   /* the newest release in the top bar (Learn, or a new campaign: navNew): a filled NEW, green for Learn and in the season's colour for a campaign */
   /* ...and a white highlight that sweeps through the word now and then */
@@ -1996,24 +1996,30 @@ const avgRank = (r, a = r[R.best][2], n = campsPlayed(r), need = avgMin(), unit 
 ${unit[0].toUpperCase() + unit.slice(1)}s|${n}
 Minimum|${need}">${txt}</span>` : txt; };
 const styleColor = st => st?.color ? `#${st.color}` : "var(--muted)";
-// Cut, Trick and Undone cut (map-tags.json, kept by hand; m.mark) are styles of the filters, and a tag on the map's own page; the others are TMX's tags
+// Cut, Trick and Undone cut (map-tags.json, kept by hand; m.mark), Impossible WR and Impossible TOP 1000 are styles of the filters, and a tag on the map's own page; the others are TMX's tags
 const MARKS = {
   cut: {id: "cut", name: "Cut", color: "f2a65e", svg: `<circle cx="5.8" cy="6" r="2.9"/><circle cx="5.8" cy="18" r="2.9"/><path d="M8.1 7.8 20.5 18.6M8.1 16.2 20.5 5.4"/>`},
   trick: {id: "trick", name: "Trick", color: "f28ac6", svg: `<path d="M9.2 17.2c0-2.2-3.6-3.6-3.6-7.8a6.4 6.4 0 0 1 12.8 0c0 4.2-3.6 5.6-3.6 7.8ZM9.8 21.2h4.4"/>`},
   undone: {id: "undone", name: "Undone cut", color: "ab9dff", svg: `<circle cx="4.7" cy="7" r="2.6"/><circle cx="4.7" cy="17" r="2.6"/><path d="M6.8 8.6 14 14.4M6.8 15.4 14 9.6M17 12h.8M21 12h.8"/>`},
   // the WR is from before a physics update and out of reach since (m.phys.x, physics.json); beside one of the others, too
-  impwr: {id: "impwr", name: "Impossible WR", color: "ff7d72", svg: `<path d="m9.6 7.9 2.4-3.6 4.4 6.4 4.4-3.7-1.4 8.4M17 19H5L3.2 7.1l4.1 3.5"/><path d="m3.5 3.5 17 17"/>`}};
+  impwr: {id: "impwr", name: "Impossible WR", color: "ff7d72", svg: `<path d="m9.6 7.9 2.4-3.6 4.4 6.4 4.4-3.7-1.4 8.4M17 19H5L3.2 7.1l4.1 3.5"/><path d="m3.5 3.5 17 17"/>`},
+  // nobody can reach the top 1000 any more (m.imp, broken-maps.json)
+  imptop: {id: "imptop", name: "Impossible TOP 1000", color: "ef5468", svg: `<path d="M9.8 5.5H21M3 12h4.8M16.2 12H21M3 18.5h11.3"/><path d="m3.5 3.5 17 17"/>`}};
+// the marks a map has
+const marksOf = m => [m.mark, m.phys?.x && "impwr", m.imp && "imptop"].filter(Boolean);
 // why a cut or a trick is no longer possible (m.gone): the updates are called what they are on the Timeline
 const GONE = {
   wood: "Wood physics changed back\nThe cut only worked between these updates\nWood gets grip|21 Nov 2023\nOld wood restored|9 Jan 2024",
   water: "Physics changed\nThe trick only worked before this update\nIce & water physics rework|1 Oct 2022"};
-// how the physics changed (m.phys.u; the updates are called what they are on the Timeline): what the current physics WR's row says, and the Impossible WR tag's reason
+// how the physics changed (m.phys.u; the updates are called what they are on the Timeline): what the current physics WR's row says, and the reason in the Impossible WR tag
 const PHYS = {
-  ice: ["Fastest time since the ice & water update on 1 Jul 2023", "The WR was driven before this update\nIce & water physics rework|1 Oct 2022"],
+  ice: ["Fastest time since the ice & water update on 1 Jul 2023", "The WR was driven before this update\nIce & water update|1 Jul 2023"],
   tires: ["Fastest time since the frozen tires physics fix on 18 Jun 2021", "The WR was driven before this update\nFrozen tires physics fix|18 Jun 2021"],
   dirt: ["Fastest time outside the one-day dirt physics patch of 8 Sep 2022", "The WR was driven during this patch\nOne-day dirt physics patch|8 Sep 2022"],
   wood: ["Fastest time outside the wood with grip of 21 Nov 2023 – 9 Jan 2024", "The WR was driven between these updates\nWood gets grip|21 Nov 2023\nOld wood restored|9 Jan 2024"]};
-const stylesOf = m => m.mark || m.phys?.x ? [...(m.tags || []), ...(m.mark ? [m.mark] : []), ...(m.phys?.x ? ["impwr"] : [])] : m.tags || [];
+// the two maps that the frozen tires fix broke (m.imp) had lost their top 1000 before the ice changed
+const physOf = m => PHYS[m.imp === "2021-06-18" ? "tires" : m.phys?.u || "ice"];
+const stylesOf = m => { const k = marksOf(m); return k.length ? [...(m.tags || []), ...k] : m.tags || []; };
 const styleById = id => MARKS[id] || M.styles.find(x => x.id === id);
 // a press on the tag: the Maps page with the maps that have it, no other filter on
 const openMark = k => { if (inTab) return toTab(`#maps&style=${k}`);
@@ -2022,7 +2028,8 @@ const openMark = k => { if (inTab) return toTab(`#maps&style=${k}`);
 const tagHtml = (k, more = "") => `<i class="marktag" role="link" tabindex="0" data-mark="${k.id}" style="--mk: ${styleRgb(k.id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${k.svg}</svg>${k.name}${more}</i>`;
 // (a cut or a trick that is gone has its own reason already: one tag is enough)
 const markTag = (m, ph = m.phys) => (MARKS[m.mark] ? tagHtml(MARKS[m.mark], m.gone ? `<em>No longer possible</em>${GONE[m.gone] ? helpQ(GONE[m.gone]) : ""}` : "") : "")
-  + (ph?.x && !m.gone ? tagHtml(MARKS.impwr, helpQ(`Physics changed\n${PHYS[ph.u][1]}`)) : "");
+  + (ph?.x && !m.gone ? tagHtml(MARKS.impwr, helpQ(`Physics changed\n${physOf(m)[1]}`)) : "")
+  + (m.imp ? tagHtml(MARKS.imptop, helpQ(`Physics changed\nNo TOP 1000 time since this update\n${physOf(m)[1].split("\n").slice(1).join("\n")}`)) : "");
 const chip = (id, extra = "") => { const st = styleById(id); return st ? `<span class="chip"><i style="background:${styleColor(st)}"></i>${esc(st.name)}${extra}</span>` : ""; };
 // heights of the sticky header and ranking filters, for the sticky table header's offset
 let toolsRo = null;
@@ -3704,7 +3711,7 @@ function multiSelect(host, {items, allLabel, noun, search = false, right = false
 }
 // the pickers of a ranking (the front page's and Favorites'); camp = the state of the campaign picker beside the styles
 const campPick = (host, onChange) => multiSelect(host, {allLabel: "All campaigns", noun: "campaigns", items: M.campaigns.map((c, i) => ({value: i, label: c.name})).reverse(), onChange});
-const withMarks = () => [...M.styles, ...Object.values(MARKS).map(k => ({...k, maps: M.maps.filter(m => m.mark === k.id || k.id === "impwr" && m.phys?.x).length})).filter(k => k.maps)].sort((a, b) => b.maps - a.maps);
+const withMarks = () => [...M.styles, ...Object.values(MARKS).map(k => ({...k, maps: M.maps.filter(m => marksOf(m).includes(k.id)).length})).filter(k => k.maps)].sort((a, b) => b.maps - a.maps);
 const stylePick = (host, onChange, camp) => multiSelect(host, {allLabel: "All styles", noun: "styles", matchAll: true, liveCount: styleLiveCount(camp), totalCount: styleTotalCount(camp),
   items: withMarks().map(st => ({value: st.id, label: st.name, count: st.maps, deco: `<span class="dot" style="background:${styleColor(st)}"></span>`})), onChange});
 // a track number (01-25), with a preset per difficulty; also on the Maps page
