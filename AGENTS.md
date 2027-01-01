@@ -334,7 +334,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   - By update: 18.6.2021 (frozen tyres, bounces) probably broke Summer 2020 - 10 and Winter 2021 - 10, and nearly Spring 2021 - 24 (two top 1000 times since; new times stopped that day) and 15; the rest are from 1.10.2022
     15:00 UTC (ice, bobsleigh, water). 1.7.2021, 1.10.2021 and 9.1.2024 (wood) broke none. None of the 167 older maps without Ice/Water/Bobsleigh/Wood tags is impossible (1–157 new times each, median 17).
   - The WR of five maps is from the day of the changed dirt physics (8.–9.9.2022): Spring 2022 - 02, 06; Summer 2022 - 03, 06, 10.
-- **Impossible WRs, to check** (1.1.2027): the owner goes through the list (the tab "Impossible WRs" of the physics sheet above) and says which marks are wrong or missing; then change `impossible` in `physics.json`.
+- **Impossible WRs, to check** (1.1.2027): the owner goes through the list (the tab "Impossible WRs" of the physics sheet above; "Impossible WR grid" beside it shows the same marks as campaigns × maps and follows the list by itself) and says which marks are wrong or missing; then change `impossible` in `physics.json`.
 - **Link previews' pictures** (owner, 1.1.2027): the cards of the front page, campaigns, tabs and Stats pages, and the players' cards. He designs them in his own editor (Claude's "Esikatselukuvien editori"; see CLAUDE.md); until then the
   small logo is in their place. The texts are done.
 - **Known truncation:** a few long player names (e.g. ComplexStatics_, OwlsAreVeryCool) are cut with an ellipsis in the
