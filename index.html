@@ -349,7 +349,7 @@
   .calc-l { position: relative; display: flex; align-items: center; gap: 8px; }
   .calc-q { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--br); background: var(--panel2); color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: color .15s, background .15s; }
   .calc-q:hover, .calc-l.open .calc-q { background: var(--hover); color: var(--strong); } .calc-q:focus-visible { border-radius: var(--br); outline: 2px solid var(--accent); outline-offset: 2px; } .calc-q.pin { box-shadow: inset 0 0 0 1.5px var(--accent); }
-  .calc-how { position: absolute; z-index: 25; top: calc(100% + 8px); left: 0; width: 328px; box-sizing: border-box; padding: 15px 18px; border: 1px solid rgba(var(--ink), .1); border-radius: 14px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); font-size: 14px; line-height: 1.45;
+  .calc-how { position: absolute; z-index: 25; top: calc(100% + 8px); left: 0; width: 328px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 15px 18px; border: 1px solid rgba(var(--ink), .1); border-radius: 14px; background: #1d1d21; box-shadow: 0 24px 60px -12px rgba(0, 0, 0, .8); font-size: 14px; line-height: 1.45;
     opacity: 0; visibility: hidden; transform: translateY(-5px); transition: opacity .15s, transform .15s, visibility 0s .15s; } .calc-l.open .calc-how { opacity: 1; visibility: visible; transform: none; transition: opacity .15s, transform .15s; }
   .calc-how p { margin: 0 0 8px; color: var(--text); } .ch-f { display: grid; gap: 7px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(var(--ink), .08); font-variant-numeric: tabular-nums; }
   .ch-f div { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; } .ch-f span { color: var(--muted); } .ch-f b { font-weight: 600; color: var(--strong); }
@@ -583,7 +583,7 @@
   .cmode button.on { background: var(--panel2); color: var(--text); }
   .more { display: block; margin: 14px auto; background: var(--hover); color: var(--text); border: 0;
           padding: 8px 18px; border-radius: var(--br); cursor: pointer; font: inherit; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 14px; }
   .card { background: var(--panel); border-radius: 14px; padding: 16px 18px; }
   /* timeline */
   .tl-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
@@ -758,7 +758,7 @@
   .sr-card ol { margin-bottom: 9px; } @media (max-width: 600px) { .sr-free, .sr-card[data-sk] li:nth-child(n+3) { display: none !important; } }      /* one card a row: nothing to fill */
   .campgrid .card { padding: 14px 14px; }
   @media (max-width: 1100px) { .campgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 600px) { .campgrid { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .campgrid { grid-template-columns: minmax(0, 1fr); } }
   .muted { color: var(--muted); }
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px;
            width: min(860px, 94vw); max-height: 96vh; padding: 20px 22px; }
@@ -4632,7 +4632,7 @@ function openPlayer(r, push = true, nav = null) {
     if (location.hash !== h) try { history[push ? "pushState" : "replaceState"](pageState(), "", h); } catch (e) {}
     setTitle(r[R.name]);
     $("playerBody").innerHTML = skPlayer(r); skShare(!SET); scrollTo({top: 0});
-    const i = TOP.indexOf(r), n = navN, go = () => { if (n === navN) openPlayer(r, false, nav); };
+    const i = TOP.indexOf(r), n = navN, go = () => { if (n === navN && !pview) openPlayer(r, false, nav); };      // not over the campaign a link asked for (&c=)
     // this player's part alone comes sooner; the rest waits for it, so the two don't share a slow connection
     rowP = getJson(`${DATA}rw/${Math.floor(i / RW_ROWS)}.json`).then(a => { if (!Array.isArray(r[R.camp])) fillRow(r, a[i % RW_ROWS]); go(); }).catch(() => whenFull(go));
     return; }
@@ -4893,7 +4893,7 @@ function campChartHtml(r) {
   return `<div class="lk-card pk-card cc-card"><h3 class="cc-h">${ic}Campaign history</h3><div class="cchart"></div></div>`;
 }
 function drawCampChart(r) {
-  const box = $("playerBody").querySelector(".cchart"); if (!box) return;
+  const box = $("playerBody").querySelector(".cchart"); if (!box?.clientWidth) return;
   const W = box.clientWidth, h = 250, pl = Math.max(...(r[R.cranks] || [])) >= 740 ? 64 : 52, pr = 18, pt = 40, pb = 34, iw = W - pl - pr, ih = h - pt - pb, base = pt + ih;
   const pts = r[R.camp], rks = r[R.cranks] || [], N = M.campaigns.length, step = iw / N;
   const have = M.campaigns.map((_, i) => i).filter(i => rks[i]);
@@ -5244,9 +5244,9 @@ function playerList(lim) {
 // the player's results on every map of one campaign, and their rank in that campaign
 async function playerCampaign(ci) {
   const r = playerRow, c = M.campaigns[ci]; if (inTab) return playerTab(r, ci);
-  if (!Array.isArray(r[R.camp])) return whenFull(() => { if (playerRow === r && !$("campview").classList.contains("hidden")) playerCampaign(ci); });
   setView("camp", ci); $("playerBody").innerHTML = backBtn + skPlCamp();
   wireBack();
+  if (!FULL) return whenFull(() => { if (playerRow === r && pageKind() === "player" && pview?.k === "camp" && pview.a === ci) playerCampaign(ci); });
   let d;
   try { d = await loadCamp(ci); } catch (e) {
     if (playerRow === r) skFail($("playerBody"), "Could not load this campaign."); return; }

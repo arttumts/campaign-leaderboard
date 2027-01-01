@@ -119,7 +119,7 @@ as separate sets). Owner: arttumts. Reply to the owner in **Finnish**, briefly.
   profile calls `setView`. Only at the chain's end does it lead to the tab or the Stats page (`goBackToTab`, `fromStat`).
 - **Opening in a new tab** (`OPENS`, `inTab`, `toTab`; the owner's wish, 28.12.2026): a middle click or Ctrl / Cmd + click on anything that opens a page (rows, map squares, cards, tabs, search results). The element's own click
   runs with `inTab` on, and the function that opens the page (`openCampaign`, `openPlayer`, `openStat`…) sends its address to a new tab instead. Add a new kind of element to `OPENS`, and `if (inTab) return toTab(…)` to a new
-  opener. The copy inside Claude opens the live site. `&c=<campaign>` in a player's address opens their results in that campaign.
+  opener. The copy inside Claude opens the live site. `&c=<campaign>` in a player's address opens their results in that campaign (it waits for `top-more.json` with that page's skeleton).
 - **Lists inside a card** (`.hs-box` / `.hs-scroll`, `fadeLists`; the owner's wish, 26.12.2026): no "Show more" in cards; five rows and a bit of the sixth in sight, the rest by scrolling. Also the profile's
   Latest top 10s / 1000s and Most points to gain (`pkBox`, `pkFill`, `PK_ROWS` = 20 rows; a wide card in two columns) the Maps tab's Latest WRs and Latest top 10s (20 each, following the filters; two cards like a campaign's: the owner's wish, 28.12.2026) and a campaign's
   Latest WRs (every map's) and Latest top 10s (25; `.cl-box`). A WR's gain in
