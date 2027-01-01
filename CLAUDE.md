@@ -23,4 +23,8 @@
   owner asks about the runs or the preview is updated: `python3 tools/runs_json.py /home/claude/runs-view/runs.json`, then `publish_files` with that file alone. Keep the old file (read it back with `read_file` if the workspace is
   new): its requests per day reach further back than the site's own log. The calculator (Paljonko voisi ajaa) counts what other intervals would cost a day. The schedule, what each run fetches and the
   one-off dates (Tulossa) are written in its `index.html`: change them when `update.yml` or the plans change.
+- **The owner's editor of the link previews' pictures** (1.1.2027, his wish; in Finnish): "Esikatselukuvien editori", https://claude.ai/artifact/RSzAHJ5Yy4RyQ5KYQ9VCG7 (slug `c5fc25f0-858c-4b32-8848-ad73347bd2f8`;
+  local copy `/home/claude/preview-editor`). He drags and sizes the elements there; it saves into its database: `db_get` `design/settings` → `s` = `all` / `groups` (site, stats, camps, map, player) / `pics` (the narrowest wins), each with the changed values of
+  an element (bg, title, sub, top3, logo, info, head, ranks, stats, bars); own backgrounds are its assets (`img: "a:<id>"`, `read_asset`). When he says he is done, take them into `tools/share_pages.py`, which doesn't read them yet.
+  The editor draws the way that script does (`defaults` = today's pictures): change both together.
 - **Never push** from `/home/claude/OLD-campaign-leaderboard-do-not-push`.
